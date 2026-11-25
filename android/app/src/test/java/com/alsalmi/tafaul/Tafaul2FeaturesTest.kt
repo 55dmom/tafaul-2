@@ -149,10 +149,10 @@ class Tafaul2FeaturesTest {
     @Test
     fun completeAdhkarWithVerifiedSourcesLoaded() {
         init()
-        val sabah = CtAdhkar.items(AdhkarSession.sabah)
-        val masa = CtAdhkar.items(AdhkarSession.masa)
-        val afterSalah = CtAdhkar.items(AdhkarSession.afterSalah)
-        val sleep = CtAdhkar.items(AdhkarSession.sleep)
+        val sabah = CtAdhkar.all.filter { it.fits(AdhkarSession.sabah) }
+        val masa = CtAdhkar.all.filter { it.fits(AdhkarSession.masa) }
+        val afterSalah = CtAdhkar.all.filter { it.fits(AdhkarSession.salah) }
+        val sleep = CtAdhkar.all.filter { it.fits(AdhkarSession.nawm) }
         val duas = CtAdhkar.duas
 
         assertTrue("Sabah should include Ayat al-Kursi (sm-q0)", sabah.any { it.trBase == "sm-q0" })
