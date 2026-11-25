@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">تفاؤل · متفرق</string>
+    <string name="widgets_phrase_d">اشعار اور اذکار، ہر 15 منٹ میں بدلتے ہیں۔</string>
+    <string name="widgets_adhkar">اذکار</string>
+    <string name="widgets_adhkar_d">مستند اذکار اور دعائیں، ہر 15 منٹ میں بدلتی ہیں۔</string>
+    <string name="widgets_poetry">اشعار</string>
+    <string name="widgets_poetry_d">قدیم عربی شاعری کے منتخب اشعار (حکمت، صبر، امید، اخلاق)، ہر شعر اپنے شاعر کے نام کے ساتھ۔</string>
+    <string name="widgets_prayer">اگلی نماز</string>
+    <string name="widgets_prayer_d">اگلی نماز، اس کا وقت اور الٹی گنتی، انٹرنیٹ کے بغیر حساب شدہ۔</string>
+    <string name="widgets_combo">عبارت + اگلی نماز</string>
+    <string name="widgets_combo_d">ہر 15 منٹ میں بدلنے والا جملہ، اگلی نماز اور ہجری تاریخ کے ساتھ۔</string>
+    <string name="widgets_hijri">ہجری تاریخ</string>
+    <string name="widgets_hijri_d">ہجری تاریخ (ام القریٰ کیلنڈر)۔</string>
+    <string name="widgets_occasion">مواقع</string>
+    <string name="widgets_occasion_d">قریب ترین موقع کی الٹی گنتی (ام القریٰ کیلنڈر)۔</string>
+    <string name="widgets_custom">میرا ڈیزائن</string>
+    <string name="widgets_custom_d">ایپ میں ڈیزائن کریں: ہوم ← ویجیٹ ڈیزائن (پس منظر، فونٹ، رنگ، مواد، سیدھ)۔</string>
+    <string name="widgets_moon">چاند کی حالت</string>
+    <string name="widgets_moon_d">چاند کا مرحلہ اور روشن حصہ — آپ کے فون پر تقریبی فلکیاتی حساب۔</string>
+    <string name="widgets_quit">چھوڑنے کا کاؤنٹر</string>
+    <string name="widgets_quit_d">ہوم اسکرین پر چھوڑنے کے دن۔ صرف تب دکھتا ہے جب اس حصے پر تالا نہ ہو۔</string>
+    <string name="widgets_dhikrday">آج کا ذکر</string>
+    <string name="widgets_dhikrday_d">پورے دن کے لیے ایک ذکر یا دعا، ایپ کے تصدیق شدہ اذکار سے، متن اور حوالے کے ساتھ۔</string>
+    <string name="widgets_shortdhikr">مختصر ذکر</string>
+    <string name="widgets_shortdhikr_d">تصدیق شدہ اذکار میں سے ایک مختصر ذکر یا دعا، ہر 15 منٹ بعد بدلتی ہے۔</string>
+    <string name="widgets_commit">پابندی کا پیمانہ</string>
+    <string name="widgets_commit_d">اس مہینے نماز کی پابندی۔</string>
+    <string name="widgets_nextprev">اگلی اور پچھلی نماز</string>
+    <string name="widgets_nextprev_d">اگلی نماز اور سیکنڈز تک الٹی گنتی، اور پچھلی نماز کو کتنا وقت گزرا۔</string>
+    <string name="widgets_asmaday">آج کا نام</string>
+    <string name="widgets_asmaday_d">ہر دن اللہ کے اسمائے حسنیٰ میں سے ایک نام، معنی کے ساتھ</string>
+    <string name="widgets_tasbeeh">تسبیح ویجٹ</string>
+    <string name="widgets_tasbeeh_d">ایپ کھولے بغیر ہوم اسکرین سے ٹیپ کر کے ذکر گنیں</string>
+</resources>

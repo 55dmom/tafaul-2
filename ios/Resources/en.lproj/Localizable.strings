@@ -1,0 +1,3123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>
+الدرجة: </key>
+	<string>
+Grading: </string>
+	<key>
+النص بالرسم العثماني من مشروع تنزيل (tanzil.net)، منقول حرفيًا دون تغيير.</key>
+	<string>
+Text in Uthmani script from the Tanzil Project (tanzil.net), copied exactly without any change.</string>
+	<key>
+— من تطبيق تفاؤل</key>
+	<string>
+— from the Tafaul app</string>
+	<key> (من الآية)</key>
+	<string> (part of verse)</string>
+	<key> (يُنسب إليه)</key>
+	<string> (attributed)</string>
+	<key> (١٢٠ في رمضان)</key>
+	<string> (120 in Ramadan)</string>
+	<key> إذا ما تغيّرت الأداة خلال دقائق، فتطبيق التوقيع على جوالك يمنع مشاركة البيانات بين التطبيق والأداة؛ عندها تعمل أداة «تصميمي» بالتصميم الافتراضي، وتبقى أدوات «منوّع · خط …» متاحة.</key>
+	<string> If the widget doesn't change within a few minutes, the signing app on your phone is blocking data sharing between the app and the widget; in that case the «My Design» widget uses the default design, and the «Mixed · Font …» widgets remain available.</string>
+	<key> لا يظهر خلال فترة العذر المسجّلة.</key>
+	<string> It won't appear during your logged excuse period.</string>
+	<key> مجدول حاليًا حتى {0}.</key>
+	<string> Currently scheduled until {0}.</string>
+	<key> هـ</key>
+	<string> AH</string>
+	<key> يوم</key>
+	<string> days</string>
+	<key> — جزء من الآية</key>
+	<string> — part of the verse</string>
+	<key>#صفحات</key>
+	<string>#Pages</string>
+	<key>%.4f، %.4f</key>
+	<string>%.4f, %.4f</string>
+	<key>(الوزن {0})</key>
+	<string>(weight {0})</string>
+	<key>APPICON_ANDROID_NOTE</key>
+	<string>Note: some Android home screens remove the app shortcut when the icon changes; you can add it back from the app drawer.</string>
+	<key>APPICON_FOLLOW_NOTE</key>
+	<string>The app icon changes automatically with the occasion theme.</string>
+	<key>AUTO_PICK</key>
+	<string>Automatic</string>
+	<key>CITY_ALGIERS</key>
+	<string>Algiers</string>
+	<key>CITY_CAIRO</key>
+	<string>Cairo</string>
+	<key>CITY_TUNIS</key>
+	<string>Tunis</string>
+	<key>COUNTRY_ALGERIA</key>
+	<string>Algeria</string>
+	<key>COUNTRY_MOROCCO</key>
+	<string>Morocco</string>
+	<key>COUNTRY_TUNISIA</key>
+	<string>Tunisia</string>
+	<key>GENDER_MALE</key>
+	<string>Male</string>
+	<key>HOME_CUSTOMIZE_FOOTER_ANDROID</key>
+	<string>Use the arrows to reorder, and tap the eye to show or hide.</string>
+	<key>ICONS_CREDIT</key>
+	<string>Icons: Phosphor Icons (MIT license)</string>
+	<key>SPLASH_DEV</key>
+	<string>Developed by Al-Salmi</string>
+	<key>TERMS_FALLBACK_TEXT</key>
+	<string>Content posting terms in “Tafaul”
+
+1. Post respectful, beneficial content fitting an Islamic app.
+2. No insults, abuse or offence toward anyone, and nothing that spreads hatred or racism.
+3. No political content or sectarian disputes.
+4. No ads, selling or promotion, and no repeated links (spam).
+5. No music and no inappropriate images.
+6. Religious texts must be accurate: verses in their exact wording, hadiths from an authentic source with the source named; no fabricated hadith.
+7. Do not impersonate any person or organisation.
+8. One post per user every 24 hours.
+9. The Tafaul team may remove any content or suspend any account that breaks these terms.
+10. Reports are reviewed by the team — use the “Report” button when you see a violation.
+
+By posting in Tafaul you accept these terms. May Allah reward you.</string>
+	<key>WIDGET_FONT_NOTE</key>
+	<string>The «My design» widget takes its font from «Widget design»; the other widgets follow the app font.</string>
+	<key>WIDGET_HELP_TITLE</key>
+	<string>Add the widget to your home screen</string>
+	<key>{0} (افتراضي)</key>
+	<string>{0} (default)</string>
+	<key>{0} (مدينة مختارة)</key>
+	<string>{0} (chosen city)</string>
+	<key>{0} (موقعك الحالي)</key>
+	<string>{0} (your location)</string>
+	<key>{0} / {1} يوم</key>
+	<string>{0} / {1} days</string>
+	<key>{0} {1} — ص {2}</key>
+	<string>{0} {1} — p. {2}</string>
+	<key>{0} أيام</key>
+	<string>{0} days</string>
+	<key>{0} أيام|one</key>
+	<string>1 day</string>
+	<key>{0} إعجاب</key>
+	<string>{0} likes</string>
+	<key>{0} تعليق</key>
+	<string>{0} comments</string>
+	<key>{0} خطًا عربيًا مجانيًا (رخصة OFL) + خط الجوال. المعاينة على النص الحالي.</key>
+	<string>{0} free Arabic fonts (OFL license) + the phone's font. Preview uses the current text.</string>
+	<key>{0} د</key>
+	<string>{0}m</string>
+	<key>{0} دقيقة</key>
+	<string>{0} min</string>
+	<key>{0} دقيقة بعد المغرب</key>
+	<string>{0} min after Maghrib</string>
+	<key>{0} دقيقة بعد المغرب|one</key>
+	<string>{0} min after Maghrib</string>
+	<key>{0} س</key>
+	<string>{0} h</string>
+	<key>{0} ساعة</key>
+	<string>{0} h</string>
+	<key>{0} ساعة و{1} دقيقة</key>
+	<string>{0} h {1} min</string>
+	<key>{0} صفحات اليوم، تكمل من صفحة {1}</key>
+	<string>{0} pages today, continue from page {1}</string>
+	<key>{0} ك.ب</key>
+	<string>{0} KB</string>
+	<key>{0} م.ب</key>
+	<string>{0} MB</string>
+	<key>{0} مرات</key>
+	<string>{0} times</string>
+	<key>{0} مرات|one</key>
+	<string>{0} time</string>
+	<key>{0} مستخدم</key>
+	<string>{0} users</string>
+	<key>{0} مستخدم|one</key>
+	<string>{0} user</string>
+	<key>{0} مستمر منذ {1}</key>
+	<string>{0} ongoing since {1}</string>
+	<key>{0} مستمر منذ {1} {2}</key>
+	<string>{0} ongoing since {1} {2}</string>
+	<key>{0} من {1}</key>
+	<string>{0} of {1}</string>
+	<key>{0} من {1} صفحة</key>
+	<string>{0} of {1} pages</string>
+	<key>{0} من {1} كلمة</key>
+	<string>{0} of {1} words</string>
+	<key>{0} من {1} كلمة من حفظك</key>
+	<string>{0} of {1} words from your memorisation</string>
+	<key>{0} من {1} ✅</key>
+	<string>{0} of {1} ✅</string>
+	<key>{0} منشور</key>
+	<string>{0} posts</string>
+	<key>{0} يوم</key>
+	<string>{0} days</string>
+	<key>{0} يوم «معذورة»</key>
+	<string>{0} days «Excused»</string>
+	<key>{0} يوم «معذورة»|one</key>
+	<string>{0} day «Excused»</string>
+	<key>{0} يوم|one</key>
+	<string>{0} day</string>
+	<key>{0} — استمر، أنت أقوى مما تظن</key>
+	<string>{0} — keep going, you're stronger than you think</string>
+	<key>{0}/٥ اليوم</key>
+	<string>{0}/5 today</string>
+	<key>{0}/٧</key>
+	<string>{0}/7</string>
+	<key>{0}/٧ أيام</key>
+	<string>{0}/7 days</string>
+	<key>{0}٪ · {1}</key>
+	<string>{0}% · {1}</string>
+	<key>© 2026 {0} — جميع الحقوق محفوظة</key>
+	<string>© 2026 {0} — All rights reserved</string>
+	<key>© {0} جميع الحقوق محفوظة</key>
+	<string>© {0} All rights reserved</string>
+	<key>© {1} {0} — جميع الحقوق محفوظة</key>
+	<string>© {1} {0} — All rights reserved</string>
+	<key>«تواصل معنا» يفتح قناة تفاؤل في تيليجرام، ولا يحفظ التطبيق ولا خادمه أي رسالة. و«الدال على الخير» يحفظ رمز رابطك وعدّاداته مع نسخة مشفّرة من معرّف التثبيت فقط. وفي «وضع الحفظ» يتعرّف نظام جوالك على صوتك (على الجهاز نفسه إن أمكن)، ولا يصل صوتك إلى خادمنا. وخادم التطبيق لدى Cloudflare خارج السعودية، ولا يحمل إلا هذه العدّادات المجهولة.</key>
+	<string>«Contact us» opens the Tafaul Telegram channel; neither the app nor its server stores any message. «Guide to Good» keeps only your link code and its counters with a hashed copy of the install ID. In «Memorisation mode» your phone's own system recognises your voice (on the device itself when possible), and your voice never reaches our server. The app's server is hosted by Cloudflare outside Saudi Arabia and holds only these anonymous counters.</string>
+	<key>«حسب العبارة» يغيّر اللون مع نوع النص. الثيم الرجالي والنسائي يُقترحان حسب اختيارك في البداية، وتقدر تغيّر متى شئت.</key>
+	<string>«By phrase» changes the color with the type of text. The men's and women's themes are suggested based on your choice at the start, and you can change them anytime.</string>
+	<key>«ذكرني» متوقف حالياً</key>
+	<string>«Remind me» is paused for now</string>
+	<key>«عدم الإزعاج» مفعّل: يصلك إشعار بدون صوت. اضغط هنا ليؤذن حتى في وضع عدم الإزعاج</key>
+	<string>«Do Not Disturb» is on: you get a notification without sound. Tap here to play the adhan even in Do Not Disturb</string>
+	<key>«علّمني»: يقرأ الشيخ الآية، ثم يسكت لتردّدها أنت، ثم ينتقل للتي بعدها.</key>
+	<string>“Teach me”: The Sheikh recites the ayah, then pauses for you to repeat, then moves to the next.</string>
+	<key>«هل صليت؟» بعد كل صلاة</key>
+	<string>«Did you pray?» after each prayer</string>
+	<key>· مختلف في درجته</key>
+	<string>· grading disputed</string>
+	<key>، </key>
+	<string>, </string>
+	<key>آخر أذان</key>
+	<string>Last adhan</string>
+	<key>آخر خطأ: </key>
+	<string>Last error: </string>
+	<key>آخر ساعة قبل المغرب</key>
+	<string>The last hour before Maghrib</string>
+	<key>آخر ساعة قبل المغرب: {0} – {1}</key>
+	<string>Last hour before Maghrib: {0} – {1}</string>
+	<key>آخر قراءة</key>
+	<string>Last read</string>
+	<key>آخر مزامنة</key>
+	<string>Last sync</string>
+	<key>آياتها {0}</key>
+	<string>{0} verses</string>
+	<key>آية قرآنية</key>
+	<string>Quranic verse</string>
+	<key>آيفون وأندرويد · تيليجرام</key>
+	<string>iPhone &amp; Android · Telegram</string>
+	<key>أبدِ إعجابك بالمنشورات</key>
+	<string>Like posts</string>
+	<key>أبها</key>
+	<string>Abha</string>
+	<key>أبوظبي</key>
+	<string>Abu Dhabi</string>
+	<key>أبيات الشعر</key>
+	<string>Poetry</string>
+	<key>أبيات الشعر ({0})</key>
+	<string>Poetry ({0})</string>
+	<key>أبيات شعر</key>
+	<string>Poetry</string>
+	<key>أبيات شعر وأذكار، تتغيّر كل دقيقتين.</key>
+	<string>Poetry verses and adhkar, changing every two minutes.</string>
+	<key>أبيات مضافة</key>
+	<string>Added verses</string>
+	<key>أبيات من عيون الشعر العربي القديم (حكمة، صبر، أمل، أخلاق)، كل بيت باسم شاعره.</key>
+	<string>Verses from the finest classical Arabic poetry (wisdom, patience, hope, character), each with its poet's name.</string>
+	<key>أبيات وأذكار بخط أميري.</key>
+	<string>Verses and adhkar in the Amiri font.</string>
+	<key>أبيات وأذكار بخط الرقعة.</key>
+	<string>Verses and adhkar in the Ruqaa font.</string>
+	<key>أبيات وأذكار بخط تجوال.</key>
+	<string>Verses and adhkar in the Tajawal font.</string>
+	<key>أبيات وأذكار بخط كوفي.</key>
+	<string>Verses and adhkar in the Kufi font.</string>
+	<key>أبيات وأذكار بخط لالزار.</key>
+	<string>Verses and adhkar in the Lalezar font.</string>
+	<key>أبيض</key>
+	<string>White</string>
+	<key>أتممت {0}</key>
+	<string>Completed {0}</string>
+	<key>أتممت ختمتك في {0} يوم</key>
+	<string>You completed your khatma in {0} days</string>
+	<key>أتممت ختمتك في {0} يوم|one</key>
+	<string>You completed your khatma in {0} day</string>
+	<key>أتممت ورد اليوم</key>
+	<string>I finished today's portion</string>
+	<key>أتممت ورد اليوم ✅</key>
+	<string>Today's portion done ✅</string>
+	<key>أتممت وردك اليوم ✅</key>
+	<string>You completed your wird today ✅</string>
+	<key>أحد</key>
+	<string>Sun</string>
+	<key>أحدب متزايد</key>
+	<string>Waxing gibbous</string>
+	<key>أحدب متناقص</key>
+	<string>Waning gibbous</string>
+	<key>أحسنت!</key>
+	<string>Well done!</string>
+	<key>أخرى</key>
+	<string>Other</string>
+	<key>أخلاق</key>
+	<string>Character</string>
+	<key>أداة «تصميمي» تأخذ خطها من «تصميم الويدجت». الأدوات الأخرى تتبع خط التطبيق إذا وصلها الإعداد، وأدوات «منوّع · خط …» لها خط ثابت.</key>
+	<string>The «My Design» widget takes its font from «Widget Designer». Other widgets follow the app font when the setting reaches them, and «Mixed · Font …» widgets have a fixed font.</string>
+	<key>أداة «تصميمي» تأخذ شكلها من «تصميم الويدجت» داخل التطبيق</key>
+	<string>The «My design» widget takes its look from «Widget design» in the app</string>
+	<key>أدعية</key>
+	<string>Duas</string>
+	<key>أدعية قرآنية</key>
+	<string>Duas from the Quran</string>
+	<key>أذان الفجر</key>
+	<string>Fajr adhan</string>
+	<key>أذان المغرب، تسجيل 3omar Faruq (2012) · CC BY 3.0</key>
+	<string>Maghrib adhan, recorded by 3omar Faruq (2012) · CC BY 3.0</string>
+	<key>أذكار</key>
+	<string>Adhkar</string>
+	<key>أذكار الأذان</key>
+	<string>Adhan Adhkar</string>
+	<key>أذكار الصباح</key>
+	<string>Morning Adhkar</string>
+	<key>أذكار الصباح والمساء</key>
+	<string>Morning &amp; Evening Adhkar</string>
+	<key>أذكار الصباح والمساء كل يوم</key>
+	<string>Morning &amp; evening adhkar daily</string>
+	<key>أذكار الصباح 🌅</key>
+	<string>Morning Adhkar 🌅</string>
+	<key>أذكار المساء</key>
+	<string>Evening Adhkar</string>
+	<key>أذكار المساء 🌙</key>
+	<string>Evening Adhkar 🌙</string>
+	<key>أذكار النوم</key>
+	<string>Bedtime Adhkar</string>
+	<key>أذكار النوم 🛏️</key>
+	<string>Bedtime Adhkar 🛏️</string>
+	<key>أذكار بعد الصلاة</key>
+	<string>Adhkar After Prayer</string>
+	<key>أذكار سهلة</key>
+	<string>Easy adhkar</string>
+	<key>أذكار وأدعية ثابتة، تتغيّر كل دقيقتين.</key>
+	<string>Authentic adhkar and duas, changing every two minutes.</string>
+	<key>أذكار ✓</key>
+	<string>Adhkar ✓</string>
+	<key>أذكاري</key>
+	<string>My Adhkar</string>
+	<key>أربعاء</key>
+	<string>Wed</string>
+	<key>أربيل</key>
+	<string>Erbil</string>
+	<key>أرسلت رسائل كثيرة، جرّب بعد شوي</key>
+	<string>You sent too many messages, try again shortly</string>
+	<key>أرقامك</key>
+	<string>Your numbers</string>
+	<key>أزرار التصنيفات</key>
+	<string>Category buttons</string>
+	<key>أسبوع {0}</key>
+	<string>Week of {0}</string>
+	<key>أسماء الله الحسنى</key>
+	<string>Names of Allah</string>
+	<key>أسمعك… اقرأ من حفظك</key>
+	<string>I'm listening… Recite from your memorisation</string>
+	<key>أسود</key>
+	<string>Black</string>
+	<key>أضف</key>
+	<string>Add</string>
+	<key>أضف أداة «تصميمي» من شاشة القفل أو الشاشة الرئيسية (اضغط مطوّلًا ← تخصيص/تعديل ← إضافة أداة ← تفاؤل). على شاشة القفل يطبّق iOS لونه الخاص، فيتغيّر الخط والمحتوى والمحاذاة فقط.</key>
+	<string>Add the «My Design» widget from the Lock Screen or Home Screen (long-press → Customize/Edit → Add Widget → Tafaul). On the Lock Screen iOS applies its own color, so only the font, content and alignment change.</string>
+	<key>أضف اسمك لملفك عشان تعلّق</key>
+	<string>Add your name to your profile to comment</string>
+	<key>أضف تعليقاً قصيراً (اختياري)</key>
+	<string>Add a short caption (optional)</string>
+	<key>أضف صورة لملفك عشان تعلّق</key>
+	<string>Add a photo to your profile to comment</string>
+	<key>أضف عدّادًا، واختر هدفك، وخلّ التطبيق يحتفل معك بكل خطوة. كل شيء محفوظ على جوالك فقط.</key>
+	<string>Add a counter, choose your goal, and let the app celebrate every step with you. Everything is saved on your phone only.</string>
+	<key>أضف من القائمة أو عادة خاصة فيك، وسجّلها كل يوم.</key>
+	<string>Add from the list or your own habit, and log it every day.</string>
+	<key>أعد المحاولة</key>
+	<string>Try again</string>
+	<key>أعد توزيع الباقي على الأيام المتبقية</key>
+	<string>Spread the rest over the remaining days</string>
+	<key>أفضل سلسلة</key>
+	<string>Best streak</string>
+	<key>أفضل سلسلة: {0} يوم</key>
+	<string>Best streak: {0} days</string>
+	<key>أفضل سلسلة: {0} يوم|one</key>
+	<string>Best streak: {0} day</string>
+	<key>أقبل التحدي</key>
+	<string>Accept the challenge</string>
+	<key>أقرب مناسبة</key>
+	<string>Next Occasion</string>
+	<key>أقل من ١٣</key>
+	<string>Under 13</string>
+	<key>أكثر الدول استخداماً للتطبيق</key>
+	<string>Top countries using the app</string>
+	<key>ألوان علم اليمن</key>
+	<string>Yemeni flag colours</string>
+	<key>أم القرى</key>
+	<string>Umm al-Qura</string>
+	<key>أم القرى (السعودية)</key>
+	<string>Umm al-Qura (Saudi Arabia)</string>
+	<key>أمريكا</key>
+	<string>USA</string>
+	<key>أمريكا الشمالية (ISNA)</key>
+	<string>North America (ISNA)</string>
+	<key>أمس {0}</key>
+	<string>Yesterday {0}</string>
+	<key>أمل</key>
+	<string>Hope</string>
+	<key>أميري</key>
+	<string>Amiri</string>
+	<key>أنت باتجاه القبلة ✓</key>
+	<string>You're facing the Qibla ✓</string>
+	<key>أنثى</key>
+	<string>Female</string>
+	<key>أنجز أول تحدي وتحصل على وسام 🏅</key>
+	<string>Complete your first challenge to earn a badge 🏅</string>
+	<key>أنجزت أهداف اليوم 🎉</key>
+	<string>Today's goals done 🎉</string>
+	<key>أنجزت التحدي 🏅</key>
+	<string>Challenge completed 🏅</string>
+	<key>أنجزت تحدي الأسبوع:</key>
+	<string>Completed this week's challenge:</string>
+	<key>أنجزت تحدي الأسبوع: {0}</key>
+	<string>You completed this week's challenge: {0}</string>
+	<key>أنجزت كل عاداتك اليوم 🎉</key>
+	<string>You finished all your habits today 🎉</string>
+	<key>أنشئ ملفك (اسم وصورة) أول</key>
+	<string>Create your profile (name and photo) first</string>
+	<key>أنشئ ملفك (اسم وصورة) عشان تعلّق</key>
+	<string>Create your profile (name and photo) to comment</string>
+	<key>أنفق اليوم صدقة 💝</key>
+	<string>Give some charity today 💝</string>
+	<key>أنهيت السورة</key>
+	<string>You finished the surah</string>
+	<key>أهداف اليوم</key>
+	<string>Today's goals</string>
+	<key>أهلًا بك في تفاؤل</key>
+	<string>Welcome to Tafaul</string>
+	<key>أو اكتب إيموجي</key>
+	<string>Or type an emoji</string>
+	<key>أوافق على شروط النشر</key>
+	<string>I agree to the posting terms</string>
+	<key>أوسمتي ({0})</key>
+	<string>My badges ({0})</string>
+	<key>أول سؤال قادم: «{0}» — {1}</key>
+	<string>Next reminder: «{0}» — {1}</string>
+	<key>أيام أنجزت فيها كل عاداتك</key>
+	<string>Days you completed all your habits</string>
+	<key>أيام الإقلاع على الشاشة والقفل. يظهر فقط إذا كان قسم الإقلاع بدون قفل.</key>
+	<string>Your quit days on the Home and Lock Screen. Shown only when the Quit section has no lock.</string>
+	<key>أيام العذر</key>
+	<string>Excused Days</string>
+	<key>أيام حتى البدر القادم: {0}</key>
+	<string>Days to next full moon: {0}</string>
+	<key>أيام صلاة كاملة متتالية</key>
+	<string>Full prayer days in a row</string>
+	<key>أيام صيام تطوع</key>
+	<string>Voluntary fast days</string>
+	<key>أيام كاملة متتالية</key>
+	<string>Full days in a row</string>
+	<key>أيام متتالية</key>
+	<string>Days in a row</string>
+	<key>أيقونة التطبيق</key>
+	<string>App icon</string>
+	<key>أيقونة التطبيق تأخذ شكل ثيم المناسبة تلقائيًا.</key>
+	<string>The app icon takes on the occasion theme's look automatically.</string>
+	<key>إب</key>
+	<string>Ibb</string>
+	<key>إبلاغ</key>
+	<string>Report</string>
+	<key>إبلاغ عن هذا المنشور؟</key>
+	<string>Report this post?</string>
+	<key>إثنين</key>
+	<string>Mon</string>
+	<key>إخفاء</key>
+	<string>Hide</string>
+	<key>إخفاء الاسم (يظهر «تحدٍّ شخصي»)</key>
+	<string>Hide name (shows «Personal challenge»)</string>
+	<key>إخفاء منشورات هذا الحساب</key>
+	<string>Hide posts from this account</string>
+	<key>إخفاء هذا المربع</key>
+	<string>Hide this tile</string>
+	<key>إذا كانت الإشعارات تتجمّع في «الملخص المجدول» وتتأخر: افتح الإعدادات ← الإشعارات ← الملخص المجدول، وأطفئ تفاؤل من القائمة. ويفضّل تفعيل «الإشعارات الحساسة للوقت» لتفاؤل.</key>
+	<string>If notifications pile up in «Scheduled Summary» and arrive late: open Settings → Notifications → Scheduled Summary and turn off Tafaul in the list. Turning on «Time Sensitive Notifications» for Tafaul is also recommended.</string>
+	<key>إذا وصلك إشعار الاختبار فالإشعارات تعمل، و«هل صليت؟» يأتي بعد كل صلاة في الوقت الذي اخترته (مثلًا بعد ٣٠ دقيقة من الأذان). لا يصل إذا سجّلت الصلاة قبل وقته، أو كان «التركيز / عدم الإزعاج» مفعّلًا.</key>
+	<string>If the test notification arrives, notifications are working, and «Did you pray?» comes after each prayer at the time you chose (e.g. 30 min after the adhan). It won't come if you logged the prayer before then, or if Focus / Do Not Disturb is on.</string>
+	<key>إذن الإشعارات</key>
+	<string>Notification permission</string>
+	<key>إرسال طلب التوثيق</key>
+	<string>Send verification request</string>
+	<key>إزالة «وقفت هنا»</key>
+	<string>Remove “I stopped here”</string>
+	<key>إزالة العلامة</key>
+	<string>Remove bookmark</string>
+	<key>إزالة العلامة عند الآية {0}</key>
+	<string>Remove bookmark from verse {0}</string>
+	<key>إزالة من المفضلة</key>
+	<string>Remove from favorites</string>
+	<key>إسطنبول</key>
+	<string>Istanbul</string>
+	<key>إضافة</key>
+	<string>Add</string>
+	<key>إضافة الأداة لشاشة القفل</key>
+	<string>Add the widget to the Lock Screen</string>
+	<key>إضافة عادة</key>
+	<string>Add habit</string>
+	<key>إضافة عدّاد</key>
+	<string>Add counter</string>
+	<key>إضافة علامة</key>
+	<string>Add bookmark</string>
+	<key>إضافة فترة سابقة</key>
+	<string>Add a past period</string>
+	<key>إضافة هدف</key>
+	<string>Add a goal</string>
+	<key>إطعام مسكين</key>
+	<string>Feed someone in need</string>
+	<key>إظهار</key>
+	<string>Show</string>
+	<key>إظهار الأصل</key>
+	<string>Show original</string>
+	<key>إظهار الترجمة</key>
+	<string>Show translation</string>
+	<key>إظهار الثواني</key>
+	<string>Show seconds</string>
+	<key>إظهار الحسابات المخفية</key>
+	<string>Show hidden accounts</string>
+	<key>إظهار الشاعر / المصدر</key>
+	<string>Show poet / source</string>
+	<key>إظهار الصلاة السابقة</key>
+	<string>Show previous prayer</string>
+	<key>إعادة العدّ</key>
+	<string>Reset Count</string>
+	<key>إعادة المحاولة</key>
+	<string>Try again</string>
+	<key>إعادة هذا الذكر</key>
+	<string>Reset this dhikr</string>
+	<key>إعجاب</key>
+	<string>Likes</string>
+	<key>إعدادات الصلاة</key>
+	<string>Prayer settings</string>
+	<key>إعدادات المواقيت</key>
+	<string>Prayer Time Settings</string>
+	<key>إعداداتك تُحفظ تلقائيًا: آخر قراءة والعلامات، المفضلة، ترتيب الشاشة الرئيسية، اللغة والخط والثيم، وعدّاد التسبيح.</key>
+	<string>Your settings are saved automatically: last reading position and bookmarks, favorites, home screen layout, language, font and theme, and the tasbeeh counter.</string>
+	<key>إغلاق</key>
+	<string>Close</string>
+	<key>إقامة {0}</key>
+	<string>{0} iqama</string>
+	<key>إقامة {0} بعد</key>
+	<string>{0} iqama in</string>
+	<key>إلغاء</key>
+	<string>Cancel</string>
+	<key>إنجاز العادات</key>
+	<string>Habit completion</string>
+	<key>إندونيسيا</key>
+	<string>Indonesia</string>
+	<key>إنستغرام</key>
+	<string>Instagram</string>
+	<key>إنهاء الختمة</key>
+	<string>End this khatma</string>
+	<key>إنهاء الختمة الحالية؟</key>
+	<string>End the current khatma?</string>
+	<key>إيقاف</key>
+	<string>Stop</string>
+	<key>إيقاف التحميل</key>
+	<string>Stop download</string>
+	<key>إيقاف التعليم</key>
+	<string>Stop teaching</string>
+	<key>إيقاف الورد</key>
+	<string>Stop wird</string>
+	<key>ابحث عن «تفاؤل» واختر الأداة والحجم اللي يعجبك، واسحبها للشاشة</key>
+	<string>Find «Tafaul», pick the widget and size you like, and drag it onto the screen</string>
+	<key>ابحث عن «تفاؤل» واختر الشكل المستطيل</key>
+	<string>Search for «Tafaul» and pick the rectangular shape</string>
+	<key>ابحث في الأدعية</key>
+	<string>Search duas</string>
+	<key>ابحث في الملاحظات</key>
+	<string>Search notes</string>
+	<key>ابحث في نص القرآن</key>
+	<string>Search the Quran text</string>
+	<key>ابحث في نِعمك</key>
+	<string>Search your blessings</string>
+	<key>ابدأ</key>
+	<string>Start</string>
+	<key>ابدأ الختمة</key>
+	<string>Start the khatma</string>
+	<key>ابدأ العد</key>
+	<string>Start counting</string>
+	<key>ابدأ الورد من صفحة {0}</key>
+	<string>Start wird from page {0}</string>
+	<key>ابدأ اليوم</key>
+	<string>Start today</string>
+	<key>ابدأ ختمة جديدة</key>
+	<string>Start a new khatma</string>
+	<key>ابدأ رحلة الإقلاع</key>
+	<string>Start your quitting journey</string>
+	<key>ابدأ من جديد</key>
+	<string>Start over</string>
+	<key>اتجاه القبلة</key>
+	<string>Qibla Direction</string>
+	<key>اتجاه القبلة: {0}° من الشمال</key>
+	<string>Qibla direction: {0}° from north</string>
+	<key>احفظها</key>
+	<string>Memorise</string>
+	<key>اختبار الإشعارات</key>
+	<string>Test Notifications</string>
+	<key>اختبار: </key>
+	<string>Test: </string>
+	<key>اختر «الأدوات» أو «Widgets»</key>
+	<string>Choose «Widgets»</string>
+	<key>اختر «شاشة القفل» واضغط على خانة الأدوات تحت الساعة</key>
+	<string>Choose «Lock Screen» and tap the widget area below the clock</string>
+	<key>اختر أهدافك</key>
+	<string>Choose your goals</string>
+	<key>اختر أهدافك اليومية</key>
+	<string>Choose your daily goals</string>
+	<key>اختر البطاقة التي تظهر أولًا تحت العنوان.</key>
+	<string>Choose the card that appears first under the title.</string>
+	<key>اختر التحدي</key>
+	<string>Choose a challenge</string>
+	<key>اختر النوع: «تصميمي» (اللي صمّمته)، منوّع، أذكار، أبيات شعر، أو «منوّع · خط …»</key>
+	<string>Pick a type: «My Design» (the one you designed), Mixed, Adhkar, Poetry, or «Mixed · Font …»</string>
+	<key>اختر تحدياً آخر</key>
+	<string>Pick another challenge</string>
+	<key>اختر ثم اضغط «حفظ».</key>
+	<string>Choose, then tap «Save».</string>
+	<key>اختر سورة، واسمع الشيخ، وردّد بعده!</key>
+	<string>Choose a surah, listen to the Sheikh, and repeat after him!</string>
+	<key>اختر صورة أول</key>
+	<string>Choose a photo first</string>
+	<key>اختر صورة الملف من جديد</key>
+	<string>Choose the profile photo again</string>
+	<key>اختر عاداتك اليومية</key>
+	<string>Choose your daily habits</string>
+	<key>اختر عدد الأيام، ونقسم لك صفحات المصحف (٦٠٤) وردًا يوميًا.</key>
+	<string>Pick a number of days and the Mushaf's 604 pages are split into a daily portion.</string>
+	<key>اختر مدينة</key>
+	<string>Choose a city</string>
+	<key>اختر هدفك الجاي</key>
+	<string>Choose your next goal</string>
+	<key>اختلف المحدّثون في درجته: صححه بعضهم وضعّفه أو أعلّه غيرهم. أُبقي مع هذه العلامة ولا يظهر في الأدوات ولا الإشعارات.</key>
+	<string>Hadith scholars disagreed on its grading: some graded it authentic and others weak or defective. It's kept with this mark and doesn't appear in widgets or notifications.</string>
+	<key>اختيار الأهداف</key>
+	<string>Choose goals</string>
+	<key>ادخل بحساب Google لتُحفظ إعداداتك وترجع لك لو حذفت التطبيق، أو استمرّ كضيف وكل شيء يبقى على جوالك.</key>
+	<string>Sign in with Google to save your settings and get them back if you delete the app, or continue as a guest and everything stays on your phone.</string>
+	<key>اسألني «هل صليت؟» بعد كل صلاة</key>
+	<string>Ask me «Did you pray?» after each prayer</string>
+	<key>استثنِ تفاؤل من توفير البطارية حتى لا يتأخر الأذان</key>
+	<string>Exclude Tafaul from battery saving so the adhan is not delayed</string>
+	<key>استخدم موقعي</key>
+	<string>Use my location</string>
+	<key>استخدم موقعي الحالي</key>
+	<string>Use my current location</string>
+	<key>استعادة الافتراضي</key>
+	<string>Restore default</string>
+	<key>استفسار</key>
+	<string>Inquiry</string>
+	<key>استمرّ كضيف</key>
+	<string>Continue as guest</string>
+	<key>استمع</key>
+	<string>Listen</string>
+	<key>اسحب الصف جانبًا للحذف.</key>
+	<string>Swipe a row sideways to delete it.</string>
+	<key>اسحب الهدف الخاص لحذفه.</key>
+	<string>Swipe a custom goal to delete it.</string>
+	<key>اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.</key>
+	<string>Drag ☰ to reorder, and tap the eye to show or hide.</string>
+	<key>اسم العادة</key>
+	<string>Habit name</string>
+	<key>اسم مخصص</key>
+	<string>Custom name</string>
+	<key>اسم مخفي (تحدٍّ شخصي)</key>
+	<string>Hidden name (personal challenge)</string>
+	<key>اسمح بالإشعارات ليظهر زر «إيقاف» مع الأذان</key>
+	<string>Allow notifications so the «Stop» button shows with the adhan</string>
+	<key>اسمح بـ«المنبّهات والتذكيرات» ليؤذن في الوقت بالضبط</key>
+	<string>Allow «Alarms &amp; reminders» so the adhan plays exactly on time</string>
+	<key>اسمح لتفاؤل بإضافة الصور من الإعدادات، ثم جرّب مرة ثانية.</key>
+	<string>Allow Tafaul to add photos in Settings, then try again.</string>
+	<key>اسمح لتفاؤل باستخدام المايك من الإعدادات.</key>
+	<string>Allow Tafaul to use the microphone in settings.</string>
+	<key>اسمك (اختياري)</key>
+	<string>Your name (optional)</string>
+	<key>اسمك اللي يظهر للناس</key>
+	<string>The name people will see</string>
+	<key>اسمك وصورتك يظهرون مع منشوراتك وتعليقاتك. بالنشر أنت توافق على عدم نشر أي محتوى مسيء أو مخالف، والإدارة تقدر تحذف المحتوى أو توقف الحساب.</key>
+	<string>Your name and photo appear with your posts and comments. By posting you agree not to share offensive or prohibited content; the team may remove content or suspend the account.</string>
+	<key>اشتغل الأذان</key>
+	<string>Adhan played</string>
+	<key>اضغط + لكتابة أول ملاحظة.</key>
+	<string>Tap + to write your first note.</string>
+	<key>اضغط «اكشف الكلمة» بعد ما تقولها</key>
+	<string>Press “Reveal word” after you say it</string>
+	<key>اضغط «صليت ✅» لتسجيلها، أو افتح التطبيق.</key>
+	<string>Tap «I prayed ✅» to log it, or open the app.</string>
+	<key>اضغط المايك واقرأ</key>
+	<string>Press the mic and recite</string>
+	<key>اضغط على الوسام لمشاركته كصورة</key>
+	<string>Tap a badge to share it as an image</string>
+	<key>اضغط على اليوم لتسجيل صيامه.</key>
+	<string>Tap a day to log your fast.</string>
+	<key>اضغط على دائرة اليوم إذا أنجزته</key>
+	<string>Tap today's circle once you've done it</string>
+	<key>اضغط للتسبيح</key>
+	<string>Tap to do tasbeeh</string>
+	<key>اضغط مطولًا على الشاشة الرئيسية ثم «تعديل» ← «إضافة أداة» وابحث عن «تفاؤل» واختر الحجم الصغير أو المتوسط.</key>
+	<string>Long-press the Home Screen, then «Edit» → «Add Widget», search for «Tafaul» and pick the small or medium size.</string>
+	<key>اضغط مطولًا على شاشة القفل ثم «تخصيص»</key>
+	<string>Long-press the Lock Screen, then tap «Customize»</string>
+	<key>اضغط مطولًا على مكان فاضي في الشاشة الرئيسية</key>
+	<string>Long-press an empty spot on your home screen</string>
+	<key>اضغط ▶ لتسمع الأذان، واضغط ■ لإيقافه. في الفجر يُرفع «أذان الفجر» الذي تختاره، وفيه «الصلاة خير من النوم». كل التسجيلات برخص حرة، ومصادرها في «المصادر والتراخيص».</key>
+	<string>Tap ▶ to hear the adhan and ■ to stop it. At Fajr the «Fajr adhan» you choose is called, with «Prayer is better than sleep». All recordings have free licences; their sources are in «Sources &amp; Licenses».</string>
+	<key>اضغط ▶ لتسمع الأذان، واضغط ■ لإيقافه. في الفجر يُرفع أذان الفجر وفيه «الصلاة خير من النوم».</key>
+	<string>Tap ▶ to listen and ■ to stop. At Fajr the Fajr adhan plays, with «As-salatu khayrun min an-nawm».</string>
+	<key>اضغط ☆ تحت أي عبارة تعجبك عشان تحفظها هنا</key>
+	<string>Tap ☆ under any phrase you like to save it here</string>
+	<key>اضغط ☆ على أي دعاء لحفظه هنا</key>
+	<string>Tap ☆ on any dua to save it here</string>
+	<key>اطلب توثيق حسابك</key>
+	<string>Request verification for your account</string>
+	<key>افتح</key>
+	<string>Unlock</string>
+	<key>افتح الإعدادات</key>
+	<string>Open Settings</string>
+	<key>افتح التطبيق لتجديد تنبيهات «هل صليت؟» للأيام القادمة 🔄</key>
+	<string>Open the app to renew «Did you pray?» reminders for the coming days 🔄</string>
+	<key>افتح التطبيق مرة بعد التثبيت، وتأكد إن تطبيق التوقيع ما حذف الإضافات (PlugIns) وقت التوقيع، وبعدها أعد تشغيل الجوال.</key>
+	<string>Open the app once after installing, make sure the signing app didn't remove the extensions (PlugIns) while signing, then restart your phone.</string>
+	<key>افتح تفاؤل</key>
+	<string>Open Tafaul</string>
+	<key>افتح تفاؤل مرة ليصل العداد للأداة</key>
+	<string>Open Tafaul once to send your counter to the widget</string>
+	<key>افتح عدّادات الإقلاع</key>
+	<string>Unlock quit counters</string>
+	<key>افتح قناة تفاؤل في تيليجرام</key>
+	<string>Open the Tafaul Telegram channel</string>
+	<key>اقبل التحدي ←</key>
+	<string>Accept the challenge →</string>
+	<key>اقتراح</key>
+	<string>Suggestion</string>
+	<key>اقتراح آخر</key>
+	<string>Another suggestion</string>
+	<key>اقترح عليّ ذكرًا أو دعاءً</key>
+	<string>Suggest a dhikr or dua for me</string>
+	<key>اقرأها اليوم — تفتح في المصحف</key>
+	<string>Read it today — opens in the Mushaf</string>
+	<key>اقرأها قبل ما تنشر أو تعلّق</key>
+	<string>Read them before you post or comment</string>
+	<key>اكتب اسم من حرفين أو أكثر</key>
+	<string>Enter a name of at least two letters</string>
+	<key>اكتب اقتراحك أو سؤالك أو استفسارك ويوصل لصاحب التطبيق مباشرة. المحادثة محفوظة، ولما يرد عليك تلقى الرد هنا.</key>
+	<string>Write your suggestion, question or inquiry and it goes straight to the app’s owner. The conversation is saved, and his reply will appear here.</string>
+	<key>اكتب تعليق…</key>
+	<string>Write a comment…</string>
+	<key>اكتب ذكراً أو كلمة طيبة…</key>
+	<string>Write a dhikr or a kind word…</string>
+	<key>اكتب ردّك…</key>
+	<string>Write a reply…</string>
+	<key>اكتب رسالتك…</key>
+	<string>Write your message…</string>
+	<key>اكتب شي أول</key>
+	<string>Write something first</string>
+	<key>اكتب كلمة طيبة، خاطرة، شعر…</key>
+	<string>Write a kind word, a reflection, a poem…</string>
+	<key>اكتملت ✓</key>
+	<string>Completed ✓</string>
+	<key>اكشف الكلمة</key>
+	<string>Reveal word</string>
+	<key>الآن</key>
+	<string>now</string>
+	<key>الآن — أكثِر من الدعاء حتى المغرب ({0})</key>
+	<string>Now — make plenty of du'a until Maghrib ({0})</string>
+	<key>الآية {0}</key>
+	<string>Ayah {0}</string>
+	<key>الآية من القرآن قطعًا، والخلاف إنما هو في الحديث الذي يذكر قراءتها في هذا الموضع: صححه بعض المحدّثين وتكلّم فيه غيرهم.</key>
+	<string>The verse is certainly from the Quran; the disagreement is only about the hadith mentioning its recitation at this point: some hadith scholars graded it authentic and others criticized it.</string>
+	<key>الأجزاء</key>
+	<string>Juz'</string>
+	<key>الأحاديث والأذكار والأدعية نصوص شرعية مراجعة مع مصادرها، وأبيات الشعر من الشعر العربي القديم، والمصدر في ⓘ عند كل نص.</key>
+	<string>Hadith, adhkar and duas are religious texts checked against their sources, and the poetry verses are from classical Arabic poetry; the source is under ⓘ on each text.</string>
+	<key>الأحساء</key>
+	<string>Al-Ahsa</string>
+	<key>الأخضر السعودي</key>
+	<string>Saudi green</string>
+	<key>الأذان</key>
+	<string>Adhan</string>
+	<key>الأذان (بدون صوت)</key>
+	<string>Adhan (silent)</string>
+	<key>الأذان القادم</key>
+	<string>Next adhan</string>
+	<key>الأذان في وقت كل صلاة</key>
+	<string>Adhan at every prayer time</string>
+	<key>الأذكار</key>
+	<string>Adhkar</string>
+	<key>الأذكار هنا نصّ فقط، بدون صوت.</key>
+	<string>Adhkar here are text only, no audio.</string>
+	<key>الأذكار والأدعية روجعت حرفًا حرفًا مع مصادرها في كتب السنة، ودرجاتها في الدرر السنية وsunnah.com، والقاعدة: الصحيح فقط — وما اختلف المحدّثون في تصحيحه حُذف. الآيات بالرسم العثماني منقولة حرفيًا من نص مشروع تنزيل (tanzil.net) دون أي تغيير. أبيات الشعر من عيون الشعر العربي القديم، كل بيت منقول حرفيًا من ديوان شاعره أو مصدر موثوق، واسم الشاعر والمصدر في ⓘ. اضغط ⓘ عند أي نص لترى نوعه ومصدره. كل بياناتك (الصلاة والعدّادات والصيام والعادات والملف الشخصي) محفوظة على جوالك فقط، ولا يوجد في التطبيق إعلانات ولا تتبّع ولا خوادم.</key>
+	<string>Adhkar and duas were checked letter by letter against their sources in the hadith books, with their gradings from Dorar.net (al-Durar al-Saniyyah) and sunnah.com. The rule: authentic only — anything the hadith scholars disagreed on was removed. Quranic verses are in Uthmani script, copied exactly from the Tanzil Project text (tanzil.net) without any change. Poetry verses are from the finest classical Arabic poetry, each quoted word for word from its poet's diwan or a trusted source, with the poet's name and source under ⓘ. Tap ⓘ on any text to see its type and source. All your data (prayers, counters, fasts, habits and profile) is saved on your phone only, and the app has no ads, no tracking and no servers.</string>
+	<key>الأذكار والأدعية روجعت حرفًا حرفًا مع مصادرها في كتب السنة، ودرجاتها في الدرر السنية وsunnah.com، والقاعدة: الصحيح فقط — وما اختلف المحدّثون في تصحيحه حُذف. الآيات بالرسم العثماني منقولة حرفيًا من نص مشروع تنزيل (tanzil.net) دون أي تغيير. أبيات الشعر من عيون الشعر العربي القديم، كل بيت منقول حرفيًا من ديوان شاعره أو مصدر موثوق، واسم الشاعر والمصدر في ⓘ. اضغط ⓘ عند أي نص لترى نوعه ومصدره. كل بياناتك (الصلاة والعدّادات والصيام والعادات والملف الشخصي) محفوظة على جوالك فقط، ولا يوجد في التطبيق إعلانات ولا تتبّع. يرسل التطبيق لخادمه معرّفًا عشوائيًا مجهولًا فقط ليعرف عدد المستخدمين ويعرض الرسائل والتحديثات (التفاصيل في «المصادر والتراخيص»).</key>
+	<string>Adhkar and duas were checked letter by letter against their sources in the hadith books, with their gradings from Dorar.net (al-Durar al-Saniyyah) and sunnah.com. The rule: authentic only — anything the hadith scholars disagreed on was removed. Quranic verses are in Uthmani script, copied exactly from the Tanzil Project text (tanzil.net) without any change. Poetry verses are from the finest classical Arabic poetry, each quoted word for word from its poet's diwan or a trusted source, with the poet's name and source under ⓘ. Tap ⓘ on any text to see its type and source. All your data (prayers, counters, fasts, habits and profile) is saved on your phone only, and the app has no ads and no tracking. It sends its server only an anonymous random ID, to count users and show messages and updates (details in “Sources &amp; Licenses”).</string>
+	<key>الأذكار والأدعية روجعت حرفًا حرفًا مع مصادرها في كتب السنة، ودرجاتها في الدرر السنية وsunnah.com، والقاعدة: الصحيح فقط — وما اختلف المحدّثون في تصحيحه حُذف. الآيات بالرسم العثماني منقولة حرفيًا من نص مشروع تنزيل (tanzil.net) دون أي تغيير. أبيات الشعر من عيون الشعر العربي القديم، كل بيت منقول حرفيًا من ديوان شاعره أو مصدر موثوق، واسم الشاعر والمصدر في ⓘ. اضغط ⓘ عند أي نص لترى نوعه ومصدره. لا يوجد في التطبيق إعلانات ولا أدوات تتبّع، وبيانات عبادتك وعدّاداتك وعاداتك تبقى على جوالك. وما يرسله التطبيق لخادمه (عدّادات مجهولة فقط، بلا حسابات ولا بيانات شخصية) مشروح في «سياسة الخصوصية».</key>
+	<string>Adhkar and duas were checked letter by letter against their sources in the hadith books, with their gradings from Dorar.net (al-Durar al-Saniyyah) and sunnah.com. The rule: authentic only — anything the hadith scholars disagreed on was removed. Quranic verses are in Uthmani script, copied exactly from the Tanzil Project text (tanzil.net) without any change. Poetry verses are from the finest classical Arabic poetry, each quoted word for word from its poet's diwan or a trusted source, with the poet's name and source under ⓘ. Tap ⓘ on any text to see its type and source. The app has no ads and no tracking tools, and your worship data, counters and habits stay on your phone. What the app sends to its server (anonymous counters only — no accounts, no personal data) is explained in the «Privacy policy».</string>
+	<key>الأذكار والأدعية روجعت حرفًا حرفًا مع مصادرها في كتب السنة، ودرجاتها في الدرر السنية وsunnah.com، والقاعدة: الصحيح فقط — وما اختلف المحدّثون في تصحيحه حُذف. الآيات بالرسم العثماني منقولة حرفيًا من نص مشروع تنزيل (tanzil.net) دون أي تغيير. أبيات الشعر من عيون الشعر العربي القديم، كل بيت منقول حرفيًا من ديوان شاعره أو مصدر موثوق، واسم الشاعر والمصدر في ⓘ. اضغط ⓘ عند أي نص لترى نوعه ومصدره. لا يوجد في التطبيق إعلانات ولا أدوات تتبّع، وبيانات عبادتك وعدّاداتك وعاداتك تبقى على جوالك. وما يرسله التطبيق لخادمه، وما يُحفظ إذا استخدمت حساب Google أو «صفحات»، مشروح في «سياسة الخصوصية».</key>
+	<string>Adhkar and duas were checked letter by letter against their sources in the hadith books, with their gradings from Dorar.net (al-Durar al-Saniyyah) and sunnah.com. The rule: authentic only — anything the hadith scholars disagreed on was removed. Quranic verses are in Uthmani script, copied exactly from the Tanzil Project text (tanzil.net) without any change. Poetry verses are from the finest classical Arabic poetry, each quoted word for word from its poet's diwan or a trusted source, with the poet's name and source under ⓘ. Tap ⓘ on any text to see its type and source. The app has no ads and no tracking tools, and your worship data, counters and habits stay on your phone. What the app sends to its server, and what is kept if you use a Google account or «Pages», is explained in the «Privacy policy».</string>
+	<key>الأذكار والأدعية: نصوص مراجعة مع مصدر كل نص</key>
+	<string>Adhkar and duas: checked texts, each with its source</string>
+	<key>الأردن</key>
+	<string>Jordan</string>
+	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» = مرات فتح صفحة رابطك (مرة لكل جهاز). «حمّلوا وفتحوا التطبيق» = أول فتح للتطبيق جاء ومعه رمزك. بعض من يحمّل لا يُحسب (مثلًا إذا حمّل من مكان آخر). لا نحفظ أي بيانات شخصية.</key>
+	<string>Numbers are approximate and accurate: “Opened your link” = times your link page was opened (once per device). “Downloaded and opened the app” = first app open with your code. Some downloads may not be counted (for example, if downloaded elsewhere). We do not store any personal data.</string>
+	<key>الأسابيع</key>
+	<string>Weeks</string>
+	<key>الأسبوع {0}</key>
+	<string>Week {0}</string>
+	<key>الأصلية</key>
+	<string>Original</string>
+	<key>الأغاني</key>
+	<string>Music</string>
+	<key>الألفاظ والأحكام رُوجعت في الدرر السنية (dorar.net) وsunnah.com، والآيات من نص مشروع تنزيل (tanzil.net). القاعدة: الصحيح فقط، وما اختلف فيه عليه علامة.</key>
+	<string>Wording and gradings were checked on Dorar.net (al-Durar al-Saniyyah) and sunnah.com, and the verses are from the Tanzil Project text (tanzil.net). The rule: authentic only, and anything disputed is marked.</string>
+	<key>الألفاظ والدرجات مراجعة في الدرر السنية وsunnah.com (الصحيح فقط). نص القرآن بالرسم العثماني من مشروع تنزيل (tanzil.net). اضغط ⓘ لترى مصدر كل ذكر.</key>
+	<string>Wording and grading checked on Dorar.net (al-Durar al-Saniyyah) and sunnah.com (authentic only). Quran text in Uthmani script from the Tanzil Project (tanzil.net). Tap ⓘ to see each dhikr's source.</string>
+	<key>الألم في الجسد</key>
+	<string>Pain in the body</string>
+	<key>الألوان</key>
+	<string>Colours</string>
+	<key>الألوان: اختر «القادم والماضي» باللون الذي تحبه من قائمة إضافة الويدجت (غروب، فجر، صحراء، ليل، نعناع، حسب ثيم التطبيق).</key>
+	<string>Colours: pick «Next &amp; Previous» in the colour you like from the add-widget list (Sunset, Dawn, Desert, Night, Mint, App theme).</string>
+	<key>الأوسمة</key>
+	<string>Badges</string>
+	<key>الأيام البيض</key>
+	<string>The White Days</string>
+	<key>الأيام السابقة</key>
+	<string>Past days</string>
+	<key>الأيام المتبقية: {0}</key>
+	<string>Days left: {0}</string>
+	<key>الأيام المسجّلة لا تدخل في عدّ الصلوات ولا في مؤشر الالتزام.</key>
+	<string>Logged days don't count in prayer counts or the commitment score.</string>
+	<key>الأيام المسجّلة لا تُحسب في عدّ الصلوات ولا في مؤشر الالتزام، وتظهر «معذورة». التطبيق لا يعطي أحكامًا فقهية؛ يُستثنى من العد ما تسجّلينه فقط.</key>
+	<string>Logged days don't count in prayer counts or the commitment score, and show as «Excused». The app doesn't give religious rulings; only what you log is excluded from the count.</string>
+	<key>الأيقونة الأصلية</key>
+	<string>Original icon</string>
+	<key>الإبلاغ عن هذه القصة؟</key>
+	<string>Report this story?</string>
+	<key>الإحداثيات</key>
+	<string>Coordinates</string>
+	<key>الإذن: </key>
+	<string>Permission: </string>
+	<key>الإشعارات</key>
+	<string>Notifications</string>
+	<key>الإشعارات تعمل. «هل صليت؟» يصلك بعد كل صلاة في الوقت الذي اخترته.</key>
+	<string>Notifications are working. «Did you pray?» will reach you after each prayer at the time you chose.</string>
+	<key>الإشعارات مقفلة لتطبيق تفاؤل. افتح الإعدادات ← الإشعارات ← تفاؤل وفعّل «السماح بالإشعارات».</key>
+	<string>Notifications are off for Tafaul. Open Settings → Notifications → Tafaul and turn on «Allow Notifications».</string>
+	<key>الإشعارات مقفلة — افتح الإعدادات وفعّلها</key>
+	<string>Notifications are off — open Settings and turn them on</string>
+	<key>الإشعارات والمنبّهات والصوت كلها مسموحة</key>
+	<string>Notifications, alarms and sound are all allowed</string>
+	<key>الإصدار</key>
+	<string>Version</string>
+	<key>الإصدار {0}</key>
+	<string>Version {0}</string>
+	<key>الإضاءة {0}٪</key>
+	<string>{0}% lit</string>
+	<key>الإعدادات</key>
+	<string>Settings</string>
+	<key>الإعدادات ← التطبيقات ← تشغيل التطبيقات ← تفاؤل ← إدارة يدوية، وفعّل: التشغيل التلقائي، والتشغيل الثانوي، والتشغيل في الخلفية.</key>
+	<string>Settings → Apps → App launch → Tafaul → Manage manually, and turn on: Auto-launch, Secondary launch and Run in background.</string>
+	<key>الإقامة</key>
+	<string>Iqama</string>
+	<key>الإقلاع</key>
+	<string>Quit Habits</string>
+	<key>الإمارات</key>
+	<string>UAE</string>
+	<key>الاثنين والخميس</key>
+	<string>Mon &amp; Thu</string>
+	<key>الاستخارة</key>
+	<string>Istikhara</string>
+	<key>الاستغفار</key>
+	<string>Istighfar</string>
+	<key>الاستغفار ١٠٠ مرة يومياً</key>
+	<string>Istighfar 100 times daily</string>
+	<key>الاستيقاظ من النوم</key>
+	<string>Waking up</string>
+	<key>الاسم</key>
+	<string>Name</string>
+	<key>الافتراضي</key>
+	<string>Default</string>
+	<key>الالتزام {0}٪</key>
+	<string>Commitment {0}%</string>
+	<key>الباحة</key>
+	<string>Al-Baha</string>
+	<key>البحرين</key>
+	<string>Bahrain</string>
+	<key>البداية</key>
+	<string>Start</string>
+	<key>البدر الليلة</key>
+	<string>Full moon tonight</string>
+	<key>البدر بعد {0} أيام</key>
+	<string>Full moon in {0} days</string>
+	<key>البريد الإلكتروني</key>
+	<string>Email</string>
+	<key>البسملة</key>
+	<string>Basmala</string>
+	<key>البصرة</key>
+	<string>Basra</string>
+	<key>البطاقات</key>
+	<string>Cards</string>
+	<key>البطاقات شفافة كالزجاج. عند إيقافه تصير بلون الثيم وأوضح للقراءة.</key>
+	<string>Cards look like clear glass. Turn it off for solid theme-coloured cards that are easier to read.</string>
+	<key>البطاقة العلوية</key>
+	<string>Top card</string>
+	<key>البوصلة غير متاحة — ضع الجوال مسطحًا وحرّكه على شكل ٨</key>
+	<string>Compass unavailable — hold your phone flat and move it in a figure 8</string>
+	<key>البيضاء</key>
+	<string>Al Bayda</string>
+	<key>التاريخ</key>
+	<string>Date</string>
+	<key>التاريخ الهجري</key>
+	<string>Hijri Date</string>
+	<key>التاريخ الهجري (تقويم أم القرى).</key>
+	<string>The Hijri date (Umm al-Qura calendar).</string>
+	<key>التالي</key>
+	<string>Next</string>
+	<key>التدخين</key>
+	<string>Smoking</string>
+	<key>التذكير</key>
+	<string>Reminder</string>
+	<key>التذكيرات اليومية والجمعة تتكرر تلقائيًا ولا تتوقف. «هل صليت؟» يتغيّر وقته كل يوم، فيُجدوَل مسبقًا لعدة أيام ويتجدد كلما فتحت التطبيق (وأحيانًا في الخلفية).</key>
+	<string>Daily and Friday reminders repeat automatically and never stop. «Did you pray?» changes time every day, so it's scheduled several days ahead and renewed whenever you open the app (and sometimes in the background).</string>
+	<key>الترجمات التقريبية</key>
+	<string>Approximate translations</string>
+	<key>التعارّ من الليل</key>
+	<string>Waking Up at Night</string>
+	<key>التعرّف على الصوت غير متاح على هذا الجوال، استخدم «اكشف الكلمة».</key>
+	<string>Voice recognition is not available on this device. Use “Reveal word”.</string>
+	<key>التعرّف يحتاج إنترنت أو حزمة العربية بدون نت. جرّب مرة ثانية أو استخدم «اكشف الكلمة».</key>
+	<string>Recognition needs internet or the offline Arabic pack. Try again or use “Reveal word”.</string>
+	<key>التعرّف يحتاج حزمة العربية بدون نت أو إنترنت. تقدر تتحقق بنفسك: «قلتها صح» أو «اكشف الكلمة».</key>
+	<string>Recognition needs the offline Arabic pack or internet. You can check yourself: “I said it right” or “Reveal word”.</string>
+	<key>التعليق اللي ترد عليه انحذف</key>
+	<string>The comment you were replying to was deleted</string>
+	<key>التعليقات</key>
+	<string>Comments</string>
+	<key>التفاعلات</key>
+	<string>Reactions</string>
+	<key>التقرير الشهري</key>
+	<string>Monthly Report</string>
+	<key>التقرير الشهري التفصيلي</key>
+	<string>Detailed Monthly Report</string>
+	<key>التقويم الهجري</key>
+	<string>Hijri calendar</string>
+	<key>التكرار: {0} مرات</key>
+	<string>Repeat: {0} times</string>
+	<key>التكرار: {0} مرات|one</key>
+	<string>Repeat: {0} time</string>
+	<key>التلاوة المضمّنة ما اشتغلت على جوالك، فكل السور تُحمّل مرة وحدة ثم تعمل بدون نت.</key>
+	<string>The built-in recitation did not play on your phone, so every surah is downloaded once and then works offline.</string>
+	<key>التنبيهات</key>
+	<string>Alerts</string>
+	<key>التوثيق بقرار إدارة تفاؤل</key>
+	<string>Verification is decided by the Tafaul team</string>
+	<key>الثيم الأصلي للتطبيق، ويتغيّر تلقائيًا مع ثيمات المناسبات.</key>
+	<string>The app's original theme, switching automatically for occasions.</string>
+	<key>الثيم والألوان</key>
+	<string>Theme &amp; Colors</string>
+	<key>الجبيل</key>
+	<string>Jubail</string>
+	<key>الجبين (ريمة)</key>
+	<string>Al Jabin (Raymah)</string>
+	<key>الجزء {0}</key>
+	<string>Juz' {0}</string>
+	<key>الجمهور (ظل المثل)</key>
+	<string>Standard (shadow ×1)</string>
+	<key>الجنس</key>
+	<string>Gender</string>
+	<key>الجوال على الصامت أو الهزاز: يصلك إشعار بدون صوت. اضغط هنا ليؤذن حتى في الوضع الصامت</key>
+	<string>The phone is on silent or vibrate: you get a notification without sound. Tap here to play the adhan even in silent mode</string>
+	<key>الجوال على الوضع الصامت، فلم يُشغَّل صوت الأذان.</key>
+	<string>Your phone is on silent, so the adhan sound was not played.</string>
+	<key>الجوف (سكاكا)</key>
+	<string>Al-Jouf (Sakaka)</string>
+	<key>الحجم {0} ك.ب · نصوص وبيانات فقط، ويُتحقق منها قبل الاستخدام.</key>
+	<string>Size {0} KB · text and data only, verified before use.</string>
+	<key>الحديدة</key>
+	<string>Al Hudaydah</string>
+	<key>الحزم (الجوف)</key>
+	<string>Al Hazm (Al Jawf)</string>
+	<key>الحساب</key>
+	<string>Account</string>
+	<key>الحساب الرسمي لتطبيق تفاؤل</key>
+	<string>The official account of the Tafaul app</string>
+	<key>الحساب والمزامنة</key>
+	<string>Account &amp; Sync</string>
+	<key>الحلة (بابل)</key>
+	<string>Hillah (Babylon)</string>
+	<key>الحنفي (ظل المثلين)</key>
+	<string>Hanafi (shadow ×2)</string>
+	<key>الحوطة (لحج)</key>
+	<string>Al Hawtah (Lahij)</string>
+	<key>الحيض</key>
+	<string>Hayd (period)</string>
+	<key>الخبر</key>
+	<string>Khobar</string>
+	<key>الخرطوم</key>
+	<string>Khartoum</string>
+	<key>الخروج من الخلاء</key>
+	<string>Leaving the restroom</string>
+	<key>الخروج من المسجد</key>
+	<string>Leaving the mosque</string>
+	<key>الخروج من المنزل</key>
+	<string>Leaving Home</string>
+	<key>الخصوصية</key>
+	<string>Privacy</string>
+	<key>الخط</key>
+	<string>Font</string>
+	<key>الخطوط العربية مجانية برخصة SIL Open Font License 1.1.</key>
+	<string>The Arabic fonts are free under the SIL Open Font License 1.1.</string>
+	<key>الخلفية</key>
+	<string>Background</string>
+	<key>الخيارات</key>
+	<string>Options</string>
+	<key>الدال على الخير</key>
+	<string>Guide to Good</string>
+	<key>الدخول بحساب Google</key>
+	<string>Sign in with Google</string>
+	<key>الدخول بحساب Google اختياري. إذا دخلت به نحفظ معرّف حسابك في Google وبريدك الإلكتروني وإعدادات التطبيق فقط، لنرجعها لك إذا حذفت التطبيق أو غيّرت جوالك، ولا شيء غير ذلك. وتقدر تحذف حسابك وبياناتك من الإعدادات في أي وقت. أما الضيف فكل بياناته تبقى على جواله.</key>
+	<string>Signing in with Google is optional. If you sign in, we store only your Google account ID, your email address and your app settings, so we can restore them if you delete the app or change phones — nothing else. You can delete your account and data from Settings at any time. Guests keep all their data on their own phone.</string>
+	<key>الدخول بحساب Google اختياري. إذا دخلت به نحفظ معرّف حسابك في Google وبريدك الإلكتروني وإعدادات التطبيق وملاحظاتك في «ملاحظاتي» فقط، لنرجعها لك إذا حذفت التطبيق أو غيّرت جوالك، ولا شيء غير ذلك. وتقدر تحذف حسابك وبياناتك من الإعدادات في أي وقت. أما الضيف فكل بياناته تبقى على جواله.</key>
+	<string>Signing in with Google is optional. If you sign in, we store only your Google account ID, your email address, your app settings and your notes in “My notes”, so we can restore them if you delete the app or change phones — nothing else. You can delete your account and data from Settings at any time. Guests keep all their data on their own phone.</string>
+	<key>الدخول بحساب Google اختياري. إذا دخلت به نحفظ معرّف حسابك وبريدك الإلكتروني وإعدادات التطبيق (ومنها الجنس والعمر إن أدخلتهما) وملاحظاتك في «ملاحظاتي»، لنرجعها لك إذا غيّرت جوالك. وما تنشره في «صفحات» و«ذكرني» (الاسم والصورة والمنشورات والتعليقات والإعجابات والقصص) يراه كل المستخدمين. و«حذف حسابي وبياناتي» في الإعدادات يحذف كل ذلك نهائيًا. أما الضيف فبياناته تبقى على جواله.</key>
+	<string>Signing in with Google is optional. If you sign in, we keep your account ID, email address, app settings (including gender and age if you entered them) and your «My notes», to restore them if you change phones. What you post in «Pages» and «Remind me» stories (name, photo, posts, comments, likes and stories) is visible to all users. «Delete my account and data» in Settings deletes all of it permanently. As a guest, all your data stays on your phone.</string>
+	<key>الدرجة ومن حكم بها</key>
+	<string>Grading &amp; who graded it</string>
+	<key>الدعاء للمتزوج</key>
+	<string>Dua for Newlyweds</string>
+	<key>الدمام</key>
+	<string>Dammam</string>
+	<key>الدوحة</key>
+	<string>Doha</string>
+	<key>الدورات</key>
+	<string>Rounds</string>
+	<key>الدورات {0}</key>
+	<string>Rounds {0}</string>
+	<key>الدول</key>
+	<string>Countries</string>
+	<key>الديوانية</key>
+	<string>Diwaniyah</string>
+	<key>الذهاب إلى المسجد</key>
+	<string>Going to the Mosque</string>
+	<key>الرئيسية</key>
+	<string>Home</string>
+	<key>الرباط</key>
+	<string>Rabat</string>
+	<key>الرجوع من السفر</key>
+	<string>Returning from travel</string>
+	<key>الرد على {0}</key>
+	<string>Replying to {0}</string>
+	<key>الردود</key>
+	<string>Replies</string>
+	<key>الردود والتفاعلات</key>
+	<string>Replies &amp; reactions</string>
+	<key>الركوب (السيارة والدابة)</key>
+	<string>Riding (car or mount)</string>
+	<key>الرمادي</key>
+	<string>Ramadi</string>
+	<key>الرمز غير صحيح</key>
+	<string>Invalid code</string>
+	<key>الرياض</key>
+	<string>Riyadh</string>
+	<key>الريح</key>
+	<string>Wind</string>
+	<key>الزبير</key>
+	<string>Zubayr</string>
+	<key>السجل</key>
+	<string>Log</string>
+	<key>السعودية</key>
+	<string>Saudi Arabia</string>
+	<key>السفر</key>
+	<string>Travel</string>
+	<key>السلسلة</key>
+	<string>Streak</string>
+	<key>السليمانية</key>
+	<string>Sulaymaniyah</string>
+	<key>السماوة</key>
+	<string>Samawah</string>
+	<key>السنن</key>
+	<string>Sunnah Prayers</string>
+	<key>السنن والنوافل</key>
+	<string>Sunnah &amp; Voluntary Prayers</string>
+	<key>السودان</key>
+	<string>Sudan</string>
+	<key>السور</key>
+	<string>Surahs</string>
+	<key>السورة التالية</key>
+	<string>Next surah</string>
+	<key>السورة السابقة</key>
+	<string>Previous surah</string>
+	<key>الشاشة الرئيسية</key>
+	<string>Home Screen</string>
+	<key>الشاعر</key>
+	<string>Poet</string>
+	<key>الشحر</key>
+	<string>Ash Shihr</string>
+	<key>الشروق</key>
+	<string>Sunrise</string>
+	<key>الشهر {0}</key>
+	<string>Month {0}</string>
+	<key>الشيخ عصام بخاري</key>
+	<string>Sheikh Essam Bukhari</string>
+	<key>الشيخ علي ملا</key>
+	<string>Sheikh Ali Mulla</string>
+	<key>الشيخ نصر الدين طوبار</key>
+	<string>Sheikh Nasr al-Din Tobar</string>
+	<key>الصباح</key>
+	<string>Morning</string>
+	<key>الصفحة التالية</key>
+	<string>Next page</string>
+	<key>الصلاة</key>
+	<string>Prayer</string>
+	<key>الصلاة القادمة</key>
+	<string>Next prayer</string>
+	<key>الصلاة القادمة · {0}</key>
+	<string>Next prayer · {0}</string>
+	<key>الصلاة القادمة وعدّاد تنازلي بالثواني، وكم مضى على الصلاة السابقة.</key>
+	<string>The next prayer with a live countdown to the second, and the time since the previous prayer.</string>
+	<key>الصلاة القادمة ووقتها والعد التنازلي، محسوبة بدون إنترنت.</key>
+	<string>The next prayer, its time and a countdown, calculated without internet.</string>
+	<key>الصلاة القادمة ووقتها والوقت المتبقي، ثم التي بعدها.</key>
+	<string>The next prayer, its time and the time left, then the one after it.</string>
+	<key>الصلاة على النبي ﷺ</key>
+	<string>Salawat upon the Prophet ﷺ</string>
+	<key>الصلوات</key>
+	<string>Prayers</string>
+	<key>الصلوات الخمس كاملة كل يوم</key>
+	<string>All five prayers every day</string>
+	<key>الصوت</key>
+	<string>Sound</string>
+	<key>الصورة الشخصية</key>
+	<string>Profile photo</string>
+	<key>الصورة كبيرة</key>
+	<string>The image is too large</string>
+	<key>الصيام التطوعي</key>
+	<string>Voluntary Fasts</string>
+	<key>الضالع</key>
+	<string>Ad Dali</string>
+	<key>الضحى</key>
+	<string>Duha</string>
+	<key>الطائف</key>
+	<string>Taif</string>
+	<key>الطريقة</key>
+	<string>Method</string>
+	<key>الطعام</key>
+	<string>Eating</string>
+	<key>الظهر</key>
+	<string>Dhuhr</string>
+	<key>العادة السرية</key>
+	<string>Masturbation</string>
+	<key>العبارة تتغيّر تلقائيًا، والضغط عليها يفتح التطبيق</key>
+	<string>The text changes automatically, and tapping it opens the app</string>
+	<key>العبارة تتغيّر كل دقيقتين، واضغط عليها يفتح التطبيق</key>
+	<string>The phrase changes every two minutes; tap it to open the app</string>
+	<key>العدد</key>
+	<string>Count</string>
+	<key>العراق</key>
+	<string>Iraq</string>
+	<key>العراق وإقليم كردستان</key>
+	<string>Iraq &amp; Kurdistan Region</string>
+	<key>العشاء</key>
+	<string>Isha</string>
+	<key>العصر</key>
+	<string>Asr</string>
+	<key>العطاس</key>
+	<string>Sneezing</string>
+	<key>العلامات</key>
+	<string>Bookmarks</string>
+	<key>العلامة الزرقاء خاصة بحساب تفاؤل الرسمي</key>
+	<string>The blue check is for the official Tafaul account only</string>
+	<key>العمادية</key>
+	<string>Amedi</string>
+	<key>العمارة</key>
+	<string>Amarah</string>
+	<key>العمر</key>
+	<string>Age</string>
+	<key>العيد الوطني اليمني</key>
+	<string>Yemen National Day</string>
+	<key>الغضب</key>
+	<string>Anger</string>
+	<key>الغيضة</key>
+	<string>Al Ghaydah</string>
+	<key>الفاو</key>
+	<string>Faw</string>
+	<key>الفجر</key>
+	<string>Fajr</string>
+	<key>الفرائض</key>
+	<string>Obligatory Prayers</string>
+	<key>الفلوجة</key>
+	<string>Fallujah</string>
+	<key>الفيديو متاح لحساب تفاؤل الرسمي فقط</key>
+	<string>Video is available to the official Tafaul account only</string>
+	<key>القائم</key>
+	<string>Al-Qaim</string>
+	<key>القادم</key>
+	<string>Next</string>
+	<key>القادم والماضي</key>
+	<string>Next &amp; Previous</string>
+	<key>القاهرة</key>
+	<string>Cairo</string>
+	<key>القبلة</key>
+	<string>Qibla</string>
+	<key>القبلة محسوبة من موقع افتراضي. فعّل الموقع لاتجاه أدق.</key>
+	<string>The Qibla is calculated from a default location. Turn on location for an accurate direction.</string>
+	<key>القدس</key>
+	<string>Jerusalem</string>
+	<key>القرآن الكريم</key>
+	<string>The Holy Quran</string>
+	<key>القرآن الكريم، سورة </key>
+	<string>The Holy Quran, Surah </string>
+	<key>القسم مقفل</key>
+	<string>Section locked</string>
+	<key>القصة اللي تتكرر عليها البلاغات تنخفي لين تراجعها الإدارة.</key>
+	<string>A story that gets repeated reports is hidden until the team reviews it.</string>
+	<key>القصة انتهت أو انحذفت</key>
+	<string>This story has expired or was deleted</string>
+	<key>الكاميرا</key>
+	<string>Camera</string>
+	<key>الكاميرا غير متاحة</key>
+	<string>The camera isn't available</string>
+	<key>الكرب</key>
+	<string>Distress</string>
+	<key>الكل</key>
+	<string>All</string>
+	<key>الكهف · الصلاة على النبي ﷺ · ساعة الدعاء</key>
+	<string>Al-Kahf · Salawat ﷺ · Hour of du'a</string>
+	<key>الكهف صباحًا · الصلاة على النبي ﷺ مرتين · آخر ساعة قبل المغرب</key>
+	<string>Al-Kahf in the morning · Salawat ﷺ twice · The last hour before Maghrib</string>
+	<key>الكوت</key>
+	<string>Kut</string>
+	<key>الكوفة</key>
+	<string>Kufa</string>
+	<key>الكويت</key>
+	<string>Kuwait</string>
+	<key>اللغة</key>
+	<string>Language</string>
+	<key>اللهم صلِّ وسلِّم على نبينا محمد</key>
+	<string>O Allah, send blessings and peace upon our Prophet Muhammad</string>
+	<key>المؤذن</key>
+	<string>Muezzin</string>
+	<key>المؤذن بسيم عزمي · CC BY 3.0</key>
+	<string>Muezzin Besim Azemi · CC BY 3.0</string>
+	<key>الماضي</key>
+	<string>Previous</string>
+	<key>المجدول الآن</key>
+	<string>Scheduled now</string>
+	<key>المجموع</key>
+	<string>Total</string>
+	<key>المحاذاة</key>
+	<string>Alignment</string>
+	<key>المحتوى</key>
+	<string>Content</string>
+	<key>المحتوى الجديد الذي ينشره التطبيق يُحمَّل تلقائيًا، ويتحقق التطبيق من بصمته (SHA-256) قبل استخدامه، وهو نصوص وبيانات وخطوط فقط، لا يُشغَّل منه أي كود.</key>
+	<string>New content published by the app downloads automatically; the app checks its fingerprint (SHA-256) before using it, and it is text, data and fonts only — no code runs from it.</string>
+	<key>المحتوى الجديد لا يُحمَّل إلا بموافقتك، ويتحقق التطبيق من بصمته (SHA-256) قبل استخدامه، وهو نصوص وبيانات فقط.</key>
+	<string>New content is downloaded only with your consent; the app checks its fingerprint (SHA-256) before using it, and it is text and data only.</string>
+	<key>المحتوى المحمّل</key>
+	<string>Downloaded content</string>
+	<key>المحتوى والتحديثات</key>
+	<string>Content &amp; updates</string>
+	<key>المحمّل على جوالك: {0}</key>
+	<string>Downloaded on your device: {0}</string>
+	<key>المحويت</key>
+	<string>Al Mahwit</string>
+	<key>المدينة الحالية</key>
+	<string>Current city</string>
+	<key>المدينة المنورة</key>
+	<string>Madinah</string>
+	<key>المراعي</key>
+	<string>Almarai</string>
+	<key>المربعات</key>
+	<string>Tiles</string>
+	<key>المرشّحات من حصن المسلم، والألفاظ والدرجات مراجعة في الدرر السنية وsunnah.com (الصحيح فقط). نص القرآن بالرسم العثماني من مشروع تنزيل (tanzil.net). اضغط ⓘ لترى مصدر كل ذكر.</key>
+	<string>Selected from Hisn al-Muslim; wording and grading checked on Dorar.net (al-Durar al-Saniyyah) and sunnah.com (authentic only). Quran text in Uthmani script from the Tanzil Project (tanzil.net). Tap ⓘ to see each dhikr's source.</string>
+	<key>المركز الإسلامي في مالمو — السويد</key>
+	<string>Islamic Center Malmö — Sweden</string>
+	<key>المزيد</key>
+	<string>More</string>
+	<key>المساء</key>
+	<string>Evening</string>
+	<key>المساحة في جوالك ما تكفي، تحتاج تقريبًا {0}</key>
+	<string>Not enough space. Need about {0}</string>
+	<key>المسافة إلى مكة: {0} كم</key>
+	<string>Distance to Makkah: {0} km</string>
+	<key>المسبحة</key>
+	<string>Tasbeeh</string>
+	<key>المسبحة والاستغفار</key>
+	<string>Tasbeeh &amp; Istighfar</string>
+	<key>المسجد الحرام — مكة المكرمة</key>
+	<string>Masjid al-Haram — Makkah</string>
+	<key>المسجد النبوي — المدينة المنورة</key>
+	<string>The Prophet's Mosque — Madinah</string>
+	<key>المسيري</key>
+	<string>El Messiri</string>
+	<key>المشاهد</key>
+	<string>Scenes</string>
+	<key>المصادر</key>
+	<string>Sources</string>
+	<key>المصادر تذكره منسوبًا إلى الشاعر (يُنسب إليه)، لا من ديوانه المحقق.</key>
+	<string>Sources mention it as attributed to the poet, not from his verified diwan.</string>
+	<key>المصادر والتراخيص</key>
+	<string>Sources &amp; Licenses</string>
+	<key>المصحف</key>
+	<string>Quran</string>
+	<key>المصحف الكامل في التطبيق: ملف تنزيل نفسه (٦٢٣٦ آية) مضمَّن كما نُزِّل، ويتحقق التطبيق من بصمته (SHA-256) قبل عرضه.</key>
+	<string>The full Quran in the app is Tanzil’s own file (6236 verses), included exactly as downloaded; the app checks its fingerprint (SHA-256) before showing it.</string>
+	<key>المصدر</key>
+	<string>Source</string>
+	<key>المصدر والدرجة</key>
+	<string>Source &amp; grading</string>
+	<key>المصدر: </key>
+	<string>Source: </string>
+	<key>المصيبة</key>
+	<string>Calamity</string>
+	<key>المضمّنة في التطبيق تعمل بدون نت: الفاتحة، الكهف، يس، الملك، وجزء عمّ. وباقي السور تحمّلها مرة وحدة وتبقى على جوالك.</key>
+	<string>Included in the app and work offline: Al-Fatiha, Al-Kahf, Ya-Sin, Al-Mulk, and Juz Amma. Other surahs can be downloaded once and stay on your device.</string>
+	<key>المطر</key>
+	<string>Rain</string>
+	<key>المظهر</key>
+	<string>Appearance</string>
+	<key>المغرب</key>
+	<string>Maghrib</string>
+	<key>المفضلة</key>
+	<string>Favorites</string>
+	<key>المفضلة ⭐</key>
+	<string>Favorites ⭐</string>
+	<key>المكلا</key>
+	<string>Al Mukalla</string>
+	<key>الملاحظات كبيرة جدًا للمزامنة — محفوظة على جوالك.</key>
+	<string>Your notes are too large to sync — they are saved on your phone.</string>
+	<key>الملف الشخصي</key>
+	<string>Profile</string>
+	<key>المناسبات</key>
+	<string>Occasions</string>
+	<key>المنامة</key>
+	<string>Manama</string>
+	<key>المنشور غير موجود (يمكن انحذف)</key>
+	<string>Post not found (it may have been deleted)</string>
+	<key>المنطقة الزمنية</key>
+	<string>Time zone</string>
+	<key>المواد الإباحية</key>
+	<string>Pornography</string>
+	<key>المواقيت محسوبة على الجوال بالمعادلات الفلكية (منقولة من مكتبة adhan المفتوحة) ومقرّبة لأقرب دقيقة. قارنّاها بـ api.aladhan.com (طريقة أم القرى) للرياض ومكة وجدة والدمام في أربعة تواريخ: الفرق صفر في الفجر والشروق والظهر والمغرب والعشاء، ودقيقة إلى دقيقتين أحيانًا في العصر. قد تختلف المواقيت دقيقة أو دقيقتين عن التقويم الرسمي أو أذان مسجدك، فالمرجع هو الجهة الرسمية في بلدك.</key>
+	<string>Times are calculated on your phone with astronomical formulas (ported from the open-source adhan library) and rounded to the nearest minute. We compared them with api.aladhan.com (Umm al-Qura method) for Riyadh, Makkah, Jeddah and Dammam on four dates: zero difference for Fajr, Sunrise, Dhuhr, Maghrib and Isha, and sometimes 1–2 minutes for Asr. Times may differ by a minute or two from the official calendar or your mosque's adhan, so the official authority in your country is the reference.</string>
+	<key>الموصل</key>
+	<string>Mosul</string>
+	<key>الموقع</key>
+	<string>Location</string>
+	<key>الموقع مقفل للتطبيق، فالمواقيت محسوبة لـ«{0}». فعّله من الإعدادات أو اختر مدينتك من القائمة.</key>
+	<string>Location is off for the app, so times are calculated for «{0}». Turn it on in Settings or pick your city from the list.</string>
+	<key>الموقع: {0}</key>
+	<string>Location: {0}</string>
+	<key>الناصرية</key>
+	<string>Nasiriyah</string>
+	<key>النتائج: {0}</key>
+	<string>Results: {0}</string>
+	<key>النجف</key>
+	<string>Najaf</string>
+	<key>النسب تقريبية، من التثبيتات حسب دولة الاتصال.</key>
+	<string>Approximate share of installs by connection country.</string>
+	<key>النشر في صفحات</key>
+	<string>Posting in Pages</string>
+	<key>النص</key>
+	<string>Text</string>
+	<key>النص العربي أعلاه جزء من الآية، والترجمة لمعنى الآية كاملة.</key>
+	<string>The Arabic text above is part of the verse; the translation is of the whole verse's meaning.</string>
+	<key>النص العربي يظهر دائمًا أولًا. تحته ترجمة تقريبية للمعنى للأذكار والأدعية والأحاديث والشعر، وللآيات ترجمة معاني منشورة من موقع QuranEnc.com باسم مترجمها. المرجع دائمًا هو النص العربي.</key>
+	<string>The Arabic text always appears first. Below it is an approximate translation of the meaning for adhkar, duas, hadith and poetry; for Quranic verses, a published translation of the meanings from QuranEnc.com under its translator's name. The Arabic text is always the reference.</string>
+	<key>النص طويل</key>
+	<string>The text is too long</string>
+	<key>النص فيه كلمات غير لائقة</key>
+	<string>The text contains inappropriate words</string>
+	<key>النصوص</key>
+	<string>Texts</string>
+	<key>النفاس</key>
+	<string>Nifas</string>
+	<key>النهاية</key>
+	<string>End</string>
+	<key>النوع</key>
+	<string>Type</string>
+	<key>النوم</key>
+	<string>Bedtime</string>
+	<key>النوم مبكراً</key>
+	<string>Sleep early</string>
+	<key>الهدف</key>
+	<string>Goal</string>
+	<key>الهدف {0} يوم</key>
+	<string>Goal: {0} days</string>
+	<key>الهدف اليومي</key>
+	<string>Daily goal</string>
+	<key>الهم والحزن</key>
+	<string>Worry &amp; grief</string>
+	<key>الهيئة المصرية العامة للمساحة</key>
+	<string>Egyptian General Authority of Survey</string>
+	<key>الوتر</key>
+	<string>Witr</string>
+	<key>الورد اليومي</key>
+	<string>Daily wird</string>
+	<key>الوضع</key>
+	<string>Mode</string>
+	<key>الوقت</key>
+	<string>Time</string>
+	<key>الوقت (كل جمعة)</key>
+	<string>Time (every Friday)</string>
+	<key>اليمن</key>
+	<string>Yemen</string>
+	<key>اليوم</key>
+	<string>Today</string>
+	<key>اليوم {0}</key>
+	<string>Today {0}</string>
+	<key>اليوم {0} — صايم؟ سجّل صيامك</key>
+	<string>Today is {0} — fasting? Log it</string>
+	<key>اليوم {0}/{1}</key>
+	<string>Today {0}/{1}</string>
+	<key>اليوم {0}: {1}</key>
+	<string>Day {0}: {1}</string>
+	<key>اليوم الوطني السعودي</key>
+	<string>Saudi National Day</string>
+	<key>اليوم 🎉</key>
+	<string>Today 🎉</string>
+	<key>انتشرت قصتك في «ذكرني» لمدة ٢٤ ساعة</key>
+	<string>Your story is live in «Remind me» for 24 hours</string>
+	<key>انتهت أيام الخطة — باقي {0} صفحة</key>
+	<string>The plan's days are over — {0} pages left</string>
+	<key>انتهت أيام الخطة — باقي {0} صفحة|one</key>
+	<string>The plan's days are over — {0} page left</string>
+	<key>انتهت الجلسة، سجّل دخولك من جديد</key>
+	<string>Session expired, please sign in again</string>
+	<key>انتهت اليوم</key>
+	<string>Ended today</string>
+	<key>انتهت جلسة الدخول. سجّل الدخول مرة ثانية لمتابعة المزامنة.</key>
+	<string>Your sign-in session has expired. Sign in again to keep syncing.</string>
+	<key>انتهت لهذا اليوم</key>
+	<string>Over for today</string>
+	<key>انحذفت القصة</key>
+	<string>Story deleted</string>
+	<key>انستجرام</key>
+	<string>Instagram</string>
+	<key>انشر في صفحات</key>
+	<string>Post in Pages</string>
+	<key>انشر محتوى ديني مفيد</key>
+	<string>Share beneficial religious content</string>
+	<key>باجل</key>
+	<string>Bajil</string>
+	<key>باقي {0} صفحات</key>
+	<string>{0} pages left</string>
+	<key>باقي {0} يوم على هدفك</key>
+	<string>{0} days left to your goal</string>
+	<key>باقي {0} يوم على هدفك|one</key>
+	<string>{0} day left to your goal</string>
+	<key>بحث</key>
+	<string>Search</string>
+	<key>بحري</key>
+	<string>Ocean</string>
+	<key>بدء من جديد</key>
+	<string>Start over</string>
+	<key>بدأ الحيض اليوم</key>
+	<string>Hayd started today</string>
+	<key>بدأ النفاس اليوم</key>
+	<string>Nifas started today</string>
+	<key>بدر</key>
+	<string>Full moon</string>
+	<key>بدون</key>
+	<string>None</string>
+	<key>بدون أغاني أسبوع</key>
+	<string>No music for a week</string>
+	<key>بدون إذن المايك تقدر تستخدم «اكشف الكلمة».</key>
+	<string>Without mic permission, you can use “Reveal word”.</string>
+	<key>بدون صوت: «عدم الإزعاج» مفعّل</key>
+	<string>Silent: «Do Not Disturb» was on</string>
+	<key>بدون صوت: الجوال على الصامت أو الهزاز</key>
+	<string>Silent: phone was on silent or vibrate</string>
+	<key>بدون صوت: كنت في مكالمة</key>
+	<string>Silent: you were on a call</string>
+	<key>بدون مخالفات</key>
+	<string>No violations</string>
+	<key>بر الوالدين</key>
+	<string>Honor parents</string>
+	<key>بر الوالدين كل يوم</key>
+	<string>Honor your parents every day</string>
+	<key>بردرش</key>
+	<string>Bardarash</string>
+	<key>بريدة</key>
+	<string>Buraidah</string>
+	<key>بريطانيا</key>
+	<string>UK</string>
+	<key>برّ الوالدين / تتصل بأهلك</key>
+	<string>Be good to your parents / call your family</string>
+	<key>بصوت المؤذن الذي تختاره، حسب مدينتك وطريقة الحساب</key>
+	<string>In the muezzin's voice you choose, by your city and calculation method</string>
+	<key>بطاقة الصلاة القادمة</key>
+	<string>Next prayer card</string>
+	<key>بطاقة العبارة</key>
+	<string>Verse &amp; dhikr card</string>
+	<key>بعد</key>
+	<string>In</string>
+	<key>بعد {0} ساعة</key>
+	<string>In {0} h</string>
+	<key>بعد {0} يوم</key>
+	<string>In {0} days</string>
+	<key>بعد {0} يوم و{1} ساعة</key>
+	<string>In {0} d {1} h</string>
+	<key>بعد {0} يوم|one</key>
+	<string>In {0} day</string>
+	<key>بعد السورة: التالية</key>
+	<string>After surah: Next</string>
+	<key>بعد السورة: توقف</key>
+	<string>After surah: Stop</string>
+	<key>بعد الصلاة</key>
+	<string>After Prayer</string>
+	<key>بعد الضغط على «تحديث» يطلب الآيفون موافقتك على التثبيت، وتبقى بياناتك كما هي.</key>
+	<string>After you tap “Update”, your iPhone asks you to approve the install, and your data stays as it is.</string>
+	<key>بعد الظهر</key>
+	<string>After Dhuhr</string>
+	<key>بعد العشاء</key>
+	<string>After Isha</string>
+	<key>بعد المغرب</key>
+	<string>After Maghrib</string>
+	<key>بعد الوضوء</key>
+	<string>After wudu</string>
+	<key>بعد ساعة</key>
+	<string>After 1 hour</string>
+	<key>بعد ساعة من الأذان</key>
+	<string>1 hour after the adhan</string>
+	<key>بعد نزول المطر</key>
+	<string>After rainfall</string>
+	<key>بعد ١٥ دقيقة من الأذان</key>
+	<string>15 min after the adhan</string>
+	<key>بعد ٢٠ دقيقة</key>
+	<string>After 20 min</string>
+	<key>بعد ٢٠ دقيقة من الأذان</key>
+	<string>20 min after the adhan</string>
+	<key>بعد ٣٠ دقيقة</key>
+	<string>After 30 min</string>
+	<key>بعد ٣٠ دقيقة من الأذان</key>
+	<string>30 min after the adhan</string>
+	<key>بعد ٤٥ دقيقة</key>
+	<string>After 45 min</string>
+	<key>بعد ٤٥ دقيقة من الأذان</key>
+	<string>45 min after the adhan</string>
+	<key>بعدها</key>
+	<string>After that</string>
+	<key>بعقوبة</key>
+	<string>Baqubah</string>
+	<key>بغداد</key>
+	<string>Baghdad</string>
+	<key>بكم يوم تختم؟</key>
+	<string>In how many days?</string>
+	<key>بنحفظ أفضل سلسلة لك ({0} يوم). كل بداية جديدة خطوة شجاعة.</key>
+	<string>We'll keep your best streak ({0} days). Every new start is a brave step.</string>
+	<key>بنحفظ أفضل سلسلة لك ({0} يوم). كل بداية جديدة خطوة شجاعة.|one</key>
+	<string>We'll keep your best streak ({0} day). Every new start is a brave step.</string>
+	<key>بنفسجي</key>
+	<string>Violet</string>
+	<key>بهذا تختم القرآن في {0} يوم تقريبًا</key>
+	<string>With this, you'll finish the Quran in about {0} days</string>
+	<key>بيت شعر</key>
+	<string>Poetry verse</string>
+	<key>بيت من الشعر العربي القديم، منقول حرفيًا من المصدر المذكور (فتحناه وطابقناه)، ونسبته للشاعر مؤكدة من ديوانه أو من مصدر موثوق. ليس نصًا شرعيًا.</key>
+	<string>A verse of classical Arabic poetry, quoted word for word from the source named (we opened and matched it), and its attribution to the poet is confirmed from his diwan or a trusted source. It is not a religious text.</string>
+	<key>بيجي</key>
+	<string>Baiji</string>
+	<key>تأثير الزجاج الشفاف</key>
+	<string>Transparent glass effect</string>
+	<key>تأكيد</key>
+	<string>Confirm</string>
+	<key>تابع</key>
+	<string>Continue</string>
+	<key>تابع من حيث وقفت</key>
+	<string>Continue where you stopped</string>
+	<key>تابع من صفحة {0}</key>
+	<string>Continue from page {0}</string>
+	<key>تابع منشورات إدارة تفاؤل</key>
+	<string>Follow posts from the Tafaul team</string>
+	<key>تاريخ البدء</key>
+	<string>Start date</string>
+	<key>تاريخ البداية</key>
+	<string>Start date</string>
+	<key>تاسوعاء</key>
+	<string>Tasu'a</string>
+	<key>تاسوعاء وعاشوراء</key>
+	<string>Tasu'a &amp; Ashura</string>
+	<key>تبتسم في وجه أحد</key>
+	<string>Smile at someone</string>
+	<key>تبدأ الختمة {0}</key>
+	<string>The khatma starts {0}</string>
+	<key>تبقى إعداداتك على جوالك، وتتوقف المزامنة.</key>
+	<string>Your settings stay on your phone, and syncing stops.</string>
+	<key>تبوك</key>
+	<string>Tabuk</string>
+	<key>تتغير مع الثيم</key>
+	<string>Change with the theme</string>
+	<key>تجاوزت كل الأهداف، ما شاء الله! استمر 💪</key>
+	<string>You've passed every goal, mashallah! Keep going 💪</string>
+	<key>تجربة</key>
+	<string>Test</string>
+	<key>تجربة الأذان الآن</key>
+	<string>Play the adhan now</string>
+	<key>تجوال</key>
+	<string>Tajawal</string>
+	<key>تحتاج مراجعة، أعدها مرة ثانية</key>
+	<string>Needs review — try again</string>
+	<key>تحدي الأسبوع</key>
+	<string>Weekly Challenge</string>
+	<key>تحديث</key>
+	<string>Update</string>
+	<key>تحديث الأرقام</key>
+	<string>Update numbers</string>
+	<key>تحديث الجدولة الآن</key>
+	<string>Refresh schedule now</string>
+	<key>تحديث جديد في تفاؤل 🎉 جرّب «صفحات»</key>
+	<string>New in Tafaul 🎉 Try “Pages”</string>
+	<key>تحديث متوفر</key>
+	<string>Update available</string>
+	<key>تحديد موقعي تلقائياً</key>
+	<string>Detect my location automatically</string>
+	<key>تحدٍّ شخصي</key>
+	<string>Personal challenge</string>
+	<key>تحميل</key>
+	<string>Download</string>
+	<key>تحميل السورة</key>
+	<string>Download surah</string>
+	<key>تحميل الكل للاستماع بدون نت</key>
+	<string>Download all to listen offline</string>
+	<key>تحميل المحتوى الجديد ({0})</key>
+	<string>Download new content ({0})</string>
+	<key>تحميل المحتوى الجديد تلقائيًا بعد ذلك</key>
+	<string>Download new content automatically from now on</string>
+	<key>تخصيص الشاشة الرئيسية</key>
+	<string>Customize Home screen</string>
+	<key>تخطّي العمر</key>
+	<string>Skip age</string>
+	<key>تذكير بصيام التطوع غدًا {0}.</key>
+	<string>Reminder: voluntary fast tomorrow, {0}.</string>
+	<key>تذكير صيام التطوع (الليلة قبله)</key>
+	<string>Voluntary fast reminder (the night before)</string>
+	<key>تذكير صيام التطوع (مساء اليوم السابق)</key>
+	<string>Voluntary fast reminder (the evening before)</string>
+	<key>تذكير عاداتي</key>
+	<string>Habits reminder</string>
+	<key>تذكير مسائي</key>
+	<string>Evening reminder</string>
+	<key>تذكير يومي</key>
+	<string>Daily reminder</string>
+	<key>تذكير يومي بالورد</key>
+	<string>Daily reminder for the portion</string>
+	<key>تربيع أول</key>
+	<string>First quarter</string>
+	<key>تربيع ثاني</key>
+	<string>Last quarter</string>
+	<key>ترجم المنشورات بلغتك</key>
+	<string>Translate posts into your language</string>
+	<key>ترجمات معاني القرآن</key>
+	<string>Qur’an meaning translations</string>
+	<key>ترجمات معاني القرآن: QuranEnc.com</key>
+	<string>Translations of the meanings of the Quran: QuranEnc.com</string>
+	<key>ترجمة</key>
+	<string>Translate</string>
+	<key>ترجمة آلية</key>
+	<string>Machine translation</string>
+	<key>ترجمة الأذكار والأدعية والأحاديث والشعر إلى اللغات الأخرى ترجمة تقريبية للمعنى من إعداد التطبيق، راجعناها مرتين، وتظهر دائمًا تحت النص العربي مع تنبيه أحمر. المرجع هو النص العربي.</key>
+	<string>The translations of the adhkar, duas, hadith and poetry into other languages are approximate translations of the meaning prepared by the app. They were reviewed twice and always appear under the Arabic text with a red notice. The Arabic text is the reference.</string>
+	<key>ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي</key>
+	<string>An approximate translation of the meaning, not a literal one — the Arabic text is the reference</string>
+	<key>ترجمة معاني القرآن الكريم</key>
+	<string>Translation of the Meanings of the Holy Quran</string>
+	<key>تركيا</key>
+	<string>Turkey</string>
+	<key>تركيا (ديانت)</key>
+	<string>Turkey (Diyanet)</string>
+	<key>تريم</key>
+	<string>Tarim</string>
+	<key>تساعد أحد</key>
+	<string>Help someone</string>
+	<key>تسبيح</key>
+	<string>Tasbeeh</string>
+	<key>تسبيحة اليوم</key>
+	<string>tasbeeh today</string>
+	<key>تسبيحة في المسبحة</key>
+	<string>Tasbeeh counts</string>
+	<key>تسجيل daSupremo · CC BY-SA 4.0</key>
+	<string>Recorded by daSupremo · CC BY-SA 4.0</string>
+	<key>تسجيل ejaz215 حسب وصفه · CC BY 3.0</key>
+	<string>Recorded by ejaz215, as he describes it · CC BY 3.0</string>
+	<key>تسجيل الخروج</key>
+	<string>Sign out</string>
+	<key>تسجيل الدخول بحساب جوجل</key>
+	<string>Sign in with Google</string>
+	<key>تسجيلات الأذان — المصادر</key>
+	<string>Adhan recordings — sources</string>
+	<key>تشانجا</key>
+	<string>Changa</string>
+	<key>تصغير الخط</key>
+	<string>Smaller text</string>
+	<key>تصفير</key>
+	<string>Reset</string>
+	<key>تصفير كل العدّادات</key>
+	<string>Reset all counters</string>
+	<key>تصميم الويدجت</key>
+	<string>Widget Designer</string>
+	<key>تصميمي</key>
+	<string>My Design</string>
+	<key>تطبيق تفاؤل</key>
+	<string>Tafaul app</string>
+	<key>تطوير السالمي</key>
+	<string>Developed by Al-Salmi</string>
+	<key>تظهر أول {0} نتيجة</key>
+	<string>Showing the first {0} results</string>
+	<key>تظهر الآيات بدون كلمات. اقرأ من حفظك بالمايك، وكل كلمة تقولها صح تظهر.</key>
+	<string>Ayahs appear without words. Recite from memory using the mic, and each correct word will show.</string>
+	<key>تظهر في «ذكرني» لمدة ٢٤ ساعة ثم تختفي</key>
+	<string>Shows in «Remind me» for 24 hours, then disappears</string>
+	<key>تعامل الناس باحترام</key>
+	<string>Treat people with respect</string>
+	<key>تعديل</key>
+	<string>Edit</string>
+	<key>تعديل الأهداف</key>
+	<string>Edit goals</string>
+	<key>تعديل الملاحظة</key>
+	<string>Edit note</string>
+	<key>تعديلات الطريقة (دقائق)</key>
+	<string>Method adjustments (min)</string>
+	<key>تعذّر إرسال البلاغ</key>
+	<string>Couldn’t send the report</string>
+	<key>تعذّر الاتصال الآن، حاول بعد شوي</key>
+	<string>Unable to connect now, please try again shortly.</string>
+	<key>تعذّر الاتصال، تأكد من الإنترنت</key>
+	<string>Couldn’t connect, check your internet</string>
+	<key>تعذّر التحقق من سلامة نص المصحف، لذلك لا يُعرض.</key>
+	<string>The Quran text could not be verified as intact, so it is not shown.</string>
+	<key>تعذّر التحميل، تأكد من الإنترنت</key>
+	<string>Download failed, please check your internet connection</string>
+	<key>تعذّر التحميل، تحقق من الاتصال</key>
+	<string>Couldn't load. Check your connection.</string>
+	<key>تعذّر التحميل، حاول مرة ثانية</key>
+	<string>Couldn't load, please try again</string>
+	<key>تعذّر الحذف الآن (لا يوجد اتصال؟). حاول مرة ثانية.</key>
+	<string>Couldn’t delete right now (no connection?). Please try again.</string>
+	<key>تعذّر الحفظ في الصور</key>
+	<string>Couldn't save to Photos</string>
+	<key>تعذّر الدخول الآن. تقدر تكمل كضيف وتجرّب لاحقًا من الإعدادات.</key>
+	<string>Couldn’t sign in right now. You can continue as a guest and try again later from Settings.</string>
+	<key>تعذّر تحميل الأذكار</key>
+	<string>Couldn't load the adhkar</string>
+	<key>تعذّر تحميل بعض المحتوى — سنحاول لاحقًا</key>
+	<string>Couldn’t download some content — we’ll try again later</string>
+	<key>تعذّر تحميل ترجمة المعاني الآن، فيظهر النص العربي فقط.</key>
+	<string>The translation of the meanings couldn’t be loaded right now, so only the Arabic text is shown.</string>
+	<key>تعذّر تشغيل الآية، أعد تحميل السورة.</key>
+	<string>Couldn’t play the verse. Re-download the surah.</string>
+	<key>تعذّر تشغيل التلاوة، اضغط تشغيل مرة ثانية.</key>
+	<string>Couldn’t play recitation. Tap play again.</string>
+	<key>تعذّر فتح نص المصحف على هذا الجهاز. أعد تثبيت التطبيق.</key>
+	<string>Couldn't open the Quran text on this device. Please reinstall the app.</string>
+	<key>تعذّرت الترجمة، حاول مرة ثانية</key>
+	<string>Translation failed, try again</string>
+	<key>تعز</key>
+	<string>Taiz</string>
+	<key>تعليق</key>
+	<string>Comments</string>
+	<key>تعليق من حساب مخفي</key>
+	<string>Comment from a hidden account</string>
+	<key>تغيير الصورة</key>
+	<string>Change photo</string>
+	<key>تفاؤل</key>
+	<string>Tafaul</string>
+	<key>تفاؤل · منوّع</key>
+	<string>Tafaul · Mixed</string>
+	<key>تفاؤل — اختبار ✅</key>
+	<string>Tafaul — Test ✅</string>
+	<key>تفاصيل الحساب</key>
+	<string>Calculation Details</string>
+	<key>تقبّل الله صلاة {0}</key>
+	<string>May Allah accept your {0} prayer</string>
+	<key>تقبّل الله منك</key>
+	<string>May Allah accept it from you</string>
+	<key>تقدر تنشر منشور واحد كل ٢٤ ساعة</key>
+	<string>You can publish one post every 24 hours</string>
+	<key>تقدر تنشر منشور واحد كل ٢٤ ساعة. منشورك الجاي بعد {0}</key>
+	<string>You can publish one post every 24 hours. Your next post in {0}</string>
+	<key>تقدر تنشر ١٠ قصص كل ٢٤ ساعة</key>
+	<string>You can post up to 10 stories every 24 hours</string>
+	<key>تقدّمي</key>
+	<string>My Progress</string>
+	<key>تقرير الصلاة الشهري</key>
+	<string>Monthly Prayer Report</string>
+	<key>تكبير الخط</key>
+	<string>Larger text</string>
+	<key>تكرار الآية: متوقف</key>
+	<string>Ayah repeat: Off</string>
+	<key>تكرار الآية: يعمل</key>
+	<string>Ayah repeat: On</string>
+	<key>تكريت</key>
+	<string>Tikrit</string>
+	<key>تكمل من صفحة {0}</key>
+	<string>Continue from page {0}</string>
+	<key>تكملة الصفحة</key>
+	<string>More below</string>
+	<key>تلاوات العفاسي</key>
+	<string>Alafasy recitations</string>
+	<key>تلاوة مشاري العفاسي — المصدر والشروط</key>
+	<string>Mishary Alafasy recitation — source and terms</string>
+	<key>تلعفر</key>
+	<string>Tal Afar</string>
+	<key>تلقائي</key>
+	<string>Auto</string>
+	<key>تم</key>
+	<string>Done</string>
+	<key>تم إخفاء منشورات هذا الحساب</key>
+	<string>Posts from this account are now hidden</string>
+	<key>تم إيقاف النشر لهذا الحساب</key>
+	<string>Posting is suspended for this account</string>
+	<key>تم استرجاع إعداداتك ✓</key>
+	<string>Your settings have been restored ✓</string>
+	<key>تم الحفظ ✅</key>
+	<string>Saved ✅</string>
+	<key>تم الدخول، وتعذّرت المزامنة الآن. سنحاول لاحقًا.</key>
+	<string>Signed in, but syncing failed for now. We’ll try again later.</string>
+	<key>تم النسخ</key>
+	<string>Copied</string>
+	<key>تم النسخ ✅</key>
+	<string>Copied ✅</string>
+	<key>تم النشر</key>
+	<string>Posted</string>
+	<key>تم النشر ✅</key>
+	<string>Posted ✅</string>
+	<key>تم تحميل المحتوى الجديد ✓</key>
+	<string>New content downloaded ✓</string>
+	<key>تم تسجيل الخروج. إعداداتك باقية على جوالك.</key>
+	<string>Signed out. Your settings stay on your phone.</string>
+	<key>تم حذف حسابك وبياناتك من الخادم. التطبيق يعمل الآن كضيف.</key>
+	<string>Your account and data were deleted from the server. The app now works as a guest.</string>
+	<key>تنبيه</key>
+	<string>Note</string>
+	<key>تنزل باقي المشاهد تلقائياً على الواي فاي، وتشتغل بعدها بدون نت</key>
+	<string>The other scenes download automatically on Wi‑Fi, then work offline</string>
+	<key>تنشر كمنشور في «صفحات» باسمك</key>
+	<string>Posted in «Pages» under your name</string>
+	<key>تنقلب الصفحة = تُحسب من وردك</key>
+	<string>Turning a page counts towards your wird</string>
+	<key>تهدي هدية</key>
+	<string>Give someone a gift</string>
+	<key>تواصل</key>
+	<string>Contact</string>
+	<key>تواصل مع المطور</key>
+	<string>Contact the developer</string>
+	<key>تواصل مع قريب كل يوم</key>
+	<string>Contact a relative every day</string>
+	<key>تواصل معنا</key>
+	<string>Contact us</string>
+	<key>تواصل معنا بدون تسجيل دخول</key>
+	<string>Contact us without signing in</string>
+	<key>توفير البيانات</key>
+	<string>Data saver</string>
+	<key>تيليجرام</key>
+	<string>Telegram</string>
+	<key>تُحفظ ختمتك في جهازك. تُحسب الصفحة مقروءة حين تتجاوزها بالسحب في عرض الصفحات، أو حين تضغط «أتممت ورد اليوم».</key>
+	<string>Your khatma is saved on this device. A page counts as read when you swipe past it in page view, or when you tap “I finished today's portion”.</string>
+	<key>تُحفظ على جوالك. يُحسب الأسبوع (السبت–الجمعة) إذا أنجزت كل أهدافك في {0} أيام منه على الأقل، فلا تنقطع السلسلة بيوم واحد.</key>
+	<string>Saved on your phone. A week (Saturday–Friday) counts when you complete all your goals on at least {0} of its days, so one missed day never breaks your streak.</string>
+	<key>تُحفظ في جهازك فقط</key>
+	<string>Saved on this device only</string>
+	<key>ثانية</key>
+	<string>seconds</string>
+	<key>ثلاثاء</key>
+	<string>Tue</string>
+	<key>ثورة ٢٦ سبتمبر</key>
+	<string>26 September Revolution</string>
+	<key>ثيم «{0}»</key>
+	<string>“{0}” theme</string>
+	<key>ثيم «{0}» مفعّل الآن</key>
+	<string>The “{0}” theme is on now</string>
+	<key>ثيم إضافي</key>
+	<string>Extra theme</string>
+	<key>ثيمات المناسبات</key>
+	<string>Occasion themes</string>
+	<key>جاري الإرسال…</key>
+	<string>Sending…</string>
+	<key>جارٍ التحديث…</key>
+	<string>Updating…</string>
+	<key>جارٍ التحميل… {0}</key>
+	<string>Downloading… {0}</string>
+	<key>جارٍ الحفظ…</key>
+	<string>Saving…</string>
+	<key>جارٍ النشر…</key>
+	<string>Posting…</string>
+	<key>جارٍ تجهيز رابطك…</key>
+	<string>Preparing your link…</string>
+	<key>جارٍ تحديد موقعك…</key>
+	<string>Finding your location…</string>
+	<key>جارٍ تحميل ترجمة المعاني…</key>
+	<string>Loading the translation of the meanings…</string>
+	<key>جارٍ تحميل سورة {0}… {1}</key>
+	<string>Downloading surah {0}… {1}</string>
+	<key>جارٍ فتح المصحف…</key>
+	<string>Opening the Quran…</string>
+	<key>جازان</key>
+	<string>Jazan</string>
+	<key>جاكرتا</key>
+	<string>Jakarta</string>
+	<key>جامع الصالح بصنعاء، والفجر بصوت «الأمير الصنعاني»</key>
+	<string>Al-Saleh Mosque, Sanaa; Fajr by «Al-Amir Al-Sanaani»</string>
+	<key>جامعة العلوم الإسلامية، كراتشي</key>
+	<string>University of Islamic Sciences, Karachi</string>
+	<key>جاهز ليؤذن في وقته</key>
+	<string>Ready to play the adhan on time</string>
+	<key>جدة</key>
+	<string>Jeddah</string>
+	<key>جدول الختمة</key>
+	<string>Khatma schedule</string>
+	<key>جديد</key>
+	<string>New</string>
+	<key>جرّب «صفحات»</key>
+	<string>Try “Pages”</string>
+	<key>جرّب التلاوة المضمّنة مرة ثانية</key>
+	<string>Try built-in recitation again</string>
+	<key>جرّب تطبيق تفاؤل 🌿 أذكار، مصحف، صلاة وعادات — للآيفون</key>
+	<string>Try the Tafaul app 🌿 adhkar, Quran, prayer and habits — for iPhone</string>
+	<key>جمجمال</key>
+	<string>Chamchamal</string>
+	<key>جمعة</key>
+	<string>Fri</string>
+	<key>جوالات هواوي وهونر: فعّل «التشغيل التلقائي» لتفاؤل</key>
+	<string>Huawei and Honor phones: turn on «Auto-launch» for Tafaul</string>
+	<key>جوالك ما فيه خدمة التعرّف على الصوت. تحقق بنفسك: قل الكلمة من حفظك ثم اضغط «قلتها صح»، وإذا ما عرفتها «اكشف الكلمة».</key>
+	<string>Your phone doesn’t support voice recognition. Recite from memory and tap "I said it right", or if you don’t know, tap "Reveal word".</string>
+	<key>جيد</key>
+	<string>Good</string>
+	<key>جيد جداً</key>
+	<string>Very good</string>
+	<key>حائل</key>
+	<string>Hail</string>
+	<key>حالة القمر</key>
+	<string>Moon phase</string>
+	<key>حان الآن وقت صلاة {0}</key>
+	<string>It is now time for {0} prayer</string>
+	<key>حان ورد ختمتك اليوم 📖</key>
+	<string>Time for today's khatma portion 📖</string>
+	<key>حان وقت أذكار الصباح، افتحها من «أذكاري».</key>
+	<string>Time for your morning adhkar — open them from «My Adhkar».</string>
+	<key>حان وقت أذكار المساء، افتحها من «أذكاري».</key>
+	<string>Time for your evening adhkar — open them from «My Adhkar».</string>
+	<key>حتى ٤ صور</key>
+	<string>Up to 4 photos</string>
+	<key>حجة</key>
+	<string>Hajjah</string>
+	<key>حجم الخط</key>
+	<string>Text size</string>
+	<key>حجم النص</key>
+	<string>Text size</string>
+	<key>حديبو (سقطرى)</key>
+	<string>Hadibu (Socotra)</string>
+	<key>حديث اليوم</key>
+	<string>Hadith of the Day</string>
+	<key>حديث فضلها مختلف فيه</key>
+	<string>The hadith on its virtue is disputed</string>
+	<key>حديث نبوي</key>
+	<string>Prophetic hadith</string>
+	<key>حديثة</key>
+	<string>Haditha</string>
+	<key>حدّد كم صفحة تقرأ كل يوم، ونذكّرك بالوقت اللي تختاره، ونفتح لك المصحف على الصفحة اللي وقفت عندها.</key>
+	<string>Set how many pages you read daily, we'll remind you at your chosen time, and open the Mushaf to where you left off.</string>
+	<key>حذف</key>
+	<string>Delete</string>
+	<key>حذف العادة</key>
+	<string>Delete habit</string>
+	<key>حذف العدّاد</key>
+	<string>Delete counter</string>
+	<key>حذف العدّاد؟</key>
+	<string>Delete counter?</string>
+	<key>حذف القصة</key>
+	<string>Delete story</string>
+	<key>حذف القصة؟</key>
+	<string>Delete this story?</string>
+	<key>حذف الملاحظة</key>
+	<string>Delete note</string>
+	<key>حذف الملاحظة؟</key>
+	<string>Delete this note?</string>
+	<key>حذف تعليقي</key>
+	<string>Delete my comment</string>
+	<key>حذف حسابي وبياناتي</key>
+	<string>Delete my account and data</string>
+	<key>حذف منشوري</key>
+	<string>Delete my post</string>
+	<key>حذف نهائي</key>
+	<string>Delete permanently</string>
+	<key>حذف هذا اليوم</key>
+	<string>Delete this day</string>
+	<key>حذف هذا اليوم؟</key>
+	<string>Delete this day?</string>
+	<key>حساب فلكي تقريبي</key>
+	<string>Approximate astronomical calculation</string>
+	<key>حساب فلكي تقريبي على جهازك، وليس لتحديد بداية الشهر الهجري.</key>
+	<string>An approximate astronomical calculation on your phone; not for deciding the start of a Hijri month.</string>
+	<key>حسابك على أعلى درجة</key>
+	<string>Your account is at the highest level</string>
+	<key>حسابك غير موثّق بعد</key>
+	<string>Your account is not verified yet</string>
+	<key>حسابك موثّق بدرجة {0}</key>
+	<string>Your account is verified at level {0}</string>
+	<key>حسب العبارة</key>
+	<string>By phrase</string>
+	<key>حسب تقويم أم القرى، وقد يختلف يوم أو يومين حسب رؤية الهلال</key>
+	<string>Per the Umm al-Qura calendar; may differ by a day or two depending on the moon sighting</string>
+	<key>حسب ثيم التطبيق</key>
+	<string>App theme</string>
+	<key>حسب مدينة {0}</key>
+	<string>Based on the city: {0}</string>
+	<key>حسناً</key>
+	<string>OK</string>
+	<key>حسنًا</key>
+	<string>OK</string>
+	<key>حفظ</key>
+	<string>Save</string>
+	<key>حفظ وتطبيق على الأداة</key>
+	<string>Save &amp; apply to widget</string>
+	<key>حفظته</key>
+	<string>Memorised</string>
+	<key>حفظك جيد، راجع الكلمات الملوّنة</key>
+	<string>Great, just review the highlighted words</string>
+	<key>حقق هدفك اليوم لتبدأ سلسلة الأيام</key>
+	<string>Reach today's goal to start a streak</string>
+	<key>حققت الهدف 🎉 اختر هدفًا أكبر</key>
+	<string>Goal reached 🎉 Pick a bigger goal</string>
+	<key>حكمة</key>
+	<string>Wisdom</string>
+	<key>حلبجة</key>
+	<string>Halabja</string>
+	<key>حمّل تطبيق «تفاؤل»: أذكار، مصحف بصوت العفاسي، مسبحة، ومواقيت الصلاة — مجاني وبدون إعلانات</key>
+	<string>Download the Tafaul app: adhkar, Mushaf with Alafasy's recitation, tasbeeh counter, and prayer times — free and ad-free.</string>
+	<key>حمّل تطبيق تفاؤل مجاناً
+iPhone: https://t.me/tafaulapp/25
+Android: https://t.me/tafaulapp/24</key>
+	<string>Download the Tafaul app for free
+iPhone: https://t.me/tafaulapp/25
+Android: https://t.me/tafaulapp/24</string>
+	<key>حمّل تطبيق تفاؤل — مجاني</key>
+	<string>Get the Tafaul app — free</string>
+	<key>حمّلوا وفتحوا التطبيق</key>
+	<string>Downloaded and opened the app</string>
+	<key>حول التطبيق</key>
+	<string>About the app</string>
+	<key>خاص ومحلي: العدّادات لا تغادر جوالك.</key>
+	<string>Private and local: counters never leave your phone.</string>
+	<key>خانقين</key>
+	<string>Khanaqin</string>
+	<key>ختماتي السابقة</key>
+	<string>Completed khatmas</string>
+	<key>ختمتي</key>
+	<string>My Khatma</string>
+	<key>ختمتي 📖</key>
+	<string>My Khatma 📖</string>
+	<key>خط «{0}»</key>
+	<string>“{0}” font</string>
+	<key>خط الأداة</key>
+	<string>Widget font</string>
+	<key>خط الأداة في شاشة القفل</key>
+	<string>Lock Screen widget font</string>
+	<key>خطوط العرض العالية</key>
+	<string>High latitudes</string>
+	<key>خطوط مضافة</key>
+	<string>Added fonts</string>
+	<key>خطّط لختم القرآن</key>
+	<string>Plan to complete the Qur'an</string>
+	<key>خميس</key>
+	<string>Thu</string>
+	<key>خميس مشيط</key>
+	<string>Khamis Mushait</string>
+	<key>داكن</key>
+	<string>Dark</string>
+	<key>دبي</key>
+	<string>Dubai</string>
+	<key>دخول الخلاء</key>
+	<string>Entering the restroom</string>
+	<key>دخول المسجد</key>
+	<string>Entering the mosque</string>
+	<key>دخول المنزل</key>
+	<string>Entering Home</string>
+	<key>درجات التوثيق</key>
+	<string>Verification levels</string>
+	<key>دعاء</key>
+	<string>Dua</string>
+	<key>دعائي</key>
+	<string>My Duas</string>
+	<key>دقيقة</key>
+	<string>minutes</string>
+	<key>دقيقة استغفار 📿</key>
+	<string>A minute of istighfar 📿</string>
+	<key>دليل الألوان</key>
+	<string>Color Guide</string>
+	<key>دمشق</key>
+	<string>Damascus</string>
+	<key>دهوك</key>
+	<string>Duhok</string>
+	<key>دورك! ردّد الآية</key>
+	<string>Your turn! Repeat the ayah</string>
+	<key>ذكر</key>
+	<string>Dhikr</string>
+	<key>ذكر · </key>
+	<string>Dhikr · </string>
+	<key>ذكر أو دعاء قصير من الأذكار الموثقة، يتغيّر كل ربع ساعة.</key>
+	<string>A short dhikr or dua from the verified adhkar, changing every 15 minutes.</string>
+	<key>ذكر أو دعاء واحد لليوم كله من الأذكار الموثقة في التطبيق، بنصه ومصدره.</key>
+	<string>One dhikr or dua for the whole day, from the app's verified adhkar, with its text and source.</string>
+	<key>ذكر اليوم</key>
+	<string>Dhikr of the day</string>
+	<key>ذكر ودعاء</key>
+	<string>Dhikr &amp; Dua</string>
+	<key>ذكرني</key>
+	<string>Remind me</string>
+	<key>ذكّرني بعد ١٥ دقيقة</key>
+	<string>Remind me in 15 min</string>
+	<key>ذكّرني بوردي كل يوم</key>
+	<string>Remind me of my wird daily</string>
+	<key>ذكّرني مساء اليوم السابق</key>
+	<string>Remind me the evening before</string>
+	<key>ذمار</key>
+	<string>Dhamar</string>
+	<key>ذهبي</key>
+	<string>Gold</string>
+	<key>رأس السنة الهجرية</key>
+	<string>Islamic New Year</string>
+	<key>رؤية الهلال</key>
+	<string>Sighting the Crescent Moon</string>
+	<key>رابط المصدر</key>
+	<string>Source link</string>
+	<key>رابطة العالم الإسلامي</key>
+	<string>Muslim World League</string>
+	<key>راسلنا على قناة تفاؤل في تيليجرام: اقتراح، سؤال، أو استفسار.</key>
+	<string>Message us on the Tafaul Telegram channel: a suggestion, a question or an enquiry.</string>
+	<key>رانية</key>
+	<string>Ranya</string>
+	<key>ربحت نجمة في سورة {0}</key>
+	<string>You earned a star in Surah {0}</string>
+	<key>رجالي</key>
+	<string>Men's</string>
+	<key>رجالي · كحلي فولاذي</key>
+	<string>Men's · Steel Navy</string>
+	<key>رخصة حرة · CC BY-SA 4.0</key>
+	<string>Free licence · CC BY-SA 4.0</string>
+	<key>رد</key>
+	<string>Reply</string>
+	<key>رد على {0}…</key>
+	<string>Reply to {0}…</string>
+	<key>رداع</key>
+	<string>Rada'a</string>
+	<key>رديت كثير، جرّب بعد شوي</key>
+	<string>Too many replies, try again in a bit</string>
+	<key>رسائل «تواصل معنا» تُحفظ مع معرّف التثبيت حتى نرد عليك. و«الدال على الخير» يحفظ رمز رابطك وعدّاداته مع نسخة مشفّرة من معرّف التثبيت فقط. وفي «وضع الحفظ» يتعرّف نظام جوالك على صوتك (على الجهاز نفسه إن أمكن)، ولا يصل صوتك إلى خادمنا. وبيانات الخادم محفوظة لدى Cloudflare خارج السعودية.</key>
+	<string>«Contact us» messages are kept with your install ID so we can reply. «Guide to Good» keeps only your link code, its counters and a hashed copy of your install ID. In memorisation mode your phone's own system recognises your voice (on the device when possible); your voice never reaches our server. Server data is stored with Cloudflare, outside Saudi Arabia.</string>
+	<key>رفعت صور كثير اليوم، جرّب بكرة</key>
+	<string>You uploaded many photos today, try tomorrow</string>
+	<key>رقعة</key>
+	<string>Ruqaa</string>
+	<key>ركعتان</key>
+	<string>2 rak'ahs</string>
+	<key>ركّاس</key>
+	<string>Rakkas</string>
+	<key>رمادي فاخر</key>
+	<string>Graphite</string>
+	<key>رمضان</key>
+	<string>Ramadan</string>
+	<key>رملي</key>
+	<string>Sand</string>
+	<key>رملي ذهبي</key>
+	<string>Golden Sand</string>
+	<key>رياضة</key>
+	<string>Exercise</string>
+	<key>زاخو</key>
+	<string>Zakho</string>
+	<key>زاد اليوم</key>
+	<string>Daily Provision</string>
+	<key>زاوية العشاء</key>
+	<string>Isha angle</string>
+	<key>زاوية الفجر</key>
+	<string>Fajr angle</string>
+	<key>زبيد</key>
+	<string>Zabid</string>
+	<key>زمرّدي</key>
+	<string>Emerald</string>
+	<key>زنجبار</key>
+	<string>Zinjibar</string>
+	<key>زوار بدون حساب: {0}</key>
+	<string>Visitors without an account: {0}</string>
+	<key>زينة المناسبات</key>
+	<string>Occasion decorations</string>
+	<key>سؤال</key>
+	<string>Question</string>
+	<key>سؤالين سريعين عشان نجهّز التطبيق لك. كل شيء يبقى على جوالك فقط، وتقدر تغيّره بعدين من الإعدادات.</key>
+	<string>Two quick questions to set up the app for you. Everything stays on your phone only, and you can change it later in Settings.</string>
+	<key>ساعة</key>
+	<string>hours</string>
+	<key>ساعة الدعاء</key>
+	<string>Hour of du'a</string>
+	<key>سامراء</key>
+	<string>Samarra</string>
+	<key>سبب الذكر ودرجته</key>
+	<string>Reason &amp; grading</string>
+	<key>سبب قراءتها هنا: </key>
+	<string>Why it's recited here: </string>
+	<key>سبت</key>
+	<string>Sat</string>
+	<key>ست من شوال</key>
+	<string>Six of Shawwal</string>
+	<key>سجل الحيض والنفاس</key>
+	<string>Hayd &amp; Nifas Log</string>
+	<key>سجّل دخولك عشان تعلّق</key>
+	<string>Sign in to comment</string>
+	<key>سجّل صلاة {0}</key>
+	<string>Log {0} prayer</string>
+	<key>سجّل عاداتك اليوم وحافظ على سلسلتك 🔥</key>
+	<string>Log your habits today and keep your streak going 🔥</string>
+	<key>سلسلة الأيام الكاملة: {0} يوم 🔥</key>
+	<string>Full-day streak: {0} days 🔥</string>
+	<key>سلسلة الأيام الكاملة: {0} يوم 🔥|one</key>
+	<string>Full-day streak: {0} day 🔥</string>
+	<key>سلسلة كل صلاة</key>
+	<string>Streak per prayer</string>
+	<key>سماوي</key>
+	<string>Sky blue</string>
+	<key>سميل</key>
+	<string>Semel</string>
+	<key>سناب شات</key>
+	<string>Snapchat</string>
+	<key>سنجار</key>
+	<string>Sinjar</string>
+	<key>سنغافورة وإندونيسيا وماليزيا</key>
+	<string>Singapore, Indonesia &amp; Malaysia</string>
+	<key>سور قصيرة</key>
+	<string>Short surahs</string>
+	<key>سوران</key>
+	<string>Soran</string>
+	<key>سورة {0}</key>
+	<string>Surah {0}</string>
+	<key>سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت</key>
+	<string>Surah {0} is not downloaded. Download it once and it will work offline</string>
+	<key>سورة {0}، الآية {1}</key>
+	<string>Surah {0}, verse {1}</string>
+	<key>سورة أخرى</key>
+	<string>Another surah</string>
+	<key>سورة الكهف</key>
+	<string>Surat al-Kahf</string>
+	<key>سوريا</key>
+	<string>Syria</string>
+	<key>سيئون</key>
+	<string>Seiyun</string>
+	<key>سياسة الخصوصية</key>
+	<string>Privacy policy</string>
+	<key>سُبع الليل كحد أقصى للفجر والعشاء</key>
+	<string>Max one-seventh of the night for Fajr &amp; Isha</string>
+	<key>ش</key>
+	<string>N</string>
+	<key>شارك التطبيق</key>
+	<string>Share the app</string>
+	<key>شارك المنشورات خارج التطبيق</key>
+	<string>Share posts outside the app</string>
+	<key>شارك تطبيق «تفاؤل» برابطك الخاص، وتابع كم واحد وصله الخير من عندك</key>
+	<string>Share the Tafaul app with your personal link and see how many people received good through you.</string>
+	<key>شارك رابطك</key>
+	<string>Share your link</string>
+	<key>شارك صورة تذكّر بالخير، تختفي بعد ٢٤ ساعة</key>
+	<string>Share a photo that reminds of good, it disappears after 24 hours</string>
+	<key>شارك في ذكرني</key>
+	<string>Share to Remind me</string>
+	<key>شاشة القفل · الصلاة القادمة</key>
+	<string>Lock Screen · Next prayer</string>
+	<key>شاشة القفل · ذكر قصير</key>
+	<string>Lock Screen · Short dhikr</string>
+	<key>شاهدها</key>
+	<string>Seen by</string>
+	<key>شرب الماء</key>
+	<string>Drink water</string>
+	<key>شروط نشر المحتوى</key>
+	<string>Content posting terms</string>
+	<key>شريط الاقتراح</key>
+	<string>Suggestion bar</string>
+	<key>شفافة</key>
+	<string>Translucent</string>
+	<key>شقلاوة</key>
+	<string>Shaqlawa</string>
+	<key>شكرًا! حُسب لصاحب الرابط ✅</key>
+	<string>Thank you! The owner of the link has been credited ✅</string>
+	<key>شكل الأيقونات</key>
+	<string>Icon style</string>
+	<key>شيء جميل…</key>
+	<string>Something good…</string>
+	<key>شيخان</key>
+	<string>Shekhan</string>
+	<key>ص {0}</key>
+	<string>p. {0}</string>
+	<key>ص {0} – {1}</key>
+	<string>pp. {0}–{1}</string>
+	<key>صار خطأ، حاول مرة ثانية</key>
+	<string>Something went wrong, try again</string>
+	<key>صبر</key>
+	<string>Patience</string>
+	<key>صحراء</key>
+	<string>Desert</string>
+	<key>صحيح — رواه مسلم</key>
+	<string>Sahih — narrated by Muslim</string>
+	<key>صدقة</key>
+	<string>Charity</string>
+	<key>صدقة يومية ولو بسيطة</key>
+	<string>A daily charity, even a small one</string>
+	<key>صعدة</key>
+	<string>Saada</string>
+	<key>صفحات</key>
+	<string>Pages</string>
+	<key>صفحات اليوم</key>
+	<string>Today's pages</string>
+	<key>صفحة {0}</key>
+	<string>Page {0}</string>
+	<key>صفحة {0} (آخر ما قرأت)</key>
+	<string>Page {0} (last read)</string>
+	<key>صلاة الوتر كل ليلة</key>
+	<string>Witr prayer every night</string>
+	<key>صلبة</key>
+	<string>Solid</string>
+	<key>صلة رحم</key>
+	<string>Family ties</string>
+	<key>صلوات أمس</key>
+	<string>Yesterday's Prayers</string>
+	<key>صلوات اليوم</key>
+	<string>Today's Prayers</string>
+	<key>صليت</key>
+	<string>Prayed</string>
+	<key>صليت ✅</key>
+	<string>I prayed ✅</string>
+	<key>صلِّ على النبي ﷺ</key>
+	<string>Send blessings on the Prophet ﷺ</string>
+	<key>صلّ الفجر في وقتها ٧ أيام</key>
+	<string>Pray Fajr on time for 7 days</string>
+	<key>صم الاثنين والخميس</key>
+	<string>Fast Mondays &amp; Thursdays</string>
+	<key>صمت {0} يوم</key>
+	<string>Fasted {0} days</string>
+	<key>صمت {0} يوم|one</key>
+	<string>Fasted {0} day</string>
+	<key>صمّمها من التطبيق: الرئيسية ← تصميم الويدجت (الخلفية، الخط، اللون، المحتوى، المحاذاة).</key>
+	<string>Design it in the app: Home → Widget Designer (background, font, color, content, alignment).</string>
+	<key>صنعاء</key>
+	<string>Sanaa</string>
+	<key>صوت الأذان يتبع مستوى «صوت المنبّه» في جوالك. لإيقافه: اضغط «إيقاف» في الإشعار، أو زر خفض الصوت، أو زر التشغيل. إذا كان الجوال على الصامت أو «عدم الإزعاج» يصلك إشعار بدون صوت، إلا إذا فعّلت الخيار أعلاه.</key>
+	<string>The adhan follows your phone's «Alarm volume». To stop it: tap «Stop» in the notification, press volume down, or press the power button. If the phone is on silent or Do Not Disturb you get a notification without sound, unless you turn on the option above.</string>
+	<key>صوت المنبّه في جوالك على الصفر، ارفعه ليُسمع الأذان</key>
+	<string>Your phone's alarm volume is at zero; raise it so the adhan can be heard</string>
+	<key>صورة</key>
+	<string>Image</string>
+	<key>صورة القمر: ناسا (NASA)</key>
+	<string>Moon image: NASA</string>
+	<key>صورة غير صالحة</key>
+	<string>Invalid image</string>
+	<key>صيام التطوع</key>
+	<string>Voluntary Fasts</string>
+	<key>صيام التطوع محسوب من هدف {0} أيام في الشهر.</key>
+	<string>Voluntary fasting is counted against a goal of {0} days a month.</string>
+	<key>صيام التطوع محسوب من هدف {0} أيام في الشهر.|one</key>
+	<string>Voluntary fasting is counted against a goal of {0} day a month.</string>
+	<key>ضيف</key>
+	<string>Guest</string>
+	<key>طريقة إضافة الأداة</key>
+	<string>How to add the widget</string>
+	<key>طريقة الإضافة</key>
+	<string>How to Add</string>
+	<key>طريقة الحساب</key>
+	<string>Calculation Method</string>
+	<key>طلب التوثيق</key>
+	<string>Get verified</string>
+	<key>طلبات كثيرة، جرّب بعد شوي</key>
+	<string>Too many requests, try again shortly</string>
+	<key>طلبك قيد المراجعة</key>
+	<string>Your request is under review</string>
+	<key>طلبك مرفوض</key>
+	<string>Your request was declined</string>
+	<key>طلبك مقبول بدرجة {0}</key>
+	<string>Your request was approved at level {0}</string>
+	<key>طور القمر ونسبة إضاءته — حساب فلكي تقريبي على جهازك.</key>
+	<string>The moon's phase and how much is lit — an approximate astronomical calculation on your phone.</string>
+	<key>طوزخورماتو</key>
+	<string>Tuz Khurmatu</string>
+	<key>عاداتي</key>
+	<string>My Habits</string>
+	<key>عاداتي ✅</key>
+	<string>My Habits ✅</string>
+	<key>عادة خاصة</key>
+	<string>Custom habit</string>
+	<key>عاشوراء</key>
+	<string>Ashura</string>
+	<key>عبارة + الصلاة القادمة</key>
+	<string>Phrase + Next Prayer</string>
+	<key>عبارة تتغيّر كل دقيقتين، ومعها الصلاة القادمة والتاريخ الهجري.</key>
+	<string>A phrase that changes every two minutes, with the next prayer and the Hijri date.</string>
+	<key>عبارة تحفيزية</key>
+	<string>Motivational phrase</string>
+	<key>عبارة تحفيزية عامة من كتابة التطبيق. ليست آيةً ولا حديثًا، ولا قولًا منسوبًا لأحد.</key>
+	<string>A general motivational phrase written by the app. It is not a verse or a hadith, and not a saying attributed to anyone.</string>
+	<key>عتق</key>
+	<string>Ataq</string>
+	<key>عجبني</key>
+	<string>Love it</string>
+	<key>عداد الإقلاع</key>
+	<string>Quit counter</string>
+	<key>عدد الأيام</key>
+	<string>Number of days</string>
+	<key>عدن</key>
+	<string>Aden</string>
+	<key>عدّ تنازلي لأقرب مناسبة (تقويم أم القرى).</key>
+	<string>Countdown to the next occasion (Umm al-Qura calendar).</string>
+	<key>عدّاد الإقامة</key>
+	<string>Iqama countdown</string>
+	<key>عدّاد الإقلاع</key>
+	<string>Quit Counter</string>
+	<key>عدّاد جديد</key>
+	<string>New Counter</string>
+	<key>عدّادات الإقلاع</key>
+	<string>Quit Counters</string>
+	<key>عرض الصفحات</key>
+	<string>Page view</string>
+	<key>عرعر</key>
+	<string>Arar</string>
+	<key>عشر ذي الحجة</key>
+	<string>First ten days of Dhul-Hijjah</string>
+	<key>عقرة</key>
+	<string>Akre</string>
+	<key>علامة عند الآية {0}</key>
+	<string>Bookmark verse {0}</string>
+	<key>علّق على المنشورات</key>
+	<string>Comment on posts</string>
+	<key>علّقت كثير، جرّب بعد شوي</key>
+	<string>You commented a lot, try again shortly</string>
+	<key>علّمني</key>
+	<string>Teach me</string>
+	<key>عمر الحساب {0} يوم</key>
+	<string>Account age {0} days</string>
+	<key>عمران</key>
+	<string>Amran</string>
+	<key>عمّان</key>
+	<string>Amman</string>
+	<key>عن التطبيق</key>
+	<string>About</string>
+	<key>عن ماذا تريد الإقلاع؟</key>
+	<string>What do you want to quit?</string>
+	<key>عند سماع الرعد</key>
+	<string>Upon Hearing Thunder</string>
+	<key>عند فتح التطبيق يرسل إلى خادمه معرّفًا عشوائيًا أنشأه التطبيق على جوالك (لا يدل على اسمك أو رقمك)، مع رقم إصدار التطبيق ولغته ونوع الجهاز (iOS)، ومدة استخدامك للتطبيق. ويعرف الخادم الدولة تقريبًا من الشبكة، ولا يحفظ عنوان IP. الغرض: معرفة عدد المستخدمين ونشاطهم، وإيصال الرسائل والتحديثات.</key>
+	<string>When you open the app it sends its server a random ID created by the app on your phone (it does not reveal your name or number), with the app version, language and device type (iOS), and how long you used the app. The server knows only your approximate country from the network and does not store your IP address. Purpose: counting users and their activity, and delivering messages and updates.</string>
+	<key>عند فتح التطبيق يرسل إلى خادمه معرّفًا عشوائيًا مجهولًا أنشأه التطبيق على جوالك ولا يدل على هويتك، مع رقم إصدار التطبيق ولغته ونوع الجهاز (iOS). ويعرف الخادم الدولة فقط بشكل تقريبي من الشبكة، ولا يحفظ عنوان IP. الغرض: معرفة عدد المستخدمين، وإيصال الرسائل والتحديثات.</key>
+	<string>When you open the app, it sends its server an anonymous random ID that the app created on your phone and that doesn’t identify you, together with the app version, the app language and the platform (iOS). The server knows only your country, roughly, from the network, and does not store your IP address. Purpose: to count users and to deliver messages and updates.</string>
+	<key>عندك اقتراح أو ملاحظة؟ يسعدنا نسمع منك 🤍</key>
+	<string>Have a suggestion or feedback? We'd love to hear from you 🤍</string>
+	<key>عندك طلب قيد المراجعة</key>
+	<string>You already have a request under review</string>
+	<key>عيادة المريض</key>
+	<string>Visiting the sick</string>
+	<key>عيد الأضحى</key>
+	<string>Eid al-Adha</string>
+	<key>عيد الفطر</key>
+	<string>Eid al-Fitr</string>
+	<key>عُمان</key>
+	<string>Oman</string>
+	<key>غانا — رمضان 2026</key>
+	<string>Ghana — Ramadan 2026</string>
+	<key>غداً</key>
+	<string>Tomorrow</string>
+	<key>غدًا: {0}</key>
+	<string>Tomorrow: {0}</string>
+	<key>غروب</key>
+	<string>Sunset</string>
+	<key>غير محمّلة</key>
+	<string>Not downloaded</string>
+	<key>غير معروف</key>
+	<string>Unknown</string>
+	<key>فاتح</key>
+	<string>Light</string>
+	<key>فتح</key>
+	<string>Open</string>
+	<key>فتح إعدادات الآيفون</key>
+	<string>Open iPhone Settings</string>
+	<key>فتح إعدادات الجوال</key>
+	<string>Open phone Settings</string>
+	<key>فتحوا رابطك</key>
+	<string>Opened your link</string>
+	<key>فترة جديدة</key>
+	<string>New Period</string>
+	<key>فترة سابقة</key>
+	<string>Past period</string>
+	<key>فجر</key>
+	<string>Dawn</string>
+	<key>فحمي</key>
+	<string>Charcoal</string>
+	<key>فعّلته إدارة التطبيق لكل المستخدمين بمناسبة الوقت. يرجع ثيمك تلقائيًا لما ينتهي.</key>
+	<string>The app team turned it on for everyone for this occasion. Your own theme comes back automatically when it ends.</string>
+	<key>فلسطين</key>
+	<string>Palestine</string>
+	<key>فوانيس وزخارف وأيقونات تتغيّر مع ثيم المناسبة.</key>
+	<string>Lanterns, patterns and icons that change with the occasion theme.</string>
+	<key>في التقرير الشهري تقدرين تسجّلين أيام الحيض والنفاس، وما تنحسب عليك في عدّ الصلوات ومؤشر الالتزام.</key>
+	<string>In the monthly report you can log days of hayd (period) and nifas, and they won't count against you in prayer counts or the commitment score.</string>
+	<key>في المصحف تُحمَّل ترجمة المعاني من QuranEnc.com عند الطلب لكل سورة، وتُحفظ على الجهاز، وتُحدَّث إلى آخر إصدار.</key>
+	<string>In the Quran reader, the translation of the meanings is downloaded from QuranEnc.com one surah at a time when needed, saved on the device, and kept at the latest version.</string>
+	<key>في بعض الجوالات (شاومي، هواوي، أوبو، سامسونج…) فعّل «التشغيل التلقائي» لتطبيق تفاؤل واستثنه من «توفير البطارية»، حتى لا يتأخر الأذان أو يتوقف.</key>
+	<string>On some phones (Xiaomi, Huawei, Oppo, Samsung…) turn on «Autostart» for Tafaul and exclude it from «Battery saver», so the adhan is not delayed or stopped.</string>
+	<key>قبل الظهر</key>
+	<string>Before Dhuhr</string>
+	<key>قبل الفجر</key>
+	<string>Before Fajr</string>
+	<key>قبل النوم: أذكار النوم من «أذكاري».</key>
+	<string>Before sleep: bedtime adhkar from «My Adhkar».</string>
+	<key>قبل خروج الوقت بـ١٠ دقائق</key>
+	<string>10 min before the time ends</string>
+	<key>قبل خروج وقت الصلاة بـ١٠ دقائق</key>
+	<string>10 min before the time ends</string>
+	<key>قرآن</key>
+	<string>Quran</string>
+	<key>قرأتها اليوم ✓</key>
+	<string>Read today ✓</string>
+	<key>قراءة</key>
+	<string>Reading</string>
+	<key>قصتي</key>
+	<string>My story</string>
+	<key>قضاء الدين</key>
+	<string>Settling Debt</string>
+	<key>قطر</key>
+	<string>Qatar</string>
+	<key>قفل بـ Face ID أو رمز الجوال</key>
+	<string>Lock with Face ID or passcode</string>
+	<key>قل الكلمة من حفظك ثم اختر</key>
+	<string>Say the word from memory, then choose</string>
+	<key>قلب</key>
+	<string>Heart</string>
+	<key>قلتها صح</key>
+	<string>I said it right</string>
+	<key>قلعة دزة</key>
+	<string>Qaladiza</string>
+	<key>قناة تفاؤل على يوتيوب</key>
+	<string>Tafaul on YouTube</string>
+	<key>قناة تفاؤل في تيليجرام</key>
+	<string>Tafaul on Telegram</string>
+	<key>قناة تفاؤل للتحديثات</key>
+	<string>Tafaul updates channel</string>
+	<key>قنوات خاصة بالتطبيق</key>
+	<string>App channels</string>
+	<key>كحلي</key>
+	<string>Navy</string>
+	<key>كربلاء</key>
+	<string>Karbala</string>
+	<key>كركوك</key>
+	<string>Kirkuk</string>
+	<key>كريمي</key>
+	<string>Cream</string>
+	<key>كفارة المجلس</key>
+	<string>End of Gathering (Kaffarat al-Majlis)</string>
+	<key>كل المشاهد محفوظة وتشتغل بدون نت</key>
+	<string>All scenes are saved and work offline</string>
+	<key>كل بيت منقول حرفيًا من ديوان شاعره أو من مصدر موثوق فتحناه، مع اسم الشاعر والمصدر (اضغط ⓘ). ما كانت نسبته مشكوكًا فيها لم يُدرج.</key>
+	<string>Each verse is quoted word for word from its poet's diwan or from a trusted source we checked, with the poet's name and source (tap ⓘ). Anything with doubtful attribution was left out.</string>
+	<key>كل هذا بتسجيل دخول Google وإضافة اسم وصورة فقط</key>
+	<string>All of this with just a Google sign-in, a name and a photo</string>
+	<key>كلار</key>
+	<string>Kalar</string>
+	<key>كم صفحة باليوم؟</key>
+	<string>How many pages per day?</string>
+	<key>كمّل صلوات اليوم وابدأ سلسلتك 🔥</key>
+	<string>Complete today's prayers and start your streak 🔥</string>
+	<key>كوالالمبور</key>
+	<string>Kuala Lumpur</string>
+	<key>كوفي</key>
+	<string>Kufi</string>
+	<key>كوية</key>
+	<string>Koya</string>
+	<key>كيف كان يومك؟ سجّل أهدافك اليوم ✅</key>
+	<string>How was your day? Log today's goals ✅</string>
+	<key>كُشفت {0}</key>
+	<string>{0} revealed</string>
+	<key>لا</key>
+	<string>No</string>
+	<key>لا تنزيل على بيانات الجوال، وملفات أخف</key>
+	<string>No downloads on mobile data, lighter files</string>
+	<key>لا تنسى سورة الكهف</key>
+	<string>Don't forget Surah Al-Kahf</string>
+	<key>لا تنسَ قراءة سورة الكهف، والإكثار من الصلاة على النبي ﷺ.</key>
+	<string>Don't forget to read Surah Al-Kahf and send abundant blessings on the Prophet ﷺ.</string>
+	<key>لا توجد أبيات</key>
+	<string>No verses</string>
+	<key>لا توجد بيانات بعد</key>
+	<string>No data yet</string>
+	<key>لا توجد حسابات ولا تسجيل دخول: لا نطلب اسمك ولا بريدك ولا رقمك، ولا نحفظ أي بيانات شخصية على أي خادم. إعداداتك وملاحظاتك ومفضلتك وتقدّمك محفوظة على جوالك فقط، وتُحذف إذا حذفت التطبيق.</key>
+	<string>There are no accounts and no sign-in: we don't ask for your name, email or number, and we keep no personal data on any server. Your settings, notes, favourites and progress are saved on your phone only, and are deleted with the app if you remove it.</string>
+	<key>لا توجد علامات بعد. اضغط رمز العلامة أثناء القراءة لإضافة علامة.</key>
+	<string>No bookmarks yet. Tap the bookmark icon while reading to add one.</string>
+	<key>لا توجد ملاحظات بعد</key>
+	<string>No notes yet</string>
+	<key>لا توجد منشورات بعد</key>
+	<string>No posts yet</string>
+	<key>لا توجد نتائج</key>
+	<string>No results</string>
+	<key>لا نجمع اسمك ولا رقمك ولا بريدك ولا موقعك، ولا يوجد تتبّع ولا إعلانات. والتطبيق يعمل كاملًا بدون إنترنت، وبياناتك (الصلاة والعدّادات والعادات والملف الشخصي) تبقى على جوالك.</key>
+	<string>We don’t collect your name, number, email or location, and there is no tracking and no ads. The app works fully offline, and your data (prayers, counters, habits and profile) stays on your phone.</string>
+	<key>لا نجمع اسمك ولا رقمك ولا موقعك، ولا يوجد تتبّع ولا إعلانات. والتطبيق يعمل كاملًا بدون إنترنت، وبياناتك (الصلاة والعدّادات والعادات والملف الشخصي) تبقى على جوالك.</key>
+	<string>We don’t collect your name, phone number or location, and there is no tracking and no ads. The app works fully offline, and your data (prayers, counters, habits and profile) stays on your phone.</string>
+	<key>لا ورد</key>
+	<string>No portion</string>
+	<key>لا يوجد سؤال «هل صليت؟» مجدول حاليًا — افتح التطبيق مرة ليُجدوَل.</key>
+	<string>No «Did you pray?» reminder is scheduled right now — open the app once to schedule it.</string>
+	<key>لا يوجد عداد — أضفه من التطبيق</key>
+	<string>No counter yet — add one in the app</string>
+	<key>لا يوجد محتوى محمّل بعد.</key>
+	<string>No downloaded content yet.</string>
+	<key>لاحقاً</key>
+	<string>Later</string>
+	<key>لاحقاً اليوم</key>
+	<string>Later today</string>
+	<key>لاحقًا</key>
+	<string>Later</string>
+	<key>لازم توافق على شروط النشر أول</key>
+	<string>You need to accept the posting terms first</string>
+	<key>لافندر</key>
+	<string>Lavender</string>
+	<key>لالزار</key>
+	<string>Lalezar</string>
+	<key>لايك</key>
+	<string>Like</string>
+	<key>لبس الثوب الجديد</key>
+	<string>Wearing new clothes</string>
+	<key>لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}</key>
+	<string>Download the Tafaul app from our Telegram channel: {0}</string>
+	<key>للنشر والتعليق سجّل دخولك بحساب جوجل، وبعدها تسوي ملفك (اسم وصورة).</key>
+	<string>To post and comment, sign in with your Google account, then set up your profile (name and photo).</string>
+	<key>لم يسمح الجوال بتشغيل الأذان. افتح تفاؤل ← الإعدادات ← «الأذان» لتعرف السبب.</key>
+	<string>The phone did not allow the adhan to play. Open Tafaul → Settings → «Adhan» to see why.</string>
+	<key>لم يُطلب بعد</key>
+	<string>Not requested yet</string>
+	<key>لندن</key>
+	<string>London</string>
+	<key>لون النص</key>
+	<string>Text color</string>
+	<key>ليست نصًا شرعيًا</key>
+	<string>Not a religious text</string>
+	<key>ليل</key>
+	<string>Night</string>
+	<key>مأرب</key>
+	<string>Marib</string>
+	<key>مؤذن المدينة — المسجد النبوي</key>
+	<string>Madinah muezzin — the Prophet's Mosque</string>
+	<key>مؤذن صنعاء</key>
+	<string>Sanaa muezzin</string>
+	<key>مؤذن مصر</key>
+	<string>Egypt muezzin</string>
+	<key>مؤذن مكة — الحرم المكي</key>
+	<string>Makkah muezzin — the Grand Mosque</string>
+	<key>مؤذن — تسجيل Adam-synagda</key>
+	<string>Muezzin — recording by Adam-synagda</string>
+	<key>مؤذن — تسجيل Andrewler</key>
+	<string>Muezzin — recording by Andrewler</string>
+	<key>مؤشر الالتزام</key>
+	<string>Commitment Score</string>
+	<key>مؤشر الالتزام · {0}</key>
+	<string>Commitment Score · {0}</string>
+	<key>مؤشر الالتزام وتقدّمي</key>
+	<string>Commitment &amp; My Progress</string>
+	<key>مؤقت</key>
+	<string>Temporary</string>
+	<key>مؤقت (بهدوء)</key>
+	<string>Provisional (quiet)</string>
+	<key>ما أضفت عادات بعد</key>
+	<string>No habits added yet</string>
+	<key>ما الأشياء الجميلة اللي صارت لك اليوم؟</key>
+	<string>What good things happened to you today?</string>
+	<key>ما تشتم اليوم</key>
+	<string>No insults today</string>
+	<key>ما تكذب اليوم</key>
+	<string>No lying today</string>
+	<key>ما تلعن اليوم</key>
+	<string>No cursing today</string>
+	<key>ما تم تسجيل الدخول، حاول مرة ثانية</key>
+	<string>Sign-in didn’t complete, try again</string>
+	<key>ما شاء الله! أكملت</key>
+	<string>MashaAllah! You finished</string>
+	<key>ما شاء الله! حافظها</key>
+	<string>MashaAllah, you’ve memorised it!</string>
+	<key>ما طلع «تفاؤل» في قائمة الأدوات؟</key>
+	<string>«Tafaul» not in the widget list?</string>
+	<key>ما عرفتها، اكشفها</key>
+	<string>Didn’t know it, reveal it</string>
+	<key>ما فيه أيام مسجّلة في هذا الشهر</key>
+	<string>No days logged this month</string>
+	<key>ما فيه تعليقات للحين، كن أول من يعلّق</key>
+	<string>No comments yet — be the first</string>
+	<key>ما فيه تفاعلات بعد</key>
+	<string>No reactions yet</string>
+	<key>ما فيه ردود بعد. الردود تظهر لك أنت فقط.</key>
+	<string>No replies yet. Replies are visible only to you.</string>
+	<key>ما فيه عدّادات بعد</key>
+	<string>No counters yet</string>
+	<key>ما فيه مفضلة للحين</key>
+	<string>No favorites yet</string>
+	<key>ما فيه نتائج</key>
+	<string>No results</string>
+	<key>ما قدر جوالك يتعرّف على الصوت بالعربي (يحتاج خدمة التعرّف على الكلام من Google). تقدر تتحقق بنفسك: قل الكلمة ثم اضغط «قلتها صح»، أو «اكشف الكلمة».</key>
+	<string>Your phone can’t do Arabic speech recognition (needs Google). To check, say the word then tap "I said it right" or "Reveal word".</string>
+	<key>ما قدرنا نحسبه، تأكد من الرمز</key>
+	<string>We couldn't count it, please check the code.</string>
+	<key>ما قدرنا نحمّل المنشورات، جرّب مرة ثانية</key>
+	<string>Couldn’t load the posts, try again</string>
+	<key>ما وصلت الرسالة، تأكد من الإنترنت وجرّب مرة ثانية</key>
+	<string>Message not delivered, check your internet and try again</string>
+	<key>ماليزيا</key>
+	<string>Malaysia</string>
+	<key>مبارك ختم القرآن 🎉</key>
+	<string>Congratulations on completing the Qur'an 🎉</string>
+	<key>متأخر {0} أيام — ورد اليوم {1} صفحة لتلحق</key>
+	<string>{0} days behind — read {1} pages today to catch up</string>
+	<key>متأخر بيوم — ورد اليوم {0} صفحة لتلحق</key>
+	<string>1 day behind — read {0} pages today to catch up</string>
+	<key>متأخر بيومين — ورد اليوم {0} صفحة لتلحق</key>
+	<string>2 days behind — read {0} pages today to catch up</string>
+	<key>متأكد تبدأ من جديد؟</key>
+	<string>Sure you want to start over?</string>
+	<key>متابعة</key>
+	<string>Continue</string>
+	<key>متوقف</key>
+	<string>Off</string>
+	<key>مثلاً: أنشر خواطر يومية</key>
+	<string>e.g. I share daily reflections</string>
+	<key>محاق</key>
+	<string>New moon</string>
+	<key>محتوى جديد</key>
+	<string>New content</string>
+	<key>محتوى جديد متوفر — تحميل؟</key>
+	<string>New content available — download?</string>
+	<key>محفوظ على جوالك فقط.</key>
+	<string>Saved on your phone only.</string>
+	<key>محفوظة على جوالك فقط. اضغط مطولاً على العادة لحذفها.</key>
+	<string>Saved on your phone only. Long-press a habit to delete it.</string>
+	<key>محمّلة · {0}</key>
+	<string>Downloaded · {0}</string>
+	<key>مختلف في درجته</key>
+	<string>Grading disputed</string>
+	<key>مخصص</key>
+	<string>Custom</string>
+	<key>مخفية بانتظار مراجعة الإدارة</key>
+	<string>Hidden, waiting for review</string>
+	<key>مدنية</key>
+	<string>Medinan</string>
+	<key>مرات البدء من جديد</key>
+	<string>Restarts</string>
+	<key>مرة ثانية</key>
+	<string>Again</string>
+	<key>مركزي</key>
+	<string>Markazi</string>
+	<key>مستخدم</key>
+	<string>User</string>
+	<key>مستمر</key>
+	<string>Ongoing</string>
+	<key>مستمرة</key>
+	<string>Ongoing</string>
+	<key>مسقط</key>
+	<string>Muscat</string>
+	<key>مسموح بدون تنبيهات ظاهرة</key>
+	<string>Allowed without visible alerts</string>
+	<key>مشاركة</key>
+	<string>Share</string>
+	<key>مشاركة الإنجاز</key>
+	<string>Share achievement</string>
+	<key>مشاركة التطبيق والأداة متاحة (App Group) ✓</key>
+	<string>App and widget sharing is available (App Group) ✓</string>
+	<key>مشاركة كصورة</key>
+	<string>Share as image</string>
+	<key>مشاركة كنص</key>
+	<string>Share as text</string>
+	<key>مشاري العفاسي</key>
+	<string>Mishary Alafasy</string>
+	<key>مشاهدة</key>
+	<string>Views</string>
+	<key>مشاهدة الفيديو</key>
+	<string>Watch video</string>
+	<key>مشغّل الصوت في جوالك ما قدر يشغّل التلاوة المضمّنة. حمّل السورة مرة وحدة وتشتغل بعدها بدون نت.</key>
+	<string>Your audio player can’t play the built-in recitation. Download each surah once for offline use.</string>
+	<key>مصر</key>
+	<string>Egypt</string>
+	<key>مضمّنة في التطبيق</key>
+	<string>Included in the app</string>
+	<key>مضى على {0}</key>
+	<string>Since {0}</string>
+	<key>مع الآيات في اللغات غير العربية تظهر ترجمة معاني منشورة من موقع QuranEnc.com، منقولة حرفيًا باسم المترجم ورقم الإصدار، حسب شروط الموقع.</key>
+	<string>In languages other than Arabic, the verses are shown with a published translation of their meaning from QuranEnc.com, copied verbatim with the translator’s name and version number, under the site’s terms.</string>
+	<key>معذورة</key>
+	<string>Excused</string>
+	<key>مقفل 🔒 — افتح التطبيق</key>
+	<string>Locked 🔒 — open the app</string>
+	<key>مقفلة — افتحها من قسم العدّادات</key>
+	<string>Locked — open it from the counters section</string>
+	<key>مكة المكرمة</key>
+	<string>Makkah</string>
+	<key>مكتبات وخطوط</key>
+	<string>Libraries &amp; Fonts</string>
+	<key>مكية</key>
+	<string>Meccan</string>
+	<key>ملاحظاتك تُحفظ على جوالك وتُزامن مع حسابك في Google.</key>
+	<string>Your notes are saved on your phone and synced with your Google account.</string>
+	<key>ملاحظاتك محفوظة على جوالك فقط.</key>
+	<string>Your notes are saved on your phone only.</string>
+	<key>ملاحظاتك محفوظة على جوالك فقط. سجّل الدخول بحساب Google من الإعدادات لتُحفظ مع حسابك.</key>
+	<string>Your notes are saved only on your phone. Sign in with Google in Settings to keep them with your account.</string>
+	<key>ملاحظاتي</key>
+	<string>My notes</string>
+	<key>ملاحظة</key>
+	<string>Note</string>
+	<key>ملاحظة جديدة</key>
+	<string>New note</string>
+	<key>ملاحظة للإدارة (اختياري)</key>
+	<string>Note to the team (optional)</string>
+	<key>ملفي في صفحات</key>
+	<string>My profile in Pages</string>
+	<key>ملكية عامة · CC0</key>
+	<string>Public domain · CC0</string>
+	<key>ممتاز</key>
+	<string>Excellent</string>
+	<key>مميز</key>
+	<string>Distinguished</string>
+	<key>من {0}</key>
+	<string>of {0}</string>
+	<key>من {0} إلى {1}</key>
+	<string>{0} – {1}</string>
+	<key>من {0} يوم</key>
+	<string>of {0} days</string>
+	<key>من {0} يوم|one</key>
+	<string>of {0} day</string>
+	<key>من أذكاري ودعائي</key>
+	<string>From My Adhkar &amp; My Duas</string>
+	<key>من الآن</key>
+	<string>Starting now</string>
+	<key>من الأذكار والأدعية المدققة في التطبيق</key>
+	<string>From the app's verified adhkar and duas</string>
+	<key>من القائمة</key>
+	<string>From the list</string>
+	<key>من المعرض</key>
+	<string>From gallery</string>
+	<key>من موقع الجوال، ويُظهر أقرب مدينة</key>
+	<string>From your phone's location; shows the nearest city</string>
+	<key>منشور</key>
+	<string>Posts</string>
+	<key>منشور جديد</key>
+	<string>New post</string>
+	<key>منشور واحد كل ٢٤ ساعة · يُمنع المحتوى المسيء، والإدارة تراجع المنشورات.</key>
+	<string>One post every 24 hours · Offensive content is not allowed, and the team reviews posts.</string>
+	<key>منع الجوال تشغيل الأذان</key>
+	<string>The phone blocked the adhan from playing</string>
+	<key>منوّع</key>
+	<string>Mixed</string>
+	<key>منوّع · خط أميري</key>
+	<string>Mixed · Font Amiri</string>
+	<key>منوّع · خط الرقعة</key>
+	<string>Mixed · Font Ruqaa</string>
+	<key>منوّع · خط تجوال</key>
+	<string>Mixed · Font Tajawal</string>
+	<key>منوّع · خط كوفي</key>
+	<string>Mixed · Font Kufi</string>
+	<key>منوّع · خط لالزار</key>
+	<string>Mixed · Font Lalezar</string>
+	<key>مواقيت الصلاة</key>
+	<string>Prayer Times</string>
+	<key>مواقيت الصلاة محسوبة بمعادلات منقولة من مكتبة adhan-swift (رخصة MIT).</key>
+	<string>Prayer times are calculated with formulas ported from the adhan-swift library (MIT license).</string>
+	<key>مواقيت اليوم</key>
+	<string>Today's Times</string>
+	<key>موثّق</key>
+	<string>Verified</string>
+	<key>موقعك لا يخرج من جوالك، ويُستخدم فقط لمواقيت الصلاة والقبلة. لا إعلانات ولا أدوات تتبّع ولا مدفوعات. صلاتك وعدّاداتك وعاداتك وورْدك وحفظك ووضع الأطفال تبقى على جوالك، والتطبيق يعمل بدون إنترنت.</key>
+	<string>Your location never leaves your phone; it is used only for prayer times and the Qibla. No ads, no tracking tools, no payments. Your prayers, counters, habits, daily wird, memorisation and kids mode stay on your phone, and the app works offline.</string>
+	<key>موقعي</key>
+	<string>My location</string>
+	<key>موقعي الحالي</key>
+	<string>My current location</string>
+	<key>ناشط</key>
+	<string>Active</string>
+	<key>ناقص</key>
+	<string>Incomplete</string>
+	<key>نجران</key>
+	<string>Najran</string>
+	<key>نخبة</key>
+	<string>Elite</string>
+	<key>نختار لك ثيمًا مناسبًا، وتقدر تغيّره أي وقت.</key>
+	<string>We'll pick a suitable theme for you, and you can change it anytime.</string>
+	<key>نزول منزل</key>
+	<string>Stopping at a place</string>
+	<key>نسائي</key>
+	<string>Women's</string>
+	<key>نسائي · وردي لافندر</key>
+	<string>Women's · Lavender Pink</string>
+	<key>نسخ</key>
+	<string>Copy</string>
+	<key>نسخ الإيميل</key>
+	<string>Copy email</string>
+	<key>نسختك {0}</key>
+	<string>You have {0}</string>
+	<key>نشر</key>
+	<string>Post</string>
+	<key>نص</key>
+	<string>Text</string>
+	<key>نص الآيات بالرسم العثماني من مشروع تنزيل (Tanzil Project)، منقول حرفيًا دون أي تغيير.</key>
+	<string>Verse text in Uthmani script from the Tanzil Project, copied exactly without any change.</string>
+	<key>نص المصحف من مشروع تنزيل (tanzil.net) بالرسم العثماني، منقول دون أي تغيير.</key>
+	<string>The Quran text is from the Tanzil Project (tanzil.net), in the Uthmani script, reproduced without any change.</string>
+	<key>نص المصحف: مشروع تنزيل (tanzil.net) بالرسم العثماني، دون أي تغيير</key>
+	<string>Quran text: Tanzil Project (tanzil.net), Uthmani script, unchanged</string>
+	<key>نصوص الرخص كاملة داخل ملف التطبيق في مجلد Licenses.</key>
+	<string>Full license texts are inside the app file in the Licenses folder.</string>
+	<key>نعناع</key>
+	<string>Mint</string>
+	<key>نعناعي</key>
+	<string>Mint</string>
+	<key>نفس الشهر الماضي</key>
+	<string>Same as last month</string>
+	<key>نيويورك</key>
+	<string>New York</string>
+	<key>نِعم اليوم</key>
+	<string>Today's Blessings</string>
+	<key>نِعم اليوم ✨</key>
+	<string>Today's Blessings ✨</string>
+	<key>هدف اليوم</key>
+	<string>Today's Goal</string>
+	<key>هدف اليوم ✅</key>
+	<string>Today's Goal ✅</string>
+	<key>هدف خاص فيك…</key>
+	<string>Your own goal…</string>
+	<key>هذا الأسبوع</key>
+	<string>This week</string>
+	<key>هذا الأسبوع: {0}/٧ أيام</key>
+	<string>This week: {0}/7 days</string>
+	<key>هذا الاسم محجوز، اختر اسم ثاني</key>
+	<string>This name is reserved, choose another</string>
+	<key>هذا التحديث مهم، وننصح بتثبيته الآن.</key>
+	<string>This update is important, and we recommend installing it now.</string>
+	<key>هذا الشهر</key>
+	<string>This month</string>
+	<key>هذا المحتوى غير متوفر الآن</key>
+	<string>This content isn’t available right now</string>
+	<key>هل صليت {0}؟</key>
+	<string>Did you pray {0}?</string>
+	<key>هلال</key>
+	<string>Waxing crescent</string>
+	<key>هلال أخير</key>
+	<string>Waning crescent</string>
+	<key>هيا نتقدم في الإقلاع 💪</key>
+	<string>Let's make progress on quitting 💪</string>
+	<key>و{0} ساعة</key>
+	<string>and {0} h</string>
+	<key>وأيضاً:</key>
+	<string>Also:</string>
+	<key>واتساب</key>
+	<string>WhatsApp</string>
+	<key>وجّه أعلى الجوال نحو السهم</key>
+	<string>Point the top of your phone toward the arrow</string>
+	<key>ورد اليوم</key>
+	<string>Today's portion</string>
+	<key>ورد اليوم {0} صفحة</key>
+	<string>Today: {0} pages</string>
+	<key>ورد اليوم {0} صفحة|one</key>
+	<string>Today: {0} page</string>
+	<key>ورد قرآن ٥ صفحات يومياً</key>
+	<string>Read 5 pages of Quran daily</string>
+	<key>وردك اليومي</key>
+	<string>Your daily wird</string>
+	<key>وردي</key>
+	<string>Pink</string>
+	<key>وسط</key>
+	<string>Center</string>
+	<key>وش رأيك تصوم بكرة؟ ({0})</key>
+	<string>How about fasting tomorrow? ({0})</string>
+	<key>وصل البلاغ للإدارة، شكراً لك</key>
+	<string>Report received by the team, thank you</string>
+	<key>وصل التنبيه متأخراً فلم يُشغَّل</key>
+	<string>The alarm arrived late, so it did not play</string>
+	<key>وصل بلاغك، شكراً لك</key>
+	<string>Report received, thank you</string>
+	<key>وصل ردك، يشوفه صاحب القصة فقط</key>
+	<string>Reply sent, only the story's owner sees it</string>
+	<key>وصل طلبك للإدارة، بنرد عليك هنا وفي «تواصل معنا»</key>
+	<string>Your request reached the team; we’ll reply here and in “Contact us”</string>
+	<key>وصلت للحد اليومي في «ذكرني»: {0} كل ٢٤ ساعة، جرّب بعدين</key>
+	<string>You've reached the daily «Remind me» limit: {0} every 24 hours. Try again later.</string>
+	<key>وصلت هدفك: {0} يوم 🎯</key>
+	<string>Goal reached: {0} days 🎯</string>
+	<key>وصلت هدفك: {0} يوم 🎯|one</key>
+	<string>Goal reached: {0} day 🎯</string>
+	<key>وصلك التطبيق من رابط صديق ({0}) — جزاه الله خيرًا</key>
+	<string>You received the app from a friend's link ({0}) — may Allah reward them.</string>
+	<key>وصلك التطبيق من رابط صديق؟ اكتب رمزه (٦ أحرف) ليُحسب له</key>
+	<string>Did you get the app from a friend's link? Enter their 6-letter code so they get credit.</string>
+	<key>وضع الأطفال</key>
+	<string>Kids mode</string>
+	<key>وضع الجمعة</key>
+	<string>Friday mode</string>
+	<key>وضع الحفظ</key>
+	<string>Memorisation mode</string>
+	<key>وضع الحفظ لهذه الآيات</key>
+	<string>Memorisation mode for these ayat</string>
+	<key>وقت التذكير</key>
+	<string>Reminder time</string>
+	<key>وقت السؤال</key>
+	<string>Reminder time</string>
+	<key>وقت تذكير الكهف</key>
+	<string>Al-Kahf reminder time</string>
+	<key>وقت قراءة سورة الكهف — اضغط لفتحها في المصحف.</key>
+	<string>Time to read Surat al-Kahf — tap to open it in the Mushaf.</string>
+	<key>وقفت هنا</key>
+	<string>I stopped here</string>
+	<key>يؤذن حتى في الوضع الصامت وعدم الإزعاج</key>
+	<string>Play the adhan even on silent and Do Not Disturb</string>
+	<key>يتسجّل تلقائياً عند إتمام الأذكار</key>
+	<string>Logged automatically when you finish the adhkar</string>
+	<key>يتسجّل تلقائياً من تقويم الصيام</key>
+	<string>Logged automatically from the fasting calendar</string>
+	<key>يتسجّل تلقائياً من متابعة السنن</key>
+	<string>Logged automatically from Sunnah tracking</string>
+	<key>يتسجّل تلقائياً من متابعة الصلاة</key>
+	<string>Logged automatically from prayer tracking</string>
+	<key>يحتاج مواقيت الصلاة لمدينتك</key>
+	<string>Needs the prayer times for your city</string>
+	<key>يحتاج همة</key>
+	<string>Needs effort</string>
+	<key>يحمّل {0} سورة على جوالك، حجمها تقريبًا {1}. يُفضّل على الواي فاي.</key>
+	<string>Download {0} surahs (~{1}). Best on Wi-Fi.</string>
+	<key>يرجع ترتيب المربعات والبطاقات كما كان أول مرة.</key>
+	<string>Puts the tiles and cards back in their original order.</string>
+	<key>يرجع ترتيب المربعات والبطاقات كما كان في البداية.</key>
+	<string>Puts the tiles and cards back in their original order.</string>
+	<key>يريم</key>
+	<string>Yarim</string>
+	<key>يسار</key>
+	<string>Left</string>
+	<key>يستخدم «تفاؤل» التعرّف على الكلام في «وضع الحفظ» ليقارن قراءتك بنص المصحف ويُظهر كل كلمة صحيحة. لا نحفظ صوتك ولا نرسله لخوادمنا.</key>
+	<string>Tafaul uses speech recognition in Memorisation mode to compare your recitation with the Mushaf text and show each correct word. We do not save your voice or send it to our servers.</string>
+	<key>يستخدم «تفاؤل» المايك في «وضع الحفظ» ليسمع قراءتك ويُظهر كل كلمة صحيحة. لا نحفظ صوتك ولا نرسله لخوادمنا.</key>
+	<string>Tafaul uses the microphone in Memorisation mode to listen to your recitation and show each correct word. We do not save your voice or send it to our servers.</string>
+	<key>يشتغل الأذان كما سيشتغل في وقت الصلاة</key>
+	<string>Plays exactly as it will at prayer time</string>
+	<key>يصلك «هل صليت؟» بعد {0} دقيقة من أذان كل صلاة، ولا يتأخر عن آخر وقتها. لا يصلك عن صلاة سجّلتها قبل وقته.</key>
+	<string>«Did you pray?» reaches you {0} minutes after each prayer's adhan, and never later than the end of its time. It won't come for a prayer you logged before then.</string>
+	<key>يصلك «هل صليت؟» بعد {0} دقيقة من أذان كل صلاة، ولا يتأخر عن آخر وقتها. لا يصلك عن صلاة سجّلتها قبل وقته.|one</key>
+	<string>«Did you pray?» reaches you {0} minute after each prayer's adhan, and never later than the end of its time. It won't come for a prayer you logged before then.</string>
+	<key>يصلك «هل صليت؟» قبل خروج وقت كل صلاة بـ١٠ دقائق: الفجر قبل الشروق، والظهر قبل العصر، والعصر قبل المغرب، والمغرب قبل العشاء، والعشاء قبل منتصف الليل.</key>
+	<string>«Did you pray?» reaches you 10 minutes before each prayer's time ends: Fajr before sunrise, Dhuhr before Asr, Asr before Maghrib, Maghrib before Isha, and Isha before midnight.</string>
+	<key>يعرض الآيفون تنبيهًا صغيرًا عند تغيير الأيقونة.</key>
+	<string>iPhone shows a small notice when the icon changes.</string>
+	<key>يمين</key>
+	<string>Right</string>
+	<key>ينبع</key>
+	<string>Yanbu</string>
+	<key>يوتيوب</key>
+	<string>YouTube</string>
+	<key>يوم</key>
+	<string>days</string>
+	<key>يوم الجمعة</key>
+	<string>Friday</string>
+	<key>يوم الجمعة (الكهف والصلاة على النبي ﷺ)</key>
+	<string>Friday (Al-Kahf &amp; blessings on the Prophet ﷺ)</string>
+	<key>يوم الجمعة 🕌</key>
+	<string>Friday 🕌</string>
+	<key>يوم الجمعة: بقيت ساعة على المغرب، أكثِر من الدعاء.</key>
+	<string>Friday: one hour left until Maghrib — make plenty of du'a.</string>
+	<key>يوم عرفة</key>
+	<string>Day of Arafah</string>
+	<key>يوم عيد</key>
+	<string>Eid day</string>
+	<key>يُحذف تقدّمك في هذه الختمة.</key>
+	<string>Your progress in this khatma will be deleted.</string>
+	<key>يُحذف من الخادم حسابك (معرّف Google والبريد) وإعداداتك المحفوظة نهائيًا. تبقى البيانات على جوالك.</key>
+	<string>Your account (Google ID and email) and your saved settings will be permanently deleted from the server. The data on your phone stays.</string>
+	<key>يُرسَل التصميم للأداة عبر سلسلة المفاتيح المشتركة ✓</key>
+	<string>The design reaches the widget through the shared keychain ✓</string>
+	<key>يُرسَل التصميم للأداة عبر قناة بديلة (لوحة مشتركة).</key>
+	<string>The design is sent to the widget through a fallback channel (shared pasteboard).</string>
+	<key>يُطلب الموقع مرة واحدة لحساب المواقيت بدون إنترنت.</key>
+	<string>Location is requested once to calculate prayer times without internet.</string>
+	<key>١٠٠</key>
+	<string>100</string>
+	<key>١٠٪</key>
+	<string>10%</string>
+	<key>١٣–١٧</key>
+	<string>13–17</string>
+	<key>١٨–٢٤</key>
+	<string>18–24</string>
+	<key>٢٠٪</key>
+	<string>20%</string>
+	<key>٢٥–٣٤</key>
+	<string>25–34</string>
+	<key>٣٣</key>
+	<string>33</string>
+	<key>٣٥–٤٤</key>
+	<string>35–44</string>
+	<key>٤ ركعات</key>
+	<string>4 rak'ahs</string>
+	<key>٤٥–٥٤</key>
+	<string>45–54</string>
+	<key>٥/٥</key>
+	<string>5/5</string>
+	<key>٥٥ فأكثر</key>
+	<string>55+</string>
+	<key>٦٠٪</key>
+	<string>60%</string>
+	<key>≈ {0} صفحة يوميًا</key>
+	<string>≈ {0} pages a day</string>
+	<key>≈ {0} صفحة يوميًا|one</key>
+	<string>≈ {0} page a day</string>
+	<key>▲ {0}٪ عن الشهر الماضي</key>
+	<string>▲ {0}% vs last month</string>
+	<key>▼ {0}٪ عن الشهر الماضي</key>
+	<string>▼ {0}% vs last month</string>
+	<key>⚠︎ مختلف في درجته</key>
+	<string>⚠︎ Grading disputed</string>
+	<key>✓ أُرسل — سيصلك إشعار بعد ٥ ثوانٍ (حتى لو كان التطبيق مفتوحًا).</key>
+	<string>✓ Sent — you'll get a notification in 5 seconds (even if the app is open).</string>
+	<key>✓ الأداة استلمت تصميمك.</key>
+	<string>✓ The widget received your design.</string>
+	<key>✓ تنطبق عليك</key>
+	<string>✓ You qualify</string>
+	<key>✓ صحيح</key>
+	<string>✓ Sahih</string>
+	<key>✓ مسموح</key>
+	<string>✓ Allowed</string>
+	<key>✓ موثّق المصدر</key>
+	<string>✓ Source verified</string>
+	<key>✓ نص المصحف</key>
+	<string>✓ Quran text</string>
+	<key>✗ لم يُرسل — الإشعارات غير مسموحة.</key>
+	<string>✗ Not sent — notifications aren't allowed.</string>
+	<key>✗ مرفوض</key>
+	<string>✗ Denied</string>
+	<key>⭐ المفضلة</key>
+	<string>⭐ Favorites</string>
+	<key>🏅 وسام</key>
+	<string>🏅 Badge</string>
+	<key>🏅 وسام جديد!</key>
+	<string>🏅 New badge!</string>
+	<key>🔥 {0} · الأفضل {1}</key>
+	<string>🔥 {0} · best {1}</string>
+	<key>🔥 {0} · الأفضل {1} · الأسبوع {2}</key>
+	<string>🔥 {0} · best {1} · week {2}</string>
+	<key>🔥 {0} أسبوع</key>
+	<string>🔥 {0} weeks</string>
+	<key>🔥 {0} أسبوع|one</key>
+	<string>🔥 {0} week</string>
+	<key>🔥 {0} أيام متتالية</key>
+	<string>🔥 {0} days in a row</string>
+	<key>🔥 {0} يوم</key>
+	<string>🔥 {0} days</string>
+	<key>🔥 {0} يوم|one</key>
+	<string>🔥 {0} day</string>
+	<key>🔴 رد جديد</key>
+	<string>🔴 New reply</string>
+</dict>
+</plist>

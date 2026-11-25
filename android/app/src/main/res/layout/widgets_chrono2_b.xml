@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v4.7: «القادم والماضي» time since the previous prayer (counts up, bold) -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgets_chrono2_b"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:countDown="false"
+    android:maxLines="1"
+    android:textStyle="bold"
+    android:textColor="#FFFFFFFF"
+    android:textSize="13sp" />

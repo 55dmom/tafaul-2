@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">تفاؤل 2 · جۆراوجۆر</string>
+    <string name="widgets_phrase_d">هەلبەستێن عەرەبی و زکر، هەر ١٥ خۆلەکان دهێتە گوهۆڕین.</string>
+    <string name="widgets_adhkar">زکر</string>
+    <string name="widgets_adhkar_d">زکر و دوعایێن ڕاست و دروست، هەر ١٥ خۆلەکان دهێنە گوهۆڕین.</string>
+    <string name="widgets_poetry">هەلبەست</string>
+    <string name="widgets_poetry_d">بەیتێن هەلبەستا عەرەبی د حیکمەت و سەبر و هیڤی و ڕەوشتی دا.</string>
+    <string name="widgets_prayer">نڤێژا بهێت</string>
+    <string name="widgets_prayer_d">نڤێژا بهێت و دەمێ وێ بێ ئینتەرنێت.</string>
+    <string name="widgets_combo">گۆتن + نڤێژا بهێت</string>
+    <string name="widgets_combo_d">گۆتنەکا هەر ١٥ خۆلەکان دهێتە گوهۆڕین دگەل نڤێژا بهێت و مێژووا کۆچی.</string>
+    <string name="widgets_hijri">مێژووا کۆچی</string>
+    <string name="widgets_hijri_d">ڕۆژ و هەیڤ و ساڵا کۆچی ب ڕوونی.</string>
+    <string name="widgets_occasion">هەلکەفتا بهێت</string>
+    <string name="widgets_occasion_d">چەند ڕۆژ ماینە بۆ هەلکەفتێن ئیسلامی یێن بهێت.</string>
+    <string name="widgets_custom">دیزاینا من</string>
+    <string name="widgets_custom_d">ویجێت ب هەڵبژارتنا ڕەنگ و فۆنت و ناڤەڕۆکا تە.</string>
+    <string name="widgets_moon">قۆناغا هەیڤێ</string>
+    <string name="widgets_moon_d">شێوێ هەیڤا ئەڤشەڤە و ڕێژەیا ڕۆناهیێ.</string>
+    <string name="widgets_quit">ڕۆژێن دەستبەردانێ</string>
+    <string name="widgets_quit_d">ژمارا ڕۆژێن سەرکەفتنا تە د دەستبەردانا خوویێ خراب دا.</string>
+    <string name="widgets_dhikrday">زکرێ ڕۆژێ</string>
+    <string name="widgets_dhikrday_d">زکرەکێ ڕۆژانە یێ ڕاست و دروست دگەل ژێدەرێ وی.</string>
+    <string name="widgets_tasbeeh">تەسبیح</string>
+    <string name="widgets_tasbeeh_d">ژمێرەرێ تەسبیحێ ڕاستەوخۆ ل سەر شاشێ.</string>
+    <string name="widgets_asmaday">ناڤێن خودێ</string>
+    <string name="widgets_asmaday_d">هەر ڕۆژ ناڤەک ژ ناڤێن جوانێن خودێ.</string>
+    <string name="widgets_shortdhikr">زکرێ کورت</string>
+    <string name="widgets_shortdhikr_d">زکرەکێ کورت و ڕاست بۆ هەمی دەمان.</string>
+    <string name="widgets_commit">پابەندبوون</string>
+    <string name="widgets_commit_d">پوختەیا پابەندبوونا تە ب نڤێژ و زکران ڤە.</string>
+    <string name="widgets_nextprev">نڤێژا بوری و یا بهێت</string>
+    <string name="widgets_nextprev_d">چەند بوریە ل سەر نڤێژا بوری و چەند مایە بۆ یا بهێت.</string>
+</resources>

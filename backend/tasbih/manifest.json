@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "updated": "2026-10-30",
+ "note": "Tasbeeh backgrounds (app 4.9+). Add an entry + files here to add a background without an app update; \"disabled\":true hides one.",
+ "backgrounds": [
+  {
+   "id": "nebula",
+   "name": {
+    "ar": "سديم",
+    "en": "Nebula"
+   },
+   "video": "bg/nebula.mp4",
+   "poster": "bg/nebula.jpg",
+   "sound": "snd/space1.m4a"
+  },
+  {
+   "id": "galaxy",
+   "name": {
+    "ar": "مجرة",
+    "en": "Galaxy"
+   },
+   "video": "bg/galaxy.mp4",
+   "poster": "bg/galaxy.jpg",
+   "sound": "snd/space2.m4a"
+  },
+  {
+   "id": "red_sun",
+   "name": {
+    "ar": "الشمس الحمراء",
+    "en": "Red sun"
+   },
+   "video": "bg/red_sun.mp4",
+   "poster": "bg/red_sun.jpg",
+   "sound": "snd/space2.m4a"
+  },
+  {
+   "id": "black_hole",
+   "name": {
+    "ar": "ثقب أسود",
+    "en": "Black hole"
+   },
+   "video": "bg/black_hole.mp4",
+   "poster": "bg/black_hole.jpg",
+   "sound": "snd/space1.m4a"
+  },
+  {
+   "id": "aurora",
+   "name": {
+    "ar": "الشفق القطبي",
+    "en": "Aurora"
+   },
+   "video": "bg/aurora.mp4",
+   "poster": "bg/aurora.jpg",
+   "sound": "snd/wind_cold.m4a"
+  },
+  {
+   "id": "sunset_sea",
+   "name": {
+    "ar": "غروب على البحر",
+    "en": "Sunset sea"
+   },
+   "video": "bg/sunset_sea.mp4",
+   "poster": "bg/sunset_sea.jpg",
+   "sound": "snd/waves.m4a"
+  },
+  {
+   "id": "desert_night",
+   "name": {
+    "ar": "ليل الصحراء",
+    "en": "Desert night"
+   },
+   "video": "bg/desert_night.mp4",
+   "poster": "bg/desert_night.jpg",
+   "sound": "snd/wind_soft.m4a"
+  },
+  {
+   "id": "mountains_dawn",
+   "name": {
+    "ar": "فجر الجبال",
+    "en": "Mountain dawn"
+   },
+   "video": "bg/mountains_dawn.mp4",
+   "poster": "bg/mountains_dawn.jpg",
+   "sound": "snd/wind_soft.m4a"
+  }
+ ],
+ "tap": "snd/tap.wav",
+ "complete": "snd/complete.wav"
+}

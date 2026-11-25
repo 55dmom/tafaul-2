@@ -1,0 +1,292 @@
+{
+ "version": 2,
+ "updated": "2026-10-31",
+ "note": "Tasbeeh backgrounds v2 (app 4.9.1+ beta: iOS b40 / Android vc51). Add an entry + files under tasbih/v2/ to add a background without an app update; \"disabled\":true hides one. Paths are relative to this file. v5.3 (app 4.9.3+: iOS b42 / Android vc53): optional \"video_lite\" (540p, ≤0.8 MB) is used with «توفير البيانات»; the app downloads every scene on Wi‑Fi in the background and keeps them for offline use; \"name\" {ar,en,…} is shown in the scene picker.",
+ "occasions_note": "App 4.9.2+ (iOS b41 / Android vc52): an entry may carry \"occasion\": \"<id>\" or [\"<id>\", ...]. While that occasion is active the app picks only among the backgrounds tagged with it (random, never the last one); untagged entries are the everyday pool. Active occasion, strongest first: \"occasion_override\" below (empty = none) → dashboard flag tasbih_occasion_<id> switched on → the theme in effect (forced occasion theme / pack theme, a picked theme, or the ramadan_theme flag) → \"friday\" on Fridays (phone time). Ids = the theme ids: ramadan, eid-fitr, eid-adha, dhul-hijjah, arafah, hijri-new-year, ashura, white-days, friday. Older app builds ignore these fields.",
+ "occasion_override": "",
+ "backgrounds": [
+  {
+   "id": "storm_sea",
+   "name": {
+    "ar": "بحر عاصف",
+    "en": "Stormy sea"
+   },
+   "video": "bg/storm_sea.mp4",
+   "poster": "bg/storm_sea.jpg",
+   "sound": "snd/storm.m4a",
+   "video_lite": "bg/storm_sea_lite.mp4"
+  },
+  {
+   "id": "moon_sea",
+   "name": {
+    "ar": "بحر مقمر",
+    "en": "Moonlit sea"
+   },
+   "video": "bg/moon_sea.mp4",
+   "poster": "bg/moon_sea.jpg",
+   "sound": "snd/sea_calm.m4a",
+   "video_lite": "bg/moon_sea_lite.mp4"
+  },
+  {
+   "id": "rain_clouds",
+   "name": {
+    "ar": "غيوم ماطرة",
+    "en": "Rain clouds"
+   },
+   "video": "bg/rain_clouds.mp4",
+   "poster": "bg/rain_clouds.jpg",
+   "sound": "snd/rain.m4a",
+   "video_lite": "bg/rain_clouds_lite.mp4"
+  },
+  {
+   "id": "misty_mountains",
+   "name": {
+    "ar": "جبال الضباب",
+    "en": "Misty mountains"
+   },
+   "video": "bg/misty_mountains.mp4",
+   "poster": "bg/misty_mountains.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/misty_mountains_lite.mp4"
+  },
+  {
+   "id": "desert_night",
+   "name": {
+    "ar": "ليل الصحراء",
+    "en": "Desert night"
+   },
+   "video": "bg/desert_night.mp4",
+   "poster": "bg/desert_night.jpg",
+   "sound": "snd/desert_wind.m4a",
+   "video_lite": "bg/desert_night_lite.mp4"
+  },
+  {
+   "id": "nebula",
+   "name": {
+    "ar": "سديم",
+    "en": "Nebula"
+   },
+   "video": "bg/nebula.mp4",
+   "poster": "bg/nebula.jpg",
+   "sound": "snd/space.m4a",
+   "video_lite": "bg/nebula_lite.mp4"
+  },
+  {
+   "id": "aurora",
+   "name": {
+    "ar": "الشفق القطبي",
+    "en": "Aurora"
+   },
+   "video": "bg/aurora.mp4",
+   "poster": "bg/aurora.jpg",
+   "sound": "snd/aurora_wind.m4a",
+   "video_lite": "bg/aurora_lite.mp4"
+  },
+  {
+   "id": "sunset_sea",
+   "name": {
+    "ar": "غروب البحر",
+    "en": "Sea sunset"
+   },
+   "video": "bg/sunset_sea.mp4",
+   "poster": "bg/sunset_sea.jpg",
+   "sound": "snd/sunset_waves.m4a",
+   "video_lite": "bg/sunset_sea_lite.mp4"
+  },
+  {
+   "id": "ramadan_night",
+   "name": {
+    "ar": "ليالي رمضان",
+    "en": "Ramadan nights"
+   },
+   "video": "bg/ramadan_night.mp4",
+   "poster": "bg/ramadan_night.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/ramadan_night_lite.mp4",
+   "occasion": "ramadan"
+  },
+  {
+   "id": "eid_night",
+   "name": {
+    "ar": "ليلة العيد",
+    "en": "Eid night"
+   },
+   "video": "bg/eid_night.mp4",
+   "poster": "bg/eid_night.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/eid_night_lite.mp4",
+   "occasion": [
+    "eid-fitr",
+    "eid-adha"
+   ]
+  },
+  {
+   "id": "arafah_dawn",
+   "name": {
+    "ar": "فجر عرفة",
+    "en": "Arafah dawn"
+   },
+   "video": "bg/arafah_dawn.mp4",
+   "poster": "bg/arafah_dawn.jpg",
+   "sound": "snd/desert_wind.m4a",
+   "video_lite": "bg/arafah_dawn_lite.mp4",
+   "occasion": [
+    "dhul-hijjah",
+    "arafah"
+   ]
+  },
+  {
+   "id": "hijri_dusk",
+   "name": {
+    "ar": "هلال محرّم",
+    "en": "Muharram crescent"
+   },
+   "video": "bg/hijri_dusk.mp4",
+   "poster": "bg/hijri_dusk.jpg",
+   "sound": "snd/desert_wind.m4a",
+   "video_lite": "bg/hijri_dusk_lite.mp4",
+   "occasion": "hijri-new-year"
+  },
+  {
+   "id": "ashura_sea",
+   "name": {
+    "ar": "بحر الفجر",
+    "en": "Dawn sea"
+   },
+   "video": "bg/ashura_sea.mp4",
+   "poster": "bg/ashura_sea.jpg",
+   "sound": "snd/sea_calm.m4a",
+   "video_lite": "bg/ashura_sea_lite.mp4",
+   "occasion": "ashura"
+  },
+  {
+   "id": "white_moon",
+   "name": {
+    "ar": "البدر",
+    "en": "Full moon"
+   },
+   "video": "bg/white_moon.mp4",
+   "poster": "bg/white_moon.jpg",
+   "sound": "snd/sea_calm.m4a",
+   "video_lite": "bg/white_moon_lite.mp4",
+   "occasion": "white-days"
+  },
+  {
+   "id": "friday_light",
+   "name": {
+    "ar": "نور الجمعة",
+    "en": "Friday light"
+   },
+   "video": "bg/friday_light.mp4",
+   "poster": "bg/friday_light.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/friday_light_lite.mp4",
+   "occasion": "friday"
+  },
+  {
+   "id": "forest_rays",
+   "name": {
+    "ar": "غابة الضباب",
+    "en": "Misty forest"
+   },
+   "video": "bg/forest_rays.mp4",
+   "poster": "bg/forest_rays.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/forest_rays_lite.mp4"
+  },
+  {
+   "id": "snow_pines",
+   "name": {
+    "ar": "ثلج الليل",
+    "en": "Night snow"
+   },
+   "video": "bg/snow_pines.mp4",
+   "poster": "bg/snow_pines.jpg",
+   "sound": "snd/aurora_wind.m4a",
+   "video_lite": "bg/snow_pines_lite.mp4"
+  },
+  {
+   "id": "waterfall_mist",
+   "name": {
+    "ar": "شلال",
+    "en": "Waterfall"
+   },
+   "video": "bg/waterfall_mist.mp4",
+   "poster": "bg/waterfall_mist.jpg",
+   "sound": "snd/rain.m4a",
+   "video_lite": "bg/waterfall_mist_lite.mp4"
+  },
+  {
+   "id": "cloud_sunrise",
+   "name": {
+    "ar": "فوق الغيوم",
+    "en": "Above the clouds"
+   },
+   "video": "bg/cloud_sunrise.mp4",
+   "poster": "bg/cloud_sunrise.jpg",
+   "sound": "snd/wind_mountain.m4a",
+   "video_lite": "bg/cloud_sunrise_lite.mp4"
+  },
+  {
+   "id": "rain_window",
+   "name": {
+    "ar": "مطر على النافذة",
+    "en": "Rain on the window"
+   },
+   "video": "bg/rain_window.mp4",
+   "poster": "bg/rain_window.jpg",
+   "sound": "snd/rain.m4a",
+   "video_lite": "bg/rain_window_lite.mp4"
+  },
+  {
+   "id": "oasis_dusk",
+   "name": {
+    "ar": "واحة النخيل",
+    "en": "Palm oasis"
+   },
+   "video": "bg/oasis_dusk.mp4",
+   "poster": "bg/oasis_dusk.jpg",
+   "sound": "snd/desert_wind.m4a",
+   "video_lite": "bg/oasis_dusk_lite.mp4"
+  },
+  {
+   "id": "lake_blue",
+   "name": {
+    "ar": "بحيرة هادئة",
+    "en": "Calm lake"
+   },
+   "video": "bg/lake_blue.mp4",
+   "poster": "bg/lake_blue.jpg",
+   "sound": "snd/sea_calm.m4a",
+   "video_lite": "bg/lake_blue_lite.mp4"
+  },
+  {
+   "id": "desert_road",
+   "name": {
+    "ar": "طريق الصحراء",
+    "en": "Desert road"
+   },
+   "video": "bg/desert_road.mp4",
+   "poster": "bg/desert_road.jpg",
+   "sound": "snd/desert_wind.m4a",
+   "video_lite": "bg/desert_road_lite.mp4"
+  },
+  {
+   "id": "beach_above",
+   "name": {
+    "ar": "موج الشاطئ",
+    "en": "Shore waves"
+   },
+   "video": "bg/beach_above.mp4",
+   "poster": "bg/beach_above.jpg",
+   "sound": "snd/sunset_waves.m4a",
+   "video_lite": "bg/beach_above_lite.mp4"
+  }
+ ],
+ "tap": [
+  "snd/tick.wav",
+  "snd/tick2.wav",
+  "snd/tick3.wav"
+ ],
+ "complete": "snd/cue.wav"
+}

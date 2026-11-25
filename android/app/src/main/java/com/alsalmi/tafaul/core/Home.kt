@@ -1,0 +1,483 @@
+package com.alsalmi.tafaul
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import java.util.Calendar
+import kotlin.math.abs
+import kotlin.math.sin
+
+// ───────────────────────────── Home layout (port of HomeLayout.swift) ─────────────────────────────
+
+data class BuiltinTile(val id: String, val titleKey: String, val icon: String, val color: String)
+
+object HomeLayout {
+    // v4.9.6: icons + colours = the iOS tiles (HomeLayout.swift) — his ask «خليها مثل آيفون»; drawn solid with white fill glyphs.
+    val builtins = listOf(
+        BuiltinTile("contact", "تواصل معنا", "telegram-logo", "blue"),   // v5.1: → the «تفاؤل» Telegram channel
+        BuiltinTile("report", "التقرير الشهري", "chart-bar", "teal"),
+        BuiltinTile("prayer", "مواقيت الصلاة", "clock", "indigo"),
+        BuiltinTile("adhkar", "الأذكار", "book.closed.fill", "green"),                    // iOS book.closed.fill
+        BuiltinTile("mushaf", "المصحف", "book-open", "mushaf"),              // iOS book.fill
+        BuiltinTile("khatma", "ختمتي", "book-open-text", "khatma"),
+        BuiltinTile("countries", "الدول", "globe-hemisphere-east", "blue"),     // v4.5, off unless show_countries
+        BuiltinTile("tasbeeh", "المسبحة والاستغفار", "dots-nine", "orange"),
+        BuiltinTile("zad", "زاد اليوم", "sun-horizon", "orange"),               // v5.0 «زاد اليوم» (name + hadith of the day) · iOS sun.horizon.fill .orange
+        BuiltinTile("asma", "أسماء الله الحسنى", "asma-dial", "red"),          // v4.9.7 · iOS dial.high.fill .red
+        BuiltinTile("wird", "الورد اليومي", "book-bookmark", "green"),          // v5.0 · iOS book.closed.fill .green
+        BuiltinTile("hifz", "وضع الحفظ", "brain", "teal"),                      // v5.0 · iOS brain.head.profile .teal
+        BuiltinTile("kids", "وضع الأطفال", "balloon", "pink"),                   // v5.0 · iOS balloon.fill .pink
+        BuiltinTile("dal", "الدال على الخير", "share-network", "blue"),          // v5.0 · iOS person.2.fill .blue
+        BuiltinTile("qibla", "القبلة", "compass", "brown"),
+        BuiltinTile("quit", "الإقلاع", "leaf", "mint"),
+        BuiltinTile("duas", "دعائي", "hands-praying", "cyan"),
+        BuiltinTile("habits", "عاداتي", "list-checks", "pink"),
+        BuiltinTile("daily_goals", "هدف اليوم", "target", "green"),
+        BuiltinTile("gratitude", "نِعم اليوم", "gift", "orange"),            // v4.9.6: was a sparkles glyph (star rule)
+        BuiltinTile("occasions", "المناسبات", "calendar-dots", "orange"),
+        BuiltinTile("challenge", "تحدي الأسبوع", "flag-checkered", "red"),
+        BuiltinTile("fasting", "الصيام التطوعي", "calendar-blank", "purple"),
+        BuiltinTile("progress", "تقدّمي", "gauge", "blue"),
+        BuiltinTile("poems", "أبيات الشعر", "quotes", "yellow"),
+        BuiltinTile("favorites", "المفضلة", "star", "yellow"),
+        BuiltinTile("widget_design", "تصميم الويدجت", "squares-four", "purple"),
+        BuiltinTile("settings", "الإعدادات", "gear-six", "gray"),
+        BuiltinTile("notes", "ملاحظاتي", "note", "orange"),
+    )
+    private val offByDefault = setOf("notes", "countries")
+    fun flagDefault(id: String) = id !in offByDefault
+    fun builtin(id: String) = builtins.firstOrNull { it.id == id }
+    /** v5.0: a tile whose feature switch is off on the server is not shown. */
+    fun featureOn(id: String): Boolean = runCatching { when (id) { "wird" -> WirdFeatures.on; "hifz" -> HifzFeatures.on; "kids" -> KidsFeatures.on; "dal" -> DalFeatures.on; else -> true } }.getOrDefault(true)
+
+    val cardIds = listOf("suggest", "prayer_card", "friday_card", "wird_card", "verse_card", "chips")   // v5.0: «اسم اليوم» + «حديث اليوم» moved behind the «زاد اليوم» tile   // v5.0: + «الورد اليومي» (once set)   // v4.9.9: + «وضع الجمعة» (Fridays only), «اسم اليوم», «حديث اليوم»
+    fun cardTitle(id: String) = when (id) {
+        "suggest" -> L("شريط الاقتراح"); "prayer_card" -> L("بطاقة الصلاة القادمة"); "verse_card" -> L("بطاقة العبارة"); "chips" -> L("أزرار التصنيفات")
+        "friday_card" -> L("يوم الجمعة"); "wird_card" -> L("الورد اليومي"); "asma_day" -> AsmaData.get().ui("day_title", AsmaData.lang()).ifBlank { "اسم اليوم" }; "hadith_day" -> HadithData.get()?.ui("title", AsmaData.lang())?.ifBlank { null } ?: L("حديث اليوم"); else -> id
+    }
+    fun cardIcon(id: String) = when (id) { "suggest" -> "lightbulb"; "prayer_card" -> "clock"; "verse_card" -> "quotes"; "friday_card" -> "mosque"; "wird_card" -> "book-bookmark"; "asma_day" -> "asma-dial"; "hadith_day" -> "book-open-text"; else -> "funnel" }
+
+    var order: List<String> get() = Prefs.strList("home.order"); set(v) = Prefs.setStrList("home.order", v)
+    var hidden: Set<String> get() = Prefs.strList("home.hidden").toSet(); set(v) = Prefs.setStrList("home.hidden", v.toList())
+    var hiddenCards: Set<String> get() = Prefs.strList("home.hiddenCards").toSet(); set(v) = Prefs.setStrList("home.hiddenCards", v.toList())
+    var topCard: String? get() = Prefs.str("home.topCard"); set(v) = Prefs.setStr("home.topCard", v)
+
+    fun packTiles(): List<HomeTileSpec> = runCatching { Remote.packTiles() }.getOrDefault(emptyList())
+
+    /** Every tile available in this build + downloaded content, default order («ملاحظاتي» last, after the pack tiles). */
+    fun available(): List<String> {
+        val b = builtins.map { it.id }.filter { Remote.flag(if (it == "contact") "show_contact_tg" else "show_$it", flagDefault(it)) && featureOn(it) }   // v5.1: «تواصل معنا» (Telegram) has its own switch; show_contact=false only hides the old in-app chat of ≤ 5.0.2
+        return b.filter { it != "notes" } + packTiles().map { it.id } + b.filter { it == "notes" }
+    }
+    /** v4.2: the dashboard's home_order is the base; the user's own order wins over it. */
+    fun ordered(): List<String> {
+        val all = available()
+        val server = Remote.homeOrder.orEmpty()
+        val base = if (server.isEmpty()) all else merge(server.filter { it in all }, all)   // v4.9.7: a tile the dashboard does not list yet lands beside its group (asma → after tasbeeh)
+        val out = merge(order.filter { it in base }, base)
+        // v4.8: «تواصل معنا» goes first unless the user or the dashboard placed it
+        // v5.1.1: «تواصل معنا» (the Telegram channel) leads the grid unless the user moved it — the dashboard order of ≤ 5.0 put the old
+        // in-app chat last, so on 5.1 it sat at the very bottom and looked switched off («فعّل تواصل معنا»)
+        return if ("contact" in out && "contact" !in order) listOf("contact") + out.filter { it != "contact" } else out
+    }
+    /** v4.5: the user's order plus every id of [base] it lacks, each right after its nearest predecessor in [base] (a newly shown tile lands beside its group). */
+    fun merge(mine: List<String>, base: List<String>): List<String> {
+        val out = mine.toMutableList()
+        base.forEachIndexed { i, id ->
+            if (id in out) return@forEachIndexed
+            var at = -1; var j = i - 1
+            while (j >= 0 && at < 0) { at = out.indexOf(base[j]); j-- }
+            if (at >= 0) out.add(at + 1, id) else out.add(id)
+        }
+        return out
+    }
+    fun visibleTiles(): List<String> {
+        val h = hidden
+        val l = ordered().filter { it !in h }
+        return l.ifEmpty { builtins.map { it.id }.filter { flagDefault(it) } }
+    }
+    fun move(id: String, delta: Int) {
+        val l = ordered().toMutableList(); val i = l.indexOf(id); val j = i + delta
+        if (i < 0 || j !in l.indices) return
+        l.removeAt(i); l.add(j, id)
+        order = l + order.filter { it !in l }
+    }
+    fun toggle(id: String) { hidden = hidden.toMutableSet().apply { if (!add(id)) remove(id) } }
+    fun toggleCard(id: String) { hiddenCards = hiddenCards.toMutableSet().apply { if (!add(id)) remove(id) } }
+    fun availableCards() = cardIds.filter { Remote.flag("show_$it", true) }
+    fun visibleCards(): List<String> {
+        val hc = hiddenCards
+        val l = availableCards().filter { it !in hc }.toMutableList()
+        topCard?.let { t -> if (l.remove(t)) l.add(0, t) }
+        return l
+    }
+    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard") }) }
+
+    fun open(id: String) {
+        when (id) {
+            "adhkar" -> Nav.go("adhkar"); "duas" -> Nav.go("duas"); "quit" -> Nav.go("quit"); "settings" -> Nav.go("settings")
+            "contact" -> LocalOnly51.openTelegram()   // v5.1: nothing stored — the Telegram channel
+            else -> if (builtin(id) != null) Nav.go(id) else packTiles().firstOrNull { it.id == id }?.onClick?.invoke()
+        }
+    }
+}
+
+/** Deep-link args for Home (widgets): "phrase=<id>" shows that phrase, "moon" opens the moon sheet. */
+object HomeArgs {
+    fun handle(arg: String) {
+        when {
+            arg.startsWith("phrase=") -> arg.removePrefix("phrase=").toIntOrNull()?.let { Phrases.byId(it) }?.let { PhraseStore.set(it) }
+            arg == "moon" -> runCatching { openMoonSheet() }
+        }
+    }
+}
+
+// ───────────────────────────── Suggestion tips (port of HomeTips) ─────────────────────────────
+
+data class HomeTip(val id: String, val title: String, val icon: String, val run: () -> Unit)
+
+object HomeTips {
+    fun list(now: Long = System.currentTimeMillis()): List<HomeTip> {
+        val out = mutableListOf<HomeTip>()
+        val times = runCatching { PrayerApi.day(now) }.getOrDefault(emptyList()).associateBy { it.key }
+        val fajr = times["fajr"]?.time; val dhuhr = times["dhuhr"]?.time; val asr = times["asr"]?.time; val isha = times["isha"]?.time
+        if (fajr != null && dhuhr != null && now >= fajr && now < dhuhr) out += HomeTip("sabah", L("أذكار الصباح"), "sun-horizon") { Nav.go("adhkar", "sabah") }
+        if (asr != null && isha != null && now >= asr && now < isha + 3_600_000) out += HomeTip("masa", L("أذكار المساء"), "moon-stars") { Nav.go("adhkar", "masa") }
+        if (isha != null && fajr != null && (now >= isha + 3_600_000 || now < fajr)) out += HomeTip("nawm", L("أذكار النوم"), "bed") { Nav.go("adhkar", "nawm") }
+        if (Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+            out += HomeTip("kahf", L("لا تنسى سورة الكهف"), "book-open-text") { Nav.go("mushaf", "sura=18&ayah=1") }
+            out += HomeTip("salawat", L("صلِّ على النبي ﷺ"), "sparkle") { Phrases.byId(1039)?.let { PhraseStore.set(it) } }
+        }
+        if (runCatching { QuitApi.widgetItems()?.isNotEmpty() == true }.getOrDefault(false))
+            out += HomeTip("quit", L("هيا نتقدم في الإقلاع 💪"), "leaf") { Nav.go("quit") }
+        out += HomeTip("sadaqa", L("أنفق اليوم صدقة 💝"), "heart") { Nav.go("habits") }
+        out += HomeTip("istighfar", L("دقيقة استغفار 📿"), "dots-nine") { Prefs.setInt("tsb.sel", 4); Nav.go("tasbeeh") }
+        out += HomeTip("random", L("اقترح عليّ ذكرًا أو دعاءً"), "lightbulb") { openSuggestion() }
+        return out
+    }
+}
+
+// ───────────────────────────── Home screen ─────────────────────────────
+
+@Composable
+fun HomeScreen() {
+    Prefs.watch()
+    val t = tt()
+    ThemedBackground {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            DecorBand()
+            HomeHeader()
+            ServerHomeCards("top")
+            for (id in HomeLayout.visibleCards()) {
+                when (id) {
+                    "suggest" -> SuggestionBar()
+                    "prayer_card" -> PrayerHomeCard()
+                    "verse_card" -> { VerseCard(); ServerHomeCards("bottom") }
+                    "chips" -> CategoryChips()
+                    "friday_card" -> FridayCard()
+                    "wird_card" -> WirdCard()
+                    "asma_day" -> AsmaDayCard()
+                    "hadith_day" -> HadithDayCard()
+                }
+            }
+            if ("verse_card" !in HomeLayout.visibleCards()) ServerHomeCards("bottom")
+            FeatureGrid()
+            Spacer(Modifier.height(TabBarSpace))
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader() {
+    val t = tt()
+    Column(Modifier.fillMaxWidth().then(clickMod(null) { Nav.go("home_customize") }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        runCatching { Remote.userCount }.getOrNull()?.let { n -> CounterPill(n, Modifier.align(Alignment.CenterHorizontally)) }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("تفاؤل", color = t.fg, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                Txt(hijriLine(), size = 14.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.8f))
+            }
+            if (Remote.flag("show_moon", true)) MoonButton()
+        }
+    }
+}
+
+/** Weekday · Hijri (Umm al-Qura) — from the prayer module, else ICU's Umm al-Qura calendar. */
+fun hijriLine(): String {
+    runCatching { hijriTodayText() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { return it }
+    return runCatching {
+        val loc = Lang.current.locale
+        val ic = android.icu.util.IslamicCalendar(android.icu.util.ULocale.forLocale(loc)).apply { calculationType = android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA }
+        val f = android.icu.text.SimpleDateFormat("EEEE · d MMMM y", android.icu.util.ULocale.forLocale(loc).setKeywordValue("calendar", "islamic-umalqura"))
+        f.calendar = ic
+        Lang.digits(f.format(java.util.Date()))
+    }.getOrDefault("")
+}
+
+@Composable
+fun CounterPill(value: Int, modifier: Modifier = Modifier) {
+    val t = tt()
+    var shown by remember { mutableIntStateOf(maxOf(0, value - minOf(value, 40))) }
+    LaunchedEffect(value) {
+        val from = shown; val steps = minOf(12, maxOf(1, abs(value - from)))
+        for (s in 1..steps) { delay(55); shown = from + (value - from) * s / steps }
+    }
+    val num = remember(shown, Lang.current) { java.text.NumberFormat.getIntegerInstance(Lang.numberLocale()).format(shown) }
+    Row(
+        modifier.height(26.dp).clip(CircleShape).background((ThemeStore.accentOverride?.color(t.dark) ?: t.accent).copy(alpha = 0.22f))
+            .border(0.5.dp, t.fg.copy(alpha = 0.12f), CircleShape).padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { Txt("👥 " + L("{0} مستخدم", num), size = 12.5.sp, weight = FontWeight.Bold, color = t.fg.copy(alpha = 0.92f)) }
+}
+
+@Composable
+private fun SuggestionBar() {
+    val t = tt()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(300_000); now = System.currentTimeMillis() } }
+    var i by remember { mutableIntStateOf(0) }
+    val tips = remember(now, Prefs.version.intValue) { HomeTips.list(now) }
+    val tip = tips[i % maxOf(tips.size, 1)]
+    GCard(Modifier.fillMaxWidth().height(48.dp), onClick = { tip.run() }, padding = PaddingValues(horizontal = 14.dp), corner = 16.dp) {
+        Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PIcon("lightbulb", t.fg.copy(alpha = 0.8f), 14.dp)
+            Txt(L("اقتراح"), size = 12.sp, weight = FontWeight.Bold, color = t.fg.copy(alpha = 0.7f))
+            PIcon(tip.icon, t.accent, 17.dp)
+            AnimatedContent(tip.id, Modifier.weight(1f), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tip") { _ ->
+                Txt(tip.title, size = 15.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.size(30.dp).clip(CircleShape).then(clickMod({ i++ })), contentAlignment = Alignment.Center) { PIcon("arrows-clockwise", t.fg, 15.dp) }
+            PIcon("caret-right", t.fg.copy(alpha = 0.5f), 13.dp)
+        }
+    }
+}
+
+@Composable
+private fun CategoryChips() {
+    val t = tt()
+    val en = PhraseStore.enabled
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (c in Category.entries) {
+            val on = c in en
+            Box(
+                Modifier.weight(1f).height(32.dp).clip(CircleShape)
+                    .background(if (on) t.accent.copy(alpha = 0.35f) else t.soft)
+                    .then(clickMod({ PhraseStore.toggle(c) })),
+                contentAlignment = Alignment.Center,
+            ) { FixedFontScale { Txt(c.title, Modifier.padding(horizontal = 3.dp), size = if (c.title.length > 8) 11.5.sp else 13.sp, weight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, softWrap = false, color = t.fg.copy(alpha = if (on) 1f else 0.6f)) } }   // v5.1.1
+        }
+    }
+}
+
+// ───────────────────────────── Verse / dhikr card ─────────────────────────────
+
+@Composable
+fun VerseCard() {
+    val t = tt()
+    val p = PhraseStore.current.value ?: PhraseStore.phrase()
+    val font = AppFont.current
+    val fav = PhraseStore.isFavorite(p.id)
+    GCard(
+        Modifier.fillMaxWidth().pointerInput(Unit) {
+            var dx = 0f
+            detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = { if (abs(dx) > 60f) PhraseStore.next() }) { _, d -> dx += d }
+        },
+        onClick = { PhraseStore.next() },
+        padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        AnimatedContent(p.id, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) }, label = "verse") { _ ->
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                p.prefix?.let { Text(it, color = t.fg.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.Medium) }
+                Text(
+                    p.text, Modifier.fillMaxWidth(), color = t.fg, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
+                    fontFamily = font.family, fontWeight = FontWeight.Bold, fontSize = font.size(if (p.plainLength > 90) 16f else 19f),
+                    lineHeight = font.size(if (p.plainLength > 90) 16f else 19f) * 1.55f,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (p.kind == Kind.verse) "— " + p.sourceLine else p.sourceLine, Modifier.weight(1f), color = t.fg.copy(alpha = 0.75f),
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CardIcon("star", if (fav) IcoColors.fg("gold", t.dark) else t.fg) { PhraseStore.toggleFavorite(p.id) }
+            CardIcon("export", t.fg) { shareMenu(p) }
+            PhraseInfoButton(p)
+            CardIcon("arrows-out-simple", t.fg) { verseFull() }
+            CardIcon("arrow-right", t.fg) { PhraseStore.next() }
+        }
+    }
+}
+
+@Composable
+private fun CardIcon(icon: String, tint: Color, onClick: () -> Unit) {
+    Box(Modifier.size(34.dp).clip(CircleShape).then(clickMod(onClick)), contentAlignment = Alignment.Center) { PIcon(icon, tint, 17.dp) }
+}
+
+fun shareMenu(p: Phrase) = Sheets.show {
+    SectionTitle(L("مشاركة"))
+    ListRow(L("مشاركة كصورة"), "image", "violet", onClick = { Sheets.close(); PhraseStore.shareImage(p) })
+    ListRow(L("مشاركة كنص"), "text-aa", "blue", onClick = { Sheets.close(); PhraseStore.shareText(p) })
+    ListRow(L("نسخ"), "copy", "slate", onClick = { Sheets.close(); PhraseStore.copy(p.text) })
+}
+
+/** Full-size reading of the current text (expand button). */
+fun verseFull() = Sheets.show {
+    val t = tt()
+    val p = PhraseStore.current.value ?: PhraseStore.phrase()
+    val font = AppFont.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        p.prefix?.let { Text(it, color = t.fg.copy(alpha = 0.85f), fontSize = 16.sp, fontWeight = FontWeight.Medium) }
+        Text(p.text, color = t.fg, textAlign = TextAlign.Center, fontFamily = font.family, fontWeight = FontWeight.Bold,
+            fontSize = font.size(if (p.plainLength > 80) 24f else 30f), lineHeight = font.size(if (p.plainLength > 80) 24f else 30f) * 1.6f)
+        TranslationBlock("p${p.id}", 16f, center = true)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (p.kind == Kind.verse) "— " + p.sourceLine else p.sourceLine, color = t.fg.copy(alpha = 0.8f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            PhraseInfoButton(p)
+        }
+        PrimaryButton(L("التالي"), { PhraseStore.next() }, Modifier.fillMaxWidth(), icon = "arrow-right")
+    }
+}
+
+// ───────────────────────────── Feature grid ─────────────────────────────
+
+@Composable
+internal fun FeatureGrid() {
+    val ids = HomeLayout.visibleTiles()
+    val packs = HomeLayout.packTiles().associateBy { it.id }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in ids.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (id in row) {
+                    val b = HomeLayout.builtin(id)
+                    val pk = packs[id]
+                    when {
+                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f)) { HomeLayout.open(id) }
+                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f)) { pk.onClick() }
+                        else -> Spacer(Modifier.weight(1f))
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+private fun safe(f: () -> String?): String? = runCatching { f() }.getOrNull()?.takeIf { it.isNotBlank() }
+
+fun tileSubtitle(id: String): String? = when (id) {
+    "contact" -> L("قناة تفاؤل في تيليجرام")
+    "report" -> safe { PrayerApi.commitmentPercent()?.let { L("الالتزام {0}٪", Lang.num(it)) } }
+    "prayer" -> safe { if (PrayerApi.day().isEmpty()) null else L("{0}/٥ اليوم", Lang.num(PrayerApi.prayedCount(System.currentTimeMillis()))) }
+    "mushaf" -> safe { mushafHomeLine() }
+    "tasbeeh" -> Prefs.int("tsb.total").takeIf { it > 0 }?.let { Lang.num(it) }
+    "wird" -> if (Wird.isSet) Lang.num(minOf(Wird.readToday(), Wird.pages)) + "/" + Lang.num(Wird.pages) else null
+    "kids" -> Kids.total.takeIf { it > 0 }?.let { Lang.num(it) }
+    "dal" -> Dal.installs.takeIf { it > 0 }?.let { Lang.num(it) }
+    "asma" -> if (Prefs.bool("asma.done")) "${Lang.num(99)} / ${Lang.num(99)}" else Prefs.int("asma.idx").takeIf { it > 0 }?.let { "${Lang.num(it + 1)} / ${Lang.num(99)}" }
+    "habits" -> safe { habitsHomeLine() }
+    "occasions" -> safe { occasionHomeLine() }
+    "challenge" -> safe { challengeHomeLine() }
+    "khatma" -> safe { khatmaHomeLine() }
+    "gratitude" -> safe { gratitudeHomeLine() }
+    "daily_goals" -> safe { dailyGoalsHomeLine() }
+    "favorites" -> PhraseStore.favorites.size.takeIf { it > 0 }?.let { Lang.num(it) }
+    "countries" -> safe { CountriesModel.homeLine() }
+    else -> null
+}
+
+@Composable
+private fun HomeTile(id: String, title: String, icon: String, color: String, sub: String?, modifier: Modifier, onClick: () -> Unit) {
+    val t = tt()
+    val nt = Remote.newTiles                                        // v5.2 vc67: «جديد» pill
+    val isNew = NewBadges.shows(id, nt, Remote.newTilesDays)                             // reads NewBadges.seen (state) → recomposes when opened
+    Box(modifier) {
+    GCard(Modifier.fillMaxWidth().height(64.dp), onClick = { NewBadges.opened(id, nt); onClick() }, onLongClick = {
+        Sheets.show {
+            SectionTitle(title)
+            ListRow(L("تخصيص الشاشة الرئيسية"), "squares-four", "teal", onClick = { Sheets.close(); Nav.go("home_customize") })
+            if (id != "settings") ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })
+        }
+    }, padding = PaddingValues(horizontal = 12.dp), corner = 18.dp) {
+        Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+            ThemedTile(icon, color, 34.dp, tileId = id)   // v4.9.6: iOS 34 pt
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Txt(title, size = 14.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub != null) Txt(sub, size = 11.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+    // RTL: TopEnd = the top-left corner, away from the icon
+    if (isNew) NewPill(t.accent, Modifier.align(Alignment.TopEnd).padding(end = 10.dp).offset(y = (-8).dp))   // on the top edge, clear of the title
+    }
+}
+
+// ───────────────────────────── Decor band (port of Decor310 DecorBand) ─────────────────────────────
+
+@Composable
+fun DecorBand() {
+    val d = tt().decor ?: return
+    if (d.band.isEmpty()) return
+    val inf = rememberInfiniteTransition(label = "sway")
+    val phase by inf.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "ph")
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 0.dp).offset(y = 0.dp).height(d.height.dp).layoutBleed()) {
+        val W = maxWidth
+        val H = maxHeight
+        // The band is drawn left-to-right in screen coordinates (x fractions are physical, like iOS leading = left in its art)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            d.band.forEachIndexed { i, it ->
+                if (it.strip) {
+                    DecorImage(it.image, Modifier.width(W).heightIn(max = H * 0.75f).align(Alignment.TopCenter))
+                } else {
+                    val w = it.w.dp
+                    val lead = (W * it.x - w / 2).coerceIn(0.dp, (W - w).coerceAtLeast(0.dp))
+                    val rot = if (it.sway) (sin(phase * 1.5f + i * 1.3f) * 4f) else 0f
+                    DecorImage(
+                        it.image,
+                        Modifier.align(if (it.bottom) Alignment.BottomStart else Alignment.TopStart)
+                            .offset(x = lead, y = if (it.bottom) 0.dp else it.y.dp).width(w)
+                            .graphicsLayer { rotationZ = rot; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f); scaleX = if (it.flip) -1f else 1f },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Lets the band reach the screen edges past the Home padding (18 dp each side). */
+private fun Modifier.layoutBleed(): Modifier = this.layout { measurable, constraints ->
+    val extra = (36 * density).toInt()
+    val p = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra, maxWidth = constraints.maxWidth + extra))
+    layout(constraints.maxWidth, p.height) { p.place(-extra / 2, 0) }
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · 混合</string>
+    <string name="widgets_phrase_d">诗句与记念，每 15 分钟更换一次。</string>
+    <string name="widgets_adhkar">记主词</string>
+    <string name="widgets_adhkar_d">可靠的记念与祈祷，每 15 分钟更换一次。</string>
+    <string name="widgets_poetry">诗句</string>
+    <string name="widgets_poetry_d">古典阿拉伯诗歌名句（智慧、忍耐、希望、品德），每句注明诗人。</string>
+    <string name="widgets_prayer">下次礼拜</string>
+    <string name="widgets_prayer_d">下次礼拜、时间与倒计时，无需联网即可计算。</string>
+    <string name="widgets_combo">语句 + 下次礼拜</string>
+    <string name="widgets_combo_d">每 15 分钟更换的一句话，并显示下一次礼拜和伊斯兰历日期。</string>
+    <string name="widgets_hijri">伊斯兰历日期</string>
+    <string name="widgets_hijri_d">伊斯兰历日期（乌姆古拉历）。</string>
+    <string name="widgets_occasion">节日与纪念日</string>
+    <string name="widgets_occasion_d">最近节日的倒计时（乌姆古拉历）。</string>
+    <string name="widgets_custom">我的设计</string>
+    <string name="widgets_custom_d">在应用中设计：首页 → 小组件设计（背景、字体、颜色、内容、对齐）。</string>
+    <string name="widgets_moon">月相</string>
+    <string name="widgets_moon_d">月相和亮面比例——在你的手机上进行的近似天文计算。</string>
+    <string name="widgets_quit">戒除计数器</string>
+    <string name="widgets_quit_d">在主屏幕显示戒除天数。仅在“戒除”部分未上锁时显示。</string>
+    <string name="widgets_dhikrday">今日赞念</string>
+    <string name="widgets_dhikrday_d">全天一条赞念或祈祷，取自应用中已核实的赞念，附原文与出处。</string>
+    <string name="widgets_shortdhikr">简短记念</string>
+    <string name="widgets_shortdhikr_d">来自已核实记主词的简短记主词或祈祷词，每 15 分钟更换一次。</string>
+    <string name="widgets_commit">坚持指数</string>
+    <string name="widgets_commit_d">本月礼拜坚持度。</string>
+    <string name="widgets_nextprev">下次与上次礼拜</string>
+    <string name="widgets_nextprev_d">下次礼拜及精确到秒的倒计时，以及距上次礼拜已过的时间。</string>
+    <string name="widgets_asmaday">今日尊名</string>
+    <string name="widgets_asmaday_d">每天一个真主的美名及其含义</string>
+    <string name="widgets_tasbeeh">赞念计数小组件</string>
+    <string name="widgets_tasbeeh_d">在主屏幕上点按即可计数，无需打开应用</string>
+</resources>

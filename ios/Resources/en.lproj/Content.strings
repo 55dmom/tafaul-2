@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>as-01</key>
+	<string>I seek Allah's forgiveness.</string>
+	<key>as-02</key>
+	<string>O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.</string>
+	<key>as-03</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things. O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy does not avail them against You.</string>
+	<key>as-04</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things. There is no might and no power except by Allah. There is no god but Allah, and we worship none but Him. His is the blessing, His is the bounty, and His is the excellent praise. There is no god but Allah; we are sincere in devotion to Him, even though the disbelievers dislike it.</string>
+	<key>as-05</key>
+	<string>Glory be to Allah.</string>
+	<key>as-06</key>
+	<string>Praise be to Allah.</string>
+	<key>as-07</key>
+	<string>Allah is the Greatest.</string>
+	<key>as-08</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things.</string>
+	<key>as-08#r</key>
+	<string>«His sins will be forgiven, even if they are like the foam of the sea.» (Muslim 597)</string>
+	<key>as-08b</key>
+	<string>Ayat al-Kursi (Al-Baqarah 2:255) — read once after every obligatory prayer.</string>
+	<key>as-08c</key>
+	<string>Surah Al-Ikhlas (112:1-4) — Say: He is Allah, the One; Allah, the Eternal Refuge...</string>
+	<key>as-12</key>
+	<string>O Allah, help me to remember You, to thank You, and to worship You well.</string>
+	<key>as-13</key>
+	<string>O Allah, I seek refuge in You from cowardice, and I seek refuge in You from being brought back to the most decrepit old age, and I seek refuge in You from the trials of this world, and I seek refuge in You from the punishment of the grave.</string>
+	<key>as-14</key>
+	<string>O Allah, I ask You for beneficial knowledge, goodly provision, and deeds that are accepted.</string>
+	<key>du-01</key>
+	<string>Praise be to Allah, who gave us life after He had caused us to die, and to Him is the resurrection.</string>
+	<key>du-02</key>
+	<string>O Allah, I seek refuge in You from the male and female devils.</string>
+	<key>du-03</key>
+	<string>I ask Your forgiveness.</string>
+	<key>du-04</key>
+	<string>I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and Messenger.</string>
+	<key>du-04#r</key>
+	<string>«…except that the eight gates of Paradise are opened for him, and he may enter through whichever he wishes.» (Muslim 234)</string>
+	<key>du-06</key>
+	<string>I seek refuge in Allah the Almighty, in His Noble Face and His eternal authority, from Satan the accursed.</string>
+	<key>du-07</key>
+	<string>O Allah, open for me the gates of Your mercy.</string>
+	<key>du-08</key>
+	<string>O Allah, I ask You of Your bounty.</string>
+	<key>du-09</key>
+	<string>O Allah, to You belongs all praise; You have clothed me with it. I ask You for its good and the good of what it was made for, and I seek refuge in You from its evil and the evil of what it was made for.</string>
+	<key>du-10</key>
+	<string>O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from cowardice and stinginess, from the burden of debt and from being overpowered by men.</string>
+	<key>du-11</key>
+	<string>There is no god but Allah, the Almighty, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth, and Lord of the Noble Throne.</string>
+	<key>du-12</key>
+	<string>Allah, Allah is my Lord; I associate nothing with Him.</string>
+	<key>du-13</key>
+	<string>There is no god but You; glory be to You; indeed, I have been of the wrongdoers.</string>
+	<key>du-13#r</key>
+	<string>«No Muslim man ever supplicates with it for anything except that Allah answers him.» (al-Tirmidhi 3505)</string>
+	<key>du-14</key>
+	<string>O Allah, I seek Your guidance through Your knowledge, and I seek ability through Your power, and I ask You of Your great bounty, for You are able and I am not, and You know and I do not, and You are the Knower of the unseen. O Allah, if You know that this matter is good for me in my religion, my livelihood and the outcome of my affairs — or he said: my affairs now and later — then decree it for me. And if You know that this matter is bad for me in my religion, my livelihood and the outcome of my affairs — or he said: in my affairs now and later — then turn it away from me and turn me away from it, and decree for me the good wherever it may be, then make me content with it. And he names his need.</string>
+	<key>du-15</key>
+	<string>No harm; it is a purification, if Allah wills.</string>
+	<key>du-16</key>
+	<string>I ask Allah the Almighty, Lord of the Mighty Throne, to cure you.</string>
+	<key>du-16#r</key>
+	<string>«…except that Allah cures him of that illness.» (Abu Dawud 3106)</string>
+	<key>du-17</key>
+	<string>In the name of Allah.</string>
+	<key>du-18</key>
+	<string>I seek refuge in Allah and His power from the evil of what I feel and what I fear.</string>
+	<key>du-19</key>
+	<string>Indeed we belong to Allah, and indeed to Him we will return. O Allah, reward me in my affliction and replace it for me with something better.</string>
+	<key>du-19#r</key>
+	<string>«…except that Allah replaces it for him with something better.» (Muslim 918)</string>
+	<key>du-20</key>
+	<string>O Allah, I ask You for its good, the good of what it contains, and the good of what it was sent with; and I seek refuge in You from its evil, the evil of what it contains, and the evil of what it was sent with.</string>
+	<key>du-21</key>
+	<string>A beneficial downpour.</string>
+	<key>du-22</key>
+	<string>We have been given rain by the bounty of Allah and His mercy.</string>
+	<key>du-23</key>
+	<string>In the name of Allah.</string>
+	<key>du-24</key>
+	<string>Praise be to Allah, abundant, good and blessed praise; praise that is never enough, never abandoned, and never dispensed with, our Lord.</string>
+	<key>du-25</key>
+	<string>Praise be to Allah.</string>
+	<key>du-26</key>
+	<string>May Allah have mercy on you.</string>
+	<key>du-27</key>
+	<string>May Allah guide you and set your affairs right.</string>
+	<key>du-28</key>
+	<string>I seek refuge in Allah from Satan the accursed.</string>
+	<key>du-29</key>
+	<string>In the name of Allah.</string>
+	<key>du-30</key>
+	<string>Praise be to Allah.</string>
+	<key>du-31</key>
+	<string>Glory be to the One who has subjected this to us, and we could not have done it ourselves, and indeed to our Lord we will return.</string>
+	<key>du-32</key>
+	<string>Praise be to Allah.</string>
+	<key>du-33</key>
+	<string>Allah is the Greatest.</string>
+	<key>du-34</key>
+	<string>Glory be to You; indeed I have wronged myself, so forgive me, for none forgives sins but You.</string>
+	<key>du-35</key>
+	<string>Allah is the Greatest.</string>
+	<key>du-36</key>
+	<string>Glory be to the One who has subjected this to us, and we could not have done it ourselves, and indeed to our Lord we will return. O Allah, we ask You on this journey of ours for righteousness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance for us. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from distressing sights, and from an evil return to my wealth and family.</string>
+	<key>du-37</key>
+	<string>Returning, repenting, worshipping, and praising our Lord.</string>
+	<key>du-38</key>
+	<string>I seek refuge in the perfect words of Allah from the evil of what He has created.</string>
+	<key>du-38#r</key>
+	<string>«Nothing will harm him until he departs from that place.» (Muslim 2708)</string>
+	<key>du-49</key>
+	<string>In the name of Allah, I place my trust in Allah, and there is no power nor strength except through Allah.</string>
+	<key>du-50</key>
+	<string>O Allah, I seek refuge in You lest I stray or be led astray, slip or be made to slip, oppress or be oppressed, act ignorantly or be treated with ignorance.</string>
+	<key>du-51</key>
+	<string>In the name of Allah (remembering Allah upon entering the home and greeting the household).</string>
+	<key>du-52</key>
+	<string>O Allah, Lord of this perfect call and established prayer, grant Muhammad the Wasilah and virtue, and raise him to the praised station that You have promised him.</string>
+	<key>du-53</key>
+	<string>And I bear witness that there is no god except Allah alone with no partner, and that Muhammad is His servant and Messenger; I am pleased with Allah as Lord, Muhammad as Messenger, and Islam as religion.</string>
+	<key>du-54</key>
+	<string>Glory be to You, O Allah, and praise be to You. I bear witness that there is no deity except You. I seek Your forgiveness and repent to You.</string>
+	<key>du-55</key>
+	<string>There is no deity except Allah alone with no partner; His is the dominion and His is the praise and He is over all things capable. Praise be to Allah, glory be to Allah, there is no deity except Allah, Allah is the Greatest, and there is no power nor strength except through Allah. O Allah, forgive me.</string>
+	<key>du-56</key>
+	<string>O Allah, place light in my heart, light on my tongue, light in my hearing, light in my sight, light above me, light beneath me, light on my right, light on my left, light before me, light behind me, place light in my soul, and magnify light for me.</string>
+	<key>du-57</key>
+	<string>O Allah, suffice me with what You have made lawful over what You have made unlawful, and enrich me by Your bounty from anyone other than You.</string>
+	<key>du-58</key>
+	<string>Allah is the Greatest. O Allah, bring this crescent upon us with security and faith, safety and Islam, and success in what You love and are pleased with. Our Lord and your Lord is Allah.</string>
+	<key>du-59</key>
+	<string>Glory be to Him Whom the thunder glorifies with His praise, and the angels out of fear of Him.</string>
+	<key>du-60</key>
+	<string>May Allah bless you, and shower His blessings upon you, and join you both together in goodness.</string>
+	<key>p1001</key>
+	<string>Glory be to Allah and praise be to Him.</string>
+	<key>p1002</key>
+	<string>Glory be to Allah and praise be to Him; glory be to Allah, the Almighty.</string>
+	<key>p1003</key>
+	<string>Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest.</string>
+	<key>p1004</key>
+	<string>I seek Allah's forgiveness and turn to Him in repentance.</string>
+	<key>p1005</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things.</string>
+	<key>p1006</key>
+	<string>There is no might and no power except by Allah.</string>
+	<key>p1007</key>
+	<string>I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as my Messenger.</string>
+	<key>p1009</key>
+	<string>Glory be to Allah and praise be to Him: as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne, and as much as the ink of His words.</string>
+	<key>p1011</key>
+	<string>I seek refuge in the perfect words of Allah from the evil of what He has created.</string>
+	<key>p1012</key>
+	<string>In the name of Allah, with whose name nothing on earth or in the heaven can cause harm, and He is the All-Hearing, the All-Knowing.</string>
+	<key>p1013</key>
+	<string>O Allah, I ask You for pardon and well-being in this world and the Hereafter.</string>
+	<key>p1017</key>
+	<string>Glory be to the Possessor of might, dominion, grandeur and majesty.</string>
+	<key>p1018</key>
+	<string>Our Lord, and to You belongs all praise, abundant, good and blessed praise.</string>
+	<key>p1019</key>
+	<string>My Lord, forgive me; my Lord, forgive me.</string>
+	<key>p1021</key>
+	<string>O Allah, help me to remember You, to thank You, and to worship You well.</string>
+	<key>p1022</key>
+	<string>O Allah, I ask You for Paradise, and I seek refuge in You from the Fire.</string>
+	<key>p1023</key>
+	<string>O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.</string>
+	<key>p1024</key>
+	<string>O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy does not avail them against You.</string>
+	<key>p1025</key>
+	<string>Glory be to the King, the Most Holy.</string>
+	<key>p1026</key>
+	<string>O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from stinginess and cowardice, from the burden of debt and from being overpowered by men.</string>
+	<key>p1030</key>
+	<string>O Allah, there is no omen except Your omen, no good except Your good, and no god other than You.</string>
+	<key>p1031</key>
+	<string>O Allah, protect me from Your punishment on the day You resurrect Your servants.</string>
+	<key>p1033</key>
+	<string>Allah, Allah is my Lord; I associate nothing with Him.</string>
+	<key>p1035</key>
+	<string>Glory be to Allah.</string>
+	<key>p1036</key>
+	<string>Allah is the Greatest.</string>
+	<key>p1037</key>
+	<string>There is no god but Allah.</string>
+	<key>p1038</key>
+	<string>The Messenger of Allah ﷺ said: Whoever says: Glory be to Allah, the Almighty, and praise be to Him — a palm tree is planted for him in Paradise.</string>
+	<key>p1039</key>
+	<string>The Messenger of Allah ﷺ said: Whoever sends one blessing upon me, Allah sends ten blessings upon him for it.</string>
+	<key>p1040</key>
+	<string>The Messenger of Allah ﷺ said: The closest a servant is to his Lord is when he is prostrating, so make abundant supplication.</string>
+	<key>p1042</key>
+	<string>The Messenger of Allah ﷺ said: For me to say: Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest — is dearer to me than all that the sun rises upon.</string>
+	<key>p1043</key>
+	<string>The Messenger of Allah ﷺ said: Two phrases that are light on the tongue, heavy on the scale, and beloved to the Most Merciful: Glory be to Allah and praise be to Him; glory be to Allah, the Almighty.</string>
+	<key>p2001</key>
+	<string>When you venture in pursuit of a coveted honor,
+do not be content with anything less than the stars.</string>
+	<key>p2002</key>
+	<string>How many find fault with a sound saying,
+when the flaw lies in their own sick understanding.</string>
+	<key>p2003</key>
+	<string>When souls are great,
+the bodies grow weary in pursuit of what they desire.</string>
+	<key>p2004</key>
+	<string>Resolutions come in the measure of the people of resolve,
+and noble deeds come in the measure of the noble.</string>
+	<key>p2005</key>
+	<string>To place generosity where the sword belongs, in the pursuit of glory,
+is as harmful as placing the sword where generosity belongs.</string>
+	<key>p2006</key>
+	<string>The most honored place in the world is the saddle of a swift horse,
+and the best companion through time is a book.</string>
+	<key>p2007</key>
+	<string>I have seen no fault among people's faults
+like the shortcoming of those able to reach perfection.</string>
+	<key>p2008</key>
+	<string>Sound judgment comes before the courage of the brave;
+it comes first, and courage takes second place.</string>
+	<key>p2009</key>
+	<string>Whoever has a bitter, sick mouth
+finds even pure fresh water bitter.</string>
+	<key>p2010</key>
+	<string>What use is a man's sight to him in this world
+if light and darkness are the same to him?</string>
+	<key>p2011</key>
+	<string>Whoever spends his hours amassing wealth
+for fear of poverty — what he has done is poverty itself.</string>
+	<key>p2012</key>
+	<string>Whoever keeps company with the world for long, it shifts
+before his eyes until he sees its truth as falsehood.</string>
+	<key>p2013</key>
+	<string>When a man's deeds turn bad, his thoughts of others turn bad,
+and he believes the suspicions he is used to.</string>
+	<key>p2014</key>
+	<string>Whatever trait a man may have,
+even if he thinks it is hidden from people, it will be known.</string>
+	<key>p2015</key>
+	<string>The days will reveal to you what you did not know,
+and news will come to you from one you did not provide for.</string>
+	<key>p2016</key>
+	<string>Righteousness is nothing but piety hidden within,
+and wealth is nothing but deposits lent for a lifetime.</string>
+	<key>p2017</key>
+	<string>Man is but like a shooting star and its light:
+it turns to ashes after it was shining bright.</string>
+	<key>p2018</key>
+	<string>A man's increase in his worldly life is a decrease,
+and his gain, if it is not purely good, is a loss.</string>
+	<key>p2019</key>
+	<string>Whoever sows evil reaps regret in its outcome,
+and every crop has its time for reaping.</string>
+	<key>p2020</key>
+	<string>O servant of the body, how much you toil in serving it,
+seeking profit in what holds only loss.</string>
+	<key>p2021</key>
+	<string>A person's worth is what he does well,
+whether he has much of it or little.</string>
+	<key>p2022</key>
+	<string>A man's long stay among his people wears out
+the freshness of his face, so travel away and be renewed.</string>
+	<key>p2023</key>
+	<string>Do not find it strange that the noble one is bare of wealth,
+for the torrent is at war with high ground.</string>
+	<key>p2024</key>
+	<string>We blame our times, while the fault is in us,
+and our times have no fault but us.</string>
+	<key>p2025</key>
+	<string>I complained to Waki' of my poor memory,
+and he guided me to abandon sins.</string>
+	<key>p2026</key>
+	<string>Learn, for no one is born learned,
+and one who has knowledge is not like one who is ignorant.</string>
+	<key>p2027</key>
+	<string>O you who teach others,
+why was this teaching not for yourself?</string>
+	<key>p2028</key>
+	<string>Not everyone with sense will give you his sincere advice,
+and not everyone who gives sincere advice has sense.</string>
+	<key>p2029</key>
+	<string>Everything, once it reaches completion, begins to decline,
+so let no one be deceived by the pleasantness of life.</string>
+	<key>p2030</key>
+	<string>I have roamed the far horizons until
+I was content with returning home as my only spoils.</string>
+	<key>p2031</key>
+	<string>If you cannot do something, leave it,
+and move on to what you can do.</string>
+	<key>p2032</key>
+	<string>The man of knowledge lives on, immortal after his death,
+while his limbs beneath the soil have turned to dust.</string>
+	<key>p2033</key>
+	<string>Among people, a thousand may be like one,
+and one may be like a thousand when a grave matter strikes.</string>
+	<key>p2034</key>
+	<string>People are not set right in chaos with no leaders among them,
+and there are no leaders when their ignorant ones rule.</string>
+	<key>p2035</key>
+	<string>I know what today holds, and yesterday before it,
+but to what tomorrow holds I am blind.</string>
+	<key>p2036</key>
+	<string>Not everything a person wishes for does he attain;
+the winds blow in ways the ships do not desire.</string>
+	<key>p2037</key>
+	<string>Meet the turns of time only with unconcern,
+as long as your body keeps your soul company.</string>
+	<key>p2038</key>
+	<string>Were it not for hardship, all people would be masters:
+generosity impoverishes, and boldness is deadly.</string>
+	<key>p2039</key>
+	<string>And since there is no escape from death,
+it is weakness to be a coward.</string>
+	<key>p2040</key>
+	<string>Leave laziness in seeking good deeds,
+for the lazy one finds no happiness in good things.</string>
+	<key>p2041</key>
+	<string>Seek knowledge and do not be lazy, for how
+far goodness is from the people of laziness!</string>
+	<key>p2042</key>
+	<string>Love of safety turns its owner's ambition away
+from lofty goals and tempts a man to laziness.</string>
+	<key>p2043</key>
+	<string>Let the days do as they will,
+and be at peace when fate has decreed.</string>
+	<key>p2044</key>
+	<string>My people will remember me when their struggle grows serious;
+on the darkest night, the full moon is missed.</string>
+	<key>p2045</key>
+	<string>Patience is most beautiful, and the world brings heartbreak;
+who has never once been made to swallow sorrow?</string>
+	<key>p2046</key>
+	<string>I am ever patient with whatever befalls me,
+for I have seen that Allah has praised patience.</string>
+	<key>p2047</key>
+	<string>The deliberate one may attain some of what he needs,
+and the hasty one may meet with stumbling.</string>
+	<key>p2048</key>
+	<string>He who has not braved danger does not ride glory,
+and he who puts caution first does not attain the heights.</string>
+	<key>p2049</key>
+	<string>My endurance before those who gloat shows them
+that I do not crumble before the misfortunes of time.</string>
+	<key>p2050</key>
+	<string>Be patient with the envy of the envious,
+for your patience is what kills him.</string>
+	<key>p2051</key>
+	<string>Be beautifully patient — how near relief is!
+Whoever is mindful of Allah in all matters is saved.</string>
+	<key>p2052</key>
+	<string>Be patient with every calamity and stay firm,
+and know that man is not immortal.</string>
+	<key>p2053</key>
+	<string>I have seen nothing like patience: as for its taste,
+it is bitter, but its outcome is beautiful.</string>
+	<key>p2054</key>
+	<string>I have seen no garden for the planter like gratitude,
+and no shield for the wearer like patience.</string>
+	<key>p2055</key>
+	<string>If you did not sow, and then you saw others reaping,
+you would regret your neglect in the time of sowing.</string>
+	<key>p2056</key>
+	<string>Do not say its masters are gone;
+whoever walks the path arrives.</string>
+	<key>p2057</key>
+	<string>I soothe my soul with hopes I watch for;
+how narrow life would be were it not for the breadth of hope.</string>
+	<key>p2058</key>
+	<string>When Allah wishes to spread a virtue
+that was hidden, He gives it an envious tongue.</string>
+	<key>p2059</key>
+	<string>Allah may bestow blessing through affliction, however great,
+and Allah tests some people with blessings.</string>
+	<key>p2060</key>
+	<string>Many a calamity leaves a young man at a loss,
+yet with Allah there is a way out of it.</string>
+	<key>p2061</key>
+	<string>Some eyes stayed awake while others slept
+over matters that may or may not come to be.</string>
+	<key>p2062</key>
+	<string>When my heart hardened and my ways grew narrow,
+I made my hope a ladder toward Your pardon.</string>
+	<key>p2063</key>
+	<string>Perhaps the distress I find myself in this evening
+has a near relief behind it.</string>
+	<key>p2064</key>
+	<string>I see that every wind will one day fall still,
+and every sky will surely clear.</string>
+	<key>p2065</key>
+	<string>Do not despair if one day you are in hardship,
+for you have been at ease through a long time.</string>
+	<key>p2066</key>
+	<string>Allah has apportioned provision among His creation;
+Allah did not create any creature to leave it to perish.</string>
+	<key>p2067</key>
+	<string>Whoever asks people, they deprive him,
+but whoever asks Allah is never disappointed.</string>
+	<key>p2068</key>
+	<string>It grew tight, and when its rings were firmly locked,
+it was released, though he had thought it would not be.</string>
+	<key>p2069</key>
+	<string>I hope in Allah so much that it is as if
+I see, through good expectation, what Allah will do.</string>
+	<key>p2070</key>
+	<string>Fear is only what a young man fears,
+and safety is only what a young man sees as safe.</string>
+	<key>p2071</key>
+	<string>My sin seemed enormous to me, but when I compared it
+with Your pardon, my Lord, Your pardon was greater.</string>
+	<key>p2072</key>
+	<string>There is no hardship but that ease
+will come after its hardship.</string>
+	<key>p2073</key>
+	<string>If you honor the noble, you win him over,
+but if you honor the base, he grows insolent.</string>
+	<key>p2074</key>
+	<string>Whoever is debased finds debasement easy to bear;
+a wound gives no pain to the dead.</string>
+	<key>p2075</key>
+	<string>If forbearance is not in one's nature,
+advancing years will not make him forbearing.</string>
+	<key>p2076</key>
+	<string>Every man who does good is beloved,
+and every place that grows honor is good.</string>
+	<key>p2077</key>
+	<string>Good horses are like friends: few,
+even if they seem many to the eye of one who has not tested them.</string>
+	<key>p2078</key>
+	<string>The soul has traits that reveal a young man:
+whether what he gave was true generosity or a show of it.</string>
+	<key>p2079</key>
+	<string>If generosity is not kept free of hurt,
+then neither is praise earned nor is wealth preserved.</string>
+	<key>p2080</key>
+	<string>Whoever makes kindness a shield for his honor keeps it intact,
+and whoever does not guard against insult will be insulted.</string>
+	<key>p2081</key>
+	<string>Whoever has abundance and withholds it
+from his people will be done without and blamed.</string>
+	<key>p2082</key>
+	<string>Whoever keeps his word is not blamed, and whoever leads his heart
+to the calm of righteousness does not falter.</string>
+	<key>p2083</key>
+	<string>Injustice from one's own kin is more painful
+to a man than the blow of an Indian sword.</string>
+	<key>p2084</key>
+	<string>No one rebukes a free, noble man like his own self,
+and a man is set right by a righteous companion.</string>
+	<key>p2085</key>
+	<string>When a man does not wear the garments of piety,
+he goes about naked even if he is clothed.</string>
+	<key>p2086</key>
+	<string>Exalted is Allah, O Salm ibn ʿAmr!
+Greed has humbled the necks of men.</string>
+	<key>p2087</key>
+	<string>Be good to people and you will make their hearts your own;
+how often kindness has made a person its captive.</string>
+	<key>p2088</key>
+	<string>Through the turns of time, be a helper to one with hope
+who looks to your generosity, for the free man is a helper.</string>
+	<key>p2089</key>
+	<string>Whoever withholds good has, in truth,
+no brothers and no close friends.</string>
+	<key>p2090</key>
+	<string>If you match a base person in his conduct,
+then you and the one you match are the same.</string>
+	<key>p2091</key>
+	<string>If a man cares for you only out of obligation,
+leave him, and do not grieve over him much.</string>
+	<key>p2092</key>
+	<string>When a man's honor is not stained by meanness,
+every cloak he wears is beautiful.</string>
+	<key>p2093</key>
+	<string>And if he does not bear the hardships upon his soul,
+there is no path to fine praise.</string>
+	<key>p2094</key>
+	<string>She taunted us that our numbers are few;
+I told her: the noble are few.</string>
+	<key>p2095</key>
+	<string>I do not carry old grudges against them;
+the noble one among a people is not one who carries grudges.</string>
+	<key>p2096</key>
+	<string>One whom high ranks elevate does not carry grudges,
+and one whose nature is anger does not attain the heights.</string>
+	<key>p2097</key>
+	<string>Whoever does good will not lack its reward;
+kindness is never lost between Allah and people.</string>
+	<key>p2098</key>
+	<string>Do not forbid a trait while doing the same yourself;
+it is a great shame upon you if you do.</string>
+	<key>p2099</key>
+	<string>Your enemy is gained from among your friends,
+so do not take too many companions.</string>
+	<key>p2100</key>
+	<string>Your brother, your brother! For one who has no brother
+is like one rushing into battle without a weapon.</string>
+	<key>p2101</key>
+	<string>When you take a companion, choose a noble one,
+with chastity, modesty and generosity.</string>
+	<key>p2102</key>
+	<string>Inherited lineage — what worth has it! —
+counts for nothing unless joined with another that is earned.</string>
+	<key>p2103</key>
+	<string>Do not ask about a man; ask about his companion,
+for every companion follows the one he keeps company with.</string>
+	<key>p2104</key>
+	<string>O Mawiyya, wealth comes in the morning and goes in the evening,
+and all that remains of wealth is the stories told and the remembrance.</string>
+	<key>p2105</key>
+	<string>The soul is eager when you make it eager,
+and when it is brought back to little, it is content.</string>
+	<key>p2106</key>
+	<string>I see that people look down on whoever stoops to them,
+and honor whoever is honored by his own self-respect.</string>
+	<key>p2107</key>
+	<string>It is contentment, so hold fast to it and live like a king,
+even if all you gain from it is peace of body.</string>
+	<key>p2108</key>
+	<string>Whoever lives far from home may take an enemy for a friend,
+and whoever does not honor himself will not be honored.</string>
+	<key>sl-06</key>
+	<string>In Your name, my Lord, I lay down my side, and by You I raise it. If You take my soul, have mercy on it, and if You release it, protect it with that by which You protect Your righteous servants.</string>
+	<key>sl-07</key>
+	<string>O Allah, You created my soul and You take it in death; to You belong its death and its life. If You keep it alive, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being.</string>
+	<key>sl-08</key>
+	<string>O Allah, protect me from Your punishment on the day You resurrect Your servants.</string>
+	<key>sl-09</key>
+	<string>In Your name, O Allah, I die and I live.</string>
+	<key>sl-10</key>
+	<string>Glory be to Allah.</string>
+	<key>sl-11</key>
+	<string>Praise be to Allah.</string>
+	<key>sl-12</key>
+	<string>Allah is the Greatest.</string>
+	<key>sl-12#r</key>
+	<string>«That is better for you both than a servant.» (al-Bukhari 5361)</string>
+	<key>sl-13</key>
+	<string>O Allah, Lord of the heavens, Lord of the earth and Lord of the Mighty Throne, our Lord and Lord of all things, Splitter of the grain and the date-stone, Revealer of the Torah, the Gospel and the Criterion (the Quran), I seek refuge in You from the evil of everything whose forelock You hold. O Allah, You are the First, and there is nothing before You; You are the Last, and there is nothing after You; You are the Most High, and there is nothing above You; You are the Most Near, and there is nothing beyond You. Settle our debt for us and free us from poverty.</string>
+	<key>sl-14</key>
+	<string>Praise be to Allah, who has fed us and given us drink, sufficed us and sheltered us; for how many are there who have no one to suffice them and no one to shelter them.</string>
+	<key>sl-15</key>
+	<string>O Allah, Knower of the unseen and the seen, Originator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, and from the evil of Satan and his call to associate partners with You.</string>
+	<key>sl-16</key>
+	<string>O Allah, I have submitted myself to You, entrusted my affairs to You, turned my face to You, and relied on You for support, out of hope in You and fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You revealed, and in Your Prophet whom You sent.</string>
+	<key>sl-16#r</key>
+	<string>«If you die, you will die upon the natural way (fitrah).» (al-Bukhari 6313)</string>
+	<key>sm-01</key>
+	<string>We have reached the morning, and the dominion belongs to Allah. Praise be to Allah. There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from a punishment in the Fire and a punishment in the grave.</string>
+	<key>sm-01#m</key>
+	<string>We have reached the evening, and the dominion belongs to Allah. Praise be to Allah. There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from a punishment in the Fire and a punishment in the grave.</string>
+	<key>sm-02</key>
+	<string>O Allah, by You we have reached the morning, and by You we reach the evening; by You we live and by You we die, and to You is the resurrection.</string>
+	<key>sm-02#m</key>
+	<string>O Allah, by You we have reached the evening, and by You we reach the morning; by You we live and by You we die, and to You is the final return.</string>
+	<key>sm-03</key>
+	<string>O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep to Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me, and I acknowledge my sin, so forgive me, for none forgives sins but You.</string>
+	<key>sm-03#r</key>
+	<string>«And whoever says it during the day with firm faith in it and dies that day before evening, he is of the people of Paradise; and whoever says it at night with firm faith in it and dies before morning, he is of the people of Paradise.» (al-Bukhari 6306)</string>
+	<key>sm-04</key>
+	<string>O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, protect me from in front of me and from behind me, from my right and from my left, and from above me, and I seek refuge in Your greatness from being seized unawares from beneath me.</string>
+	<key>sm-05</key>
+	<string>O Allah, Originator of the heavens and the earth, Knower of the unseen and the seen, there is no god but You, Lord and Sovereign of all things. I seek refuge in You from the evil of my own self, from the evil of Satan and his snares, and from committing wrong against myself or bringing it upon a Muslim.</string>
+	<key>sm-06</key>
+	<string>In the name of Allah, with whose name nothing on earth or in the heaven can cause harm, and He is the All-Hearing, the All-Knowing.</string>
+	<key>sm-06#r</key>
+	<string>«No servant says, in the morning of every day and the evening of every night: In the name of Allah, with whose name nothing on earth or in the heaven can cause harm, and He is the All-Hearing, the All-Knowing — three times, except that nothing will harm him.» (Sahih Ibn Majah 3134)</string>
+	<key>sm-07</key>
+	<string>We have reached the morning upon the natural way of Islam, upon the word of sincere devotion, upon the religion of our Prophet Muhammad ﷺ, and upon the way of our father Ibrahim, who was upright, a Muslim, and was not of the polytheists.</string>
+	<key>sm-08</key>
+	<string>Glory be to Allah and praise be to Him.</string>
+	<key>sm-08#r</key>
+	<string>«Whoever says, in the morning and in the evening, Glory be to Allah and praise be to Him, one hundred times, no one will come on the Day of Resurrection with anything better than what he brings, except someone who said the same or more.» (Muslim 2692)</string>
+	<key>sm-09</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things.</string>
+	<key>sm-09#r</key>
+	<string>«He will have the equivalent of freeing a slave from the descendants of Ismail, ten good deeds will be written for him, ten bad deeds will be erased from him, he will be raised ten ranks, and he will be protected from Satan until evening. And if he says it in the evening, he will have the same until morning.» (Abu Dawud 5077)</string>
+	<key>sm-10</key>
+	<string>There is no god but Allah alone, with no partner; His is the dominion and His is the praise, and He has power over all things.</string>
+	<key>sm-10#r</key>
+	<string>«It will be for him the equivalent of freeing ten slaves, one hundred good deeds will be written for him, one hundred bad deeds will be erased from him, and it will be a protection for him from Satan that day until evening, and no one will come with anything better than what he brings, except someone who did more than that.» (Muslim 2691)</string>
+	<key>sm-11</key>
+	<string>Glory be to Allah and praise be to Him, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne, and as much as the ink of His words.</string>
+	<key>sm-11#r</key>
+	<string>«Since I left you, I have said four phrases three times; if they were weighed against all you have said since the start of the day, they would outweigh it.» (Muslim 2726)</string>
+	<key>sm-12</key>
+	<string>I seek Allah's forgiveness and turn to Him in repentance.</string>
+	<key>sm-13</key>
+	<string>I seek refuge in the perfect words of Allah from the evil of what He has created.</string>
+	<key>sm-13#r</key>
+	<string>«No venomous sting will harm him that night.» (al-Tirmidhi 3604)</string>
+	<key>sm-14</key>
+	<string>I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace be upon him) as my Prophet.</string>
+	<key>sm-15</key>
+	<string>O Allah, grant me health in my body, O Allah, grant me health in my hearing, O Allah, grant me health in my sight. There is no deity except You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no deity except You.</string>
+	<key>sm-16</key>
+	<string>O Ever-Living, O Sustainer, in Your mercy I seek relief; set right all my affairs and do not leave me to myself even for the blink of an eye.</string>
+	<key>sm-17</key>
+	<string>O Allah, I ask You for beneficial knowledge, goodly provision, and deeds that are accepted.</string>
+	<key>sm-q0</key>
+	<string>Ayat al-Kursi (Al-Baqarah 2:255) — Allah, there is no deity except Him, the Ever-Living, the Sustainer of all existence...</string>
+	<key>t0</key>
+	<string>Glory be to Allah</string>
+	<key>t1</key>
+	<string>Praise be to Allah</string>
+	<key>t2</key>
+	<string>Allah is the Greatest</string>
+	<key>t3</key>
+	<string>There is no god but Allah</string>
+	<key>t4</key>
+	<string>I seek Allah's forgiveness</string>
+</dict>
+</plist>

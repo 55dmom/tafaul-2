@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · मिश्रित</string>
+    <string name="widgets_phrase_d">शेर और अज़कार, हर 15 मिनट में बदलते हैं।</string>
+    <string name="widgets_adhkar">अज़कार</string>
+    <string name="widgets_adhkar_d">प्रामाणिक अज़कार और दुआएँ, हर 15 मिनट में बदलती हैं।</string>
+    <string name="widgets_poetry">शेर</string>
+    <string name="widgets_poetry_d">पुरानी अरबी शायरी के चुनिंदा शेर (हिकमत, सब्र, उम्मीद, अख़लाक़), हर शेर अपने शायर के नाम के साथ।</string>
+    <string name="widgets_prayer">अगली नमाज़</string>
+    <string name="widgets_prayer_d">अगली नमाज़, उसका समय और उलटी गिनती, बिना इंटरनेट के गिने हुए।</string>
+    <string name="widgets_combo">वाक्य + अगली नमाज़</string>
+    <string name="widgets_combo_d">हर 15 मिनट में बदलने वाला वाक्य, अगली नमाज़ और हिजरी तारीख़ के साथ।</string>
+    <string name="widgets_hijri">हिजरी तारीख़</string>
+    <string name="widgets_hijri_d">हिजरी तारीख़ (उम्मुल-क़ुरा कैलेंडर)।</string>
+    <string name="widgets_occasion">मौक़े</string>
+    <string name="widgets_occasion_d">अगले मौक़े तक उलटी गिनती (उम्मुल-क़ुरा कैलेंडर)।</string>
+    <string name="widgets_custom">मेरा डिज़ाइन</string>
+    <string name="widgets_custom_d">इसे ऐप से डिज़ाइन करें: होम → विजेट डिज़ाइन (बैकग्राउंड, फ़ॉन्ट, रंग, सामग्री, संरेखण)।</string>
+    <string name="widgets_moon">चंद्रमा की कला</string>
+    <string name="widgets_moon_d">चाँद की कला और कितना हिस्सा रोशन है — आपके फ़ोन पर अनुमानित खगोलीय गणना।</string>
+    <string name="widgets_quit">छोड़ने का काउंटर</string>
+    <string name="widgets_quit_d">होम स्क्रीन पर छोड़ने के दिन। तभी दिखते हैं जब छोड़ने वाले हिस्से पर ताला न हो।</string>
+    <string name="widgets_dhikrday">आज का ज़िक्र</string>
+    <string name="widgets_dhikrday_d">पूरे दिन के लिए एक ज़िक्र या दुआ, ऐप के सत्यापित अज़कार से, मूल पाठ और स्रोत के साथ।</string>
+    <string name="widgets_shortdhikr">छोटा ज़िक्र</string>
+    <string name="widgets_shortdhikr_d">सत्यापित अज़कार में से एक छोटा ज़िक्र या दुआ, हर 15 मिनट में बदलता है।</string>
+    <string name="widgets_commit">पाबंदी का पैमाना</string>
+    <string name="widgets_commit_d">इस महीने नमाज़ की पाबंदी।</string>
+    <string name="widgets_nextprev">अगली और पिछली नमाज़</string>
+    <string name="widgets_nextprev_d">अगली नमाज़ और सेकंड तक की उलटी गिनती, और पिछली नमाज़ को कितना समय हुआ।</string>
+    <string name="widgets_asmaday">आज का नाम</string>
+    <string name="widgets_asmaday_d">हर दिन अल्लाह के सुंदर नामों में से एक, अर्थ के साथ</string>
+    <string name="widgets_tasbeeh">तस्बीह विजेट</string>
+    <string name="widgets_tasbeeh_d">ऐप खोले बिना होम स्क्रीन से टैप करके ज़िक्र गिनें</string>
+</resources>

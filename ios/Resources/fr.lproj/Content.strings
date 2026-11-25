@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>as-01</key>
+	<string>Je demande pardon à Allah.</string>
+	<key>as-02</key>
+	<string>Ô Allah, Tu es la Paix et de Toi vient la paix. Béni sois-Tu, ô Détenteur de la Majesté et de la Générosité.</string>
+	<key>as-03</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Ô Allah, nul ne peut retenir ce que Tu donnes, nul ne peut donner ce que Tu retiens, et la fortune du fortuné ne lui sert à rien auprès de Toi.</string>
+	<key>as-04</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Il n’y a de force ni de puissance que par Allah. Il n’y a de divinité qu’Allah, et nous n’adorons que Lui. À Lui le bienfait, à Lui la grâce, et à Lui le bel éloge. Il n’y a de divinité qu’Allah ; nous Lui vouons un culte exclusif, même si les mécréants le détestent.</string>
+	<key>as-05</key>
+	<string>Gloire à Allah.</string>
+	<key>as-06</key>
+	<string>Louange à Allah.</string>
+	<key>as-07</key>
+	<string>Allah est le plus Grand.</string>
+	<key>as-08</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.</string>
+	<key>as-08#r</key>
+	<string>« Ses fautes lui seront pardonnées, même si elles sont comme l’écume de la mer. » (Muslim 597)</string>
+	<key>as-12</key>
+	<string>Ô Allah, aide-moi à T’évoquer, à Te remercier et à bien T’adorer.</string>
+	<key>as-13</key>
+	<string>Ô Allah, je cherche refuge auprès de Toi contre la lâcheté ; je cherche refuge auprès de Toi contre le fait d’être ramené à l’âge le plus vil ; je cherche refuge auprès de Toi contre l’épreuve de ce monde ; et je cherche refuge auprès de Toi contre le châtiment de la tombe.</string>
+	<key>du-01</key>
+	<string>Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et vers Lui est la résurrection.</string>
+	<key>du-02</key>
+	<string>Ô Allah, je cherche refuge auprès de Toi contre les démons mâles et femelles.</string>
+	<key>du-03</key>
+	<string>(J’implore) Ton pardon.</string>
+	<key>du-04</key>
+	<string>J’atteste qu’il n’y a de divinité qu’Allah, Seul, sans associé, et j’atteste que Muhammad est Son serviteur et Son Messager.</string>
+	<key>du-04#r</key>
+	<string>« … sans que lui soient ouvertes les huit portes du Paradis, pour qu’il entre par celle qu’il veut. » (Muslim 234)</string>
+	<key>du-06</key>
+	<string>Je cherche refuge auprès d’Allah l’Immense, de Son noble Visage et de Son pouvoir éternel, contre Satan le lapidé.</string>
+	<key>du-07</key>
+	<string>Ô Allah, ouvre-moi les portes de Ta miséricorde.</string>
+	<key>du-08</key>
+	<string>Ô Allah, je Te demande de Ta grâce.</string>
+	<key>du-09</key>
+	<string>Ô Allah, à Toi la louange, c’est Toi qui m’en as vêtu. Je Te demande son bien et le bien pour lequel il a été fait, et je cherche refuge auprès de Toi contre son mal et le mal pour lequel il a été fait.</string>
+	<key>du-10</key>
+	<string>Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l’incapacité et la paresse, la lâcheté et l’avarice, le poids de la dette et la domination des hommes.</string>
+	<key>du-11</key>
+	<string>Il n’y a de divinité qu’Allah, l’Immense, le Longanime. Il n’y a de divinité qu’Allah, Seigneur du Trône immense. Il n’y a de divinité qu’Allah, Seigneur des cieux, Seigneur de la terre et Seigneur du noble Trône.</string>
+	<key>du-12</key>
+	<string>Allah, Allah est mon Seigneur, je ne Lui associe rien.</string>
+	<key>du-13</key>
+	<string>Il n’y a de divinité que Toi, gloire à Toi ! J’ai été vraiment du nombre des injustes.</string>
+	<key>du-13#r</key>
+	<string>« Aucun musulman ne l’invoque pour quoi que ce soit sans qu’Allah ne l’exauce. » (at-Tirmidhi 3505)</string>
+	<key>du-14</key>
+	<string>Ô Allah, je Te demande de me guider vers le bien par Ta science, je Te demande de m’en rendre capable par Ta puissance, et je Te demande de Ta grâce immense. Car Tu peux et je ne peux pas, Tu sais et je ne sais pas, et Tu es le Grand Connaisseur de l’invisible. Ô Allah, si Tu sais que cette affaire est un bien pour moi dans ma religion, ma vie et l’issue de mon affaire — ou il a dit : le présent et le futur de mon affaire — alors décrète-la pour moi. Et si Tu sais que cette affaire est un mal pour moi dans ma religion, ma vie et l’issue de mon affaire — ou il a dit : le présent et le futur de mon affaire — alors détourne-la de moi et détourne-moi d’elle, décrète pour moi le bien où qu’il soit, puis rends-moi satisfait de lui. Et il nomme son besoin.</string>
+	<key>du-15</key>
+	<string>Ce n’est rien, c’est une purification, si Allah le veut.</string>
+	<key>du-16</key>
+	<string>Je demande à Allah l’Immense, Seigneur du Trône immense, de te guérir.</string>
+	<key>du-16#r</key>
+	<string>« … sans qu’Allah ne le guérisse de cette maladie. » (Abu Dawud 3106)</string>
+	<key>du-17</key>
+	<string>Au nom d’Allah.</string>
+	<key>du-18</key>
+	<string>Je cherche refuge auprès d’Allah et de Sa puissance contre le mal de ce que je ressens et de ce que je crains.</string>
+	<key>du-19</key>
+	<string>Nous appartenons à Allah et c’est vers Lui que nous retournerons. Ô Allah, récompense-moi dans mon malheur et donne-moi en échange mieux que cela.</string>
+	<key>du-19#r</key>
+	<string>« … sans qu’Allah ne lui donne en échange mieux que cela. » (Muslim 918)</string>
+	<key>du-20</key>
+	<string>Ô Allah, je Te demande son bien, le bien de ce qu’il contient et le bien de ce avec quoi il a été envoyé ; et je cherche refuge auprès de Toi contre son mal, le mal de ce qu’il contient et le mal de ce avec quoi il a été envoyé.</string>
+	<key>du-21</key>
+	<string>(Ô Allah, fais-en) une pluie abondante et bénéfique.</string>
+	<key>du-22</key>
+	<string>Nous avons reçu la pluie par la grâce d’Allah et Sa miséricorde.</string>
+	<key>du-23</key>
+	<string>Au nom d’Allah.</string>
+	<key>du-24</key>
+	<string>Louange à Allah, une louange abondante, pure et bénie, une louange qui ne suffit jamais, que l’on ne délaisse pas et dont on ne peut se passer, ô notre Seigneur.</string>
+	<key>du-25</key>
+	<string>Louange à Allah.</string>
+	<key>du-26</key>
+	<string>Qu’Allah te fasse miséricorde.</string>
+	<key>du-27</key>
+	<string>Qu’Allah vous guide et améliore votre état.</string>
+	<key>du-28</key>
+	<string>Je cherche refuge auprès d’Allah contre Satan le lapidé.</string>
+	<key>du-29</key>
+	<string>Au nom d’Allah.</string>
+	<key>du-30</key>
+	<string>Louange à Allah.</string>
+	<key>du-31</key>
+	<string>Gloire à Celui qui a mis ceci à notre service, alors que nous n’étions pas capables de le maîtriser ; et c’est vers notre Seigneur que nous retournerons.</string>
+	<key>du-32</key>
+	<string>Louange à Allah.</string>
+	<key>du-33</key>
+	<string>Allah est le plus Grand.</string>
+	<key>du-34</key>
+	<string>Gloire à Toi ! J’ai été injuste envers moi-même, pardonne-moi donc, car nul ne pardonne les péchés en dehors de Toi.</string>
+	<key>du-35</key>
+	<string>Allah est le plus Grand.</string>
+	<key>du-36</key>
+	<string>Gloire à Celui qui a mis ceci à notre service, alors que nous n’étions pas capables de le maîtriser ; et c’est vers notre Seigneur que nous retournerons. Ô Allah, nous Te demandons, dans ce voyage, la piété et la crainte révérencielle, ainsi que les œuvres qui Te satisfont. Ô Allah, rends-nous ce voyage facile et raccourcis-en pour nous la distance. Ô Allah, Tu es le Compagnon dans le voyage et Celui qui veille sur la famille. Ô Allah, je cherche refuge auprès de Toi contre les fatigues du voyage, tout spectacle affligeant et tout mauvais retour concernant les biens et la famille.</string>
+	<key>du-37</key>
+	<string>Nous revenons, repentants, adorant notre Seigneur et Le louant.</string>
+	<key>du-38</key>
+	<string>Je cherche refuge dans les paroles parfaites d’Allah contre le mal de ce qu’Il a créé.</string>
+	<key>du-38#r</key>
+	<string>« Rien ne lui nuira jusqu’à ce qu’il quitte ce lieu. » (Muslim 2708)</string>
+	<key>p1001</key>
+	<string>Gloire et louange à Allah.</string>
+	<key>p1002</key>
+	<string>Gloire et louange à Allah, gloire à Allah l’Immense.</string>
+	<key>p1003</key>
+	<string>Gloire à Allah, louange à Allah, il n’y a de divinité qu’Allah, et Allah est le plus Grand.</string>
+	<key>p1004</key>
+	<string>Je demande pardon à Allah et je me repens à Lui.</string>
+	<key>p1005</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.</string>
+	<key>p1006</key>
+	<string>Il n’y a de force ni de puissance que par Allah.</string>
+	<key>p1007</key>
+	<string>J’agrée Allah comme Seigneur, l’islam comme religion et Muhammad comme Messager.</string>
+	<key>p1009</key>
+	<string>Gloire et louange à Allah, autant que le nombre de Ses créatures, autant qu’il Lui plaît, autant que le poids de Son Trône, et autant que l’encre de Ses paroles.</string>
+	<key>p1011</key>
+	<string>Je cherche refuge dans les paroles parfaites d’Allah contre le mal de ce qu’Il a créé.</string>
+	<key>p1012</key>
+	<string>Au nom d’Allah, avec le nom de qui rien ne peut nuire, ni sur la terre ni dans le ciel, et Il est Celui qui entend tout, Celui qui sait tout.</string>
+	<key>p1013</key>
+	<string>Ô Allah, je Te demande le pardon et la préservation dans ce monde et dans l’au-delà.</string>
+	<key>p1017</key>
+	<string>Gloire au Détenteur de la toute-puissance, de la royauté, de la magnificence et de la grandeur.</string>
+	<key>p1018</key>
+	<string>Notre Seigneur, à Toi la louange, une louange abondante, pure et bénie.</string>
+	<key>p1019</key>
+	<string>Seigneur, pardonne-moi ; Seigneur, pardonne-moi.</string>
+	<key>p1021</key>
+	<string>Ô Allah, aide-moi à T’évoquer, à Te remercier et à bien T’adorer.</string>
+	<key>p1022</key>
+	<string>Ô Allah, je Te demande le Paradis et je cherche refuge auprès de Toi contre le Feu.</string>
+	<key>p1023</key>
+	<string>Ô Allah, Tu es la Paix et de Toi vient la paix. Béni sois-Tu, ô Détenteur de la Majesté et de la Générosité.</string>
+	<key>p1024</key>
+	<string>Ô Allah, nul ne peut retenir ce que Tu donnes, nul ne peut donner ce que Tu retiens, et la fortune du fortuné ne lui sert à rien auprès de Toi.</string>
+	<key>p1025</key>
+	<string>Gloire au Roi, le Très-Saint.</string>
+	<key>p1026</key>
+	<string>Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l’incapacité et la paresse, l’avarice et la lâcheté, le poids de la dette et la domination des hommes.</string>
+	<key>p1030</key>
+	<string>Ô Allah, il n’y a de présage que le Tien, il n’y a de bien que le Tien, et il n’y a de divinité que Toi.</string>
+	<key>p1031</key>
+	<string>Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.</string>
+	<key>p1033</key>
+	<string>Allah, Allah est mon Seigneur, je ne Lui associe rien.</string>
+	<key>p1035</key>
+	<string>Gloire à Allah.</string>
+	<key>p1036</key>
+	<string>Allah est le plus Grand.</string>
+	<key>p1037</key>
+	<string>Il n’y a de divinité qu’Allah.</string>
+	<key>p1038</key>
+	<string>Le Messager d’Allah ﷺ a dit : « Pour celui qui dit : “Gloire et louange à Allah l’Immense”, un palmier est planté au Paradis. »</string>
+	<key>p1039</key>
+	<string>Le Messager d’Allah ﷺ a dit : « Celui qui prie sur moi une fois, Allah prie sur lui dix fois. »</string>
+	<key>p1040</key>
+	<string>Le Messager d’Allah ﷺ a dit : « Le serviteur n’est jamais aussi proche de son Seigneur que lorsqu’il est prosterné ; multipliez donc les invocations. »</string>
+	<key>p1042</key>
+	<string>Le Messager d’Allah ﷺ a dit : « Dire : “Gloire à Allah, louange à Allah, il n’y a de divinité qu’Allah, et Allah est le plus Grand” m’est plus cher que tout ce sur quoi le soleil se lève. »</string>
+	<key>p1043</key>
+	<string>Le Messager d’Allah ﷺ a dit : « Deux paroles légères sur la langue, lourdes dans la balance, aimées du Tout-Miséricordieux : “Gloire et louange à Allah, gloire à Allah l’Immense.” »</string>
+	<key>p2001</key>
+	<string>Si tu te lances à la poursuite d’une noble gloire,
+ne te contente pas de moins que les étoiles.</string>
+	<key>p2002</key>
+	<string>Combien critiquent une parole juste,
+alors que le mal vient de leur compréhension malade.</string>
+	<key>p2003</key>
+	<string>Quand les âmes sont grandes,
+les corps s’épuisent à réaliser leurs désirs.</string>
+	<key>p2004</key>
+	<string>C’est à la mesure des gens de résolution que viennent les grandes résolutions,
+et à la mesure des gens nobles que viennent les nobles actions.</string>
+	<key>p2005</key>
+	<string>Mettre la générosité à la place de l’épée, quand il s’agit de grandeur,
+est aussi nuisible que mettre l’épée à la place de la générosité.</string>
+	<key>p2006</key>
+	<string>La place la plus noble en ce monde est la selle d’un coursier rapide,
+et le meilleur compagnon de tous les temps est un livre.</string>
+	<key>p2007</key>
+	<string>Je n’ai vu, parmi les défauts des gens, aucun
+pareil à l’imperfection de ceux qui sont capables d’atteindre la perfection.</string>
+	<key>p2008</key>
+	<string>Le bon jugement vient avant le courage des braves :
+il est au premier rang, et le courage au second.</string>
+	<key>p2009</key>
+	<string>Celui dont la bouche est amère et malade
+trouve amère même l’eau la plus pure.</string>
+	<key>p2010</key>
+	<string>À quoi lui servent ses yeux, à l’homme de ce monde,
+si pour lui la lumière et les ténèbres se valent ?</string>
+	<key>p2011</key>
+	<string>Celui qui passe ses heures à amasser son argent
+par peur de la pauvreté — ce qu’il fait, c’est cela la pauvreté.</string>
+	<key>p2012</key>
+	<string>Celui qui fréquente longtemps ce monde le voit changer sous ses yeux,
+jusqu’à voir sa vérité devenir mensonge.</string>
+	<key>p2013</key>
+	<string>Quand les actes d’un homme sont mauvais, ses soupçons deviennent mauvais,
+et il croit les illusions auxquelles il s’est habitué.</string>
+	<key>p2014</key>
+	<string>Quel que soit le trait de caractère qu’un homme porte en lui,
+même s’il croit pouvoir le cacher aux gens, ce trait finit par être connu.</string>
+	<key>p2015</key>
+	<string>Les jours te révéleront ce que tu ignorais,
+et celui que tu n’as pas pourvu de provisions t’apportera des nouvelles.</string>
+	<key>p2016</key>
+	<string>La bonté n’est que la piété que l’on garde au fond de soi,
+et les biens ne sont que des dépôts prêtés pour un temps.</string>
+	<key>p2017</key>
+	<string>L’homme n’est qu’une étoile filante et sa lumière :
+il devient cendre après avoir brillé.</string>
+	<key>p2018</key>
+	<string>Ce que l’homme gagne de plus en ce monde est une perte,
+et son profit, s’il n’est pas pur bien, est une perte.</string>
+	<key>p2019</key>
+	<string>Qui sème le mal récolte au bout du compte
+le regret ; et chaque récolte a son temps.</string>
+	<key>p2020</key>
+	<string>Ô toi qui sers le corps, combien tu t’épuises à le servir,
+à chercher un profit dans ce qui n’est que perte !</string>
+	<key>p2021</key>
+	<string>La valeur d’une personne est ce qu’elle sait bien faire,
+qu’elle en fasse beaucoup ou peu.</string>
+	<key>p2022</key>
+	<string>Rester longtemps parmi les siens use
+l’éclat d’un homme ; pars donc, et tu te renouvelleras.</string>
+	<key>p2023</key>
+	<string>Ne reproche pas au généreux d’être dépourvu de richesse :
+le torrent est l’ennemi des lieux élevés.</string>
+	<key>p2024</key>
+	<string>Nous critiquons notre époque alors que le défaut est en nous,
+et notre époque n’a d’autre défaut que nous.</string>
+	<key>p2025</key>
+	<string>Je me suis plaint à Waki‘ de ma mauvaise mémoire,
+et il m’a conseillé de délaisser les péchés.</string>
+	<key>p2026</key>
+	<string>Apprends, car nul ne naît savant,
+et celui qui a le savoir n’est pas comme celui qui est ignorant.</string>
+	<key>p2027</key>
+	<string>Ô toi qui enseignes aux autres,
+que n’as-tu d’abord appliqué cet enseignement à toi-même !</string>
+	<key>p2028</key>
+	<string>Tout homme sensé ne te donne pas forcément son conseil,
+et tout homme qui te donne son conseil n’est pas forcément sensé.</string>
+	<key>p2029</key>
+	<string>Toute chose, une fois parvenue à son terme, commence à décliner ;
+que nul ne se laisse donc tromper par la douceur de la vie.</string>
+	<key>p2030</key>
+	<string>J’ai parcouru les horizons, au point
+de me contenter, pour tout butin, du retour.</string>
+	<key>p2031</key>
+	<string>Si tu ne peux pas faire une chose, laisse-la
+et passe à ce que tu peux faire.</string>
+	<key>p2032</key>
+	<string>L’homme de savoir reste vivant et éternel après sa mort,
+alors que ses os sont poussière sous la terre.</string>
+	<key>p2033</key>
+	<string>Parmi les gens, mille valent comme un seul,
+et un seul vaut mille quand une affaire survient.</string>
+	<key>p2034</key>
+	<string>Les gens ne se portent pas bien dans le désordre, sans chefs,
+et il n’y a pas de chefs quand leurs ignorants dominent.</string>
+	<key>p2035</key>
+	<string>Je connais ce qui se passe aujourd’hui et hier avant lui,
+mais je suis aveugle quant à ce que sera demain.</string>
+	<key>p2036</key>
+	<string>L’homme n’obtient pas tout ce qu’il désire :
+les vents soufflent autrement que ne le souhaitent les navires.</string>
+	<key>p2037</key>
+	<string>N’affronte ton destin qu’avec détachement,
+tant que le corps accompagne ton âme.</string>
+	<key>p2038</key>
+	<string>Sans la peine, tous les hommes seraient des chefs :
+la générosité appauvrit et l’audace peut tuer.</string>
+	<key>p2039</key>
+	<string>Puisque la mort est inévitable,
+c’est une faiblesse que d’être lâche.</string>
+	<key>p2040</key>
+	<string>Laisse la paresse quand tu recherches le bien,
+car le paresseux ne trouve pas le bonheur dans le bien.</string>
+	<key>p2041</key>
+	<string>Recherche le savoir et ne sois pas paresseux,
+car combien le bien est loin des paresseux !</string>
+	<key>p2042</key>
+	<string>L’amour de la sécurité détourne l’ambition de celui qui l’éprouve
+des hauteurs, et pousse l’homme à la paresse.</string>
+	<key>p2043</key>
+	<string>Laisse les jours faire ce qu’ils veulent,
+et garde l’âme sereine quand le décret s’accomplit.</string>
+	<key>p2044</key>
+	<string>Les miens se souviendront de moi quand les choses deviendront sérieuses :
+par la nuit obscure, c’est la pleine lune qui manque.</string>
+	<key>p2045</key>
+	<string>La patience est plus belle, et ce monde est plein de malheurs :
+qui donc n’a jamais goûté à la tristesse ?</string>
+	<key>p2046</key>
+	<string>Je suis très patient face à ce qui m’arrive,
+car j’ai vu qu’Allah fait l’éloge de la patience.</string>
+	<key>p2047</key>
+	<string>Celui qui prend son temps atteint parfois une part de ce qu’il veut,
+et l’erreur accompagne parfois celui qui se hâte.</string>
+	<key>p2048</key>
+	<string>Celui qui n’a pas affronté le danger ne monte pas sur la gloire,
+et celui qui fait passer la prudence avant tout n’atteint pas les hauteurs.</string>
+	<key>p2049</key>
+	<string>Par ma fermeté devant ceux qui se réjouissent de mon malheur, je leur montre
+que je ne fléchis pas devant les revers du temps.</string>
+	<key>p2050</key>
+	<string>Supporte avec patience la jalousie du jaloux,
+car ta patience finira par le terrasser.</string>
+	<key>p2051</key>
+	<string>Une belle patience ! Combien la délivrance est proche !
+Celui qui craint Allah en toutes choses est sauvé.</string>
+	<key>p2052</key>
+	<string>Sois patient et ferme face à chaque malheur,
+et sache que l’homme n’est pas éternel.</string>
+	<key>p2053</key>
+	<string>Je n’ai rien vu de pareil à la patience : son goût
+est amer, mais son issue est belle.</string>
+	<key>p2054</key>
+	<string>Je n’ai vu de jardin pour celui qui plante pareil à la gratitude,
+ni de bouclier pour celui qui s’en revêt pareil à la patience.</string>
+	<key>p2055</key>
+	<string>Si tu n’as pas semé et que tu vois quelqu’un récolter,
+tu regretteras ta négligence au temps des semailles.</string>
+	<key>p2056</key>
+	<string>Ne dis pas : « Ceux qui y excellaient sont partis. »
+Quiconque suit le chemin finit par arriver.</string>
+	<key>p2057</key>
+	<string>Je console mon âme avec les espoirs que j’attends ;
+que la vie serait étroite sans l’espace de l’espoir !</string>
+	<key>p2058</key>
+	<string>Quand Allah veut répandre une vertu
+restée cachée, Il lui suscite la langue d’un envieux.</string>
+	<key>p2059</key>
+	<string>Allah accorde parfois Sa faveur par l’épreuve, aussi grande soit-elle,
+et Allah éprouve certaines gens par les bienfaits.</string>
+	<key>p2060</key>
+	<string>Il arrive qu’un malheur accable l’homme
+au point qu’il n’en peut plus, alors qu’auprès d’Allah il y a une issue.</string>
+	<key>p2061</key>
+	<string>Des yeux ont veillé et d’autres ont dormi
+pour des choses qui arriveront ou n’arriveront pas.</string>
+	<key>p2062</key>
+	<string>Quand mon cœur s’est endurci et que mes chemins se sont resserrés,
+j’ai fait de mon espoir une échelle vers Ton pardon.</string>
+	<key>p2063</key>
+	<string>Peut-être que l’angoisse où je me trouve ce soir
+sera suivie d’une délivrance proche.</string>
+	<key>p2064</key>
+	<string>Je vois que tout vent finira un jour par se calmer,
+et que tout ciel, inévitablement, s’éclaircira.</string>
+	<key>p2065</key>
+	<string>Ne t’afflige pas si un jour tu es dans la gêne,
+car tu as été dans l’aisance pendant longtemps.</string>
+	<key>p2066</key>
+	<string>Allah a réparti entre les créatures leur subsistance ;
+Allah n’a créé aucune créature pour la laisser se perdre.</string>
+	<key>p2067</key>
+	<string>Celui qui demande aux gens, ils le privent,
+mais celui qui demande à Allah n’est pas déçu.</string>
+	<key>p2068</key>
+	<string>(L’épreuve) s’est resserrée, et quand ses anneaux se sont fermement verrouillés,
+elle s’est dénouée, alors qu’il pensait qu’elle ne se dénouerait pas.</string>
+	<key>p2069</key>
+	<string>J’espère tant en Allah qu’il me semble
+voir, par ma bonne opinion de Lui, ce qu’Allah va faire.</string>
+	<key>p2070</key>
+	<string>La peur n’est que ce que l’homme redoute,
+et la sécurité n’est que ce que l’homme considère comme sûr.</string>
+	<key>p2071</key>
+	<string>Mon péché m’a paru immense, mais quand je l’ai mis
+face à Ton pardon, mon Seigneur, Ton pardon était plus immense.</string>
+	<key>p2072</key>
+	<string>Il n’est pas de difficulté
+qui ne soit suivie, après sa dureté, d’une aisance.</string>
+	<key>p2073</key>
+	<string>Si tu honores l’homme noble, tu le gagnes ;
+et si tu honores l’homme vil, il se rebelle.</string>
+	<key>p2074</key>
+	<string>Celui qui s’avilit trouve l’humiliation facile à supporter :
+une blessure ne fait pas souffrir un mort.</string>
+	<key>p2075</key>
+	<string>Quand la longanimité n’est pas dans la nature d’une personne,
+l’âge qui avance ne la rend pas longanime.</string>
+	<key>p2076</key>
+	<string>Tout homme qui fait le bien est aimé,
+et tout lieu où pousse la dignité est bon.</string>
+	<key>p2077</key>
+	<string>Les chevaux, comme les amis, sont rares,
+même s’ils semblent nombreux aux yeux de celui qui n’a pas d’expérience.</string>
+	<key>p2078</key>
+	<string>L’âme a des traits qui révèlent de l’homme
+si ce qu’il a donné était vraie générosité ou générosité feinte.</string>
+	<key>p2079</key>
+	<string>Si la générosité n’est pas exempte de vexations,
+elle ne gagne aucun éloge et les biens ne restent pas.</string>
+	<key>p2080</key>
+	<string>Celui qui fait du bienfait un rempart pour son honneur le préserve,
+et celui qui ne se garde pas de l’insulte est insulté.</string>
+	<key>p2081</key>
+	<string>Celui qui possède un surplus et le refuse avec avarice
+aux siens, on se passe de lui et on le blâme.</string>
+	<key>p2082</key>
+	<string>Celui qui tient parole n’est pas blâmé, et celui dont le cœur parvient
+à la sérénité de la bonté n’hésite pas.</string>
+	<key>p2083</key>
+	<string>L’injustice des proches est plus douloureuse
+pour l’homme que le coup du sabre indien tranchant.</string>
+	<key>p2084</key>
+	<string>Nul ne fait de reproches à l’homme libre et noble comme lui-même,
+et l’homme est amendé par le compagnon vertueux.</string>
+	<key>p2085</key>
+	<string>Si l’homme ne se vêt pas des habits de la piété,
+il reste nu, même s’il est vêtu.</string>
+	<key>p2086</key>
+	<string>Qu’Allah soit exalté, ô Salm ibn ʿAmr !
+L’avidité a courbé les nuques des hommes.</string>
+	<key>p2087</key>
+	<string>Fais du bien aux gens, tu gagneras leurs cœurs :
+que de fois le bienfait a captivé l’homme !</string>
+	<key>p2088</key>
+	<string>Sois, au fil du temps, un soutien pour celui qui espère
+ta générosité, car l’homme libre est secourable.</string>
+	<key>p2089</key>
+	<string>Celui qui empêche le bien n’a,
+en vérité, ni frères ni compagnons.</string>
+	<key>p2090</key>
+	<string>Si tu rivalises avec un homme vil dans un trait de caractère,
+toi et celui avec qui tu rivalises êtes pareils.</string>
+	<key>p2091</key>
+	<string>Si quelqu’un ne prend soin de toi que par contrainte,
+laisse-le et ne le regrette pas trop.</string>
+	<key>p2092</key>
+	<string>Si l’honneur d’un homme n’est pas souillé par la bassesse,
+tout manteau qu’il porte est beau.</string>
+	<key>p2093</key>
+	<string>Et s’il n’impose pas à son âme ce qui lui coûte,
+il n’a aucun chemin vers le bel éloge.</string>
+	<key>p2094</key>
+	<string>Elle nous reproche d’être peu nombreux ;
+je lui ai dit : les gens nobles sont peu nombreux.</string>
+	<key>p2095</key>
+	<string>Je ne garde pas contre eux de vieille rancune :
+le noble parmi les gens n’est pas celui qui garde rancune.</string>
+	<key>p2096</key>
+	<string>Celui que les rangs élèvent ne garde pas de rancune,
+et celui dont la nature est la colère n’atteint pas les hauteurs.</string>
+	<key>p2097</key>
+	<string>Celui qui fait le bien ne manque pas de qui l’en récompense :
+le bienfait ne se perd pas entre Allah et les gens.</string>
+	<key>p2098</key>
+	<string>N’interdis pas un comportement que tu adoptes toi-même :
+si tu le fais, la honte sur toi est immense.</string>
+	<key>p2099</key>
+	<string>Ton ennemi vient de ton ami,
+ne multiplie donc pas les compagnons.</string>
+	<key>p2100</key>
+	<string>Ton frère, ton frère ! Celui qui n’a pas de frère
+est comme celui qui court au combat sans arme.</string>
+	<key>p2101</key>
+	<string>Et si tu prends un compagnon, prends un homme noble,
+chaste, pudique et généreux.</string>
+	<key>p2102</key>
+	<string>La noblesse héritée — quel peu de bien en elle ! —
+ne compte que si une autre, acquise, s’y ajoute.</string>
+	<key>p2103</key>
+	<string>Ne demande pas qui est l’homme, demande qui est son compagnon,
+car chaque compagnon suit l’exemple de celui qu’il accompagne.</string>
+	<key>p2104</key>
+	<string>Ô Mawiyya, la richesse va et vient,
+et de la richesse il ne reste que les récits et le souvenir.</string>
+	<key>p2105</key>
+	<string>L’âme désire quand tu lui donnes le désir,
+et quand on la ramène à peu, elle s’en contente.</string>
+	<key>p2106</key>
+	<string>Je vois que celui qui s’abaisse devant les gens perd sa valeur à leurs yeux,
+et celui que sa dignité fait respecter est honoré.</string>
+	<key>p2107</key>
+	<string>C’est le contentement : attache-toi à lui et tu vivras en roi,
+ne t’apporterait-il que le repos du corps.</string>
+	<key>p2108</key>
+	<string>Celui qui s’exile prend un ennemi pour un ami,
+et celui qui ne se respecte pas lui-même n’est pas respecté.</string>
+	<key>sl-06</key>
+	<string>C’est en Ton nom, mon Seigneur, que je pose mon flanc, et c’est par Toi que je le relève. Si Tu retiens mon âme, fais-lui miséricorde ; et si Tu la renvoies, protège-la par ce par quoi Tu protèges Tes serviteurs vertueux.</string>
+	<key>sl-07</key>
+	<string>Ô Allah, Tu as créé mon âme et c’est Toi qui la reprends. À Toi sa mort et sa vie. Si Tu la fais vivre, protège-la ; et si Tu la fais mourir, pardonne-lui. Ô Allah, je Te demande la préservation.</string>
+	<key>sl-08</key>
+	<string>Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.</string>
+	<key>sl-09</key>
+	<string>C’est en Ton nom, ô Allah, que je meurs et que je vis.</string>
+	<key>sl-10</key>
+	<string>Gloire à Allah.</string>
+	<key>sl-11</key>
+	<string>Louange à Allah.</string>
+	<key>sl-12</key>
+	<string>Allah est le plus Grand.</string>
+	<key>sl-12#r</key>
+	<string>« C’est meilleur pour vous deux qu’un serviteur. » (al-Bukhari 5361)</string>
+	<key>sl-13</key>
+	<string>Ô Allah, Seigneur des cieux, Seigneur de la terre et Seigneur du Trône immense, notre Seigneur et Seigneur de toute chose, Toi qui fends la graine et le noyau, qui as fait descendre la Torah, l’Évangile et le Discernement (le Coran), je cherche refuge auprès de Toi contre le mal de toute chose que Tu tiens par le toupet. Ô Allah, Tu es le Premier, rien n’est avant Toi ; Tu es le Dernier, rien n’est après Toi ; Tu es l’Apparent, rien n’est au-dessus de Toi ; Tu es le Caché, rien n’est en deçà de Toi. Acquitte pour nous la dette et préserve-nous de la pauvreté.</string>
+	<key>sl-14</key>
+	<string>Louange à Allah qui nous a nourris, nous a abreuvés, nous a suffi et nous a donné un abri ; combien sont ceux qui n’ont personne pour leur suffire ni pour les abriter !</string>
+	<key>sl-15</key>
+	<string>Ô Allah, Connaisseur de l’invisible et du visible, Créateur des cieux et de la terre, Seigneur et Souverain de toute chose, j’atteste qu’il n’y a de divinité que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, et contre le mal de Satan et de son associationnisme.</string>
+	<key>sl-16</key>
+	<string>Ô Allah, je me suis soumis à Toi, je T’ai confié mon affaire, j’ai tourné mon visage vers Toi et je me suis adossé à Toi, par désir de Toi et par crainte de Toi. Il n’y a de refuge ni de salut contre Toi qu’auprès de Toi. J’ai cru en Ton Livre que Tu as fait descendre et en Ton Prophète que Tu as envoyé.</string>
+	<key>sl-16#r</key>
+	<string>« Si tu meurs, tu mourras sur la nature primordiale (la fitra). » (al-Bukhari 6313)</string>
+	<key>sm-01</key>
+	<string>Nous voici au matin, et la royauté, en ce matin, appartient à Allah. Louange à Allah. Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de ce jour et le bien de ce qui le suit, et je cherche refuge auprès de Toi contre le mal de ce jour et le mal de ce qui le suit. Seigneur, je cherche refuge auprès de Toi contre la paresse et les maux de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et un châtiment dans la tombe.</string>
+	<key>sm-01#m</key>
+	<string>Nous voici au soir, et la royauté, en ce soir, appartient à Allah. Louange à Allah. Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de cette nuit et le bien de ce qui la suit, et je cherche refuge auprès de Toi contre le mal de cette nuit et le mal de ce qui la suit. Seigneur, je cherche refuge auprès de Toi contre la paresse et les maux de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et un châtiment dans la tombe.</string>
+	<key>sm-02</key>
+	<string>Ô Allah, c’est par Toi que nous atteignons le matin, par Toi que nous atteignons le soir, par Toi que nous vivons, par Toi que nous mourons, et vers Toi est la résurrection.</string>
+	<key>sm-02#m</key>
+	<string>Ô Allah, c’est par Toi que nous atteignons le soir, par Toi que nous atteignons le matin, par Toi que nous vivons, par Toi que nous mourons, et vers Toi est le retour.</string>
+	<key>sm-03</key>
+	<string>Ô Allah, Tu es mon Seigneur, il n’y a de divinité que Toi. Tu m’as créé et je suis Ton serviteur. Je m’en tiens à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j’ai fait. Je reconnais devant Toi Ton bienfait sur moi, et je reconnais devant Toi mon péché ; pardonne-moi donc, car nul ne pardonne les péchés en dehors de Toi.</string>
+	<key>sm-03#r</key>
+	<string>« Celui qui la dit pendant la journée avec certitude, puis meurt ce jour-là avant le soir, sera parmi les gens du Paradis ; et celui qui la dit pendant la nuit avec certitude, puis meurt avant le matin, sera parmi les gens du Paradis. » (al-Bukhari 6306)</string>
+	<key>sm-04</key>
+	<string>Ô Allah, je Te demande le pardon et la préservation dans ce monde et dans l’au-delà. Ô Allah, je Te demande le pardon et la préservation dans ma religion, ma vie d’ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes frayeurs. Ô Allah, protège-moi par-devant et par-derrière, à ma droite et à ma gauche, et d’au-dessus de moi ; et je cherche refuge dans Ta grandeur contre le fait d’être frappé à l’improviste par-dessous moi.</string>
+	<key>sm-05</key>
+	<string>Ô Allah, Créateur des cieux et de la terre, Connaisseur de l’invisible et du visible, il n’y a de divinité que Toi, Seigneur et Souverain de toute chose. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal de Satan et de ses pièges, et contre le fait de commettre un mal contre moi-même ou de l’attirer sur un musulman.</string>
+	<key>sm-06</key>
+	<string>Au nom d’Allah, avec le nom de qui rien ne peut nuire, ni sur la terre ni dans le ciel, et Il est Celui qui entend tout, Celui qui sait tout.</string>
+	<key>sm-06#r</key>
+	<string>« Il n’est pas de serviteur qui dise au matin de chaque jour et au soir de chaque nuit : “Au nom d’Allah, avec le nom de qui rien ne peut nuire, ni sur la terre ni dans le ciel, et Il est Celui qui entend tout, Celui qui sait tout”, trois fois, et que quelque chose lui nuise. » (Sahih Ibn Majah 3134)</string>
+	<key>sm-07</key>
+	<string>Nous voici au matin sur la nature primordiale de l’islam, sur la parole du monothéisme sincère, sur la religion de notre Prophète Muhammad ﷺ, et sur la voie de notre père Ibrahim, monothéiste pur et soumis, qui n’était pas du nombre des associateurs.</string>
+	<key>sm-08</key>
+	<string>Gloire et louange à Allah.</string>
+	<key>sm-08#r</key>
+	<string>« Celui qui dit le matin et le soir : “Gloire et louange à Allah” cent fois, personne ne viendra le Jour de la Résurrection avec mieux que ce qu’il a apporté, sauf quelqu’un qui aura dit autant que lui ou davantage. » (Muslim 2692)</string>
+	<key>sm-09</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.</string>
+	<key>sm-09#r</key>
+	<string>« Il aura l’équivalent de l’affranchissement d’un esclave parmi les descendants d’Ismaël ; dix bonnes actions lui seront inscrites, dix mauvaises actions effacées, il sera élevé de dix degrés, et il sera protégé de Satan jusqu’au soir. Et s’il la dit le soir, il aura la même chose jusqu’au matin. » (Abu Dawud 5077)</string>
+	<key>sm-10</key>
+	<string>Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.</string>
+	<key>sm-10#r</key>
+	<string>« Il aura l’équivalent de l’affranchissement de dix esclaves ; cent bonnes actions lui seront inscrites, cent mauvaises actions effacées, ce sera pour lui une protection contre Satan ce jour-là jusqu’au soir, et personne ne viendra avec mieux que ce qu’il a apporté, sauf quelqu’un qui aura fait davantage. » (Muslim 2691)</string>
+	<key>sm-11</key>
+	<string>Gloire et louange à Allah, autant que le nombre de Ses créatures, autant qu’il Lui plaît, autant que le poids de Son Trône, et autant que l’encre de Ses paroles.</string>
+	<key>sm-11#r</key>
+	<string>« J’ai dit après t’avoir quittée quatre paroles, trois fois ; si on les pesait contre tout ce que tu as dit depuis ce matin, elles l’emporteraient. » (Muslim 2726)</string>
+	<key>sm-12</key>
+	<string>Je demande pardon à Allah et je me repens à Lui.</string>
+	<key>sm-13</key>
+	<string>Je cherche refuge dans les paroles parfaites d’Allah contre le mal de ce qu’Il a créé.</string>
+	<key>sm-13#r</key>
+	<string>« Aucune piqûre venimeuse ne lui nuira cette nuit-là. » (at-Tirmidhi 3604)</string>
+	<key>t0</key>
+	<string>Gloire à Allah</string>
+	<key>t1</key>
+	<string>Louange à Allah</string>
+	<key>t2</key>
+	<string>Allah est le plus Grand</string>
+	<key>t3</key>
+	<string>Il n’y a de divinité qu’Allah</string>
+	<key>t4</key>
+	<string>Je demande pardon à Allah</string>
+</dict>
+</plist>

@@ -1,0 +1,79 @@
+diff -ru a/core/Theme.kt b/core/Theme.kt
+--- a/core/Theme.kt	2026-11-03 09:50:46.333858609 +0000
++++ b/core/Theme.kt	2026-11-03 09:50:46.333858609 +0000
+@@ -99,7 +99,9 @@
+     val decor: DecorSet? = null,
+ )
+ /** Resolved dashboard themes: forced (applies to all), optional (pickable), soft (legacy ramadan_theme). Set by Remote. */
+-data class ThemeState(val forced: ThemeOption? = null, val options: List<ThemeOption> = emptyList(), val soft: ThemeOption? = null)
++data class ThemeState(val forced: ThemeOption? = null, val options: List<ThemeOption> = emptyList(), val soft: ThemeOption? = null,
++                      /** v5.1.2: base icon set from an «icons_default» pack — applies under every theme (the theme's own icons win per key). */
++                      val baseIcons: Map<String, String> = emptyMap())
+ 
+ /**
+  * The theme on screen (port of ThemeStore, App/Glass.swift). Prefs: "palette" (user's own), "palette.manual",
+@@ -128,7 +130,13 @@
+     var decorOn: Boolean
+         get() = !Prefs.bool("decor.off")
+         set(v) = Prefs.setBool("decor.off", !v)
+-    val decor: DecorSet? get() = if (!decorOn) null else active?.decor?.takeIf { !it.isEmpty }
++    val decor: DecorSet? get() {
++        if (!decorOn) return null
++        val d = active?.decor?.takeIf { !it.isEmpty }
++        val base = state.value.baseIcons
++        if (base.isEmpty()) return d
++        return (d ?: DecorSet("base.icons")).let { it.copy(icons = base + it.icons) }
++    }
+     val autoPalette: Palette get() = when (Prefs.str("pf.gender")) { "female" -> Palette.blossom; "male" -> Palette.steel; else -> Palette.byCategory }
+     val isAuto: Boolean get() = choice == null && !Prefs.bool("palette.manual") && (userPalette == autoPalette || userPalette == Palette.byCategory)
+ 
+diff -ru a/server/ServerModel.kt b/server/ServerModel.kt
+--- a/server/ServerModel.kt	2026-11-03 09:50:46.333858609 +0000
++++ b/server/ServerModel.kt	2026-11-03 09:50:46.333858609 +0000
+@@ -206,7 +206,9 @@
+     }
+ }
+ 
+-class ServerTheme(val id: String, val palette: Palette?, val accent: SafeColor?, val force: Boolean, val decor: DecorSet?) {
++/** v5.1.2: iconsDefault = «icons_default»:true — the theme's decor.icons apply for everyone as the base icon set, under any theme the
++ *  user picks (their colour stays free; no lock). Older apps ignore the field and list the pack as an optional theme. */
++class ServerTheme(val id: String, val palette: Palette?, val accent: SafeColor?, val force: Boolean, val decor: DecorSet?, val iconsDefault: Boolean = false) {
+     companion object {
+         fun parse(o: JSONObject): ServerTheme? {
+             val p = Palette.of(o.opt("palette") as? String)
+@@ -215,10 +217,10 @@
+             if (p == null && a == null && dc == null) return null
+             val force = (o.opt("force") as? Boolean) ?: false
+             val id = (o.opt("id") as? String) ?: "${p?.name ?: "-"}.${a?.name ?: "-"}.$force"
+-            return ServerTheme(id, p, a, force, dc)
++            return ServerTheme(id, p, a, force, dc, (o.opt("icons_default") as? Boolean) ?: false)
+         }
+     }
+-    fun withDecor(d: DecorSet?) = ServerTheme(id, palette, accent, force, d)
++    fun withDecor(d: DecorSet?) = ServerTheme(id, palette, accent, force, d, iconsDefault)
+ }
+ 
+ /** v3.9: a font file a pack adds to the font list. */
+diff -ru a/server/ServerThemes.kt b/server/ServerThemes.kt
+--- a/server/ServerThemes.kt	2026-11-03 09:50:46.333858609 +0000
++++ b/server/ServerThemes.kt	2026-11-03 09:50:46.333858609 +0000
+@@ -98,7 +98,10 @@
+             }
+         }
+         var packForced: ThemeOption? = null
++        val baseIcons = LinkedHashMap<String, String>()
+         for ((t, title) in packThemes) {
++            // v5.1.2: an «icons_default» pack is not a theme — its icons apply for everyone and the picker stays free
++            if (t.iconsDefault) { if (modes[t.id] != "hidden") t.decor?.icons?.forEach { (k, v) -> baseIcons.putIfAbsent(k, v) }; continue }
+             val mode = modes[t.id]?.let { ThemeMode.of(it) } ?: (if (t.force) ThemeMode.forced else ThemeMode.optional)
+             if (mode == ThemeMode.hidden) continue
+             val name = title?.text ?: OccasionTheme.get(t.id)?.let { LText(it.name)?.text } ?: t.palette?.title ?: L("ثيم إضافي")
+@@ -111,7 +114,7 @@
+         if (legacyRamadan && modes["ramadan"] == null) OccasionTheme.get("ramadan")?.let { r ->
+             soft = ThemeOption("flag.ramadan_theme", LText(r.name)?.text ?: "", r.palette, r.accent, true, DecorSets.builtin["ramadan"])
+         }
+-        return ThemeState(forced, options, soft)
++        return ThemeState(forced, options, soft, baseIcons)
+     }
+ }
+ 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · Varié</string>
+    <string name="widgets_phrase_d">Vers de poésie et adhkar, qui changent toutes les 15 minutes.</string>
+    <string name="widgets_adhkar">Adhkar</string>
+    <string name="widgets_adhkar_d">Adhkar et invocations authentiques, qui changent toutes les 15 minutes.</string>
+    <string name="widgets_poetry">Vers de poésie</string>
+    <string name="widgets_poetry_d">Vers choisis parmi les joyaux de la poésie arabe classique (sagesse, patience, espoir, bon caractère), chacun avec le nom de son poète.</string>
+    <string name="widgets_prayer">Prochaine prière</string>
+    <string name="widgets_prayer_d">La prochaine prière, son heure et le compte à rebours, calculés sans Internet.</string>
+    <string name="widgets_combo">Phrase + prochaine prière</string>
+    <string name="widgets_combo_d">Une phrase qui change toutes les 15 minutes, avec la prochaine prière et la date hégirienne.</string>
+    <string name="widgets_hijri">Date hégirienne</string>
+    <string name="widgets_hijri_d">La date hégirienne (calendrier Umm al-Qura).</string>
+    <string name="widgets_occasion">Événements</string>
+    <string name="widgets_occasion_d">Compte à rebours jusqu’au prochain événement (calendrier Umm al-Qura).</string>
+    <string name="widgets_custom">Mon design</string>
+    <string name="widgets_custom_d">Crée-le dans l’app : Accueil → Widget perso (fond, police, couleur, contenu, alignement).</string>
+    <string name="widgets_moon">Phase de la lune</string>
+    <string name="widgets_moon_d">La phase de la lune et sa part éclairée — un calcul astronomique approximatif sur votre téléphone.</string>
+    <string name="widgets_quit">Compteur d\'arrêt</string>
+    <string name="widgets_quit_d">Vos jours d’arrêt sur l’écran d’accueil. Affiché seulement si la section n’est pas verrouillée.</string>
+    <string name="widgets_dhikrday">Dhikr du jour</string>
+    <string name="widgets_dhikrday_d">Un dhikr ou une invocation pour toute la journée, tiré des adhkar vérifiés de l\'app, avec son texte et sa source.</string>
+    <string name="widgets_shortdhikr">Dhikr court</string>
+    <string name="widgets_shortdhikr_d">Un court dhikr ou une courte invocation tirés des adhkar vérifiés, qui change toutes les 15 minutes.</string>
+    <string name="widgets_commit">Indice d’assiduité</string>
+    <string name="widgets_commit_d">Votre assiduité à la prière ce mois-ci.</string>
+    <string name="widgets_nextprev">Suivante et précédente</string>
+    <string name="widgets_nextprev_d">La prochaine prière avec un compte à rebours à la seconde, et le temps écoulé depuis la précédente.</string>
+    <string name="widgets_asmaday">Nom du jour</string>
+    <string name="widgets_asmaday_d">Un des plus beaux noms d’Allah chaque jour, avec son sens</string>
+    <string name="widgets_tasbeeh">Widget tasbih</string>
+    <string name="widgets_tasbeeh_d">Touchez pour compter le dhikr depuis l’écran d’accueil sans ouvrir l’app</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">تفاؤل 2 · هەمەجۆر</string>
+    <string name="widgets_phrase_d">شیعری عەرەبی و زیکرەکان، هەر ١٥ خولەک جارێک دەگۆڕێت.</string>
+    <string name="widgets_adhkar">زیکرەکان</string>
+    <string name="widgets_adhkar_d">زیکر و دوعای ڕەسەن، هەر ١٥ خولەک جارێک دەگۆڕێت.</string>
+    <string name="widgets_poetry">شیعر</string>
+    <string name="widgets_poetry_d">بەیتە شیعری عەرەبی ڕەسەن لە حیکمەت و سەبر و هیوا و ڕەوشت.</string>
+    <string name="widgets_prayer">نوێژی داهاتوو</string>
+    <string name="widgets_prayer_d">نوێژی داهاتوو و کاتەکەی و ژماردنی پێچەوانە بەبێ ئینتەرنێت.</string>
+    <string name="widgets_combo">دێڕ + نوێژی داهاتوو</string>
+    <string name="widgets_combo_d">دێڕێک کە هەر ١٥ خولەک جارێک دەگۆڕێت لەگەڵ نوێژی داهاتوو و بەرواری کۆچی.</string>
+    <string name="widgets_hijri">بەرواری کۆچی</string>
+    <string name="widgets_hijri_d">ڕۆژی کۆچی و مانگ و ساڵ بە ڕوونی.</string>
+    <string name="widgets_occasion">بۆنەی داهاتوو</string>
+    <string name="widgets_occasion_d">چەند ڕۆژ ماوە بۆ بۆنە ئیسلامییە داهاتووەکان.</string>
+    <string name="widgets_custom">دیزاینی من</string>
+    <string name="widgets_custom_d">ویجێت بە هەڵبژاردنی ڕەنگ و فۆنت و ناوەڕۆکی خۆت.</string>
+    <string name="widgets_moon">قۆناغی مانگ</string>
+    <string name="widgets_moon_d">شێوەی مانگی ئەمشەو و ڕێژەی ڕووناکی.</string>
+    <string name="widgets_quit">ڕۆژەکانی وازهێنان</string>
+    <string name="widgets_quit_d">ژمارەی ڕۆژەکانی سەرکەوتنت لە وازهێنان لە خووی خراپ.</string>
+    <string name="widgets_dhikrday">زیکری ڕۆژ</string>
+    <string name="widgets_dhikrday_d">زیکرێکی ڕۆژانەی ڕەسەن لەگەڵ سەرچاوەکەی.</string>
+    <string name="widgets_tasbeeh">تەسبیح</string>
+    <string name="widgets_tasbeeh_d">ژمێرەری تەسبیح ڕاستەوخۆ لەسەر شاشەی سەرەکی.</string>
+    <string name="widgets_asmaday">ناوەکانی خوا</string>
+    <string name="widgets_asmaday_d">هەموو ڕۆژێک ناوێک لە ناوە جوانەکانی خوا.</string>
+    <string name="widgets_shortdhikr">زیکری کورت</string>
+    <string name="widgets_shortdhikr_d">زیکرێکی کورت و ڕەسەن بۆ هەموو کاتێک.</string>
+    <string name="widgets_commit">پابەندبوون</string>
+    <string name="widgets_commit_d">پوختەی پابەندبوونت بە نوێژ و زیکرەکانەوە.</string>
+    <string name="widgets_nextprev">نوێژی پێشوو و داهاتوو</string>
+    <string name="widgets_nextprev_d">چەند تێپەڕیوە لە نوێژی پێشوو و چەند ماوە بۆ داهاتوو.</string>
+</resources>

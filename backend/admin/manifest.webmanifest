@@ -1,0 +1,40 @@
+{
+ "id": "/admin/",
+ "name": "لوحة تفاؤل",
+ "short_name": "لوحة تفاؤل",
+ "description": "لوحة إدارة تطبيق تفاؤل",
+ "start_url": "/admin/",
+ "scope": "/admin/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#F4F7FC",
+ "theme_color": "#F4F7FC",
+ "icons": [
+  {
+   "src": "/admin/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/admin/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/admin/icon-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/admin/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

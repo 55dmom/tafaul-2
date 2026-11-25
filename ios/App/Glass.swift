@@ -1,0 +1,316 @@
+
+import SwiftUI
+import UIKit
+import WidgetKit
+
+/// Tiny observable box: view-local state without @State (a macro in the iOS 27 SDK that needs Xcode's plugin).
+final class Box<T>: ObservableObject {
+    @Published var v: T
+    init(_ v: T) { self.v = v }
+}
+
+final class ThemeStore: ObservableObject {
+    static let shared = ThemeStore()
+    private let d = UserDefaults.standard
+    /// v3.9: the palette on screen. The user's own choice is SharedSettings.palette ("palette", synced, read by the widget);
+    /// a dashboard theme (forced / picked from the optional list) changes only what is on screen.
+    @Published private(set) var palette: Palette = SharedSettings.palette
+    @Published var appearance: Appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .dark {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
+    }
+    /// The optional theme the user picked in «الثيم والألوان» ("theme.choice", synced), nil = their own palette.
+    @Published private(set) var choice: String?
+    @Published private(set) var state = ThemeState()
+
+    /// v3.10: «زينة المناسبات» switch (on by default; stored as the plist Bool "decor.off")
+    @Published var decorOn: Bool = !UserDefaults.standard.bool(forKey: "decor.off") {
+        didSet { UserDefaults.standard.set(!decorOn, forKey: "decor.off") }
+    }
+    /// v3.10: the decorations of the theme in effect (nil = none, or switched off by the user)
+    var decor: ThemeDecor? {
+        guard decorOn, let d = active?.decor, !d.isEmpty else { return nil }
+        return d
+    }
+
+    var userPalette: Palette { SharedSettings.palette }
+    var forced: ThemeOption? { state.forced }
+    /// The theme in effect (forced, picked, or the legacy soft Ramadan theme), nil = the user's own palette.
+    var active: ThemeOption? {
+        if let f = state.forced { return f }
+        if let c = choice, let o = state.options.first(where: { $0.id == c }) { return o }
+        if let s = state.soft, !d.bool(forKey: "palette.manual"), choice == nil { return s }
+        return nil
+    }
+
+    init() {
+        // 3.7/3.8 stored a server theme's palette as the user's palette and kept theirs in "palette.saved": give it back
+        if d.string(forKey: "palette.serverApplied") != nil {
+            if let raw = d.string(forKey: "palette.saved"), let p = Palette(rawValue: raw) { SharedSettings.palette = p }
+            d.removeObject(forKey: "palette.serverApplied")
+            d.removeObject(forKey: "palette.saved")
+        }
+        d.removeObject(forKey: "palette.declinedTheme")
+        palette = SharedSettings.palette
+        choice = d.string(forKey: "theme.choice")
+    }
+
+    private func reloadWidgets() { WidgetReload.all() }
+    /// v3.8: after a settings restore from the account.
+    func reloadSynced() {
+        let a = Appearance(rawValue: d.string(forKey: "appearance") ?? "") ?? .dark
+        if a != appearance { appearance = a }
+        choice = d.string(forKey: "theme.choice")
+        recompute()
+    }
+
+    /// The user picked one of the app's own palettes (theme screen).
+    func pick(_ p: Palette) {
+        d.set(true, forKey: "palette.manual")
+        setChoice(nil)
+        SharedSettings.palette = p
+        reloadWidgets()
+        recompute()
+    }
+    /// The user picked an optional dashboard theme in «الثيم والألوان».
+    func pickTheme(_ id: String) {
+        d.set(true, forKey: "palette.manual")
+        setChoice(id)
+        recompute()
+    }
+    /// v3.9 b15 «تلقائي»: the palette the app gives this user by itself (the profile suggestion, else «حسب العبارة»).
+    var autoPalette: Palette {
+        switch d.string(forKey: "pf.gender") {
+        case "female": return .blossom
+        case "male": return .steel
+        default: return .byCategory
+        }
+    }
+    /// «تلقائي» is in effect: nothing picked by hand (an old manual pick with no flag still counts as a pick).
+    var isAuto: Bool { choice == nil && !d.bool(forKey: "palette.manual") && (userPalette == autoPalette || userPalette == .byCategory) }
+    /// The user picked «تلقائي»: back to the original theme, and dashboard/occasion themes may apply again.
+    func pickAuto() {
+        d.set(false, forKey: "palette.manual")
+        setChoice(nil)
+        SharedSettings.palette = autoPalette
+        reloadWidgets()
+        recompute()
+    }
+    /// Profile setup suggests a palette (not counted as a pick by hand).
+    func setUserPalette(_ p: Palette) {
+        SharedSettings.palette = p
+        reloadWidgets()
+        recompute()
+    }
+    private func setChoice(_ id: String?) {
+        choice = id
+        if let id { d.set(id, forKey: "theme.choice") } else { d.removeObject(forKey: "theme.choice") }
+    }
+
+    /// v3.9: dashboard themes (built-in occasion themes + pack themes), resolved by ThemeResolver.
+    func apply(_ s: ThemeState) {
+        if s != state { state = s }
+        recompute()
+    }
+    /// 3.7 entry point, kept for callers that only know one server theme.
+    func applyServer(_ t: ServerTheme?) {
+        var s = ThemeState()
+        if let t {
+            let o = ThemeOption(id: t.id, name: LText(t.palette?.title ?? t.id)!, palette: t.palette, accent: t.accent, builtin: false, decor: t.decor ?? DecorSets.builtin[t.id])
+            if t.force { s.forced = o } else { s.options = [o] }
+        }
+        apply(s)
+    }
+
+    private func recompute() {
+        let a = active
+        Palette.accentOverride = a?.accent
+        let p = a?.palette ?? userPalette
+        if p != palette { palette = p }
+        objectWillChange.send()
+    }
+}
+
+enum WidgetReload {
+    static func all() { WidgetCenter.shared.reloadAllTimelines() }
+}
+
+// MARK: - Background
+
+struct ThemedBackground: View {
+    @EnvironmentObject var theme: ThemeStore
+    @Environment(\.colorScheme) private var scheme
+    var category: Category = .adhkar
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            theme.palette.gradient(dark: dark, category: category)
+            // soft light blobs give the glass something to refract
+            Circle().fill(theme.palette.accent(dark: dark).opacity(dark ? 0.22 : 0.30))
+                .frame(width: 320).blur(radius: 70).offset(x: 140, y: -260)
+            Circle().fill(Color.white.opacity(dark ? 0.10 : 0.45))
+                .frame(width: 260).blur(radius: 60).offset(x: -150, y: 240)
+            DecorPattern()          // v3.10: the theme's faint pattern
+        }
+        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.6), value: category)
+    }
+}
+
+// MARK: - Liquid Glass with a material fallback for iOS 18–25
+// (ViewModifiers, so each call site carries one small type instead of both branches)
+
+/// v3.10 b18: «تأثير الزجاج الشفاف» is optional and OFF by default. "glass.mode" (String, synced): "on" / "off" / absent =
+/// follow "glass.default" (Bool, written from the dashboard flag glass_default, false unless the dashboard turns it on).
+/// Off = solid theme-coloured cards with the same corner radius and shadow.
+enum GlassPref {
+    static func on(mode: String, def: Bool) -> Bool { mode == "on" || (mode != "off" && def) }
+    /// solid card colour for the palette on screen
+    static func fill(dark: Bool) -> Color {
+        let c = ThemeStore.shared.palette.colors(dark: dark)
+        return dark ? c[1] : c[2]
+    }
+    static func lift(dark: Bool) -> Color { Color.white.opacity(dark ? 0.09 : 0.72) }
+}
+
+private struct SolidBack<S: InsettableShape>: View {
+    let shape: S; let tint: Color?; let dark: Bool
+    var body: some View {
+        ZStack {
+            shape.fill(GlassPref.fill(dark: dark))
+            shape.fill(GlassPref.lift(dark: dark))
+            shape.fill((tint ?? .clear).opacity(dark ? 0.28 : 0.18))
+            shape.strokeBorder(dark ? Color.white.opacity(0.12) : Color.black.opacity(0.06), lineWidth: 0.8)
+        }
+    }
+}
+
+struct GlassCardMod: ViewModifier {
+    let radius: CGFloat; let tint: Color?; let interactive: Bool
+    @AppStorage("glass.mode") private var mode = ""
+    @AppStorage("glass.default") private var def = false
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        if !GlassPref.on(mode: mode, def: def) {
+            content.background(SolidBack(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint, dark: scheme == .dark))
+                .shadow(color: .black.opacity(0.14), radius: 10, y: 5)
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect(interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint),
+                                in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+        } else {
+            content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .background((tint ?? .clear).opacity(0.25), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
+                .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+        }
+    }
+}
+
+struct GlassCapsuleMod: ViewModifier {
+    let tint: Color?; let interactive: Bool
+    @AppStorage("glass.mode") private var mode = ""
+    @AppStorage("glass.default") private var def = false
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        if !GlassPref.on(mode: mode, def: def) {
+            content.background(SolidBack(shape: Capsule(), tint: tint, dark: scheme == .dark))
+                .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect(interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint), in: Capsule())
+        } else {
+            content.background(.ultraThinMaterial, in: Capsule())
+                .background((tint ?? .clear).opacity(0.3), in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(0.2), lineWidth: 0.8))
+        }
+    }
+}
+
+struct GlassCircleMod: ViewModifier {
+    let tint: Color?
+    @AppStorage("glass.mode") private var mode = ""
+    @AppStorage("glass.default") private var def = false
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        if !GlassPref.on(mode: mode, def: def) {
+            content.background(SolidBack(shape: Circle(), tint: tint, dark: scheme == .dark))
+                .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
+        } else if #available(iOS 26.0, *) {
+            content.glassEffect(Glass.regular.tint(tint).interactive(), in: Circle())
+        } else {
+            content.background(.ultraThinMaterial, in: Circle())
+                .background((tint ?? .clear).opacity(0.3), in: Circle())
+                .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 0.8))
+        }
+    }
+}
+
+struct GlassButtonMod: ViewModifier {
+    let prominent: Bool
+    @AppStorage("glass.mode") private var mode = ""
+    @AppStorage("glass.default") private var def = false
+    func body(content: Content) -> some View {
+        if !GlassPref.on(mode: mode, def: def) {
+            if prominent { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+        } else if #available(iOS 26.0, *) {
+            if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
+        } else {
+            content.buttonStyle(.bordered)
+        }
+    }
+}
+
+extension View {
+    func glassCard(_ radius: CGFloat = 26, tint: Color? = nil, interactive: Bool = false) -> some View {
+        modifier(GlassCardMod(radius: radius, tint: tint, interactive: interactive))
+    }
+    func glassCapsule(tint: Color? = nil, interactive: Bool = true) -> some View {
+        modifier(GlassCapsuleMod(tint: tint, interactive: interactive))
+    }
+    func glassCircle(tint: Color? = nil) -> some View { modifier(GlassCircleMod(tint: tint)) }
+    func glassButtonStyle(prominent: Bool = false) -> some View { modifier(GlassButtonMod(prominent: prominent)) }
+}
+
+struct GlassGroup<Content: View>: View {
+    var spacing: CGFloat = 14
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
+        }
+    }
+}
+
+/// Large title row used at the top of themed screens.
+struct ScreenTitle: View {
+    let title: String
+    var subtitle: String? = nil
+    var icon: String? = nil          // v3.10 b21: a Home tile id whose themed icon sits beside the title
+    var fallback: String = "sparkles"
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            if let icon {
+                ThemedGlyph(symbol: fallback, tile: icon, size: 16, weight: .bold)
+                    .frame(width: 34, height: 34)
+                    .background(Palette.fg(dark: scheme == .dark).opacity(0.1), in: Circle())
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 30, weight: .heavy))
+                if let s = subtitle { Text(s).font(.system(size: 14, weight: .semibold)).opacity(0.75) }
+            }
+            Spacer()
+        }
+        .foregroundStyle(Palette.fg(dark: scheme == .dark))
+    }
+}
+
+extension Int {
+    /// Arabic-Indic digits, e.g. ١٢
+    var ar: String {
+        let f = NumberFormatter()
+        f.locale = Lang.locale
+        return f.string(from: NSNumber(value: self)) ?? "\(self)"
+    }
+}

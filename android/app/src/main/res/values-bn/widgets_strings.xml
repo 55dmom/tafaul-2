@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · মিশ্র</string>
+    <string name="widgets_phrase_d">কবিতার পঙ্‌ক্তি ও যিকির, প্রতি ১৫ মিনিটে বদলায়।</string>
+    <string name="widgets_adhkar">আযকার</string>
+    <string name="widgets_adhkar_d">প্রমাণিত যিকির ও দোয়া, প্রতি ১৫ মিনিটে বদলায়।</string>
+    <string name="widgets_poetry">কবিতার পঙক্তি</string>
+    <string name="widgets_poetry_d">প্রাচীন আরবি কবিতার সেরা পঙক্তি (প্রজ্ঞা, ধৈর্য, আশা, চরিত্র), প্রতিটি পঙক্তি কবির নামসহ।</string>
+    <string name="widgets_prayer">পরবর্তী নামায</string>
+    <string name="widgets_prayer_d">পরবর্তী নামায, তার সময় ও কাউন্টডাউন, ইন্টারনেট ছাড়াই হিসাব করা।</string>
+    <string name="widgets_combo">বাক্য + পরবর্তী নামায</string>
+    <string name="widgets_combo_d">প্রতি ১৫ মিনিটে বদলানো একটি বাক্য, সাথে পরের নামাজ ও হিজরি তারিখ।</string>
+    <string name="widgets_hijri">হিজরি তারিখ</string>
+    <string name="widgets_hijri_d">হিজরি তারিখ (উম্মুল কুরা ক্যালেন্ডার)।</string>
+    <string name="widgets_occasion">উপলক্ষ</string>
+    <string name="widgets_occasion_d">নিকটতম উপলক্ষের কাউন্টডাউন (উম্মুল কুরা ক্যালেন্ডার)।</string>
+    <string name="widgets_custom">আমার ডিজাইন</string>
+    <string name="widgets_custom_d">অ্যাপ থেকে ডিজাইন করুন: হোম → উইজেট ডিজাইন (ব্যাকগ্রাউন্ড, ফন্ট, রং, বিষয়বস্তু, সারিবদ্ধতা)।</string>
+    <string name="widgets_moon">চাঁদের দশা</string>
+    <string name="widgets_moon_d">চাঁদের কলা ও কতটা আলোকিত — আপনার ফোনে আনুমানিক জ্যোতির্বিদ্যাগত হিসাব।</string>
+    <string name="widgets_quit">ছাড়ার কাউন্টার</string>
+    <string name="widgets_quit_d">হোম স্ক্রিনে ছেড়ে দেওয়ার দিনগুলো। বিভাগটি লক না থাকলেই দেখায়।</string>
+    <string name="widgets_dhikrday">আজকের যিকির</string>
+    <string name="widgets_dhikrday_d">সারা দিনের জন্য একটি যিকির বা দোয়া, অ্যাপের যাচাইকৃত আযকার থেকে, মূল পাঠ ও সূত্রসহ।</string>
+    <string name="widgets_shortdhikr">ছোট যিকির</string>
+    <string name="widgets_shortdhikr_d">যাচাই করা আযকার থেকে একটি ছোট যিকির বা দোয়া, প্রতি ১৫ মিনিটে বদলায়।</string>
+    <string name="widgets_commit">নিয়মিততা সূচক</string>
+    <string name="widgets_commit_d">এ মাসে নামাজে আপনার নিয়মিততা।</string>
+    <string name="widgets_nextprev">পরবর্তী ও পূর্ববর্তী নামায</string>
+    <string name="widgets_nextprev_d">পরবর্তী নামায ও সেকেন্ডসহ কাউন্টডাউন, এবং আগের নামাযের পর কত সময় হলো।</string>
+    <string name="widgets_asmaday">আজকের নাম</string>
+    <string name="widgets_asmaday_d">প্রতিদিন আল্লাহর সুন্দর নামসমূহের একটি, অর্থসহ</string>
+    <string name="widgets_tasbeeh">তাসবিহ উইজেট</string>
+    <string name="widgets_tasbeeh_d">অ্যাপ না খুলেই হোম স্ক্রিন থেকে চাপ দিয়ে জিকির গুনুন</string>
+</resources>

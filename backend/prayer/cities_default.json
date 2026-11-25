@@ -1,0 +1,259 @@
+{
+ "version": 1,
+ "updated": "2026-10-31",
+ "note": "Prayer-time cities for app 4.9.3+ (iOS b42 / Android vc53). Merged with the app's built-in list (same Arabic name or within 3 km = not added twice) and cached on the phone for offline use. Entry: name_ar, name_en, country_ar, country_en, lat, lon, tz (IANA, e.g. Asia/Aden); optional names {lang: name}, disabled:true. Editable in the panel («مدن مواقيت الصلاة»); the panel's copy replaces this default file.",
+ "cities": [
+  {
+   "name_ar": "صنعاء",
+   "name_en": "Sanaa",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.3694,
+   "lon": 44.191,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "عدن",
+   "name_en": "Aden",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 12.8,
+   "lon": 45.0333,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "تعز",
+   "name_en": "Taiz",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.5789,
+   "lon": 44.0219,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الحديدة",
+   "name_en": "Al Hudaydah",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.8022,
+   "lon": 42.9511,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "إب",
+   "name_en": "Ibb",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.9667,
+   "lon": 44.1667,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "ذمار",
+   "name_en": "Dhamar",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.55,
+   "lon": 44.4017,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "المكلا",
+   "name_en": "Al Mukalla",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.5333,
+   "lon": 49.1333,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "سيئون",
+   "name_en": "Seiyun",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.9667,
+   "lon": 48.7833,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "تريم",
+   "name_en": "Tarim",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 16.05,
+   "lon": 49.0,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الشحر",
+   "name_en": "Ash Shihr",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.7608,
+   "lon": 49.6069,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الغيضة",
+   "name_en": "Al Ghaydah",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 16.2106,
+   "lon": 52.1711,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "عتق",
+   "name_en": "Ataq",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.5364,
+   "lon": 46.8331,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "مأرب",
+   "name_en": "Marib",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.46,
+   "lon": 45.3276,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "البيضاء",
+   "name_en": "Al Bayda",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.9764,
+   "lon": 45.5708,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "صعدة",
+   "name_en": "Saada",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 16.94,
+   "lon": 43.7592,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "عمران",
+   "name_en": "Amran",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.6594,
+   "lon": 43.9439,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "حجة",
+   "name_en": "Hajjah",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.695,
+   "lon": 43.5975,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "المحويت",
+   "name_en": "Al Mahwit",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.4694,
+   "lon": 43.5453,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الجبين (ريمة)",
+   "name_en": "Al Jabin (Raymah)",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.6897,
+   "lon": 43.6194,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الضالع",
+   "name_en": "Ad Dali",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.6967,
+   "lon": 44.7308,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الحوطة (لحج)",
+   "name_en": "Al Hawtah (Lahij)",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.05,
+   "lon": 44.8833,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "زنجبار",
+   "name_en": "Zinjibar",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 13.1283,
+   "lon": 45.3803,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "الحزم (الجوف)",
+   "name_en": "Al Hazm (Al Jawf)",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 16.1642,
+   "lon": 44.7767,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "حديبو (سقطرى)",
+   "name_en": "Hadibu (Socotra)",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 12.6488,
+   "lon": 54.019,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "زبيد",
+   "name_en": "Zabid",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.2,
+   "lon": 43.3167,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "باجل",
+   "name_en": "Bajil",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 15.059,
+   "lon": 43.2873,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "رداع",
+   "name_en": "Rada'a",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.4144,
+   "lon": 44.8403,
+   "tz": "Asia/Aden"
+  },
+  {
+   "name_ar": "يريم",
+   "name_en": "Yarim",
+   "country_ar": "اليمن",
+   "country_en": "Yemen",
+   "lat": 14.2978,
+   "lon": 44.3778,
+   "tz": "Asia/Aden"
+  }
+ ]
+}

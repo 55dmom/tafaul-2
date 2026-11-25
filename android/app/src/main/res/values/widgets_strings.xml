@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">تفاؤل · منوّع</string>
+    <string name="widgets_phrase_d">أبيات شعر وأذكار، تتغيّر كل ربع ساعة.</string>
+    <string name="widgets_adhkar">أذكار</string>
+    <string name="widgets_adhkar_d">أذكار وأدعية ثابتة، تتغيّر كل ربع ساعة.</string>
+    <string name="widgets_poetry">أبيات شعر</string>
+    <string name="widgets_poetry_d">أبيات من عيون الشعر العربي القديم (حكمة، صبر، أمل، أخلاق)، كل بيت باسم شاعره.</string>
+    <string name="widgets_prayer">الصلاة القادمة</string>
+    <string name="widgets_prayer_d">الصلاة القادمة ووقتها والعد التنازلي، محسوبة بدون إنترنت.</string>
+    <string name="widgets_combo">عبارة + الصلاة القادمة</string>
+    <string name="widgets_combo_d">عبارة تتغيّر كل ربع ساعة، ومعها الصلاة القادمة والتاريخ الهجري.</string>
+    <string name="widgets_hijri">التاريخ الهجري</string>
+    <string name="widgets_hijri_d">التاريخ الهجري (تقويم أم القرى).</string>
+    <string name="widgets_occasion">المناسبات</string>
+    <string name="widgets_occasion_d">عدّ تنازلي لأقرب مناسبة (تقويم أم القرى).</string>
+    <string name="widgets_custom">تصميمي</string>
+    <string name="widgets_custom_d">صمّمها من التطبيق: الرئيسية ← تصميم الويدجت (الخلفية، الخط، اللون، المحتوى، المحاذاة).</string>
+    <string name="widgets_moon">حالة القمر</string>
+    <string name="widgets_moon_d">طور القمر ونسبة إضاءته — حساب فلكي تقريبي على جهازك.</string>
+    <string name="widgets_quit">عداد الإقلاع</string>
+    <string name="widgets_quit_d">أيام الإقلاع على الشاشة الرئيسية. يظهر فقط إذا كان قسم الإقلاع بدون قفل.</string>
+    <string name="widgets_dhikrday">ذكر اليوم</string>
+    <string name="widgets_dhikrday_d">ذكر أو دعاء واحد لليوم كله من الأذكار الموثقة في التطبيق، بنصه ومصدره.</string>
+    <string name="widgets_shortdhikr">ذكر قصير</string>
+    <string name="widgets_shortdhikr_d">ذكر أو دعاء قصير من الأذكار الموثقة، يتغيّر كل ربع ساعة.</string>
+    <string name="widgets_commit">مؤشر الالتزام</string>
+    <string name="widgets_commit_d">نسبة التزامك بالصلاة هذا الشهر.</string>
+    <string name="widgets_nextprev">القادم والماضي</string>
+    <string name="widgets_nextprev_d">الصلاة القادمة وعدّاد تنازلي بالثواني، وكم مضى على الصلاة السابقة.</string>
+    <string name="widgets_asmaday">اسم اليوم</string>
+    <string name="widgets_asmaday_d">اسم من أسماء الله الحسنى كل يوم مع معناه</string>
+    <string name="widgets_tasbeeh">مسبحة الويدجت</string>
+    <string name="widgets_tasbeeh_d">اضغط وسبّح من الشاشة الرئيسية بدون فتح التطبيق</string>
+</resources>

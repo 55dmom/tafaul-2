@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · Разное</string>
+    <string name="widgets_phrase_d">Стихи и азкары, меняются каждые 15 минут.</string>
+    <string name="widgets_adhkar">Азкары</string>
+    <string name="widgets_adhkar_d">Достоверные азкары и дуа, меняются каждые 15 минут.</string>
+    <string name="widgets_poetry">Стихи</string>
+    <string name="widgets_poetry_d">Бейты из жемчужин классической арабской поэзии (мудрость, терпение, надежда, нрав), у каждого — имя поэта.</string>
+    <string name="widgets_prayer">Следующий намаз</string>
+    <string name="widgets_prayer_d">Следующий намаз, его время и обратный отсчёт — без интернета.</string>
+    <string name="widgets_combo">Фраза + следующий намаз</string>
+    <string name="widgets_combo_d">Фраза, меняющаяся каждые 15 минут, со следующей молитвой и датой по хиджре.</string>
+    <string name="widgets_hijri">Дата по хиджре</string>
+    <string name="widgets_hijri_d">Дата по хиджре (календарь Умм аль-Кура).</string>
+    <string name="widgets_occasion">События</string>
+    <string name="widgets_occasion_d">Обратный отсчёт до ближайшего события (календарь Умм аль-Кура).</string>
+    <string name="widgets_custom">Мой дизайн</string>
+    <string name="widgets_custom_d">Создай его в приложении: Главная → Дизайн виджета (фон, шрифт, цвет, содержание, выравнивание).</string>
+    <string name="widgets_moon">Фаза луны</string>
+    <string name="widgets_moon_d">Фаза Луны и доля освещённой части — приблизительный астрономический расчёт на вашем телефоне.</string>
+    <string name="widgets_quit">Счётчик отказа</string>
+    <string name="widgets_quit_d">Дни без привычки на главном экране. Показывается, только если раздел не заблокирован.</string>
+    <string name="widgets_dhikrday">Зикр дня</string>
+    <string name="widgets_dhikrday_d">Один зикр или дуа на весь день из проверенных азкаров приложения, с текстом и источником.</string>
+    <string name="widgets_shortdhikr">Короткий зикр</string>
+    <string name="widgets_shortdhikr_d">Короткий зикр или дуа из проверенных азкаров, меняется каждые 15 минут.</string>
+    <string name="widgets_commit">Показатель постоянства</string>
+    <string name="widgets_commit_d">Ваша регулярность молитвы в этом месяце.</string>
+    <string name="widgets_nextprev">Следующий и предыдущий</string>
+    <string name="widgets_nextprev_d">Следующий намаз с обратным отсчётом до секунды и время с предыдущего намаза.</string>
+    <string name="widgets_asmaday">Имя дня</string>
+    <string name="widgets_asmaday_d">Одно из прекрасных имён Аллаха каждый день с его значением</string>
+    <string name="widgets_tasbeeh">Виджет тасбих</string>
+    <string name="widgets_tasbeeh_d">Нажимайте, чтобы считать зикр с главного экрана, не открывая приложение</string>
+</resources>

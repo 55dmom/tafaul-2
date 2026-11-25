@@ -1,0 +1,424 @@
+package com.alsalmi.tafaul
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.io.File
+
+// v5.0 (vc62) — «تلاوة القارئ»: Sheikh Mishary Rashid Alafasy, one file per ayah (so the ayah being read is highlighted).
+// Bundled in the app (offline from install): al-Fatiha, al-Kahf, Ya-Sin, al-Mulk and Juz Amma (78–114) — assets/recite/SSSAAA.webm
+// (Opus mono). Every other surah: one tap downloads its ayat (64 kbps MP3, the same recordings) into the app's own storage, then
+// they play offline. Source + terms: assets/licenses/Recitation-Alafasy.txt. The Qur'an text is never touched here.
+
+object ReciteFeatures {
+    val on get() = Remote.flag("recite_enabled", true)
+    val downloads get() = Remote.flag("recite_download_enabled", true)
+}
+
+object Recite {
+    val bundled: Set<Int> = setOf(1, 18, 36, 67) + (78..114)
+    const val CDN = "https://cdn.islamic.network/quran/audio/64/ar.alafasy/"
+    fun key(s: Int, a: Int) = "%03d%03d".format(s, a)
+    fun asset(s: Int, a: Int) = "recite/" + key(s, a) + ".webm"
+    val dir: File get() = File(App.ctx.filesDir, "recite").apply { mkdirs() }
+    fun file(s: Int, a: Int) = File(dir, key(s, a) + ".mp3")
+    fun url(s: Int, a: Int) = CDN + (MushafData.global(s, a) + 1) + ".mp3"
+    fun ayas(s: Int) = MushafMeta.surahs[s - 1].ayas
+    val ver = mutableIntStateOf(0)
+    /** Surah → download progress 0…1 while it downloads. */
+    val progress = mutableStateMapOf<Int, Float>()
+    val failed = mutableStateMapOf<Int, Boolean>()
+    fun isBundled(s: Int) = s in bundled
+    /** v5.1.1: this phone's player could not play the bundled Opus recordings (twice, also from a plain file) → those surahs use the
+     *  downloaded MP3 like every other surah. Only set after two separate failures, so one glitch never takes the offline audio away. */
+    var opusBad: Boolean
+        get() = Prefs.bool("recite.opusBad")
+        set(v) = Prefs.setBool("recite.opusBad", v)
+    /** The bundled recording is used for this surah (offline from install). */
+    fun useAsset(s: Int) = isBundled(s) && !opusBad
+    fun downloaded(s: Int): Boolean = Prefs.bool("recite.dl.$s") && (1..ayas(s)).all { file(s, it).let { f -> f.exists() && f.length() > 0 } }
+    fun available(s: Int) = useAsset(s) || downloaded(s)
+    fun bytes(s: Int): Long = if (useAsset(s)) 0 else (1..ayas(s)).sumOf { file(s, it).let { f -> if (f.exists()) f.length() else 0L } }
+    fun downloadedList(): List<Int> = (1..114).filter { !useAsset(it) && Prefs.bool("recite.dl.$it") }
+    /** v5.1.1: size of each surah's MP3 download in KB (64 kbps, measured on the CDN Nov 2 2026; the whole Qur'an ≈ 860 MB). */
+    private val KB = intArrayOf(381, 58527, 38624, 38408, 30231, 34941, 38641, 14677, 29184, 21669, 22345, 20288, 9765, 9807, 7779, 20426, 16062, 16127, 10322, 13211, 12717, 14243, 12063, 15758, 9527, 16064, 13510, 16391, 10959, 9367, 5268, 3856, 12871, 8393, 7789, 8571, 11964, 8599, 13131, 12655, 9265, 9392, 9935, 4671, 5157, 7659, 5913, 5777, 3993, 4535, 4490, 3996, 3824, 3990, 5638, 5980, 6612, 4872, 5014, 3591, 2314, 1683, 2031, 2580, 2869, 2843, 3597, 3690, 3284, 2577, 2260, 2685, 1941, 2657, 1722, 2538, 2337, 2218, 1966, 1681, 1052, 921, 2352, 1199, 1475, 729, 793, 1010, 1606, 879, 606, 829, 456, 285, 486, 697, 294, 918, 411, 497, 442, 434, 165, 394, 323, 270, 395, 128, 365, 206, 261, 113, 198, 336)
+    /** MB still to download for «تحميل الكل» (surahs not on the phone yet). */
+    fun missingMB(): Int = ((1..114).filter { !available(it) }.sumOf { KB[it - 1] } + 999) / 1000
+    /** A bundled recording copied to a plain file (second try when the player refuses the descriptor inside the APK). */
+    fun assetCopy(s: Int, a: Int): File {
+        val f = File(App.ctx.cacheDir, "recite_" + key(s, a) + ".webm")
+        if (!(f.exists() && f.length() > 0)) App.ctx.assets.open(asset(s, a)).use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+        return f
+    }
+    /** Every surah that is not on the phone yet, one after the other (resumable). */
+    fun downloadAll() { for (s in 1..114) if (!available(s)) download(s) }
+    fun stopAll() { for (s in progress.keys.toList()) stop(s) }
+
+    private val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
+    @Volatile private var cancel = HashSet<Int>()
+    /** Ayat one by one (resumable: finished files are kept), then the surah is marked downloaded. */
+    fun download(s: Int, done: (Boolean) -> Unit = {}) {
+        if (useAsset(s) || s in progress) return
+        progress[s] = 0f; failed.remove(s)
+        synchronized(cancel) { cancel.remove(s) }
+        pool.execute {
+            val n = ayas(s); var ok = true
+            // v5.1.1: the basmala recording (al-Fatiha 1) comes along when the bundled one is not used on this phone
+            if (s != 1 && s != 9 && !useAsset(1) && !file(1, 1).let { it.exists() && it.length() > 0 })
+                runCatching { Backend.getBytes(url(1, 1), 8_000_000, 30_000)?.takeIf { it.size > 256 }?.let { b -> val tmp = File(dir, key(1, 1) + ".part"); tmp.writeBytes(b); tmp.renameTo(file(1, 1)) } }
+            for (a in 1..n) {
+                if (synchronized(cancel) { s in cancel }) { ok = false; break }
+                val f = file(s, a)
+                if (!(f.exists() && f.length() > 0)) {
+                    var b: ByteArray? = null
+                    for (t in 0 until 3) { b = runCatching { Backend.getBytes(url(s, a), 8_000_000, 30_000) }.getOrNull(); if (b != null && b.size > 256) break; Thread.sleep(800L * (t + 1)) }
+                    if (b == null || b.size <= 256) { ok = false; break }
+                    val tmp = File(dir, key(s, a) + ".part"); tmp.writeBytes(b); tmp.renameTo(f)
+                }
+                Backend.main { progress[s] = a.toFloat() / n }
+            }
+            Backend.main {
+                progress.remove(s)
+                if (ok) { Prefs.setBool("recite.dl.$s", true); failed.remove(s) } else if (synchronized(cancel) { s !in cancel }) failed[s] = true
+                ver.intValue++; done(ok)
+            }
+        }
+    }
+    fun stop(s: Int) { synchronized(cancel) { cancel.add(s) } }
+    fun delete(s: Int) {
+        if (useAsset(s)) return
+        if (RecitePlayer.surah.intValue == s) RecitePlayer.stop()
+        Prefs.remove("recite.dl.$s"); (1..ayas(s)).forEach { file(s, it).delete() }; ver.intValue++
+    }
+    fun sizeLabel(b: Long): String = if (b >= 1_000_000) L("{0} م.ب", Lang.num((b / 100_000) / 10.0)) else L("{0} ك.ب", Lang.num(b / 1000))
+}
+
+/**
+ * One MediaPlayer per ayah (bundled Opus asset or the downloaded MP3). The basmala (al-Fatiha's first ayah recording) is played
+ * before ayah 1 of every surah except al-Fatiha and at-Tawba. Highlight = [cur]. Teaching mode (kids): after each ayah a pause
+ * long enough to repeat it ([teachUntil]), then the next ayah.
+ */
+object RecitePlayer {
+    val cur = mutableStateOf<Int?>(null)              // global ayah index being read (or about to be, during the basmala)
+    val playing = mutableStateOf(false)
+    val surah = mutableIntStateOf(0)
+    val inBasmala = mutableStateOf(false)
+    val needs = mutableStateOf<Int?>(null)            // a surah that has to be downloaded to go on
+    val teachUntil = mutableLongStateOf(0L)           // kids teaching: the child's turn ends at this time
+    val teachTotal = mutableLongStateOf(0L)
+    var teach = false
+    var stopAtSurahEnd = false
+    var onAyahDone: ((Int) -> Unit)? = null
+    var onFinished: (() -> Unit)? = null
+    var repeatAyah: Boolean
+        get() = Prefs.bool("recite.repeat")
+        set(v) = Prefs.setBool("recite.repeat", v)
+    var continueNext: Boolean
+        get() = Prefs.bool("recite.next", true)
+        set(v) = Prefs.setBool("recite.next", v)
+    private var mp: MediaPlayer? = null
+    private val h = Handler(Looper.getMainLooper())
+    private var focus: AudioFocusRequest? = null
+    var testNoAudio = false
+
+    val active get() = cur.value != null
+    /** Tests: finish the current ayah (or the basmala) as if its recording ended after durMs. */
+    fun testDone(durMs: Long) { val g = cur.value ?: return; val (s, a) = MushafData.locate(g); done(s, a, inBasmala.value, durMs) }
+
+    /** Start reading at global ayah g (from this ayah). */
+    fun play(g: Int, teachMode: Boolean = false, onlySurah: Boolean = false) {
+        val (s, a) = MushafData.locate(g)
+        teach = teachMode; stopAtSurahEnd = onlySurah
+        if (!Recite.available(s)) { needs.value = s; stop(keepNeeds = true); return }
+        needs.value = null
+        surah.intValue = s
+        start(s, a, basmala = a == 1 && s != 1 && s != 9)
+    }
+    fun toggle() {
+        val m = mp
+        if (m == null) { cur.value?.let { play(it, teach, stopAtSurahEnd) }; return }
+        if (preparedSeq != seq) return   // v5.1.1: still opening the recording — a tap here used to throw and leave the bar wrong
+        runCatching { if (m.isPlaying) { m.pause(); playing.value = false } else { m.start(); playing.value = true } }
+        if (teachUntil.longValue > 0 && !playing.value) { h.removeCallbacksAndMessages(null); teachUntil.longValue = 0 }
+    }
+    fun next() { val g = cur.value ?: return; val (s, a) = MushafData.locate(g); if (a < Recite.ayas(s)) start(s, a + 1, false) else if (!stopAtSurahEnd && s < 114) play(MushafData.global(s + 1, 1), teach) }
+    fun prev() { val g = cur.value ?: return; val (s, a) = MushafData.locate(g); if (a > 1) start(s, a - 1, false) else start(s, 1, s != 1 && s != 9) }
+    fun stop(keepNeeds: Boolean = false) {
+        seq++
+        h.removeCallbacksAndMessages(null)
+        runCatching { mp?.release() }; mp = null
+        cur.value = null; playing.value = false; inBasmala.value = false; teachUntil.longValue = 0
+        if (!keepNeeds) { needs.value = null; error.value = null }
+        abandonFocus()
+    }
+
+    /** v5.1.1: a message under the player when a recording could not be played (instead of silence). */
+    val error = mutableStateOf<String?>(null)
+    private var seq = 0
+    private var preparedSeq = -1
+
+    /**
+     * v5.1.1 (vc66) — why «صوت القارئ ما يشتغل / علّق» on 5.1:
+     *  • a player error was handled like the END of the ayah → the next ayah started at once → on a phone whose player refused the
+     *    recordings it raced through the whole surah (and the next ones), opening and closing a player on the main thread every few
+     *    milliseconds: no sound and a frozen screen («علق»). With «تكرار الآية» on it never stopped.
+     *  • prepare() ran on the main thread.
+     * Now: prepareAsync (the screen never waits), an error is an error (a second try from a plain file, then a clear message and the
+     * MP3 download offer), and an 8 s watchdog for a player that never answers.
+     */
+    private fun start(s: Int, a: Int, basmala: Boolean, viaCopy: Boolean = false) {
+        h.removeCallbacksAndMessages(null); teachUntil.longValue = 0
+        runCatching { mp?.release() }; mp = null
+        if (!viaCopy) error.value = null
+        // no basmala recording on this phone (bundled one not usable and not downloaded) → straight to the ayah
+        if (basmala && !Recite.useAsset(1) && !Recite.file(1, 1).let { it.exists() && it.length() > 0 }) { start(s, a, false); return }
+        cur.value = MushafData.global(s, a); surah.intValue = s; inBasmala.value = basmala
+        if (testNoAudio) { playing.value = true; return }
+        val ctx = App.ctx
+        val my = ++seq
+        val m = MediaPlayer()
+        mp = m
+        playing.value = false
+        runCatching {
+            m.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            runCatching { m.setWakeMode(ctx, android.os.PowerManager.PARTIAL_WAKE_LOCK) }
+            val (ss, aa) = if (basmala) 1 to 1 else s to a
+            if (Recite.useAsset(ss)) {
+                if (viaCopy) m.setDataSource(Recite.assetCopy(ss, aa).absolutePath)
+                else ctx.assets.openFd(Recite.asset(ss, aa)).use { fd -> m.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            } else m.setDataSource(Recite.file(ss, aa).absolutePath)
+            m.setOnPreparedListener { p ->
+                if (my != seq || mp !== p) return@setOnPreparedListener
+                preparedSeq = my
+                runCatching { requestFocus(); p.start(); playing.value = true }.onFailure { failed(s, a, basmala, viaCopy, my) }
+            }
+            m.setOnCompletionListener { p -> if (my == seq && preparedSeq == my) { if (Recite.useAsset(if (basmala) 1 else s) && Prefs.int("recite.opusFails", 0) != 0) Prefs.setInt("recite.opusFails", 0); done(s, a, basmala, p.duration.toLong()) } }
+            m.setOnErrorListener { _, _, _ -> h.post { failed(s, a, basmala, viaCopy, my) }; true }
+            m.prepareAsync()
+            h.postDelayed({ if (my == seq && preparedSeq != my) failed(s, a, basmala, viaCopy, my) }, 8000)
+        }.onFailure { failed(s, a, basmala, viaCopy, my) }
+    }
+
+    private fun failed(s: Int, a: Int, basmala: Boolean, viaCopy: Boolean, my: Int) {
+        if (my != seq) return
+        seq++
+        h.removeCallbacksAndMessages(null)
+        runCatching { mp?.release() }; mp = null; playing.value = false
+        val (ss, aa) = if (basmala) 1 to 1 else s to a
+        if (Recite.useAsset(ss)) {
+            if (!viaCopy) { start(s, a, basmala, viaCopy = true); return }   // second try: the same recording as a plain file
+            val n = Prefs.int("recite.opusFails", 0) + 1
+            Prefs.setInt("recite.opusFails", n)
+            stop(keepNeeds = true)
+            if (n >= 2) {
+                Recite.opusBad = true; Recite.ver.intValue++
+                if (ReciteFeatures.downloads) needs.value = s
+                error.value = L("مشغّل الصوت في جوالك ما قدر يشغّل التلاوة المضمّنة. حمّل السورة مرة وحدة وتشتغل بعدها بدون نت.")
+            } else error.value = L("تعذّر تشغيل التلاوة، اضغط تشغيل مرة ثانية.")
+            return
+        }
+        // a downloaded file the player refused (broken / cut) → delete just that file and offer the download again
+        runCatching { Recite.file(ss, aa).delete() }
+        Prefs.remove("recite.dl.$ss"); Recite.ver.intValue++
+        stop(keepNeeds = true)
+        if (ReciteFeatures.downloads) needs.value = ss
+        error.value = L("تعذّر تشغيل الآية، أعد تحميل السورة.")
+    }
+
+    private fun done(s: Int, a: Int, basmala: Boolean, durMs: Long) {
+        if (basmala) { start(s, a, false); return }
+        val g = MushafData.global(s, a)
+        onAyahDone?.invoke(g)
+        val goOn = {
+            when {
+                repeatAyah && !teach -> start(s, a, false)
+                a < Recite.ayas(s) -> start(s, a + 1, false)
+                stopAtSurahEnd || teach -> { stop(); onFinished?.invoke() }
+                continueNext && s < 114 -> play(MushafData.global(s + 1, 1))
+                else -> { stop(); onFinished?.invoke() }
+            }
+        }
+        if (teach) {
+            // the child's turn: as long as the ayah itself, plus a breath (2.5–14 s)
+            val gap = (durMs + 1200).coerceIn(2500, 14000)
+            teachTotal.longValue = gap; teachUntil.longValue = System.currentTimeMillis() + gap
+            runCatching { mp?.release() }; mp = null; playing.value = true
+            h.postDelayed({ teachUntil.longValue = 0; goOn() }, gap)
+        } else goOn()
+    }
+
+    private fun requestFocus() {
+        runCatching {
+            val am = App.ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (focus == null) focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener { c -> if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) h.post { runCatching { mp?.takeIf { it.isPlaying }?.pause() }; playing.value = false } }.build()
+            am.requestAudioFocus(focus!!)
+        }
+    }
+    private fun abandonFocus() { runCatching { focus?.let { (App.ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(it) } } }
+}
+
+// ---------------------------------------------------------------- UI inside the Mushaf
+
+/** The player bar at the bottom of the reader (shown while reading aloud, or to offer the download). */
+@Composable
+fun RecitePlayerBar(firstOnPage: Int) {
+    val t = tt()
+    Prefs.watch(); Recite.ver.intValue
+    val cur = RecitePlayer.cur.value
+    val needs = RecitePlayer.needs.value
+    val err = RecitePlayer.error.value
+    if (cur == null && needs == null && err == null) return
+    val accent = t.accent
+    CompositionLocalProvider(LocalLayoutDirection provides Lang.direction) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).clip(RoundedCornerShape(20.dp))
+                .background(if (t.dark) Color(0xFF1C2228).copy(alpha = 0.96f) else Color.White.copy(alpha = 0.97f)).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (needs != null || (cur == null && err != null)) { ReciteNoticeBody(); return@Column }
+            if (err != null) Txt(err, size = 12.sp, color = Color(0xFFE5484D))
+            val (s, a) = MushafData.locate(cur!!)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PIcon("headphones", accent, 18.dp); Spacer(Modifier.width(6.dp))
+                Txt(L("مشاري العفاسي") + " · " + Mushaf.surahName(s) + " " + Mushaf.ar(a) + (if (RecitePlayer.inBasmala.value) " · " + L("البسملة") else ""), Modifier.weight(1f), size = 12.sp, weight = FontWeight.SemiBold, color = t.sub, maxLines = 1)
+                RoundIconButton("list", { Nav.push("recite_dl") }, size = 30.dp)
+                RoundIconButton("x", { RecitePlayer.stop() }, size = 30.dp)
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    val rep = RecitePlayer.repeatAyah
+                    RoundIconButton("repeat-once", { RecitePlayer.repeatAyah = !rep }, tint = if (rep) accent else t.sub.copy(alpha = 0.6f), size = 36.dp)
+                    RoundIconButton("skip-back", { RecitePlayer.prev() }, size = 40.dp)
+                    Box(Modifier.size(54.dp).clip(RoundedCornerShape(50)).background(accent).clickable { RecitePlayer.toggle() }, contentAlignment = Alignment.Center) {
+                        PIcon(if (RecitePlayer.playing.value) "pause" else "play", Color.White, 28.dp, fill = true)
+                    }
+                    RoundIconButton("skip-forward", { RecitePlayer.next() }, size = 40.dp)
+                    val nx = RecitePlayer.continueNext
+                    RoundIconButton("arrows-clockwise", { RecitePlayer.continueNext = !nx }, tint = if (nx) accent else t.sub.copy(alpha = 0.6f), size = 36.dp)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Txt(if (RecitePlayer.repeatAyah) L("تكرار الآية: يعمل") else L("تكرار الآية: متوقف"), size = 11.sp, color = t.sub)
+                Txt(if (RecitePlayer.continueNext) L("بعد السورة: التالية") else L("بعد السورة: توقف"), size = 11.sp, color = t.sub)
+            }
+        }
+    }
+}
+
+/** v5.1.1: the «download this surah» / «could not play» part of the player, alone (kids mode has no player bar). */
+@Composable
+fun ReciteNotice(modifier: Modifier = Modifier) {
+    val t = tt()
+    Recite.ver.intValue
+    if (RecitePlayer.needs.value == null && RecitePlayer.error.value == null) return
+    CompositionLocalProvider(LocalLayoutDirection provides Lang.direction) {
+        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (t.dark) Color(0xFF1C2228).copy(alpha = 0.96f) else Color.White.copy(alpha = 0.97f)).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) { ReciteNoticeBody() }
+    }
+}
+
+@Composable
+private fun ReciteNoticeBody() {
+    val t = tt()
+    val accent = t.accent
+    val needs = RecitePlayer.needs.value
+    val err = RecitePlayer.error.value
+    val p = needs?.let { Recite.progress[it] }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PIcon(if (needs != null) "cloud-arrow-down" else "warning-circle", if (needs != null) accent else Color(0xFFE5484D), 20.dp); Spacer(Modifier.width(8.dp))
+        Txt(when {
+            needs != null && p != null -> L("جارٍ تحميل سورة {0}… {1}", Mushaf.surahName(needs), Lang.num((p * 100).toInt()) + Lang.pct)
+            needs != null && Recite.failed[needs] == true -> L("تعذّر التحميل، تأكد من الإنترنت")
+            err != null -> err
+            needs != null -> L("سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت", Mushaf.surahName(needs))
+            else -> ""
+        }, Modifier.weight(1f), size = 13.sp, weight = FontWeight.SemiBold)
+        RoundIconButton("x", { RecitePlayer.stop() }, size = 32.dp)
+    }
+    if (needs != null) {
+        if (p != null) ProgressBar(p, height = 5.dp)
+        else if (ReciteFeatures.downloads) PrimaryButton(L("تحميل السورة"), { RecitePlayer.error.value = null; Recite.download(needs) { ok -> if (ok && RecitePlayer.needs.value == needs) RecitePlayer.play(MushafData.global(needs, 1)) } }, Modifier.fillMaxWidth(), icon = "download-simple")
+    }
+}
+
+/** Top-bar button: read aloud from the stop mark / first ayah on this page. */
+fun reciteFrom(g: Int) { if (RecitePlayer.cur.value == null) RecitePlayer.play(g) else RecitePlayer.toggle() }
+
+/** Route "recite_dl": every surah with its audio state (in the app / downloaded / download / delete). */
+@Composable
+fun ReciteDownloadsScreen() {
+    val t = tt()
+    Prefs.watch(); Recite.ver.intValue
+    Screen(L("تلاوات العفاسي"), icon = "headphones", iconColor = "mushaf", scroll = false) {
+        val dl = Recite.downloadedList()
+        val total = dl.sumOf { Recite.bytes(it) }
+        Txt(L("المضمّنة في التطبيق تعمل بدون نت: الفاتحة، الكهف، يس، الملك، وجزء عمّ. وباقي السور تحمّلها مرة وحدة وتبقى على جوالك."), size = 13.sp, color = t.sub)
+        if (dl.isNotEmpty()) Txt(L("المحمّل على جوالك: {0}", Recite.sizeLabel(total)), size = 13.sp, weight = FontWeight.SemiBold, color = t.accent)
+        // v5.1.1: «تحميل الكل» — the whole Qur'an for listening without internet, size shown first
+        val missing = (1..114).count { !Recite.available(it) }
+        val busy = Recite.progress.isNotEmpty()
+        if (ReciteFeatures.downloads && (missing > 0 || busy)) {
+            if (busy) SecondaryButton(L("إيقاف التحميل") + " (" + Lang.num(Recite.progress.size) + ")", { Recite.stopAll() }, Modifier.fillMaxWidth(), icon = "x")
+            else { val mb = Recite.missingMB(); PrimaryButton(L("تحميل الكل للاستماع بدون نت") + " (" + L("{0} م.ب", Lang.num(mb)) + ")",
+                {
+                    if (runCatching { App.ctx.filesDir.usableSpace }.getOrDefault(Long.MAX_VALUE) < mb * 1_100_000L) Sheets.toast.value = L("المساحة في جوالك ما تكفي، تحتاج تقريبًا {0}", L("{0} م.ب", Lang.num(mb)))
+                    else Sheets.confirm(L("تحميل الكل للاستماع بدون نت"), L("يحمّل {0} سورة على جوالك، حجمها تقريبًا {1}. يُفضّل على الواي فاي.", Lang.num(missing), L("{0} م.ب", Lang.num(mb))), L("تحميل")) { Recite.downloadAll() }
+                },
+                Modifier.fillMaxWidth(), icon = "download-simple") }
+        }
+        if (Recite.opusBad) {
+            Txt(L("التلاوة المضمّنة ما اشتغلت على جوالك، فكل السور تُحمّل مرة وحدة ثم تعمل بدون نت."), size = 12.sp, color = t.sub)
+            SecondaryButton(L("جرّب التلاوة المضمّنة مرة ثانية"), { Recite.opusBad = false; Prefs.setInt("recite.opusFails", 0); Recite.ver.intValue++ }, Modifier.fillMaxWidth(), icon = "arrow-counter-clockwise")
+        }
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = TabBarSpace)) {
+            items((1..114).toList(), key = { it }) { s ->
+                val p = Recite.progress[s]
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(Mushaf.ar(s), Modifier.width(34.dp), size = 13.sp, weight = FontWeight.Bold, color = t.sub, align = TextAlign.Center)
+                    Column(Modifier.weight(1f)) {
+                        Txt(Mushaf.surahName(s), size = 15.sp, weight = FontWeight.SemiBold)
+                        Txt(when {
+                            Recite.useAsset(s) -> L("مضمّنة في التطبيق")
+                            p != null -> L("جارٍ التحميل… {0}", Lang.num((p * 100).toInt()) + Lang.pct)
+                            Recite.downloaded(s) -> L("محمّلة · {0}", Recite.sizeLabel(Recite.bytes(s)))
+                            Recite.failed[s] == true -> L("تعذّر التحميل، تأكد من الإنترنت")
+                            else -> L("غير محمّلة")
+                        }, size = 12.sp, color = if (Recite.available(s)) Color(0xFF34C759) else t.sub)
+                        if (p != null) ProgressBar(p, Modifier.padding(top = 4.dp), height = 4.dp)
+                    }
+                    when {
+                        Recite.useAsset(s) -> PIcon("check-circle", Color(0xFF34C759), 22.dp, fill = true)
+                        p != null -> RoundIconButton("x", { Recite.stop(s) }, size = 34.dp)
+                        Recite.downloaded(s) -> RoundIconButton("trash", { Recite.delete(s) }, tint = Color(0xFFE5484D), size = 34.dp)
+                        ReciteFeatures.downloads -> RoundIconButton("download-simple", { Recite.download(s) }, tint = t.accent, size = 34.dp)
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    if (Recite.available(s)) RoundIconButton("play", { Nav.push("mushaf", "sura=$s"); RecitePlayer.play(MushafData.global(s, 1)) }, size = 34.dp)
+                }
+            }
+        }
+    }
+}

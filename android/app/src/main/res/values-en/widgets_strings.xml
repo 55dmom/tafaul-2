@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · Mixed</string>
+    <string name="widgets_phrase_d">Poetry verses and adhkar, changing every 15 minutes.</string>
+    <string name="widgets_adhkar">Adhkar</string>
+    <string name="widgets_adhkar_d">Authentic adhkar and duas, changing every 15 minutes.</string>
+    <string name="widgets_poetry">Poetry</string>
+    <string name="widgets_poetry_d">Verses from the finest classical Arabic poetry (wisdom, patience, hope, character), each with its poet\'s name.</string>
+    <string name="widgets_prayer">Next prayer</string>
+    <string name="widgets_prayer_d">The next prayer, its time and a countdown, calculated without internet.</string>
+    <string name="widgets_combo">Phrase + Next Prayer</string>
+    <string name="widgets_combo_d">A phrase that changes every 15 minutes, with the next prayer and the Hijri date.</string>
+    <string name="widgets_hijri">Hijri Date</string>
+    <string name="widgets_hijri_d">The Hijri date (Umm al-Qura calendar).</string>
+    <string name="widgets_occasion">Occasions</string>
+    <string name="widgets_occasion_d">Countdown to the next occasion (Umm al-Qura calendar).</string>
+    <string name="widgets_custom">My Design</string>
+    <string name="widgets_custom_d">Design it in the app: Home → Widget Designer (background, font, color, content, alignment).</string>
+    <string name="widgets_moon">Moon phase</string>
+    <string name="widgets_moon_d">The moon\'s phase and how much is lit — an approximate astronomical calculation on your phone.</string>
+    <string name="widgets_quit">Quit counter</string>
+    <string name="widgets_quit_d">Your quit days on the Home screen. Shown only when the Quit section has no lock.</string>
+    <string name="widgets_dhikrday">Dhikr of the day</string>
+    <string name="widgets_dhikrday_d">One dhikr or dua for the whole day, from the app\'s verified adhkar, with its text and source.</string>
+    <string name="widgets_shortdhikr">Short dhikr</string>
+    <string name="widgets_shortdhikr_d">A short dhikr or dua from the verified adhkar, changing every 15 minutes.</string>
+    <string name="widgets_commit">Commitment Score</string>
+    <string name="widgets_commit_d">Your prayer commitment this month.</string>
+    <string name="widgets_nextprev">Next &amp; Previous</string>
+    <string name="widgets_nextprev_d">The next prayer with a live countdown to the second, and the time since the previous prayer.</string>
+    <string name="widgets_asmaday">Name of the Day</string>
+    <string name="widgets_asmaday_d">One of the Beautiful Names of Allah each day, with its meaning</string>
+    <string name="widgets_tasbeeh">Tasbeeh widget</string>
+    <string name="widgets_tasbeeh_d">Tap to count dhikr from your home screen without opening the app</string>
+</resources>

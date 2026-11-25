@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_phrase">Tafaul · Campuran</string>
+    <string name="widgets_phrase_d">Bait syair dan zikir, berganti setiap 15 menit.</string>
+    <string name="widgets_adhkar">Zikir</string>
+    <string name="widgets_adhkar_d">Zikir dan doa yang sahih, berganti setiap 15 menit.</string>
+    <string name="widgets_poetry">Bait Syair</string>
+    <string name="widgets_poetry_d">Bait-bait pilihan syair Arab klasik (hikmah, sabar, harapan, akhlak), tiap bait dengan nama penyairnya.</string>
+    <string name="widgets_prayer">Salat berikutnya</string>
+    <string name="widgets_prayer_d">Salat berikutnya, waktunya, dan hitung mundurnya, dihitung tanpa internet.</string>
+    <string name="widgets_combo">Kalimat + Salat berikutnya</string>
+    <string name="widgets_combo_d">Kalimat yang berganti setiap 15 menit, dengan salat berikutnya dan tanggal Hijriah.</string>
+    <string name="widgets_hijri">Tanggal Hijriah</string>
+    <string name="widgets_hijri_d">Tanggal Hijriah (kalender Umm al-Qura).</string>
+    <string name="widgets_occasion">Momen Islami</string>
+    <string name="widgets_occasion_d">Hitung mundur ke momen terdekat (kalender Umm al-Qura).</string>
+    <string name="widgets_custom">Desainku</string>
+    <string name="widgets_custom_d">Desain di aplikasi: Beranda → Desain Widget (latar, font, warna, isi, perataan).</string>
+    <string name="widgets_moon">Fase bulan</string>
+    <string name="widgets_moon_d">Fase bulan dan seberapa terangnya — perhitungan astronomi perkiraan di ponsel Anda.</string>
+    <string name="widgets_quit">Penghitung berhenti</string>
+    <string name="widgets_quit_d">Hari berhenti Anda di layar utama. Tampil hanya jika bagian berhenti tidak dikunci.</string>
+    <string name="widgets_dhikrday">Zikir hari ini</string>
+    <string name="widgets_dhikrday_d">Satu zikir atau doa untuk sepanjang hari, dari zikir terverifikasi di aplikasi, lengkap dengan teks dan sumbernya.</string>
+    <string name="widgets_shortdhikr">Zikir singkat</string>
+    <string name="widgets_shortdhikr_d">Zikir atau doa pendek dari zikir yang terverifikasi, berganti setiap 15 menit.</string>
+    <string name="widgets_commit">Indeks Konsistensi</string>
+    <string name="widgets_commit_d">Komitmen salat Anda bulan ini.</string>
+    <string name="widgets_nextprev">Berikutnya &amp; Sebelumnya</string>
+    <string name="widgets_nextprev_d">Salat berikutnya dengan hitung mundur per detik, dan waktu sejak salat sebelumnya.</string>
+    <string name="widgets_asmaday">Nama Hari Ini</string>
+    <string name="widgets_asmaday_d">Satu nama dari Asmaul Husna setiap hari beserta maknanya</string>
+    <string name="widgets_tasbeeh">Widget tasbih</string>
+    <string name="widgets_tasbeeh_d">Ketuk untuk menghitung zikir dari layar utama tanpa membuka aplikasi</string>
+</resources>
