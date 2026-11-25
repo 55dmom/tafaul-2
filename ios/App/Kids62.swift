@@ -30,7 +30,7 @@ struct KidStarShape: Shape {
         for i in 0..<10 {
             let rr = i % 2 == 0 ? R : R * 0.45
             let a = (-90.0 + Double(i) * 36.0) * .pi / 180
-            let pt = CGPoint(x: c.x + rr * cos(a), y: c.y + rr * sin(a))
+            let pt = CGPoint(x: c.x + rr * CGFloat(Foundation.cos(a)), y: c.y + rr * CGFloat(Foundation.sin(a)))
             if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
         }
         p.closeSubpath()
