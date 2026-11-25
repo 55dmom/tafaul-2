@@ -1,0 +1,23 @@
+تلاوة الشيخ مشاري بن راشد العفاسي — المصدر والشروط
+Recitation: Sheikh Mishary Rashid Alafasy (murattal, Hafs) — source and terms
+
+المصدر / Source
+- Per-ayah MP3 recordings "ar.alafasy" served by the Islamic Network / AlQuran.Cloud audio CDN:
+  https://cdn.islamic.network/quran/audio/128/ar.alafasy/<ayah number 1..6236>.mp3 (bundled copies, re-encoded)
+  https://cdn.islamic.network/quran/audio/64/ar.alafasy/<ayah number>.mp3 (surahs downloaded inside the app)
+  These are the same verse-by-verse recordings published by EveryAyah.com.
+- Bundled in the app (works offline from install): al-Fatiha (1), al-Kahf (18), Ya-Sin (36), al-Mulk (67) and Juz Amma (78–114):
+  794 ayah files, re-encoded to mono (Android: Opus 32 kbps; iPhone: AAC 40 kbps). Nothing was cut or edited inside a recording.
+- Every other surah is downloaded by the user, one tap per surah, from the address above, and kept on the phone.
+
+الشروط / Terms (as stated by the sources, read 2 Nov 2026)
+- Islamic Network (operator of the API/CDN), answering a developer who asked whether apps may use and redistribute these
+  recordings (community.islamic.network, thread 231): most of the audio is public-domain material taken from everyayah.com /
+  globalquran.com; "There is no explicit right granted — what comes with something in the public domain is the right exercised.
+  So it may be called implied"; apps may use and redistribute the recordings ("Yes"); attribute where possible; do not put what the
+  reciter made available for free behind a paywall; the copyright still remains with the reciter.
+- QuranicAudio.com (another host of the same reciter): personal, non-commercial use only.
+- No source states a formal open licence (such as Creative Commons) for these recordings.
+
+How «تفاؤل» uses them: free app, no ads, no paywall, recordings unchanged in content, the reciter and source credited here and
+in the player («مشاري العفاسي»). If the rights holder asks, the recordings will be removed.

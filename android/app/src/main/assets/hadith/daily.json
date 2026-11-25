@@ -1,0 +1,2036 @@
+{
+ "version": 1,
+ "updated": "2026-11-02",
+ "list": "bukhari_muslim",
+ "ui": {
+  "ar": {
+   "title": "حديث اليوم",
+   "tr_label": "ترجمة المعنى",
+   "share": "مشاركة"
+  },
+  "en": {
+   "title": "Hadith of the Day",
+   "tr_label": "Translation of the meaning",
+   "share": "Share"
+  },
+  "id": {
+   "title": "Hadis Hari Ini",
+   "tr_label": "Terjemahan makna",
+   "share": "Bagikan"
+  },
+  "es": {
+   "title": "Hadiz del día",
+   "tr_label": "Traducción del significado",
+   "share": "Compartir"
+  },
+  "fr": {
+   "title": "Hadith du jour",
+   "tr_label": "Traduction du sens",
+   "share": "Partager"
+  },
+  "pt": {
+   "title": "Hadith do dia",
+   "tr_label": "Tradução do significado",
+   "share": "Compartilhar"
+  },
+  "ru": {
+   "title": "Хадис дня",
+   "tr_label": "Перевод смысла",
+   "share": "Поделиться"
+  },
+  "hi": {
+   "title": "आज की हदीस",
+   "tr_label": "अर्थ का अनुवाद",
+   "share": "शेयर करें"
+  },
+  "bn": {
+   "title": "আজকের হাদিস",
+   "tr_label": "অর্থের অনুবাদ",
+   "share": "শেয়ার করুন"
+  },
+  "ur": {
+   "title": "آج کی حدیث",
+   "tr_label": "مفہوم کا ترجمہ",
+   "share": "شیئر کریں"
+  },
+  "zh": {
+   "title": "每日圣训",
+   "tr_label": "意译",
+   "share": "分享"
+  }
+ },
+ "items": [
+  {
+   "n": 1,
+   "ar": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+   "narrator_ar": "عن عمر بن الخطاب رضي الله عنه",
+   "ref_ar": "رواه البخاري (١)",
+   "ref_en": "Sahih al-Bukhari 1",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "1",
+     "sunnah_url": "https://sunnah.com/bukhari:1",
+     "dorar_url": "https://dorar.net/h/45wXAdej"
+    }
+   ],
+   "meaning": {
+    "en": "Deeds are only by intentions, and every person will have only what he intended. So whoever emigrated for worldly gain or to marry a woman, his emigration is for what he emigrated for.",
+    "id": "Sesungguhnya amal itu tergantung niatnya, dan setiap orang hanya mendapat apa yang ia niatkan. Siapa yang hijrah untuk dunia atau untuk menikahi seorang wanita, maka hijrahnya sesuai apa yang ia tuju.",
+    "es": "Las obras dependen de las intenciones, y cada persona tendrá lo que se propuso. Quien emigró por un beneficio mundano o para casarse con una mujer, su emigración es por aquello por lo que emigró.",
+    "fr": "Les actes ne valent que par les intentions, et chacun n'aura que ce qu'il a eu l'intention de faire. Celui qui a émigré pour un bien de ce monde ou pour épouser une femme, son émigration vaut ce pour quoi il a émigré.",
+    "pt": "As ações dependem das intenções, e cada pessoa terá apenas o que pretendeu. Quem emigrou por um benefício mundano ou para casar com uma mulher, sua emigração vale por aquilo pelo qual emigrou.",
+    "ru": "Поистине, дела оцениваются по намерениям, и каждому достанется лишь то, что он намеревался. Кто переселился ради мирского или ради женитьбы на женщине, его переселение — ради того, к чему он стремился.",
+    "hi": "कर्मों का दारोमदार नीयतों पर है, और हर व्यक्ति को वही मिलेगा जिसकी उसने नीयत की। जिसने दुनिया पाने या किसी स्त्री से विवाह के लिए हिजरत की, उसकी हिजरत उसी के लिए है जिसके लिए उसने हिजरत की।",
+    "bn": "নিশ্চয়ই সকল আমল নিয়তের উপর নির্ভরশীল, আর প্রত্যেক ব্যক্তি তা-ই পাবে যার সে নিয়ত করেছে। যে দুনিয়া লাভ বা কোনো নারীকে বিয়ের জন্য হিজরত করল, তার হিজরত সে উদ্দেশ্যেই গণ্য হবে।",
+    "ur": "اعمال کا دارومدار نیتوں پر ہے، اور ہر شخص کو وہی ملے گا جس کی اس نے نیت کی۔ جس نے دنیا پانے یا کسی عورت سے نکاح کے لیے ہجرت کی، اس کی ہجرت اسی کے لیے ہے جس کی خاطر اس نے ہجرت کی۔",
+    "zh": "一切行为都取决于举意，每个人只得到他所举意的。谁为了今世利益或为娶某位妇女而迁徙，他的迁徙就只归于他所迁徙的目的。"
+   }
+  },
+  {
+   "n": 2,
+   "ar": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلاَ يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٠١٨)",
+   "ref_en": "Sahih al-Bukhari 6018",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6018",
+     "sunnah_url": "https://sunnah.com/bukhari:6018",
+     "dorar_url": "https://dorar.net/h/HXe5YKJL"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever believes in Allah and the Last Day should not harm his neighbour, should honour his guest generously, and should speak good or keep silent.",
+    "id": "Siapa yang beriman kepada Allah dan hari akhir, janganlah ia menyakiti tetangganya, hendaklah ia memuliakan tamunya, dan hendaklah ia berkata baik atau diam.",
+    "es": "Quien crea en Allah y en el Último Día, que no perjudique a su vecino, que honre generosamente a su huésped y que diga el bien o calle.",
+    "fr": "Que celui qui croit en Allah et au Jour dernier ne nuise pas à son voisin, honore généreusement son invité, et dise du bien ou se taise.",
+    "pt": "Quem crê em Allah e no Último Dia não prejudique o seu vizinho, honre generosamente o seu hóspede e diga o bem ou cale-se.",
+    "ru": "Кто верует в Аллаха и в Последний день, пусть не причиняет вреда соседу, пусть щедро оказывает почёт гостю и пусть говорит благое или молчит.",
+    "hi": "जो अल्लाह और आख़िरत के दिन पर ईमान रखता है, वह अपने पड़ोसी को तकलीफ़ न दे, अपने मेहमान का सम्मान करे, और भली बात कहे या चुप रहे।",
+    "bn": "যে আল্লাহ ও শেষ দিবসের প্রতি ঈমান রাখে, সে যেন প্রতিবেশীকে কষ্ট না দেয়, মেহমানকে সম্মান করে এবং ভালো কথা বলে অথবা চুপ থাকে।",
+    "ur": "جو اللہ اور آخرت کے دن پر ایمان رکھتا ہے وہ اپنے پڑوسی کو تکلیف نہ دے، اپنے مہمان کی عزت کرے، اور بھلی بات کہے یا خاموش رہے۔",
+    "zh": "谁信仰真主和末日，就不要伤害邻居，要慷慨款待客人，要么说好话，要么保持沉默。"
+   }
+  },
+  {
+   "n": 3,
+   "ar": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (١٣)",
+   "ref_en": "Sahih al-Bukhari 13",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "13",
+     "sunnah_url": "https://sunnah.com/bukhari:13",
+     "dorar_url": "https://dorar.net/h/a3n67ZEt"
+    }
+   ],
+   "meaning": {
+    "en": "None of you truly believes until he loves for his brother what he loves for himself.",
+    "id": "Tidak sempurna iman salah seorang dari kalian hingga ia mencintai untuk saudaranya apa yang ia cintai untuk dirinya sendiri.",
+    "es": "Ninguno de vosotros cree de verdad hasta que ame para su hermano lo que ama para sí mismo.",
+    "fr": "Aucun de vous n'est véritablement croyant tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même.",
+    "pt": "Nenhum de vós crê verdadeiramente até que deseje para o seu irmão o que deseja para si mesmo.",
+    "ru": "Не уверует по-настоящему никто из вас, пока не станет желать своему брату того же, чего желает себе.",
+    "hi": "तुम में से कोई सच्चा मोमिन नहीं हो सकता जब तक वह अपने भाई के लिए वही पसंद न करे जो अपने लिए पसंद करता है।",
+    "bn": "তোমাদের কেউ প্রকৃত মুমিন হবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে তা তার ভাইয়ের জন্যও পছন্দ করে।",
+    "ur": "تم میں سے کوئی (کامل) مومن نہیں ہو سکتا جب تک وہ اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔",
+    "zh": "你们中任何人都不算真正归信，直到他为兄弟喜爱他为自己所喜爱的。"
+   }
+  },
+  {
+   "n": 4,
+   "ar": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ",
+   "narrator_ar": "عن عبد الله بن عمرو رضي الله عنهما",
+   "ref_ar": "رواه البخاري (١٠)",
+   "ref_en": "Sahih al-Bukhari 10",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "10",
+     "sunnah_url": "https://sunnah.com/bukhari:10",
+     "dorar_url": "https://dorar.net/h/9itq9NoB"
+    }
+   ],
+   "meaning": {
+    "en": "A Muslim is the one from whose tongue and hands the Muslims are safe, and an emigrant is the one who abandons what Allah has forbidden.",
+    "id": "Seorang muslim adalah orang yang kaum muslimin selamat dari lisan dan tangannya, dan orang yang berhijrah adalah yang meninggalkan apa yang dilarang Allah.",
+    "es": "El musulmán es aquel de cuya lengua y mano están a salvo los musulmanes, y el emigrante es quien abandona lo que Allah ha prohibido.",
+    "fr": "Le musulman est celui dont la langue et la main ne font pas de mal aux musulmans, et l'émigré est celui qui délaisse ce qu'Allah a interdit.",
+    "pt": "O muçulmano é aquele de cuja língua e mão os muçulmanos estão a salvo, e o emigrante é quem abandona o que Allah proibiu.",
+    "ru": "Мусульманин — тот, от языка и рук которого защищены мусульмане, а переселенец — тот, кто оставил запретное Аллахом.",
+    "hi": "मुसलमान वह है जिसकी ज़बान और हाथ से मुसलमान सुरक्षित रहें, और मुहाजिर वह है जो उन चीज़ों को छोड़ दे जिनसे अल्लाह ने मना किया है।",
+    "bn": "প্রকৃত মুসলিম সে, যার জিহ্বা ও হাত থেকে মুসলিমরা নিরাপদ থাকে; আর প্রকৃত মুহাজির সে, যে আল্লাহর নিষিদ্ধ বিষয় ত্যাগ করে।",
+    "ur": "مسلمان وہ ہے جس کی زبان اور ہاتھ سے مسلمان محفوظ رہیں، اور مہاجر وہ ہے جو اللہ کی منع کردہ چیزوں کو چھوڑ دے۔",
+    "zh": "穆斯林是指其他穆斯林能免遭其口舌和双手伤害的人；迁徙者是指放弃真主所禁止之事的人。"
+   }
+  },
+  {
+   "n": 5,
+   "ar": "لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦١١٤) ومسلم (٢٦٠٩)",
+   "ref_en": "Sahih al-Bukhari 6114, Sahih Muslim 2609a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6114",
+     "sunnah_url": "https://sunnah.com/bukhari:6114",
+     "dorar_url": "https://dorar.net/h/SllC88XC"
+    },
+    {
+     "book": "muslim",
+     "num": "2609",
+     "sunnah_url": "https://sunnah.com/muslim:2609",
+     "dorar_url": "https://dorar.net/h/J31ysYW4"
+    }
+   ],
+   "meaning": {
+    "en": "The strong one is not the one who overcomes people by wrestling; the strong one is the one who controls himself when angry.",
+    "id": "Orang kuat bukanlah yang menang dalam bergulat, tetapi orang kuat adalah yang mampu menguasai dirinya ketika marah.",
+    "es": "El fuerte no es quien vence a otros en la lucha; el fuerte es quien se controla cuando está enojado.",
+    "fr": "Le fort n'est pas celui qui terrasse les autres à la lutte ; le fort est celui qui se maîtrise lorsqu'il est en colère.",
+    "pt": "O forte não é quem vence os outros na luta; o forte é quem se controla quando está irado.",
+    "ru": "Сильный — не тот, кто побеждает в борьбе; сильный — тот, кто владеет собой в гневе.",
+    "hi": "ताक़तवर वह नहीं जो कुश्ती में दूसरों को पछाड़ दे, बल्कि ताक़तवर वह है जो ग़ुस्से के समय ख़ुद पर क़ाबू रखे।",
+    "bn": "কুস্তিতে অন্যকে হারিয়ে দেওয়া ব্যক্তি শক্তিশালী নয়; প্রকৃত শক্তিশালী সে, যে রাগের সময় নিজেকে নিয়ন্ত্রণ করে।",
+    "ur": "طاقتور وہ نہیں جو کشتی میں دوسروں کو پچھاڑ دے، بلکہ طاقتور وہ ہے جو غصے کے وقت اپنے آپ پر قابو رکھے۔",
+    "zh": "强者不是摔跤中把人摔倒的人，强者是在愤怒时能够控制自己的人。"
+   }
+  },
+  {
+   "n": 6,
+   "ar": "أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ ﷺ أَوْصِنِي. قَالَ لاَ تَغْضَبْ. فَرَدَّدَ مِرَارًا، قَالَ لاَ تَغْضَبْ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦١١٦)",
+   "ref_en": "Sahih al-Bukhari 6116",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6116",
+     "sunnah_url": "https://sunnah.com/bukhari:6116",
+     "dorar_url": "https://dorar.net/h/YsUk7RDs"
+    }
+   ],
+   "meaning": {
+    "en": "A man said to the Prophet: “Advise me.” He said: “Do not become angry.” The man repeated his request several times, and each time he said: “Do not become angry.”",
+    "id": "Seorang laki-laki berkata kepada Nabi: “Berilah aku nasihat.” Beliau bersabda: “Jangan marah.” Ia mengulanginya beberapa kali, dan beliau tetap bersabda: “Jangan marah.”",
+    "es": "Un hombre dijo al Profeta: «Aconséjame». Él dijo: «No te enojes». El hombre lo repitió varias veces y cada vez respondió: «No te enojes».",
+    "fr": "Un homme dit au Prophète : « Conseille-moi. » Il répondit : « Ne te mets pas en colère. » L'homme répéta plusieurs fois, et il répondit chaque fois : « Ne te mets pas en colère. »",
+    "pt": "Um homem disse ao Profeta: «Aconselha-me.» Ele disse: «Não te irrites.» O homem repetiu várias vezes, e ele respondeu sempre: «Não te irrites.»",
+    "ru": "Один человек сказал Пророку: «Дай мне совет». Он ответил: «Не гневайся». Тот повторил просьбу несколько раз, и каждый раз Пророк говорил: «Не гневайся».",
+    "hi": "एक व्यक्ति ने नबी से कहा: “मुझे नसीहत कीजिए।” आपने फ़रमाया: “ग़ुस्सा मत करो।” उसने कई बार यही पूछा, और आपने हर बार यही फ़रमाया: “ग़ुस्सा मत करो।”",
+    "bn": "এক ব্যক্তি নবীকে বলল: “আমাকে উপদেশ দিন।” তিনি বললেন: “রাগ করো না।” লোকটি কয়েকবার একই কথা বলল, আর তিনি প্রতিবার বললেন: “রাগ করো না।”",
+    "ur": "ایک شخص نے نبی سے عرض کیا: “مجھے نصیحت فرمائیے۔” آپ نے فرمایا: “غصہ نہ کرو۔” اس نے کئی بار یہی پوچھا، اور آپ نے ہر بار فرمایا: “غصہ نہ کرو۔”",
+    "zh": "一个人对先知说：“请嘱咐我。”先知说：“不要发怒。”那人重复请求了几次，先知每次都说：“不要发怒。”"
+   }
+  },
+  {
+   "n": 7,
+   "ar": "يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٩)",
+   "ref_en": "Sahih al-Bukhari 69",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "69",
+     "sunnah_url": "https://sunnah.com/bukhari:69",
+     "dorar_url": "https://dorar.net/h/pUdg3tMv"
+    }
+   ],
+   "meaning": {
+    "en": "Make things easy and do not make them difficult; give good tidings and do not drive people away.",
+    "id": "Permudahlah dan jangan mempersulit; berilah kabar gembira dan jangan membuat orang lari.",
+    "es": "Facilitad las cosas y no las hagáis difíciles; dad buenas noticias y no ahuyentéis a la gente.",
+    "fr": "Facilitez et ne rendez pas les choses difficiles ; annoncez la bonne nouvelle et ne faites pas fuir les gens.",
+    "pt": "Facilitai e não dificulteis; dai boas notícias e não afasteis as pessoas.",
+    "ru": "Облегчайте, а не усложняйте; радуйте людей, а не отталкивайте их.",
+    "hi": "आसानी पैदा करो, सख़्ती मत करो; ख़ुशख़बरी दो, लोगों को दूर मत भगाओ।",
+    "bn": "সহজ করো, কঠিন করো না; সুসংবাদ দাও, মানুষকে দূরে ঠেলে দিয়ো না।",
+    "ur": "آسانی پیدا کرو، مشکل میں نہ ڈالو؛ خوشخبری دو، لوگوں کو متنفر نہ کرو۔",
+    "zh": "你们要使事情容易，不要使之困难；要给人报喜，不要使人厌离。"
+   }
+  },
+  {
+   "n": 8,
+   "ar": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ، سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٤٠٦)",
+   "ref_en": "Sahih al-Bukhari 6406",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6406",
+     "sunnah_url": "https://sunnah.com/bukhari:6406",
+     "dorar_url": "https://dorar.net/h/PBT76jn6"
+    }
+   ],
+   "meaning": {
+    "en": "Two phrases are light on the tongue, heavy on the Scale and beloved to the Most Merciful: “SubhanAllahi wa bihamdihi, SubhanAllahil-‘Azim.”",
+    "id": "Dua kalimat yang ringan di lisan, berat di timbangan, dan dicintai Ar-Rahman: “Subhanallahi wa bihamdihi, Subhanallahil-‘Azhim.”",
+    "es": "Dos frases ligeras en la lengua, pesadas en la Balanza y amadas por el Misericordioso: «Subhanallahi wa bihamdihi, Subhanallahil-‘Azim».",
+    "fr": "Deux paroles légères sur la langue, lourdes dans la Balance et aimées du Tout Miséricordieux : « Subhanallahi wa bihamdihi, Subhanallahil-‘Azim ».",
+    "pt": "Duas frases leves na língua, pesadas na Balança e amadas pelo Misericordioso: «Subhanallahi wa bihamdihi, Subhanallahil-‘Azim».",
+    "ru": "Два выражения легки для языка, тяжелы на Весах и любимы Милостивым: «Субхана-Ллахи ва би-хамдихи, субхана-Ллахиль-‘Азым».",
+    "hi": "दो कलिमे ज़बान पर हल्के, तराज़ू में भारी और रहमान को प्रिय हैं: “सुब्हानल्लाहि व बिहम्दिही, सुब्हानल्लाहिल अज़ीम।”",
+    "bn": "দুটি বাক্য জিহ্বায় হালকা, মিযানে ভারী এবং দয়াময়ের কাছে প্রিয়: “সুবহানাল্লাহি ওয়া বিহামদিহি, সুবহানাল্লাহিল আযীম।”",
+    "ur": "دو کلمے زبان پر ہلکے، ترازو میں بھاری اور رحمٰن کو محبوب ہیں: “سبحان اللہ وبحمدہ، سبحان اللہ العظیم۔”",
+    "zh": "有两句话说起来很轻，在天秤上很重，并为至仁主所喜爱：“赞颂真主并赞美祂，赞颂伟大的真主。”"
+   }
+  },
+  {
+   "n": 9,
+   "ar": "مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ وَمَا زَادَ اللَّهُ عَبْدًا بِعَفْوٍ إِلاَّ عِزًّا وَمَا تَوَاضَعَ أَحَدٌ لِلَّهِ إِلاَّ رَفَعَهُ اللَّهُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٥٨٨)",
+   "ref_en": "Sahih Muslim 2588",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2588",
+     "sunnah_url": "https://sunnah.com/muslim:2588",
+     "dorar_url": "https://dorar.net/h/5ny4Eh57"
+    }
+   ],
+   "meaning": {
+    "en": "Charity does not decrease wealth; Allah increases a servant in honour when he forgives; and no one humbles himself for Allah except that Allah raises him.",
+    "id": "Sedekah tidak mengurangi harta; Allah menambah kemuliaan bagi hamba yang pemaaf; dan tidaklah seseorang merendahkan diri karena Allah melainkan Allah akan mengangkat derajatnya.",
+    "es": "La caridad no disminuye la riqueza; Allah aumenta en honor al siervo que perdona; y nadie se humilla por Allah sin que Allah lo eleve.",
+    "fr": "L'aumône ne diminue pas les biens ; Allah n'accroît le serviteur qui pardonne qu'en honneur ; et nul ne se fait humble pour Allah sans qu'Allah ne l'élève.",
+    "pt": "A caridade não diminui a riqueza; Allah aumenta em honra o servo que perdoa; e ninguém se humilha por Allah sem que Allah o eleve.",
+    "ru": "Милостыня не уменьшает имущества; Аллах умножает лишь достоинство раба, который прощает; и кто смиряется ради Аллаха, того Аллах возвышает.",
+    "hi": "सदक़ा माल को कम नहीं करता; माफ़ करने वाले बंदे की इज़्ज़त अल्लाह बढ़ाता है; और जो अल्लाह के लिए विनम्रता अपनाता है, अल्लाह उसे ऊँचा करता है।",
+    "bn": "সদকা সম্পদ কমায় না; ক্ষমা করার দ্বারা আল্লাহ বান্দার সম্মানই বাড়িয়ে দেন; আর যে আল্লাহর জন্য বিনয়ী হয়, আল্লাহ তাকে উঁচু করেন।",
+    "ur": "صدقہ مال کو کم نہیں کرتا؛ معاف کرنے سے اللہ بندے کی عزت ہی بڑھاتا ہے؛ اور جو اللہ کے لیے عاجزی اختیار کرے، اللہ اسے بلند کر دیتا ہے۔",
+    "zh": "施舍不会减少财产；仆人宽恕他人，真主只会增加他的尊严；谁为真主而谦虚，真主必提升他。"
+   }
+  },
+  {
+   "n": 10,
+   "ar": "لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ",
+   "narrator_ar": "عن أبي ذر الغفاري رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٦٢٦)",
+   "ref_en": "Sahih Muslim 2626",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2626",
+     "sunnah_url": "https://sunnah.com/muslim:2626",
+     "dorar_url": "https://dorar.net/h/J6s2MSMp"
+    }
+   ],
+   "meaning": {
+    "en": "Do not belittle any good deed, even meeting your brother with a cheerful face.",
+    "id": "Jangan meremehkan kebaikan sedikit pun, walaupun hanya bertemu saudaramu dengan wajah yang ceria.",
+    "es": "No desprecies ninguna buena acción, aunque sea recibir a tu hermano con un rostro alegre.",
+    "fr": "Ne méprise aucune bonne action, même accueillir ton frère avec un visage souriant.",
+    "pt": "Não desprezes nenhuma boa ação, ainda que seja encontrar o teu irmão com um rosto alegre.",
+    "ru": "Не пренебрегай ничем из добрых дел, даже тем, чтобы встретить брата с приветливым лицом.",
+    "hi": "किसी भी नेकी को छोटा मत समझो, चाहे वह अपने भाई से मुस्कुराते चेहरे के साथ मिलना ही क्यों न हो।",
+    "bn": "কোনো ভালো কাজকেই তুচ্ছ মনে করো না, এমনকি তোমার ভাইয়ের সাথে হাসিমুখে সাক্ষাৎ করাকেও।",
+    "ur": "کسی نیکی کو حقیر نہ سمجھو، چاہے وہ اپنے بھائی سے خندہ پیشانی کے ساتھ ملنا ہی ہو۔",
+    "zh": "不要轻视任何善行，哪怕是以笑脸迎接你的兄弟。"
+   }
+  },
+  {
+   "n": 11,
+   "ar": "كُلُّ مَعْرُوفٍ صَدَقَةٌ",
+   "narrator_ar": "عن جابر بن عبد الله رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٠٢١)",
+   "ref_en": "Sahih al-Bukhari 6021",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6021",
+     "sunnah_url": "https://sunnah.com/bukhari:6021",
+     "dorar_url": "https://dorar.net/h/vJkLWESL"
+    }
+   ],
+   "meaning": {
+    "en": "Every act of kindness is charity.",
+    "id": "Setiap kebaikan adalah sedekah.",
+    "es": "Toda buena acción es caridad.",
+    "fr": "Toute bonne action est une aumône.",
+    "pt": "Toda boa ação é caridade.",
+    "ru": "Всякое доброе дело — милостыня.",
+    "hi": "हर नेकी सदक़ा है।",
+    "bn": "প্রতিটি ভালো কাজই সদকা।",
+    "ur": "ہر نیکی صدقہ ہے۔",
+    "zh": "每一件善行都是施舍。"
+   }
+  },
+  {
+   "n": 12,
+   "ar": "تَرَى الْمُؤْمِنِينَ فِي تَرَاحُمِهِمْ وَتَوَادِّهِمْ وَتَعَاطُفِهِمْ كَمَثَلِ الْجَسَدِ إِذَا اشْتَكَى عُضْوًا تَدَاعَى لَهُ سَائِرُ جَسَدِهِ بِالسَّهَرِ وَالْحُمَّى",
+   "narrator_ar": "عن النعمان بن بشير رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٠١١)",
+   "ref_en": "Sahih al-Bukhari 6011",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6011",
+     "sunnah_url": "https://sunnah.com/bukhari:6011",
+     "dorar_url": "https://dorar.net/h/z6iXpLFX"
+    }
+   ],
+   "meaning": {
+    "en": "You see the believers in their mercy, love and kindness to one another like one body: when one part is ill, the whole body shares in sleeplessness and fever.",
+    "id": "Engkau melihat orang-orang beriman dalam kasih sayang, cinta, dan kelembutan di antara mereka seperti satu tubuh: jika satu anggota sakit, seluruh tubuh ikut merasakan tidak bisa tidur dan demam.",
+    "es": "Ves a los creyentes, en su misericordia, amor y afecto mutuos, como un solo cuerpo: si un miembro enferma, todo el cuerpo lo acompaña con insomnio y fiebre.",
+    "fr": "Tu vois les croyants, dans leur miséricorde, leur amour et leur affection mutuels, comme un seul corps : si un membre souffre, tout le corps partage l'insomnie et la fièvre.",
+    "pt": "Vês os crentes, na sua misericórdia, amor e afeto mútuos, como um só corpo: se um membro adoece, todo o corpo partilha a insónia e a febre.",
+    "ru": "Ты видишь верующих в их милосердии, любви и сострадании друг к другу подобными одному телу: если болит один орган, всё тело отзывается бессонницей и жаром.",
+    "hi": "तुम ईमान वालों को आपसी रहम, मोहब्बत और हमदर्दी में एक शरीर की तरह देखोगे: जब एक अंग बीमार होता है तो पूरा शरीर जागने और बुख़ार में उसका साथ देता है।",
+    "bn": "তুমি মুমিনদের পারস্পরিক দয়া, ভালোবাসা ও সহানুভূতিতে একটি দেহের মতো দেখবে: একটি অঙ্গ অসুস্থ হলে সারা দেহ নিদ্রাহীনতা ও জ্বরে তার সাথী হয়।",
+    "ur": "تم مومنوں کو آپس میں رحم، محبت اور شفقت میں ایک جسم کی طرح دیکھو گے: جب ایک عضو بیمار ہو تو سارا جسم بے خوابی اور بخار میں اس کا ساتھ دیتا ہے۔",
+    "zh": "你会看到信士们在彼此怜悯、关爱和体恤中如同一个身体：一个部位生病，全身都会因此失眠发热。"
+   }
+  },
+  {
+   "n": 13,
+   "ar": "إِنَّ الْمُؤْمِنَ لِلْمُؤْمِنِ كَالْبُنْيَانِ، يَشُدُّ بَعْضُهُ بَعْضًا . وَشَبَّكَ أَصَابِعَهُ",
+   "narrator_ar": "عن أبي موسى الأشعري رضي الله عنه",
+   "ref_ar": "رواه البخاري (٤٨١)",
+   "ref_en": "Sahih al-Bukhari 481",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "481",
+     "sunnah_url": "https://sunnah.com/bukhari:481",
+     "dorar_url": "https://dorar.net/h/GB3iI1RH"
+    }
+   ],
+   "meaning": {
+    "en": "A believer to another believer is like a building whose parts support one another. And he interlaced his fingers.",
+    "id": "Seorang mukmin bagi mukmin lainnya seperti bangunan yang saling menguatkan satu sama lain. Lalu beliau menjalin jari-jemarinya.",
+    "es": "El creyente para el creyente es como un edificio cuyas partes se sostienen unas a otras. Y entrelazó sus dedos.",
+    "fr": "Le croyant est pour le croyant comme un édifice dont les parties se soutiennent mutuellement. Et il entrelaça ses doigts.",
+    "pt": "O crente para o crente é como um edifício cujas partes se sustentam umas às outras. E entrelaçou os dedos.",
+    "ru": "Верующий для верующего — как строение, части которого поддерживают друг друга. И он переплёл свои пальцы.",
+    "hi": "एक मोमिन दूसरे मोमिन के लिए इमारत की तरह है जिसका एक हिस्सा दूसरे को मज़बूत करता है। और आपने अपनी उँगलियाँ एक-दूसरे में डालीं।",
+    "bn": "এক মুমিন অন্য মুমিনের জন্য একটি ভবনের মতো, যার একাংশ অপরাংশকে মজবুত করে। এরপর তিনি তাঁর আঙুলগুলো পরস্পরের মধ্যে প্রবেশ করালেন।",
+    "ur": "مومن مومن کے لیے عمارت کی طرح ہے جس کا ایک حصہ دوسرے کو مضبوط کرتا ہے۔ اور آپ نے اپنی انگلیاں ایک دوسرے میں ڈالیں۔",
+    "zh": "信士对于信士，犹如一座建筑，各部分互相支撑。说着，先知把手指交叉在一起。"
+   }
+  },
+  {
+   "n": 14,
+   "ar": "مَنْ لاَ يَرْحَمُ لاَ يُرْحَمُ",
+   "narrator_ar": "عن جرير بن عبد الله رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٠١٣)",
+   "ref_en": "Sahih al-Bukhari 6013",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6013",
+     "sunnah_url": "https://sunnah.com/bukhari:6013",
+     "dorar_url": "https://dorar.net/h/a0twW4od"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever does not show mercy will not be shown mercy.",
+    "id": "Siapa yang tidak menyayangi, tidak akan disayangi.",
+    "es": "Quien no muestra misericordia, no recibirá misericordia.",
+    "fr": "Celui qui ne fait pas miséricorde, il ne lui sera pas fait miséricorde.",
+    "pt": "Quem não tem misericórdia não receberá misericórdia.",
+    "ru": "Кто не проявляет милосердия, к тому не проявят милосердия.",
+    "hi": "जो रहम नहीं करता, उस पर रहम नहीं किया जाता।",
+    "bn": "যে দয়া করে না, তাকে দয়া করা হয় না।",
+    "ur": "جو رحم نہیں کرتا اس پر رحم نہیں کیا جاتا۔",
+    "zh": "不怜悯他人的人，也得不到怜悯。"
+   }
+  },
+  {
+   "n": 15,
+   "ar": "إِنَّ الرِّفْقَ لاَ يَكُونُ فِي شَىْءٍ إِلاَّ زَانَهُ وَلاَ يُنْزَعُ مِنْ شَىْءٍ إِلاَّ شَانَهُ",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه مسلم (٢٥٩٤)",
+   "ref_en": "Sahih Muslim 2594a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2594",
+     "sunnah_url": "https://sunnah.com/muslim:2594",
+     "dorar_url": "https://dorar.net/h/MXnb6eUb"
+    }
+   ],
+   "meaning": {
+    "en": "Gentleness is not found in anything except that it beautifies it, and it is not removed from anything except that it disfigures it.",
+    "id": "Kelembutan tidaklah ada pada sesuatu kecuali akan memperindahnya, dan tidaklah dicabut dari sesuatu kecuali akan memperburuknya.",
+    "es": "La amabilidad no está en nada sin que lo embellezca, y no se quita de nada sin que lo afee.",
+    "fr": "La douceur n'est dans aucune chose sans l'embellir, et elle n'est retirée d'aucune chose sans l'enlaidir.",
+    "pt": "A gentileza não está em nada sem que o embeleze, e não é retirada de nada sem que o enfeie.",
+    "ru": "Мягкость, в чём бы она ни была, украшает это, а лишённое мягкости становится неприглядным.",
+    "hi": "नरमी जिस चीज़ में भी होती है उसे सुंदर बना देती है, और जिस चीज़ से निकाल दी जाती है उसे बदसूरत कर देती है।",
+    "bn": "কোমলতা যে জিনিসেই থাকে তাকে সুন্দর করে, আর যে জিনিস থেকে তা তুলে নেওয়া হয় তাকে কুৎসিত করে দেয়।",
+    "ur": "نرمی جس چیز میں بھی ہو اسے خوبصورت بنا دیتی ہے، اور جس چیز سے نکال دی جائے اسے عیب دار کر دیتی ہے۔",
+    "zh": "温和存在于任何事物中，都会使之美好；从任何事物中被除去，都会使之丑陋。"
+   }
+  },
+  {
+   "n": 16,
+   "ar": "يَا عَائِشَةُ إِنَّ اللَّهَ رَفِيقٌ يُحِبُّ الرِّفْقَ وَيُعْطِي عَلَى الرِّفْقِ مَا لاَ يُعْطِي عَلَى الْعُنْفِ وَمَا لاَ يُعْطِي عَلَى مَا سِوَاهُ",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه مسلم (٢٥٩٣)",
+   "ref_en": "Sahih Muslim 2593",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2593",
+     "sunnah_url": "https://sunnah.com/muslim:2593",
+     "dorar_url": "https://dorar.net/h/N3oe6VCE"
+    }
+   ],
+   "meaning": {
+    "en": "O Aisha, Allah is Gentle and loves gentleness, and He gives for gentleness what He does not give for harshness or for anything else.",
+    "id": "Wahai Aisyah, sesungguhnya Allah Maha Lembut dan mencintai kelembutan, dan Dia memberi karena kelembutan apa yang tidak Dia berikan karena kekerasan atau selainnya.",
+    "es": "Oh Aisha, Allah es Amable y ama la amabilidad, y concede por la amabilidad lo que no concede por la dureza ni por ninguna otra cosa.",
+    "fr": "Ô Aïcha, Allah est Doux et aime la douceur, et Il accorde pour la douceur ce qu'Il n'accorde ni pour la dureté ni pour autre chose.",
+    "pt": "Ó Aisha, Allah é Gentil e ama a gentileza, e concede pela gentileza o que não concede pela dureza nem por qualquer outra coisa.",
+    "ru": "О Аиша, поистине, Аллах Мягкий и любит мягкость, и за мягкость Он даёт то, чего не даёт за грубость и ни за что другое.",
+    "hi": "ऐ आइशा, अल्लाह नरमी करने वाला है और नरमी को पसंद करता है, और नरमी पर वह देता है जो सख़्ती या किसी और चीज़ पर नहीं देता।",
+    "bn": "হে আয়েশা, আল্লাহ কোমল এবং কোমলতা ভালোবাসেন; কোমলতার কারণে তিনি যা দান করেন, কঠোরতা বা অন্য কিছুর কারণে তা দান করেন না।",
+    "ur": "اے عائشہ! اللہ نرمی کرنے والا ہے اور نرمی کو پسند کرتا ہے، اور نرمی پر وہ کچھ عطا کرتا ہے جو سختی یا کسی اور چیز پر عطا نہیں کرتا۔",
+    "zh": "阿伊莎啊，真主是温和的，喜爱温和；祂因温和而赐予的，是不因粗暴或其他任何事而赐予的。"
+   }
+  },
+  {
+   "n": 17,
+   "ar": "إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الرَّجُلَ لَيَصْدُقُ حَتَّى يَكُونَ صِدِّيقًا، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ، وَإِنَّ الرَّجُلَ لَيَكْذِبُ، حَتَّى يُكْتَبَ عِنْدَ اللَّهِ كَذَّابًا",
+   "narrator_ar": "عن عبد الله بن مسعود رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٠٩٤)",
+   "ref_en": "Sahih al-Bukhari 6094",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6094",
+     "sunnah_url": "https://sunnah.com/bukhari:6094",
+     "dorar_url": "https://dorar.net/h/aOxeIC09"
+    }
+   ],
+   "meaning": {
+    "en": "Truthfulness leads to righteousness, and righteousness to Paradise; a man keeps telling the truth until he is truthful. Lying leads to wickedness, and wickedness to the Fire; a man keeps lying until Allah records him a liar.",
+    "id": "Kejujuran membawa kepada kebaikan, dan kebaikan membawa ke surga; seseorang terus jujur hingga menjadi orang yang jujur. Dusta membawa kepada kejahatan, dan kejahatan ke neraka; seseorang terus berdusta hingga dicatat di sisi Allah sebagai pendusta.",
+    "es": "La veracidad conduce a la rectitud, y la rectitud al Paraíso; el hombre sigue diciendo la verdad hasta ser veraz. La mentira conduce a la perversidad, y esta al Fuego; el hombre sigue mintiendo hasta que Allah lo registra como mentiroso.",
+    "fr": "La véracité mène à la piété, et la piété au Paradis ; l'homme ne cesse de dire vrai jusqu'à être véridique. Le mensonge mène à la perversité, et celle-ci au Feu ; l'homme ne cesse de mentir jusqu'à être inscrit menteur auprès d'Allah.",
+    "pt": "A veracidade conduz à retidão, e a retidão ao Paraíso; o homem continua a dizer a verdade até ser verídico. A mentira conduz à perversidade, e esta ao Fogo; o homem continua a mentir até ser registado por Allah como mentiroso.",
+    "ru": "Правдивость ведёт к благочестию, а благочестие — в Рай; человек говорит правду, пока не станет правдивым. Ложь ведёт к нечестию, а нечестие — в Огонь; человек лжёт, пока не будет записан у Аллаха лжецом.",
+    "hi": "सच्चाई नेकी की ओर ले जाती है और नेकी जन्नत की ओर; आदमी सच बोलता रहता है यहाँ तक कि सच्चा बन जाता है। झूठ बुराई की ओर ले जाता है और बुराई जहन्नम की ओर; आदमी झूठ बोलता रहता है यहाँ तक कि अल्लाह के यहाँ झूठा लिख दिया जाता है।",
+    "bn": "সত্য পুণ্যের পথ দেখায়, আর পুণ্য জান্নাতের পথ দেখায়; মানুষ সত্য বলতে থাকে, অবশেষে সে সত্যবাদী হয়। মিথ্যা পাপের পথ দেখায়, আর পাপ জাহান্নামের পথ দেখায়; মানুষ মিথ্যা বলতে থাকে, অবশেষে আল্লাহর কাছে মিথ্যাবাদী লেখা হয়।",
+    "ur": "سچائی نیکی کی طرف لے جاتی ہے اور نیکی جنت کی طرف؛ آدمی سچ بولتا رہتا ہے یہاں تک کہ سچا بن جاتا ہے۔ جھوٹ برائی کی طرف لے جاتا ہے اور برائی جہنم کی طرف؛ آدمی جھوٹ بولتا رہتا ہے یہاں تک کہ اللہ کے ہاں جھوٹا لکھ دیا جاتا ہے۔",
+    "zh": "诚实引向善行，善行引向乐园；人不断说实话，直到成为诚实者。说谎引向邪恶，邪恶引向火狱；人不断说谎，直到在真主那里被记为说谎者。"
+   }
+  },
+  {
+   "n": 18,
+   "ar": "اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ، فَإِنْ لَمْ تَجِدْ فَبِكَلِمَةٍ طَيِّبَةٍ",
+   "narrator_ar": "عن عدي بن حاتم رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٠٢٣)",
+   "ref_en": "Sahih al-Bukhari 6023",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6023",
+     "sunnah_url": "https://sunnah.com/bukhari:6023",
+     "dorar_url": "https://dorar.net/h/d89SYqiF"
+    }
+   ],
+   "meaning": {
+    "en": "Protect yourselves from the Fire, even with half a date; and if you cannot find that, then with a good word.",
+    "id": "Lindungilah diri kalian dari neraka walau dengan sedekah separuh kurma; jika tidak mendapatkannya, maka dengan kata-kata yang baik.",
+    "es": "Protegeos del Fuego aunque sea con medio dátil; y si no lo encontráis, con una buena palabra.",
+    "fr": "Protégez-vous du Feu, ne serait-ce qu'avec une moitié de datte ; et si vous n'en trouvez pas, alors par une bonne parole.",
+    "pt": "Protegei-vos do Fogo, ainda que com meia tâmara; e se não a encontrardes, então com uma boa palavra.",
+    "ru": "Оберегайте себя от Огня, пусть даже половинкой финика, а если не найдёте и её — то добрым словом.",
+    "hi": "जहन्नम की आग से बचो, चाहे खजूर का आधा टुकड़ा देकर ही; और अगर वह भी न मिले तो अच्छी बात कहकर।",
+    "bn": "জাহান্নামের আগুন থেকে বাঁচো, অর্ধেক খেজুর দিয়ে হলেও; আর তা-ও না পেলে একটি ভালো কথা দিয়ে।",
+    "ur": "جہنم کی آگ سے بچو، چاہے آدھی کھجور (صدقہ) دے کر ہی سہی؛ اور اگر وہ بھی نہ ملے تو اچھی بات کہہ کر۔",
+    "zh": "你们要保护自己免遭火狱，哪怕是施舍半颗椰枣；若连这也没有，就用一句好话。"
+   }
+  },
+  {
+   "n": 19,
+   "ar": "نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ، الصِّحَّةُ وَالْفَرَاغُ",
+   "narrator_ar": "عن عبد الله بن عباس رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٤١٢)",
+   "ref_en": "Sahih al-Bukhari 6412",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6412",
+     "sunnah_url": "https://sunnah.com/bukhari:6412",
+     "dorar_url": "https://dorar.net/h/Pj2o0Vff"
+    }
+   ],
+   "meaning": {
+    "en": "There are two blessings in which many people are at a loss: health and free time.",
+    "id": "Ada dua nikmat yang banyak manusia tertipu di dalamnya: kesehatan dan waktu luang.",
+    "es": "Hay dos bendiciones en las que muchas personas salen perdiendo: la salud y el tiempo libre.",
+    "fr": "Il y a deux bienfaits dont beaucoup de gens sont lésés : la santé et le temps libre.",
+    "pt": "Há duas bênçãos nas quais muitas pessoas saem perdendo: a saúde e o tempo livre.",
+    "ru": "Есть две милости, в которых многие люди терпят убыток: здоровье и свободное время.",
+    "hi": "दो नेमतें ऐसी हैं जिनमें बहुत से लोग घाटे में रहते हैं: सेहत और फ़ुर्सत।",
+    "bn": "দুটি নিয়ামত এমন, যে বিষয়ে অনেক মানুষ ক্ষতিগ্রস্ত: সুস্থতা ও অবসর।",
+    "ur": "دو نعمتیں ایسی ہیں جن میں بہت سے لوگ خسارے میں رہتے ہیں: صحت اور فراغت۔",
+    "zh": "有两种恩典，许多人在其中受亏：健康和空闲。"
+   }
+  },
+  {
+   "n": 20,
+   "ar": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+   "narrator_ar": "عن عثمان بن عفان رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٠٢٧)",
+   "ref_en": "Sahih al-Bukhari 5027",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5027",
+     "sunnah_url": "https://sunnah.com/bukhari:5027",
+     "dorar_url": "https://dorar.net/h/ymYWjzdb"
+    }
+   ],
+   "meaning": {
+    "en": "The best of you are those who learn the Qur'an and teach it.",
+    "id": "Sebaik-baik kalian adalah orang yang belajar Al-Qur'an dan mengajarkannya.",
+    "es": "Los mejores de vosotros son quienes aprenden el Corán y lo enseñan.",
+    "fr": "Les meilleurs d'entre vous sont ceux qui apprennent le Coran et l'enseignent.",
+    "pt": "Os melhores de vós são os que aprendem o Alcorão e o ensinam.",
+    "ru": "Лучшие из вас — те, кто изучает Коран и обучает ему.",
+    "hi": "तुम में सबसे अच्छा वह है जो क़ुरआन सीखे और सिखाए।",
+    "bn": "তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং শেখায়।",
+    "ur": "تم میں سب سے بہتر وہ ہے جو قرآن سیکھے اور سکھائے۔",
+    "zh": "你们中最优秀的人，是学习《古兰经》并教授它的人。"
+   }
+  },
+  {
+   "n": 21,
+   "ar": "إِذَا مَاتَ الإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلاَّ مِنْ ثَلاَثَةٍ إِلاَّ مِنْ صَدَقَةٍ جَارِيَةٍ أَوْ عِلْمٍ يُنْتَفَعُ بِهِ أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (١٦٣١)",
+   "ref_en": "Sahih Muslim 1631",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "1631",
+     "sunnah_url": "https://sunnah.com/muslim:1631",
+     "dorar_url": "https://dorar.net/h/j8bVoD7A"
+    }
+   ],
+   "meaning": {
+    "en": "When a person dies, his deeds come to an end except three: ongoing charity, beneficial knowledge, or a righteous child who prays for him.",
+    "id": "Apabila manusia meninggal, terputuslah amalnya kecuali tiga: sedekah jariyah, ilmu yang bermanfaat, atau anak saleh yang mendoakannya.",
+    "es": "Cuando una persona muere, sus obras cesan salvo tres: una caridad continua, un conocimiento beneficioso o un hijo piadoso que suplique por ella.",
+    "fr": "Quand l'homme meurt, ses œuvres cessent sauf trois : une aumône continue, une science utile, ou un enfant pieux qui invoque pour lui.",
+    "pt": "Quando a pessoa morre, as suas obras cessam exceto três: uma caridade contínua, um conhecimento benéfico ou um filho piedoso que suplique por ela.",
+    "ru": "Когда человек умирает, его дела прекращаются, кроме трёх: непрекращающейся милостыни, полезного знания или праведного ребёнка, который молится за него.",
+    "hi": "जब इंसान मर जाता है तो उसके अमल रुक जाते हैं सिवाय तीन के: सदक़ा-ए-जारिया, फ़ायदेमंद इल्म, या नेक औलाद जो उसके लिए दुआ करे।",
+    "bn": "মানুষ মারা গেলে তার আমল বন্ধ হয়ে যায়, তিনটি ছাড়া: চলমান সদকা, উপকারী জ্ঞান, অথবা নেক সন্তান যে তার জন্য দোয়া করে।",
+    "ur": "جب انسان فوت ہو جاتا ہے تو اس کا عمل منقطع ہو جاتا ہے سوائے تین کے: صدقہ جاریہ، نفع بخش علم، یا نیک اولاد جو اس کے لیے دعا کرے۔",
+    "zh": "人死后，他的功修就中断了，只有三件除外：长流的施舍、有益的知识，或为他祈祷的清廉子女。"
+   }
+  },
+  {
+   "n": 22,
+   "ar": "صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً",
+   "narrator_ar": "عن عبد الله بن عمر رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٤٥)",
+   "ref_en": "Sahih al-Bukhari 645",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "645",
+     "sunnah_url": "https://sunnah.com/bukhari:645",
+     "dorar_url": "https://dorar.net/h/I3Ssw9es"
+    }
+   ],
+   "meaning": {
+    "en": "Prayer in congregation is twenty-seven degrees better than prayer offered alone.",
+    "id": "Shalat berjamaah lebih utama dua puluh tujuh derajat daripada shalat sendirian.",
+    "es": "La oración en congregación es veintisiete grados superior a la oración hecha a solas.",
+    "fr": "La prière en groupe surpasse de vingt-sept degrés la prière faite seul.",
+    "pt": "A oração em congregação é vinte e sete graus superior à oração feita sozinho.",
+    "ru": "Коллективная молитва превосходит молитву в одиночку на двадцать семь степеней.",
+    "hi": "जमाअत की नमाज़ अकेले की नमाज़ से सत्ताईस दर्जा बेहतर है।",
+    "bn": "জামাতে নামাজ একা নামাজের চেয়ে সাতাশ গুণ বেশি মর্যাদাপূর্ণ।",
+    "ur": "باجماعت نماز اکیلے کی نماز سے ستائیس درجے افضل ہے۔",
+    "zh": "集体礼拜比单独礼拜优越二十七个等级。"
+   }
+  },
+  {
+   "n": 23,
+   "ar": "لَوْلاَ أَنْ أَشُقَّ عَلَى أُمَّتِي ـ أَوْ عَلَى النَّاسِ ـ لأَمَرْتُهُمْ بِالسِّوَاكِ مَعَ كُلِّ صَلاَةٍ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٨٨٧)",
+   "ref_en": "Sahih al-Bukhari 887",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "887",
+     "sunnah_url": "https://sunnah.com/bukhari:887",
+     "dorar_url": "https://dorar.net/h/Kl7q5SLn"
+    }
+   ],
+   "meaning": {
+    "en": "Were it not that I would make things hard for my Ummah, I would have ordered them to use the siwak (tooth-stick) with every prayer.",
+    "id": "Seandainya tidak memberatkan umatku, niscaya aku perintahkan mereka bersiwak setiap kali shalat.",
+    "es": "Si no fuera porque sería una carga para mi comunidad, les habría ordenado usar el siwak (palillo dental) en cada oración.",
+    "fr": "Si je ne craignais pas d'imposer une charge à ma communauté, je leur aurais ordonné d'utiliser le siwak (bâtonnet) à chaque prière.",
+    "pt": "Se não fosse para não sobrecarregar a minha comunidade, ter-lhes-ia ordenado usar o siwak (palito dental) em cada oração.",
+    "ru": "Если бы я не боялся обременить мою общину, то велел бы им чистить зубы сиваком перед каждой молитвой.",
+    "hi": "अगर मुझे अपनी उम्मत पर कठिनाई का डर न होता, तो मैं उन्हें हर नमाज़ के साथ मिस्वाक करने का हुक्म देता।",
+    "bn": "আমার উম্মতের জন্য কষ্টকর না হলে আমি তাদের প্রত্যেক নামাজের সময় মিসওয়াক করার নির্দেশ দিতাম।",
+    "ur": "اگر مجھے اپنی امت پر مشقت کا خیال نہ ہوتا تو میں انہیں ہر نماز کے ساتھ مسواک کرنے کا حکم دیتا۔",
+    "zh": "若不是怕给我的教民增加负担，我必命令他们每次礼拜都用米斯瓦克（牙枝）刷牙。"
+   }
+  },
+  {
+   "n": 24,
+   "ar": "مَنْ قَالَ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ. فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ، وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٤٠٥)",
+   "ref_en": "Sahih al-Bukhari 6405",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6405",
+     "sunnah_url": "https://sunnah.com/bukhari:6405",
+     "dorar_url": "https://dorar.net/h/ihf75Mah"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever says “SubhanAllahi wa bihamdihi” a hundred times a day, his sins will be wiped away even if they were like the foam of the sea.",
+    "id": "Siapa yang mengucapkan “Subhanallahi wa bihamdihi” seratus kali dalam sehari, dihapuslah dosa-dosanya walaupun sebanyak buih di lautan.",
+    "es": "Quien diga «Subhanallahi wa bihamdihi» cien veces al día, sus pecados serán borrados aunque sean como la espuma del mar.",
+    "fr": "Celui qui dit « Subhanallahi wa bihamdihi » cent fois par jour, ses péchés seront effacés même s'ils étaient comme l'écume de la mer.",
+    "pt": "Quem disser «Subhanallahi wa bihamdihi» cem vezes por dia, os seus pecados serão apagados, ainda que sejam como a espuma do mar.",
+    "ru": "Кто скажет «Субхана-Ллахи ва би-хамдихи» сто раз в день, с того снимутся грехи, даже если их было столько, сколько пены на море.",
+    "hi": "जो दिन में सौ बार “सुब्हानल्लाहि व बिहम्दिही” कहे, उसके गुनाह मिटा दिए जाते हैं चाहे वे समुद्र के झाग के बराबर हों।",
+    "bn": "যে দিনে একশত বার “সুবহানাল্লাহি ওয়া বিহামদিহি” বলে, তার গুনাহ মুছে দেওয়া হয়, যদিও তা সমুদ্রের ফেনার সমান হয়।",
+    "ur": "جو دن میں سو مرتبہ “سبحان اللہ وبحمدہ” کہے، اس کے گناہ مٹا دیے جاتے ہیں اگرچہ وہ سمندر کی جھاگ کے برابر ہوں۔",
+    "zh": "谁一天念一百遍“赞颂真主并赞美祂”，他的罪过就被抹去，哪怕多如海上的泡沫。"
+   }
+  },
+  {
+   "n": 25,
+   "ar": "لأَنْ أَقُولَ سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ أَحَبُّ إِلَىَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمْسُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٦٩٥)",
+   "ref_en": "Sahih Muslim 2695",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2695",
+     "sunnah_url": "https://sunnah.com/muslim:2695",
+     "dorar_url": "https://dorar.net/h/9JuJS3N1"
+    }
+   ],
+   "meaning": {
+    "en": "Saying “SubhanAllah, Alhamdulillah, La ilaha illallah, Allahu Akbar” is dearer to me than everything the sun rises upon.",
+    "id": "Mengucapkan “Subhanallah, Alhamdulillah, La ilaha illallah, Allahu Akbar” lebih aku cintai daripada segala yang disinari matahari.",
+    "es": "Decir «Subhanallah, Alhamdulillah, La ilaha illallah, Allahu Akbar» me es más querido que todo aquello sobre lo que sale el sol.",
+    "fr": "Dire « Subhanallah, Alhamdulillah, La ilaha illallah, Allahu Akbar » m'est plus cher que tout ce sur quoi le soleil se lève.",
+    "pt": "Dizer «Subhanallah, Alhamdulillah, La ilaha illallah, Allahu Akbar» é-me mais querido do que tudo aquilo sobre o que o sol nasce.",
+    "ru": "Сказать «Субхана-Ллах, аль-хамду ли-Ллях, ля иляха илля-Ллах, Аллаху акбар» мне милее всего, над чем восходит солнце.",
+    "hi": "“सुब्हानल्लाह, अल्हम्दुलिल्लाह, ला इलाहा इल्लल्लाह, अल्लाहु अकबर” कहना मुझे उन सब चीज़ों से ज़्यादा प्रिय है जिन पर सूरज निकलता है।",
+    "bn": "“সুবহানাল্লাহ, আলহামদুলিল্লাহ, লা ইলাহা ইল্লাল্লাহ, আল্লাহু আকবার” বলা আমার কাছে সূর্য যার উপর উদিত হয় তার সবকিছুর চেয়ে প্রিয়।",
+    "ur": "“سبحان اللہ، الحمد للہ، لا الہ الا اللہ، اللہ اکبر” کہنا مجھے ان تمام چیزوں سے زیادہ محبوب ہے جن پر سورج طلوع ہوتا ہے۔",
+    "zh": "说“赞颂真主、一切赞美全归真主、万物非主唯有真主、真主至大”，比太阳所照耀的一切更让我喜爱。"
+   }
+  },
+  {
+   "n": 26,
+   "ar": "مَنْ صَلَّى عَلَىَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٤٠٨)",
+   "ref_en": "Sahih Muslim 408",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "408",
+     "sunnah_url": "https://sunnah.com/muslim:408",
+     "dorar_url": "https://dorar.net/h/6GuKwoLb"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever sends one blessing (salah) upon me, Allah sends ten blessings upon him.",
+    "id": "Siapa yang bershalawat kepadaku sekali, Allah bershalawat kepadanya sepuluh kali.",
+    "es": "Quien pida bendiciones por mí una vez, Allah lo bendecirá diez veces.",
+    "fr": "Celui qui prie sur moi une fois, Allah prie sur lui dix fois.",
+    "pt": "Quem pedir bênçãos por mim uma vez, Allah o abençoará dez vezes.",
+    "ru": "Кто благословит меня один раз, того Аллах благословит десять раз.",
+    "hi": "जो मुझ पर एक बार दुरूद भेजता है, अल्लाह उस पर दस बार रहमत भेजता है।",
+    "bn": "যে আমার উপর একবার দরুদ পাঠ করে, আল্লাহ তার উপর দশবার রহমত বর্ষণ করেন।",
+    "ur": "جو مجھ پر ایک بار درود بھیجے، اللہ اس پر دس رحمتیں نازل فرماتا ہے۔",
+    "zh": "谁为我祝福一次，真主就赐他十次福泽。"
+   }
+  },
+  {
+   "n": 27,
+   "ar": "إِنَّ اللَّهَ لَيَرْضَى عَنِ الْعَبْدِ أَنْ يَأْكُلَ الأَكْلَةَ فَيَحْمَدَهُ عَلَيْهَا أَوْ يَشْرَبَ الشَّرْبَةَ فَيَحْمَدَهُ عَلَيْهَا",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٧٣٤)",
+   "ref_en": "Sahih Muslim 2734a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2734",
+     "sunnah_url": "https://sunnah.com/muslim:2734",
+     "dorar_url": "https://dorar.net/h/oOabSoIV"
+    }
+   ],
+   "meaning": {
+    "en": "Allah is pleased with His servant who eats a meal and praises Him for it, or drinks a drink and praises Him for it.",
+    "id": "Sesungguhnya Allah ridha kepada hamba yang makan suatu makanan lalu memuji-Nya atasnya, atau minum suatu minuman lalu memuji-Nya atasnya.",
+    "es": "Allah se complace con el siervo que come algo y Le alaba por ello, o bebe algo y Le alaba por ello.",
+    "fr": "Allah est satisfait du serviteur qui mange un repas et L'en loue, ou boit une boisson et L'en loue.",
+    "pt": "Allah agrada-se do servo que come uma refeição e O louva por ela, ou bebe uma bebida e O louva por ela.",
+    "ru": "Поистине, Аллах доволен рабом, который съест пищу и восхвалит Его за неё, или выпьет питьё и восхвалит Его за него.",
+    "hi": "अल्लाह उस बंदे से राज़ी होता है जो कुछ खाए तो उस पर उसकी हम्द करे, या कुछ पिए तो उस पर उसकी हम्द करे।",
+    "bn": "আল্লাহ সেই বান্দার প্রতি সন্তুষ্ট হন, যে কিছু খেয়ে তাঁর প্রশংসা করে অথবা কিছু পান করে তাঁর প্রশংসা করে।",
+    "ur": "اللہ اس بندے سے راضی ہوتا ہے جو کھانا کھا کر اس پر اس کی حمد کرے، یا پانی پی کر اس پر اس کی حمد کرے۔",
+    "zh": "真主喜悦这样的仆人：他吃了食物就为此赞美真主，喝了饮料就为此赞美真主。"
+   }
+  },
+  {
+   "n": 28,
+   "ar": "يَا غُلاَمُ سَمِّ اللَّهَ، وَكُلْ بِيَمِينِكَ وَكُلْ مِمَّا يَلِيكَ",
+   "narrator_ar": "عن عمر بن أبي سلمة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٣٧٦) ومسلم (٢٠٢٢)",
+   "ref_en": "Sahih al-Bukhari 5376, Sahih Muslim 2022a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5376",
+     "sunnah_url": "https://sunnah.com/bukhari:5376",
+     "dorar_url": "https://dorar.net/h/Rrj6d4b6"
+    },
+    {
+     "book": "muslim",
+     "num": "2022",
+     "sunnah_url": "https://sunnah.com/muslim:2022",
+     "dorar_url": "https://dorar.net/h/kUxJoH5U"
+    }
+   ],
+   "meaning": {
+    "en": "O boy, mention the name of Allah, eat with your right hand, and eat from what is in front of you.",
+    "id": "Wahai anak, sebutlah nama Allah, makanlah dengan tangan kananmu, dan makanlah dari yang dekat denganmu.",
+    "es": "Oh muchacho, menciona el nombre de Allah, come con tu mano derecha y come de lo que tienes delante.",
+    "fr": "Ô garçon, mentionne le nom d'Allah, mange de ta main droite et mange de ce qui est devant toi.",
+    "pt": "Ó rapaz, menciona o nome de Allah, come com a tua mão direita e come do que está à tua frente.",
+    "ru": "Мальчик, помяни имя Аллаха, ешь правой рукой и ешь то, что перед тобой.",
+    "hi": "ऐ बच्चे, अल्लाह का नाम लो, अपने दाहिने हाथ से खाओ और अपने सामने से खाओ।",
+    "bn": "হে বালক, আল্লাহর নাম নাও, ডান হাতে খাও এবং তোমার সামনে থেকে খাও।",
+    "ur": "اے بچے! اللہ کا نام لو، اپنے داہنے ہاتھ سے کھاؤ اور اپنے سامنے سے کھاؤ۔",
+    "zh": "孩子，你要念真主之名，用右手吃，吃你面前的食物。"
+   }
+  },
+  {
+   "n": 29,
+   "ar": "لاَ يَدْخُلُ الْجَنَّةَ قَاطِعٌ",
+   "narrator_ar": "عن جبير بن مطعم رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٩٨٤) ومسلم (٢٥٥٦)",
+   "ref_en": "Sahih al-Bukhari 5984, Sahih Muslim 2556a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5984",
+     "sunnah_url": "https://sunnah.com/bukhari:5984",
+     "dorar_url": "https://dorar.net/h/AmXkzXia"
+    },
+    {
+     "book": "muslim",
+     "num": "2556",
+     "sunnah_url": "https://sunnah.com/muslim:2556",
+     "dorar_url": "https://dorar.net/h/D118wkzU"
+    }
+   ],
+   "meaning": {
+    "en": "One who severs the ties of kinship will not enter Paradise.",
+    "id": "Tidak akan masuk surga orang yang memutus silaturahmi.",
+    "es": "No entrará en el Paraíso quien corta los lazos de parentesco.",
+    "fr": "N'entrera pas au Paradis celui qui rompt les liens de parenté.",
+    "pt": "Não entrará no Paraíso quem corta os laços de parentesco.",
+    "ru": "Не войдёт в Рай тот, кто разрывает родственные связи.",
+    "hi": "रिश्ते-नाते तोड़ने वाला जन्नत में दाख़िल नहीं होगा।",
+    "bn": "আত্মীয়তার সম্পর্ক ছিন্নকারী জান্নাতে প্রবেশ করবে না।",
+    "ur": "رشتہ داری توڑنے والا جنت میں داخل نہیں ہوگا۔",
+    "zh": "断绝骨肉亲情的人不得进入乐园。"
+   }
+  },
+  {
+   "n": 30,
+   "ar": "مَنْ أَحَبَّ أَنْ يُبْسَطَ لَهُ فِي رِزْقِهِ، وَيُنْسَأَ لَهُ فِي أَثَرِهِ، فَلْيَصِلْ رَحِمَهُ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٩٨٦)",
+   "ref_en": "Sahih al-Bukhari 5986",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5986",
+     "sunnah_url": "https://sunnah.com/bukhari:5986",
+     "dorar_url": "https://dorar.net/h/NCwjT4Pr"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever would like his provision to be expanded and his life to be prolonged, let him keep the ties of kinship.",
+    "id": "Siapa yang ingin dilapangkan rezekinya dan dipanjangkan umurnya, hendaklah ia menyambung silaturahmi.",
+    "es": "Quien desee que se le amplíe su sustento y se le prolongue la vida, que mantenga los lazos de parentesco.",
+    "fr": "Que celui qui aime voir sa subsistance élargie et sa vie prolongée entretienne les liens de parenté.",
+    "pt": "Quem deseja que o seu sustento seja ampliado e a sua vida prolongada, que mantenha os laços de parentesco.",
+    "ru": "Кто хочет, чтобы его удел был расширен, а жизнь продлена, пусть поддерживает родственные связи.",
+    "hi": "जो चाहता है कि उसकी रोज़ी बढ़ाई जाए और उसकी उम्र लंबी की जाए, वह रिश्तेदारों से अच्छा संबंध रखे।",
+    "bn": "যে চায় তার রিযিক প্রশস্ত হোক এবং আয়ু বৃদ্ধি পাক, সে যেন আত্মীয়তার সম্পর্ক বজায় রাখে।",
+    "ur": "جو چاہتا ہے کہ اس کا رزق کشادہ اور اس کی عمر دراز ہو، وہ صلہ رحمی کرے۔",
+    "zh": "谁希望给养宽裕、寿命延长，就让他维系骨肉亲情。"
+   }
+  },
+  {
+   "n": 31,
+   "ar": "مَا زَالَ يُوصِينِي جِبْرِيلُ بِالْجَارِ حَتَّى ظَنَنْتُ أَنَّهُ سَيُوَرِّثُهُ",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه البخاري (٦٠١٤)",
+   "ref_en": "Sahih al-Bukhari 6014",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6014",
+     "sunnah_url": "https://sunnah.com/bukhari:6014",
+     "dorar_url": "https://dorar.net/h/QgsAIngd"
+    }
+   ],
+   "meaning": {
+    "en": "Jibril kept urging me to treat the neighbour well until I thought he would make him an heir.",
+    "id": "Jibril terus berwasiat kepadaku tentang tetangga hingga aku mengira ia akan menjadikannya ahli waris.",
+    "es": "Yibril no dejó de recomendarme al vecino, hasta que pensé que lo haría heredero.",
+    "fr": "Jibril n'a cessé de me recommander le voisin, au point que j'ai cru qu'il allait en faire un héritier.",
+    "pt": "Jibril não parou de me recomendar o vizinho, até que pensei que o tornaria herdeiro.",
+    "ru": "Джибриль так часто наставлял меня относительно соседа, что я подумал, что он сделает его наследником.",
+    "hi": "जिब्रील मुझे पड़ोसी के बारे में इतनी ताकीद करते रहे कि मुझे लगा वे उसे वारिस बना देंगे।",
+    "bn": "জিবরীল আমাকে প্রতিবেশী সম্পর্কে এত বেশি উপদেশ দিতেন যে আমি ভাবলাম, তিনি তাকে উত্তরাধিকারী বানিয়ে দেবেন।",
+    "ur": "جبریل مجھے پڑوسی کے بارے میں اتنی تاکید کرتے رہے کہ مجھے گمان ہوا کہ وہ اسے وارث بنا دیں گے۔",
+    "zh": "吉卜利勒不断嘱咐我善待邻居，以至我以为他会让邻居成为继承人。"
+   }
+  },
+  {
+   "n": 32,
+   "ar": "لَمْ يَكُنْ رَسُولُ اللَّهِ ﷺ فَاحِشًا وَلاَ مُتَفَحِّشًا، وَإِنَّهُ كَانَ يَقُولُ إِنَّ خِيَارَكُمْ أَحَاسِنُكُمْ أَخْلاَقًا",
+   "narrator_ar": "عن عبد الله بن عمرو رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٠٣٥)",
+   "ref_en": "Sahih al-Bukhari 6035",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6035",
+     "sunnah_url": "https://sunnah.com/bukhari:6035",
+     "dorar_url": "https://dorar.net/h/ksIj5Hk8"
+    }
+   ],
+   "meaning": {
+    "en": "The Messenger of Allah was never obscene or vulgar, and he used to say: “The best of you are those with the best character.”",
+    "id": "Rasulullah tidak pernah berkata keji dan tidak pula berbuat keji, dan beliau bersabda: “Sebaik-baik kalian adalah yang paling baik akhlaknya.”",
+    "es": "El Mensajero de Allah nunca fue obsceno ni grosero, y solía decir: «Los mejores de vosotros son los de mejor carácter».",
+    "fr": "Le Messager d'Allah n'était jamais grossier ni vulgaire, et il disait : « Les meilleurs d'entre vous sont ceux qui ont le meilleur caractère. »",
+    "pt": "O Mensageiro de Allah nunca foi obsceno nem grosseiro, e costumava dizer: «Os melhores de vós são os de melhor carácter.»",
+    "ru": "Посланник Аллаха никогда не был груб и непристоен, и он говорил: «Лучшие из вас — те, у кого лучший нрав».",
+    "hi": "अल्लाह के रसूल कभी अश्लील या बदज़बान नहीं थे, और आप फ़रमाते थे: “तुम में सबसे अच्छे वे हैं जिनके अख़लाक़ सबसे अच्छे हैं।”",
+    "bn": "আল্লাহর রাসূল কখনো অশ্লীলভাষী বা অশালীন ছিলেন না, আর তিনি বলতেন: “তোমাদের মধ্যে সর্বোত্তম তারা, যাদের চরিত্র সবচেয়ে উত্তম।”",
+    "ur": "رسول اللہ نہ فحش گو تھے نہ بدزبان، اور آپ فرمایا کرتے تھے: “تم میں سب سے بہتر وہ ہیں جن کے اخلاق سب سے اچھے ہیں۔”",
+    "zh": "安拉的使者从不说污言秽语，也不粗俗，他常说：“你们中最优秀的，是品德最好的人。”"
+   }
+  },
+  {
+   "n": 33,
+   "ar": "الْبِرُّ حُسْنُ الْخُلُقِ وَالإِثْمُ مَا حَاكَ فِي صَدْرِكَ وَكَرِهْتَ أَنْ يَطَّلِعَ عَلَيْهِ النَّاسُ",
+   "narrator_ar": "عن النواس بن سمعان رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٥٥٣)",
+   "ref_en": "Sahih Muslim 2553a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2553",
+     "sunnah_url": "https://sunnah.com/muslim:2553",
+     "dorar_url": "https://dorar.net/h/bq8mtkbl"
+    }
+   ],
+   "meaning": {
+    "en": "Righteousness is good character, and sin is what wavers in your heart and you dislike people finding out about it.",
+    "id": "Kebaikan adalah akhlak yang baik, dan dosa adalah apa yang mengganjal di hatimu dan engkau tidak suka orang lain mengetahuinya.",
+    "es": "La rectitud es el buen carácter, y el pecado es lo que inquieta tu pecho y te desagrada que la gente lo descubra.",
+    "fr": "La piété, c'est le bon caractère ; et le péché, c'est ce qui trouble ton cœur et que tu détestes que les gens découvrent.",
+    "pt": "A retidão é o bom carácter, e o pecado é o que inquieta o teu peito e detestas que as pessoas descubram.",
+    "ru": "Благочестие — это благой нрав, а грех — то, что тревожит твою душу и о чём тебе не хочется, чтобы узнали люди.",
+    "hi": "नेकी अच्छे अख़लाक़ का नाम है, और गुनाह वह है जो तुम्हारे दिल में खटके और तुम्हें यह नापसंद हो कि लोग उसे जानें।",
+    "bn": "পুণ্য হলো উত্তম চরিত্র, আর পাপ হলো যা তোমার মনে খটকা সৃষ্টি করে এবং তুমি অপছন্দ করো যে মানুষ তা জেনে যাক।",
+    "ur": "نیکی اچھے اخلاق کا نام ہے، اور گناہ وہ ہے جو تمہارے دل میں کھٹکے اور تمہیں ناپسند ہو کہ لوگ اس سے واقف ہوں۔",
+    "zh": "善就是良好的品德；罪就是在你心中不安、你又不愿让人知道的事。"
+   }
+  },
+  {
+   "n": 34,
+   "ar": "إِنَّ الدِّينَ يُسْرٌ، وَلَنْ يُشَادَّ الدِّينَ أَحَدٌ إِلاَّ غَلَبَهُ، فَسَدِّدُوا وَقَارِبُوا وَأَبْشِرُوا، وَاسْتَعِينُوا بِالْغَدْوَةِ وَالرَّوْحَةِ وَشَىْءٍ مِنَ الدُّلْجَةِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٣٩)",
+   "ref_en": "Sahih al-Bukhari 39",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "39",
+     "sunnah_url": "https://sunnah.com/bukhari:39",
+     "dorar_url": "https://dorar.net/h/lXt1iJzo"
+    }
+   ],
+   "meaning": {
+    "en": "The religion is easy, and no one makes it too hard for himself except that it overwhelms him. So stay on the right course, come close to it, rejoice, and seek help in the morning, the evening and part of the night.",
+    "id": "Agama itu mudah, dan tidaklah seseorang memberat-beratkan diri dalam agama kecuali ia akan kalah. Maka bersikaplah lurus, mendekatlah, bergembiralah, dan mintalah pertolongan di waktu pagi, sore, dan sebagian malam.",
+    "es": "La religión es fácil, y nadie la hace excesivamente dura sin que ella lo supere. Sed rectos, acercaos a lo ideal, alegraos y buscad ayuda en la mañana, la tarde y parte de la noche.",
+    "fr": "La religion est facile, et nul ne la rend trop dure sans qu'elle ne le vainque. Soyez droits, rapprochez-vous de la perfection, réjouissez-vous, et aidez-vous du matin, du soir et d'une partie de la nuit.",
+    "pt": "A religião é fácil, e ninguém a torna excessivamente dura sem que ela o vença. Sede retos, aproximai-vos do ideal, alegrai-vos e buscai ajuda na manhã, na tarde e em parte da noite.",
+    "ru": "Религия легка, и тот, кто станет чрезмерно усердствовать в ней, будет ею побеждён. Придерживайтесь правильного, приближайтесь к совершенству, радуйтесь и черпайте силы утром, вечером и частью ночи.",
+    "hi": "दीन आसान है, और जो कोई दीन में सख़्ती करेगा, दीन उस पर ग़ालिब आ जाएगा। इसलिए सीधे रास्ते पर रहो, क़रीब रहो, ख़ुश रहो, और सुबह, शाम और रात के कुछ हिस्से से मदद लो।",
+    "bn": "দ্বীন সহজ; যে দ্বীনের ব্যাপারে কঠোরতা করবে, দ্বীন তাকে পরাজিত করবে। তাই সঠিক পথে থাকো, কাছাকাছি থাকো, সুসংবাদ গ্রহণ করো এবং সকাল, সন্ধ্যা ও রাতের কিছু অংশে (ইবাদতের মাধ্যমে) সাহায্য নাও।",
+    "ur": "دین آسان ہے، اور جو دین میں سختی کرے گا دین اس پر غالب آ جائے گا۔ پس سیدھے رہو، قریب رہو، خوش رہو، اور صبح، شام اور رات کے کچھ حصے سے مدد لو۔",
+    "zh": "宗教是容易的，谁在宗教中过分苛求自己，必被它压倒。所以你们要端正、接近完美、心怀喜悦，并借早晨、傍晚和夜间的一部分（功修）来求助。"
+   }
+  },
+  {
+   "n": 35,
+   "ar": "عَجَبًا لأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ وَلَيْسَ ذَاكَ لأَحَدٍ إِلاَّ لِلْمُؤْمِنِ إِنْ أَصَابَتْهُ سَرَّاءُ شَكَرَ فَكَانَ خَيْرًا لَهُ وَإِنْ أَصَابَتْهُ ضَرَّاءُ صَبَرَ فَكَانَ خَيْرًا لَهُ",
+   "narrator_ar": "عن صهيب الرومي رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٩٩٩)",
+   "ref_en": "Sahih Muslim 2999",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2999",
+     "sunnah_url": "https://sunnah.com/muslim:2999",
+     "dorar_url": "https://dorar.net/h/NNRH8eQT"
+    }
+   ],
+   "meaning": {
+    "en": "How wonderful is the affair of the believer: all of it is good. If something pleasing befalls him he is grateful, and that is good for him; if hardship befalls him he is patient, and that is good for him.",
+    "id": "Sungguh menakjubkan urusan orang mukmin, semua urusannya baik. Jika mendapat kesenangan ia bersyukur, maka itu baik baginya; jika ditimpa kesusahan ia bersabar, maka itu baik baginya.",
+    "es": "¡Qué admirable es el asunto del creyente! Todo es bueno para él: si le sucede algo agradable, agradece, y es bueno para él; si le sucede una adversidad, es paciente, y es bueno para él.",
+    "fr": "Comme l'affaire du croyant est étonnante : tout est bien pour lui. S'il lui arrive un bonheur, il remercie, et c'est un bien pour lui ; s'il lui arrive un malheur, il patiente, et c'est un bien pour lui.",
+    "pt": "Que admirável é o assunto do crente: tudo é bom para ele. Se lhe acontece algo agradável, agradece, e é bom para ele; se lhe acontece uma adversidade, é paciente, e é bom para ele.",
+    "ru": "Удивительно положение верующего: всё для него — благо. Если его постигает радость, он благодарит, и это благо для него; если постигает беда, он терпит, и это благо для него.",
+    "hi": "मोमिन का मामला कितना अद्भुत है, उसका हर मामला भलाई है। अगर उसे ख़ुशी मिले तो शुक्र करता है, और यह उसके लिए भला है; अगर उसे तकलीफ़ पहुँचे तो सब्र करता है, और यह भी उसके लिए भला है।",
+    "bn": "মুমিনের ব্যাপারটি কতই না বিস্ময়কর, তার সবকিছুই কল্যাণকর। সুখ পেলে সে শুকরিয়া আদায় করে, তা তার জন্য কল্যাণকর; দুঃখ পেলে সে ধৈর্য ধরে, তা-ও তার জন্য কল্যাণকর।",
+    "ur": "مومن کا معاملہ بھی عجیب ہے، اس کا ہر معاملہ خیر ہی خیر ہے۔ اگر اسے خوشی ملے تو شکر کرتا ہے اور یہ اس کے لیے بہتر ہے؛ اور اگر تکلیف پہنچے تو صبر کرتا �ے اور یہ بھی اس کے لیے بہتر ہے۔",
+    "zh": "信士的情况真奇妙，他的一切都是好的。遇到喜事他感恩，这对他是好的；遭遇患难他忍耐，这对他也是好的。"
+   }
+  },
+  {
+   "n": 36,
+   "ar": "مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُصِبْ مِنْهُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٦٤٥)",
+   "ref_en": "Sahih al-Bukhari 5645",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5645",
+     "sunnah_url": "https://sunnah.com/bukhari:5645",
+     "dorar_url": "https://dorar.net/h/gg4ibQ8u"
+    }
+   ],
+   "meaning": {
+    "en": "When Allah wants good for someone, He tests him with hardship.",
+    "id": "Siapa yang Allah kehendaki kebaikan baginya, Allah akan mengujinya dengan musibah.",
+    "es": "A quien Allah quiere el bien, lo prueba con dificultades.",
+    "fr": "Celui à qui Allah veut du bien, Il l'éprouve par des épreuves.",
+    "pt": "A quem Allah quer o bem, prova-o com dificuldades.",
+    "ru": "Кому Аллах желает блага, того Он подвергает испытаниям.",
+    "hi": "अल्लाह जिसके साथ भलाई चाहता है, उसे मुसीबत से आज़माता है।",
+    "bn": "আল্লাহ যার কল্যাণ চান, তাকে বিপদ দিয়ে পরীক্ষা করেন।",
+    "ur": "اللہ جس کے ساتھ بھلائی چاہتا ہے اسے مصیبت میں مبتلا کرتا ہے۔",
+    "zh": "真主若欲使某人得福，就用磨难考验他。"
+   }
+  },
+  {
+   "n": 37,
+   "ar": "مَا يُصِيبُ الْمُسْلِمَ مِنْ نَصَبٍ وَلاَ وَصَبٍ وَلاَ هَمٍّ وَلاَ حُزْنٍ وَلاَ أَذًى وَلاَ غَمٍّ حَتَّى الشَّوْكَةِ يُشَاكُهَا، إِلاَّ كَفَّرَ اللَّهُ بِهَا مِنْ خَطَايَاهُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٦٤١)",
+   "ref_en": "Sahih al-Bukhari 5641",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5641",
+     "sunnah_url": "https://sunnah.com/bukhari:5641",
+     "dorar_url": "https://dorar.net/h/9WLN0py9"
+    }
+   ],
+   "meaning": {
+    "en": "No fatigue, illness, worry, grief, harm or distress befalls a Muslim, not even a thorn that pricks him, except that Allah expiates some of his sins by it.",
+    "id": "Tidaklah seorang muslim tertimpa kelelahan, penyakit, kecemasan, kesedihan, gangguan, atau kegundahan, bahkan duri yang menusuknya, kecuali Allah menghapus sebagian dosanya karenanya.",
+    "es": "No sufre el musulmán cansancio, enfermedad, preocupación, tristeza, daño ni angustia, ni siquiera una espina que lo pinche, sin que Allah le borre con ello parte de sus pecados.",
+    "fr": "Le musulman n'est touché par aucune fatigue, maladie, inquiétude, tristesse, mal ou angoisse, pas même une épine qui le pique, sans qu'Allah n'efface par cela une partie de ses péchés.",
+    "pt": "O muçulmano não sofre cansaço, doença, preocupação, tristeza, dano ou angústia, nem sequer um espinho que o pique, sem que Allah apague com isso parte dos seus pecados.",
+    "ru": "Какая бы усталость, болезнь, забота, печаль, вред или скорбь ни постигли мусульманина, даже уколовшая его колючка, Аллах непременно искупает этим часть его грехов.",
+    "hi": "मुसलमान को जो भी थकान, बीमारी, चिंता, दुख, तकलीफ़ या परेशानी पहुँचती है, यहाँ तक कि काँटा भी चुभता है, अल्लाह उसके बदले उसके कुछ गुनाह मिटा देता है।",
+    "bn": "মুসলিমকে যে ক্লান্তি, রোগ, দুশ্চিন্তা, দুঃখ, কষ্ট বা পেরেশানি স্পর্শ করে, এমনকি একটি কাঁটাও বিঁধে, তার মাধ্যমে আল্লাহ তার কিছু গুনাহ মাফ করে দেন।",
+    "ur": "مسلمان کو جو بھی تھکاوٹ، بیماری، فکر، غم، تکلیف یا پریشانی پہنچتی ہے، یہاں تک کہ کانٹا بھی چبھتا ہے، تو اللہ اس کے ذریعے اس کے کچھ گناہ معاف کر دیتا ہے۔",
+    "zh": "穆斯林所遭遇的任何疲劳、疾病、忧虑、悲伤、伤害和苦恼，甚至扎到他的一根刺，真主都会借此消除他的一些罪过。"
+   }
+  },
+  {
+   "n": 38,
+   "ar": "الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ، وَمَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ، وَمَنْ فَرَّجَ عَنْ مُسْلِمٍ كُرْبَةً فَرَّجَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرُبَاتِ يَوْمِ الْقِيَامَةِ، وَمَنْ سَتَرَ مُسْلِمًا سَتَرَهُ اللَّهُ يَوْمَ الْقِيَامَةِ",
+   "narrator_ar": "عن عبد الله بن عمر رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٢٤٤٢)",
+   "ref_en": "Sahih al-Bukhari 2442",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "2442",
+     "sunnah_url": "https://sunnah.com/bukhari:2442",
+     "dorar_url": "https://dorar.net/h/jlxZZOdn"
+    }
+   ],
+   "meaning": {
+    "en": "A Muslim is the brother of a Muslim: he does not wrong him or abandon him. Whoever meets his brother's need, Allah meets his need; whoever relieves a Muslim's distress or covers his faults, Allah will do the same for him on the Day of Resurrection.",
+    "id": "Seorang muslim adalah saudara bagi muslim lainnya: ia tidak menzaliminya dan tidak membiarkannya. Siapa yang memenuhi kebutuhan saudaranya, Allah memenuhi kebutuhannya; siapa yang melapangkan kesusahan atau menutupi aib seorang muslim, Allah akan berbuat serupa untuknya pada hari kiamat.",
+    "es": "El musulmán es hermano del musulmán: no lo oprime ni lo abandona. Quien atiende la necesidad de su hermano, Allah atiende la suya; quien alivia la angustia de un musulmán o cubre sus faltas, Allah hará lo mismo con él el Día de la Resurrección.",
+    "fr": "Le musulman est le frère du musulman : il ne lui fait pas de tort et ne l'abandonne pas. Qui répond au besoin de son frère, Allah répond au sien ; qui soulage la détresse d'un musulman ou couvre ses fautes, Allah fera de même pour lui le Jour de la Résurrection.",
+    "pt": "O muçulmano é irmão do muçulmano: não o oprime nem o abandona. Quem atende à necessidade do seu irmão, Allah atende à sua; quem alivia a aflição de um muçulmano ou encobre as suas faltas, Allah fará o mesmo por ele no Dia da Ressurreição.",
+    "ru": "Мусульманин — брат мусульманину: не притесняет его и не оставляет в беде. Кто помогает брату в нужде, тому помогает Аллах; кто избавит мусульманина от тягости или скроет его недостатки, с тем Аллах поступит так же в День воскресения.",
+    "hi": "मुसलमान मुसलमान का भाई है: न उस पर ज़ुल्म करता है, न उसे बेसहारा छोड़ता है। जो अपने भाई की ज़रूरत पूरी करता है, अल्लाह उसकी ज़रूरत पूरी करता है; जो किसी मुसलमान की परेशानी दूर करे या उसके ऐब छिपाए, अल्लाह क़यामत के दिन उसके साथ ऐसा ही करेगा।",
+    "bn": "মুসলিম মুসলিমের ভাই: সে তার উপর জুলুম করে না, তাকে অসহায় ছেড়ে দেয় না। যে ভাইয়ের প্রয়োজন পূরণ করে, আল্লাহ তার প্রয়োজন পূরণ করেন; যে কোনো মুসলিমের কষ্ট দূর করে বা দোষ গোপন রাখে, আল্লাহ কিয়ামতের দিন তার সাথে তেমনই করবেন।",
+    "ur": "مسلمان مسلمان کا بھائی ہے: نہ اس پر ظلم کرتا ہے نہ اسے بے یار و مددگار چھوڑتا ہے۔ جو اپنے بھائی کی حاجت پوری کرے، اللہ اس کی حاجت پوری کرتا ہے؛ جو کسی مسلمان کی تکلیف دور کرے یا اس کی پردہ پوشی کرے، اللہ قیامت کے دن اس کے ساتھ ایسا ہی کرے گا۔",
+    "zh": "穆斯林是穆斯林的兄弟：不欺压他，也不抛弃他。谁满足兄弟的需要，真主就满足他的需要；谁解除穆斯林的困苦或遮掩其过错，真主在复活日也会这样对待他。"
+   }
+  },
+  {
+   "n": 39,
+   "ar": "لاَ تَبَاغَضُوا، وَلاَ تَحَاسَدُوا، وَلاَ تَدَابَرُوا، وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا، وَلاَ يَحِلُّ لِمُسْلِمٍ أَنْ يَهْجُرَ أَخَاهُ فَوْقَ ثَلاَثَةِ أَيَّامٍ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٠٦٥)",
+   "ref_en": "Sahih al-Bukhari 6065",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6065",
+     "sunnah_url": "https://sunnah.com/bukhari:6065",
+     "dorar_url": "https://dorar.net/h/wubHtN7V"
+    }
+   ],
+   "meaning": {
+    "en": "Do not hate one another, do not envy one another, do not turn your backs on one another; be, O servants of Allah, brothers. It is not lawful for a Muslim to shun his brother for more than three days.",
+    "id": "Janganlah saling membenci, saling mendengki, dan saling membelakangi; jadilah kalian hamba-hamba Allah yang bersaudara. Tidak halal bagi seorang muslim mendiamkan saudaranya lebih dari tiga hari.",
+    "es": "No os odiéis, no os envidiéis, no os deis la espalda; sed, siervos de Allah, hermanos. No es lícito para un musulmán apartarse de su hermano más de tres días.",
+    "fr": "Ne vous haïssez pas, ne vous enviez pas, ne vous tournez pas le dos ; soyez, ô serviteurs d'Allah, des frères. Il n'est pas permis à un musulman de délaisser son frère plus de trois jours.",
+    "pt": "Não vos odieis, não vos invejeis, não vos vireis as costas; sede, ó servos de Allah, irmãos. Não é lícito a um muçulmano afastar-se do seu irmão por mais de três dias.",
+    "ru": "Не питайте ненависти друг к другу, не завидуйте, не отворачивайтесь друг от друга; будьте, рабы Аллаха, братьями. Мусульманину не дозволено избегать брата более трёх дней.",
+    "hi": "आपस में नफ़रत न करो, हसद न करो, एक-दूसरे से मुँह न फेरो; ऐ अल्लाह के बंदो, भाई-भाई बन जाओ। किसी मुसलमान के लिए जायज़ नहीं कि अपने भाई से तीन दिन से ज़्यादा बोलचाल बंद रखे।",
+    "bn": "তোমরা পরস্পরে বিদ্বেষ পোষণ করো না, হিংসা করো না, একে অপর থেকে মুখ ফিরিয়ে নিয়ো না; হে আল্লাহর বান্দারা, ভাই ভাই হয়ে যাও। কোনো মুসলিমের জন্য তার ভাইকে তিন দিনের বেশি ত্যাগ করা বৈধ নয়।",
+    "ur": "آپس میں بغض نہ رکھو، حسد نہ کرو، ایک دوسرے سے منہ نہ موڑو؛ اے اللہ کے بندو! بھائی بھائی بن جاؤ۔ کسی مسلمان کے لیے جائز نہیں کہ اپنے بھائی سے تین دن سے زیادہ قطع تعلق رکھے۔",
+    "zh": "你们不要相互仇恨，不要相互嫉妒，不要相互背弃；真主的仆人们啊，你们要成为兄弟。穆斯林不可与兄弟断绝来往超过三天。"
+   }
+  },
+  {
+   "n": 40,
+   "ar": "لاَ تَدْخُلُونَ الْجَنَّةَ حَتَّى تُؤْمِنُوا وَلاَ تُؤْمِنُوا حَتَّى تَحَابُّوا . أَوَلاَ أَدُلُّكُمْ عَلَى شَىْءٍ إِذَا فَعَلْتُمُوهُ تَحَابَبْتُمْ أَفْشُوا السَّلاَمَ بَيْنَكُمْ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٥٤)",
+   "ref_en": "Sahih Muslim 54a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "54",
+     "sunnah_url": "https://sunnah.com/muslim:54",
+     "dorar_url": "https://dorar.net/h/1Uk987iN"
+    }
+   ],
+   "meaning": {
+    "en": "You will not enter Paradise until you believe, and you will not believe until you love one another. Shall I tell you something that, if you do it, you will love one another? Spread salam among yourselves.",
+    "id": "Kalian tidak akan masuk surga hingga beriman, dan tidak beriman hingga saling mencintai. Maukah aku tunjukkan sesuatu yang jika kalian lakukan kalian akan saling mencintai? Sebarkanlah salam di antara kalian.",
+    "es": "No entraréis en el Paraíso hasta que creáis, y no creeréis hasta que os améis. ¿Os indico algo que, si lo hacéis, os amaréis? Difundid el saludo de paz entre vosotros.",
+    "fr": "Vous n'entrerez pas au Paradis tant que vous ne croirez pas, et vous ne croirez pas tant que vous ne vous aimerez pas. Voulez-vous que je vous indique une chose qui vous fera vous aimer ? Répandez le salam entre vous.",
+    "pt": "Não entrareis no Paraíso até que creiais, e não crereis até que vos ameis. Quereis que vos indique algo que, se o fizerdes, vos amareis? Espalhai a saudação de paz entre vós.",
+    "ru": "Вы не войдёте в Рай, пока не уверуете, и не уверуете, пока не полюбите друг друга. Указать вам на то, что приведёт вас к взаимной любви? Распространяйте приветствие мира между собой.",
+    "hi": "तुम जन्नत में दाख़िल नहीं होगे जब तक ईमान न लाओ, और ईमान वाले नहीं बनोगे जब तक आपस में मोहब्बत न करो। क्या मैं तुम्हें ऐसी चीज़ न बताऊँ जिसे करने से तुम आपस में मोहब्बत करने लगो? आपस में सलाम फैलाओ।",
+    "bn": "তোমরা জান্নাতে প্রবেশ করবে না যতক্ষণ না ঈমান আনো, আর ঈমানদার হবে না যতক্ষণ না পরস্পরকে ভালোবাসো। আমি কি তোমাদের এমন কিছু বলব না, যা করলে তোমরা পরস্পরকে ভালোবাসবে? তোমাদের মধ্যে সালামের প্রসার ঘটাও।",
+    "ur": "تم جنت میں داخل نہیں ہو گے جب تک ایمان نہ لاؤ، اور مومن نہیں بنو گے جب تک آپس میں محبت نہ کرو۔ کیا میں تمہیں ایسی چیز نہ بتاؤں کہ جب تم اسے کرو تو آپس میں محبت کرنے لگو؟ آپس میں سلام کو عام کرو۔",
+    "zh": "你们不归信就不能进乐园，你们不相互友爱就不算归信。要我告诉你们一件事吗？你们做了就会相互友爱：在你们之间广传色兰（问候平安）。"
+   }
+  },
+  {
+   "n": 41,
+   "ar": "أَنَّ رَجُلاً، سَأَلَ النَّبِيَّ ﷺ أَىُّ الإِسْلاَمِ خَيْرٌ قَالَ تُطْعِمُ الطَّعَامَ، وَتَقْرَأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ",
+   "narrator_ar": "عن عبد الله بن عمرو رضي الله عنهما",
+   "ref_ar": "رواه البخاري (١٢)",
+   "ref_en": "Sahih al-Bukhari 12",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "12",
+     "sunnah_url": "https://sunnah.com/bukhari:12",
+     "dorar_url": "https://dorar.net/h/OPJDwzHI"
+    }
+   ],
+   "meaning": {
+    "en": "A man asked the Prophet: “Which (deed of) Islam is best?” He said: “To feed people, and to greet with salam those you know and those you do not know.”",
+    "id": "Seseorang bertanya kepada Nabi: “Amalan Islam apakah yang paling baik?” Beliau bersabda: “Memberi makan, dan mengucapkan salam kepada orang yang engkau kenal dan yang tidak engkau kenal.”",
+    "es": "Un hombre preguntó al Profeta: «¿Qué (obra del) islam es la mejor?». Dijo: «Dar de comer y saludar con la paz a quien conoces y a quien no conoces».",
+    "fr": "Un homme demanda au Prophète : « Quelle (œuvre de l')islam est la meilleure ? » Il dit : « Nourrir les gens et saluer ceux que tu connais et ceux que tu ne connais pas. »",
+    "pt": "Um homem perguntou ao Profeta: «Qual (obra do) islão é a melhor?» Disse: «Dar de comer e saudar com a paz quem conheces e quem não conheces.»",
+    "ru": "Человек спросил Пророка: «Какое (дело в) исламе лучше?» Он ответил: «Кормить людей и приветствовать миром и знакомых, и незнакомых».",
+    "hi": "एक व्यक्ति ने नबी से पूछा: “इस्लाम का कौन-सा काम सबसे अच्छा है?” आपने फ़रमाया: “खाना खिलाना, और सलाम करना उसे भी जिसे तुम जानते हो और उसे भी जिसे नहीं जानते।”",
+    "bn": "এক ব্যক্তি নবীকে জিজ্ঞেস করল: “ইসলামের কোন কাজ সর্বোত্তম?” তিনি বললেন: “খাবার খাওয়ানো এবং পরিচিত-অপরিচিত সবাইকে সালাম দেওয়া।”",
+    "ur": "ایک شخص نے نبی سے پوچھا: “اسلام کا کون سا عمل سب سے بہتر ہے؟” آپ نے فرمایا: “کھانا کھلانا، اور ہر ایک کو سلام کرنا، جسے تم جانتے ہو اور جسے نہیں جانتے۔”",
+    "zh": "一个人问先知：“伊斯兰中哪件事最好？”他说：“给人饭吃，并向你认识的和不认识的人道色兰（问候平安）。”"
+   }
+  },
+  {
+   "n": 42,
+   "ar": "حَقُّ الْمُسْلِمِ عَلَى الْمُسْلِمِ خَمْسٌ رَدُّ السَّلاَمِ، وَعِيَادَةُ الْمَرِيضِ، وَاتِّبَاعُ الْجَنَائِزِ، وَإِجَابَةُ الدَّعْوَةِ، وَتَشْمِيتُ الْعَاطِسِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (١٢٤٠)",
+   "ref_en": "Sahih al-Bukhari 1240",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "1240",
+     "sunnah_url": "https://sunnah.com/bukhari:1240",
+     "dorar_url": "https://dorar.net/h/Kan2aebp"
+    }
+   ],
+   "meaning": {
+    "en": "The rights of a Muslim over another Muslim are five: returning the salam, visiting the sick, following funerals, accepting invitations, and replying to one who sneezes.",
+    "id": "Hak seorang muslim atas muslim lainnya ada lima: menjawab salam, menjenguk yang sakit, mengantar jenazah, memenuhi undangan, dan mendoakan orang yang bersin.",
+    "es": "Los derechos del musulmán sobre el musulmán son cinco: devolver el saludo, visitar al enfermo, acompañar los funerales, aceptar la invitación y responder a quien estornuda.",
+    "fr": "Les droits du musulman sur le musulman sont cinq : rendre le salam, visiter le malade, suivre les convois funèbres, répondre à l'invitation et répondre à celui qui éternue.",
+    "pt": "Os direitos do muçulmano sobre o muçulmano são cinco: responder à saudação, visitar o doente, acompanhar os funerais, aceitar o convite e responder a quem espirra.",
+    "ru": "Права мусульманина по отношению к мусульманину — пять: отвечать на приветствие, навещать больного, провожать похоронную процессию, принимать приглашение и отвечать чихнувшему.",
+    "hi": "मुसलमान के मुसलमान पर पाँच हक़ हैं: सलाम का जवाब देना, बीमार का हाल पूछना, जनाज़े के साथ जाना, दावत क़बूल करना, और छींकने वाले को जवाब देना।",
+    "bn": "এক মুসলিমের উপর অপর মুসলিমের হক পাঁচটি: সালামের জবাব দেওয়া, অসুস্থকে দেখতে যাওয়া, জানাযার অনুসরণ করা, দাওয়াত গ্রহণ করা এবং হাঁচিদাতার জবাব দেওয়া।",
+    "ur": "مسلمان کے مسلمان پر پانچ حق ہیں: سلام کا جواب دینا، بیمار کی عیادت کرنا، جنازے کے ساتھ جانا، دعوت قبول کرنا، اور چھینکنے والے کو جواب دینا۔",
+    "zh": "穆斯林对穆斯林有五项权利：回复色兰、探望病人、送殡、接受邀请、回应打喷嚏的人。"
+   }
+  },
+  {
+   "n": 43,
+   "ar": "آيَةُ الْمُنَافِقِ ثَلاَثٌ إِذَا حَدَّثَ كَذَبَ، وَإِذَا وَعَدَ أَخْلَفَ، وَإِذَا اؤْتُمِنَ خَانَ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٣٣)",
+   "ref_en": "Sahih al-Bukhari 33",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "33",
+     "sunnah_url": "https://sunnah.com/bukhari:33",
+     "dorar_url": "https://dorar.net/h/oKBHqVCn"
+    }
+   ],
+   "meaning": {
+    "en": "The signs of a hypocrite are three: when he speaks he lies, when he promises he breaks it, and when he is trusted he betrays.",
+    "id": "Tanda orang munafik ada tiga: jika berbicara ia berdusta, jika berjanji ia mengingkari, dan jika dipercaya ia berkhianat.",
+    "es": "Las señales del hipócrita son tres: cuando habla miente, cuando promete no cumple y cuando se le confía algo traiciona.",
+    "fr": "Les signes de l'hypocrite sont trois : quand il parle il ment, quand il promet il manque à sa promesse, et quand on lui confie un dépôt il trahit.",
+    "pt": "Os sinais do hipócrita são três: quando fala mente, quando promete não cumpre e quando lhe confiam algo trai.",
+    "ru": "Признаков лицемера три: когда говорит — лжёт, когда обещает — нарушает обещание, а когда ему доверяют — предаёт.",
+    "hi": "मुनाफ़िक़ की तीन निशानियाँ हैं: जब बोले तो झूठ बोले, जब वादा करे तो तोड़े, और जब उसके पास अमानत रखी जाए तो ख़यानत करे।",
+    "bn": "মুনাফিকের আলামত তিনটি: কথা বললে মিথ্যা বলে, ওয়াদা করলে ভঙ্গ করে এবং আমানত রাখলে খেয়ানত করে।",
+    "ur": "منافق کی تین نشانیاں ہیں: جب بات کرے تو جھوٹ بولے، جب وعدہ کرے تو خلاف ورزی کرے، اور جب امانت دی جائے تو خیانت کرے۔",
+    "zh": "伪信者的标志有三：说话时撒谎，许诺时爽约，受托时背信。"
+   }
+  },
+  {
+   "n": 44,
+   "ar": "رَحِمَ اللَّهُ رَجُلاً سَمْحًا إِذَا بَاعَ، وَإِذَا اشْتَرَى، وَإِذَا اقْتَضَى",
+   "narrator_ar": "عن جابر بن عبد الله رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٢٠٧٦)",
+   "ref_en": "Sahih al-Bukhari 2076",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "2076",
+     "sunnah_url": "https://sunnah.com/bukhari:2076",
+     "dorar_url": "https://dorar.net/h/UDtzwa60"
+    }
+   ],
+   "meaning": {
+    "en": "May Allah have mercy on a man who is easy-going when he sells, when he buys, and when he asks for repayment.",
+    "id": "Semoga Allah merahmati orang yang mudah (bermurah hati) ketika menjual, ketika membeli, dan ketika menagih utang.",
+    "es": "Que Allah tenga misericordia de un hombre que es generoso y flexible cuando vende, cuando compra y cuando reclama una deuda.",
+    "fr": "Qu'Allah fasse miséricorde à l'homme facile et indulgent quand il vend, quand il achète et quand il réclame son dû.",
+    "pt": "Que Allah tenha misericórdia de um homem que é generoso e tolerante quando vende, quando compra e quando cobra uma dívida.",
+    "ru": "Да помилует Аллах человека, который проявляет снисходительность, когда продаёт, когда покупает и когда требует долг.",
+    "hi": "अल्लाह उस आदमी पर रहम करे जो बेचते समय, ख़रीदते समय और अपना हक़ माँगते समय नरमी और उदारता बरतता है।",
+    "bn": "আল্লাহ সেই ব্যক্তির প্রতি রহম করুন, যে বিক্রির সময়, কেনার সময় এবং পাওনা চাওয়ার সময় উদার ও নমনীয় থাকে।",
+    "ur": "اللہ اس شخص پر رحم کرے جو بیچتے وقت، خریدتے وقت اور اپنا حق مانگتے وقت نرمی اور فراخ دلی سے کام لیتا ہے۔",
+    "zh": "愿真主怜悯这样的人：他在卖、买和讨债时都宽厚随和。"
+   }
+  },
+  {
+   "n": 45,
+   "ar": "مَا أَكَلَ أَحَدٌ طَعَامًا قَطُّ خَيْرًا مِنْ أَنْ يَأْكُلَ مِنْ عَمَلِ يَدِهِ، وَإِنَّ نَبِيَّ اللَّهِ دَاوُدَ ـ عَلَيْهِ السَّلاَمُ ـ كَانَ يَأْكُلُ مِنْ عَمَلِ يَدِهِ",
+   "narrator_ar": "عن المقدام بن معدي كرب رضي الله عنه",
+   "ref_ar": "رواه البخاري (٢٠٧٢)",
+   "ref_en": "Sahih al-Bukhari 2072",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "2072",
+     "sunnah_url": "https://sunnah.com/bukhari:2072",
+     "dorar_url": "https://dorar.net/h/ymcRhdPb"
+    }
+   ],
+   "meaning": {
+    "en": "No one has ever eaten better food than what he eats from the work of his own hands; and Allah's Prophet Dawud used to eat from the work of his own hands.",
+    "id": "Tidaklah seseorang memakan makanan yang lebih baik daripada makanan dari hasil kerja tangannya sendiri; dan Nabi Allah Dawud makan dari hasil kerja tangannya sendiri.",
+    "es": "Nadie ha comido jamás un alimento mejor que el que come del trabajo de sus propias manos; y el Profeta de Allah Dawud comía del trabajo de sus manos.",
+    "fr": "Personne n'a jamais mangé de nourriture meilleure que celle qu'il mange du travail de ses mains ; et le Prophète d'Allah Dawud mangeait du travail de ses mains.",
+    "pt": "Ninguém jamais comeu alimento melhor do que aquele que come do trabalho das suas próprias mãos; e o Profeta de Allah Dawud comia do trabalho das suas mãos.",
+    "ru": "Никто никогда не ел пищи лучше той, что заработана трудом собственных рук; и пророк Аллаха Дауд ел то, что заработал своими руками.",
+    "hi": "किसी ने अपने हाथ की कमाई से बेहतर खाना कभी नहीं खाया; और अल्लाह के नबी दाऊद अपने हाथ की कमाई से खाते थे।",
+    "bn": "নিজ হাতের উপার্জনের চেয়ে উত্তম খাবার কেউ কখনো খায়নি; আর আল্লাহর নবী দাউদ নিজ হাতের উপার্জন থেকে খেতেন।",
+    "ur": "کسی نے اپنے ہاتھ کی کمائی سے بہتر کھانا کبھی نہیں کھایا؛ اور اللہ کے نبی داؤد اپنے ہاتھ کی کمائی سے کھاتے تھے۔",
+    "zh": "没有人吃过比自己亲手劳动所得更好的食物；真主的先知达乌德就是吃自己亲手劳动所得的。"
+   }
+  },
+  {
+   "n": 46,
+   "ar": "الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى، وَابْدَأْ بِمَنْ تَعُولُ، وَخَيْرُ الصَّدَقَةِ عَنْ ظَهْرِ غِنًى، وَمَنْ يَسْتَعْفِفْ يُعِفَّهُ اللَّهُ، وَمَنْ يَسْتَغْنِ يُغْنِهِ اللَّهُ",
+   "narrator_ar": "عن حكيم بن حزام رضي الله عنه",
+   "ref_ar": "رواه البخاري (١٤٢٧)",
+   "ref_en": "Sahih al-Bukhari 1427",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "1427",
+     "sunnah_url": "https://sunnah.com/bukhari:1427",
+     "dorar_url": "https://dorar.net/h/eStmQnnD"
+    }
+   ],
+   "meaning": {
+    "en": "The upper (giving) hand is better than the lower hand. Start with your dependants; the best charity is from surplus. Whoever seeks chastity, Allah makes him chaste; whoever seeks self-sufficiency, Allah enriches him.",
+    "id": "Tangan di atas (yang memberi) lebih baik daripada tangan di bawah. Mulailah dari orang yang engkau tanggung; sedekah terbaik dari kelebihan. Siapa menjaga kehormatan diri, Allah menjaganya; siapa merasa cukup, Allah mencukupkannya.",
+    "es": "La mano de arriba (la que da) es mejor que la de abajo. Empieza por quienes mantienes; la mejor caridad es la de lo que sobra. Quien busca la castidad, Allah lo hace casto; quien busca bastarse, Allah lo enriquece.",
+    "fr": "La main supérieure (qui donne) vaut mieux que la main inférieure. Commence par ceux dont tu as la charge ; la meilleure aumône vient du superflu. Qui cherche la retenue, Allah l'en dote ; qui cherche à se suffire, Allah l'enrichit.",
+    "pt": "A mão de cima (a que dá) é melhor do que a de baixo. Começa pelos teus dependentes; a melhor caridade é a do excedente. Quem busca a castidade, Allah torna-o casto; quem busca bastar-se, Allah enriquece-o.",
+    "ru": "Верхняя (дающая) рука лучше нижней. Начинай с тех, кого содержишь; лучшая милостыня — из излишка. Кто стремится к воздержанности, того Аллах делает воздержанным; кто стремится к независимости, того Аллах обогащает.",
+    "hi": "ऊपर वाला (देने वाला) हाथ नीचे वाले हाथ से बेहतर है। उनसे शुरुआत करो जिनका ख़र्च तुम्हारे ज़िम्मे है; बेहतरीन सदक़ा ज़रूरत से बचे माल से है। जो सवाल से बचना चाहे, अल्लाह उसे बचाता है; जो बेनियाज़ी चाहे, अल्लाह उसे ग़नी कर देता है।",
+    "bn": "উপরের (দাতার) হাত নিচের হাতের চেয়ে উত্তম। যাদের ভরণপোষণ তোমার দায়িত্বে তাদের দিয়ে শুরু করো; উত্তম সদকা প্রয়োজনের অতিরিক্ত থেকে। যে চাওয়া থেকে বিরত থাকতে চায় আল্লাহ তাকে বিরত রাখেন; যে অমুখাপেক্ষী হতে চায় আল্লাহ তাকে সচ্ছল করেন।",
+    "ur": "اوپر والا (دینے والا) ہاتھ نیچے والے ہاتھ سے بہتر ہے۔ ان سے شروع کرو جن کی کفالت تمہارے ذمے ہے؛ بہترین صدقہ ضرورت سے زائد مال سے ہے۔ جو سوال سے بچنا چاہے اللہ اسے بچاتا ہے؛ جو بے نیازی چاہے اللہ اسے غنی کر دیتا ہے۔",
+    "zh": "上面（施予）的手优于下面的手。先从你所赡养的人开始；最好的施舍出自富余。谁求自洁，真主使他自洁；谁求自足，真主使他富足。"
+   }
+  },
+  {
+   "n": 47,
+   "ar": "لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٤٤٦) ومسلم (١٠٥١)",
+   "ref_en": "Sahih al-Bukhari 6446, Sahih Muslim 1051",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6446",
+     "sunnah_url": "https://sunnah.com/bukhari:6446",
+     "dorar_url": "https://dorar.net/h/yT26X1Vz"
+    },
+    {
+     "book": "muslim",
+     "num": "1051",
+     "sunnah_url": "https://sunnah.com/muslim:1051",
+     "dorar_url": "https://dorar.net/h/Vvd7kauD"
+    }
+   ],
+   "meaning": {
+    "en": "Richness is not having many possessions; true richness is the richness of the soul.",
+    "id": "Kekayaan bukanlah karena banyaknya harta, tetapi kekayaan yang sebenarnya adalah kekayaan jiwa.",
+    "es": "La riqueza no está en tener muchos bienes; la verdadera riqueza es la riqueza del alma.",
+    "fr": "La richesse ne consiste pas en l'abondance des biens ; la vraie richesse est la richesse de l'âme.",
+    "pt": "A riqueza não está em ter muitos bens; a verdadeira riqueza é a riqueza da alma.",
+    "ru": "Богатство — не в обилии имущества; истинное богатство — богатство души.",
+    "hi": "अमीरी ज़्यादा माल होने का नाम नहीं, असली अमीरी दिल (मन) की अमीरी है।",
+    "bn": "প্রচুর সম্পদ থাকার নাম ধনী হওয়া নয়; প্রকৃত ধনী হলো অন্তরের ধনী হওয়া।",
+    "ur": "مالداری سامان کی کثرت کا نام نہیں، اصل مالداری دل کی مالداری ہے۔",
+    "zh": "富足不在于财物众多，真正的富足是心灵的富足。"
+   }
+  },
+  {
+   "n": 48,
+   "ar": "قَدْ أَفْلَحَ مَنْ أَسْلَمَ وَرُزِقَ كَفَافًا وَقَنَّعَهُ اللَّهُ بِمَا آتَاهُ",
+   "narrator_ar": "عن عبد الله بن عمرو رضي الله عنهما",
+   "ref_ar": "رواه مسلم (١٠٥٤)",
+   "ref_en": "Sahih Muslim 1054",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "1054",
+     "sunnah_url": "https://sunnah.com/muslim:1054",
+     "dorar_url": "https://dorar.net/h/ohKwprkF"
+    }
+   ],
+   "meaning": {
+    "en": "Successful is the one who has embraced Islam, is given enough provision, and whom Allah has made content with what He has given him.",
+    "id": "Sungguh beruntung orang yang masuk Islam, diberi rezeki secukupnya, dan Allah menjadikannya merasa cukup (qana'ah) dengan apa yang diberikan-Nya.",
+    "es": "Ha triunfado quien abrazó el islam, recibió un sustento suficiente y Allah lo hizo conformarse con lo que le dio.",
+    "fr": "A réussi celui qui a embrassé l'islam, a reçu une subsistance suffisante et qu'Allah a rendu satisfait de ce qu'Il lui a donné.",
+    "pt": "Triunfou quem abraçou o islão, recebeu um sustento suficiente e a quem Allah tornou contente com o que lhe deu.",
+    "ru": "Преуспел тот, кто принял ислам, получил достаточный удел и кого Аллах сделал довольным тем, что Он ему дал.",
+    "hi": "वह कामयाब हो गया जिसने इस्लाम क़बूल किया, जिसे ज़रूरत भर रोज़ी मिली, और अल्लाह ने उसे अपने दिए पर संतोष दिया।",
+    "bn": "সে সফল হয়েছে, যে ইসলাম গ্রহণ করেছে, যাকে প্রয়োজন পরিমাণ রিযিক দেওয়া হয়েছে এবং আল্লাহ তাকে যা দিয়েছেন তাতে সন্তুষ্ট করেছেন।",
+    "ur": "وہ کامیاب ہو گیا جس نے اسلام قبول کیا، جسے بقدر ضرورت رزق ملا، اور اللہ نے اسے اپنے دیے ہوئے پر قناعت عطا کی۔",
+    "zh": "成功的人是：归信了伊斯兰，获得了足够的给养，并且真主使他满足于祂所赐予的。"
+   }
+  },
+  {
+   "n": 49,
+   "ar": "إِذَا نَظَرَ أَحَدُكُمْ إِلَى مَنْ فُضِّلَ عَلَيْهِ فِي الْمَالِ وَالْخَلْقِ، فَلْيَنْظُرْ إِلَى مَنْ هُوَ أَسْفَلَ مِنْهُ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٤٩٠) ومسلم (٢٩٦٣)",
+   "ref_en": "Sahih al-Bukhari 6490, Sahih Muslim 2963a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6490",
+     "sunnah_url": "https://sunnah.com/bukhari:6490",
+     "dorar_url": "https://dorar.net/h/6cv6GIOx"
+    },
+    {
+     "book": "muslim",
+     "num": "2963",
+     "sunnah_url": "https://sunnah.com/muslim:2963",
+     "dorar_url": "https://dorar.net/h/yiAYj1p8"
+    }
+   ],
+   "meaning": {
+    "en": "When one of you looks at someone who has been given more wealth or a better appearance, let him look at someone who is below him.",
+    "id": "Jika salah seorang dari kalian melihat orang yang dilebihkan darinya dalam harta dan rupa, hendaklah ia melihat kepada orang yang di bawahnya.",
+    "es": "Cuando alguno de vosotros mire a quien ha sido favorecido más que él en riqueza y apariencia, que mire a quien está por debajo de él.",
+    "fr": "Lorsque l'un de vous regarde quelqu'un qui a été favorisé plus que lui en biens et en apparence, qu'il regarde celui qui est en dessous de lui.",
+    "pt": "Quando algum de vós olhar para quem foi favorecido mais do que ele em riqueza e aparência, que olhe para quem está abaixo dele.",
+    "ru": "Когда кто-либо из вас посмотрит на того, кто превосходит его имуществом и внешностью, пусть посмотрит на того, кто ниже его.",
+    "hi": "जब तुम में से कोई ऐसे व्यक्ति को देखे जिसे माल और रूप में उस पर बढ़त दी गई हो, तो वह उसे भी देखे जो उससे नीचे है।",
+    "bn": "তোমাদের কেউ যখন সম্পদ ও চেহারায় তার চেয়ে অগ্রসর কাউকে দেখে, তখন সে যেন তার চেয়ে নিচের কারও দিকে তাকায়।",
+    "ur": "جب تم میں سے کوئی ایسے شخص کو دیکھے جسے مال اور صورت میں اس پر فضیلت دی گئی ہو، تو وہ اسے بھی دیکھے جو اس سے کم تر ہے۔",
+    "zh": "你们中有人看到在财富和相貌上比自己优越的人时，就让他看看不如自己的人。"
+   }
+  },
+  {
+   "n": 50,
+   "ar": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٣٨) ومسلم (٧٦٠)",
+   "ref_en": "Sahih al-Bukhari 38, Sahih Muslim 760a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "38",
+     "sunnah_url": "https://sunnah.com/bukhari:38",
+     "dorar_url": "https://dorar.net/h/OiAmKj95"
+    },
+    {
+     "book": "muslim",
+     "num": "760",
+     "sunnah_url": "https://sunnah.com/muslim:760",
+     "dorar_url": "https://dorar.net/h/q8IhufIA"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever fasts Ramadan out of faith and seeking reward, his past sins will be forgiven.",
+    "id": "Siapa yang berpuasa Ramadan karena iman dan mengharap pahala, diampuni dosa-dosanya yang telah lalu.",
+    "es": "Quien ayune Ramadán con fe y esperando la recompensa, se le perdonarán sus pecados pasados.",
+    "fr": "Celui qui jeûne le Ramadan avec foi et en espérant la récompense, ses péchés passés lui seront pardonnés.",
+    "pt": "Quem jejuar o Ramadão com fé e esperando a recompensa, os seus pecados passados serão perdoados.",
+    "ru": "Кто постился в Рамадан с верой и надеждой на награду, тому простятся его прежние грехи.",
+    "hi": "जिसने ईमान और सवाब की उम्मीद के साथ रमज़ान के रोज़े रखे, उसके पिछले गुनाह माफ़ कर दिए जाते हैं।",
+    "bn": "যে ঈমানের সাথে ও সওয়াবের আশায় রমজানের রোজা রাখে, তার পূর্বের গুনাহ মাফ করে দেওয়া হয়।",
+    "ur": "جس نے ایمان کے ساتھ اور ثواب کی نیت سے رمضان کے روزے رکھے، اس کے پچھلے گناہ معاف کر دیے جاتے ہیں۔",
+    "zh": "谁怀着信仰、期望回赐而斋戒莱麦丹月，他以往的罪过就会被饶恕。"
+   }
+  },
+  {
+   "n": 51,
+   "ar": "إِذَا مَرِضَ الْعَبْدُ أَوْ سَافَرَ، كُتِبَ لَهُ مِثْلُ مَا كَانَ يَعْمَلُ مُقِيمًا صَحِيحًا",
+   "narrator_ar": "عن أبي موسى الأشعري رضي الله عنه",
+   "ref_ar": "رواه البخاري (٢٩٩٦)",
+   "ref_en": "Sahih al-Bukhari 2996",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "2996",
+     "sunnah_url": "https://sunnah.com/bukhari:2996",
+     "dorar_url": "https://dorar.net/h/3em3hgPd"
+    }
+   ],
+   "meaning": {
+    "en": "When a servant falls ill or travels, the reward is written for him like what he used to do when he was at home and healthy.",
+    "id": "Jika seorang hamba sakit atau bepergian, dicatat baginya pahala seperti amal yang biasa ia lakukan ketika mukim dan sehat.",
+    "es": "Cuando el siervo enferma o viaja, se le registra la misma recompensa de lo que solía hacer estando en casa y sano.",
+    "fr": "Quand le serviteur tombe malade ou voyage, il lui est inscrit l'équivalent de ce qu'il faisait lorsqu'il était chez lui et en bonne santé.",
+    "pt": "Quando o servo adoece ou viaja, é-lhe registada a mesma recompensa do que costumava fazer estando em casa e saudável.",
+    "ru": "Когда раб заболевает или отправляется в путь, ему записывается то же, что он делал, будучи дома и здоровым.",
+    "hi": "जब बंदा बीमार होता है या सफ़र करता है, तो उसके लिए वैसा ही सवाब लिखा जाता है जैसा वह घर पर और सेहतमंद रहते हुए किया करता था।",
+    "bn": "বান্দা যখন অসুস্থ হয় বা সফরে থাকে, তখন সে সুস্থ ও বাড়িতে থাকা অবস্থায় যে আমল করত, তার অনুরূপ সওয়াব তার জন্য লেখা হয়।",
+    "ur": "جب بندہ بیمار ہو یا سفر کرے تو اس کے لیے ویسا ہی ثواب لکھا جاتا ہے جیسا وہ گھر پر اور تندرستی میں کیا کرتا تھا۔",
+    "zh": "仆人生病或旅行时，他在家健康时常做的善功，仍照样为他记录回赐。"
+   }
+  },
+  {
+   "n": 52,
+   "ar": "مَا أَنْزَلَ اللَّهُ دَاءً إِلاَّ أَنْزَلَ لَهُ شِفَاءً",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٦٧٨)",
+   "ref_en": "Sahih al-Bukhari 5678",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "5678",
+     "sunnah_url": "https://sunnah.com/bukhari:5678",
+     "dorar_url": "https://dorar.net/h/ez925nwz"
+    }
+   ],
+   "meaning": {
+    "en": "Allah has not sent down any disease except that He has also sent down a cure for it.",
+    "id": "Tidaklah Allah menurunkan suatu penyakit melainkan Dia juga menurunkan obatnya.",
+    "es": "Allah no ha hecho descender ninguna enfermedad sin hacer descender también su cura.",
+    "fr": "Allah n'a fait descendre aucune maladie sans faire descendre aussi son remède.",
+    "pt": "Allah não fez descer nenhuma doença sem fazer descer também a sua cura.",
+    "ru": "Аллах не ниспослал ни одной болезни, не ниспослав для неё исцеления.",
+    "hi": "अल्लाह ने कोई बीमारी नहीं उतारी मगर उसके साथ उसकी शिफ़ा (इलाज) भी उतारी।",
+    "bn": "আল্লাহ এমন কোনো রোগ নাযিল করেননি, যার আরোগ্য নাযিল করেননি।",
+    "ur": "اللہ نے کوئی بیماری نہیں اتاری مگر اس کی شفا بھی اتاری ہے۔",
+    "zh": "真主降下的每一种疾病，都同时降下了它的治疗之方。"
+   }
+  },
+  {
+   "n": 53,
+   "ar": "الصَّبْرُ عِنْدَ الصَّدْمَةِ الأُولَى",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (١٣٠٢) ومسلم (٩٢٦)",
+   "ref_en": "Sahih al-Bukhari 1302, Sahih Muslim 926a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "1302",
+     "sunnah_url": "https://sunnah.com/bukhari:1302",
+     "dorar_url": "https://dorar.net/h/mdCW6cCC"
+    },
+    {
+     "book": "muslim",
+     "num": "926",
+     "sunnah_url": "https://sunnah.com/muslim:926",
+     "dorar_url": "https://dorar.net/h/OaS0yY0X"
+    }
+   ],
+   "meaning": {
+    "en": "True patience is at the first stroke (of a calamity).",
+    "id": "Kesabaran (yang sejati) itu ada pada saat pertama kali tertimpa musibah.",
+    "es": "La (verdadera) paciencia es en el primer golpe (de la desgracia).",
+    "fr": "La (vraie) patience se manifeste au premier choc (de l'épreuve).",
+    "pt": "A (verdadeira) paciência é no primeiro golpe (da desgraça).",
+    "ru": "(Истинное) терпение проявляется при первом ударе (беды).",
+    "hi": "(असली) सब्र वही है जो मुसीबत के पहले झटके के समय किया जाए।",
+    "bn": "(প্রকৃত) ধৈর্য হলো বিপদের প্রথম আঘাতের সময়।",
+    "ur": "(اصل) صبر وہی ہے جو صدمے کے پہلے لمحے میں کیا جائے۔",
+    "zh": "（真正的）忍耐是在（灾难）最初打击之时。"
+   }
+  },
+  {
+   "n": 54,
+   "ar": "الْحَيَاءُ لاَ يَأْتِي إِلاَّ بِخَيْرٍ",
+   "narrator_ar": "عن عمران بن حصين رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦١١٧) ومسلم (٣٧)",
+   "ref_en": "Sahih al-Bukhari 6117, Sahih Muslim 37a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6117",
+     "sunnah_url": "https://sunnah.com/bukhari:6117",
+     "dorar_url": "https://dorar.net/h/zULWpkPt"
+    },
+    {
+     "book": "muslim",
+     "num": "37",
+     "sunnah_url": "https://sunnah.com/muslim:37",
+     "dorar_url": "https://dorar.net/h/A3JcyVw4"
+    }
+   ],
+   "meaning": {
+    "en": "Modesty (haya') brings nothing but good.",
+    "id": "Rasa malu tidak mendatangkan kecuali kebaikan.",
+    "es": "El pudor no trae más que bien.",
+    "fr": "La pudeur n'apporte que du bien.",
+    "pt": "O pudor não traz senão o bem.",
+    "ru": "Стыдливость приносит только благо.",
+    "hi": "हया (लज्जा) भलाई के सिवा कुछ नहीं लाती।",
+    "bn": "লজ্জাশীলতা কল্যাণ ছাড়া আর কিছুই বয়ে আনে না।",
+    "ur": "حیا خیر ہی لاتی ہے۔",
+    "zh": "知耻（羞耻心）只会带来善。"
+   }
+  },
+  {
+   "n": 55,
+   "ar": "إِنَّكَ لَنْ تُنْفِقَ نَفَقَةً تَبْتَغِي بِهَا وَجْهَ اللَّهِ إِلَّا أُجِرْتَ عَلَيْهَا حَتَّى مَا تَجْعَلُ فِي فَمِ امْرَأَتِكَ",
+   "narrator_ar": "عن سعد بن أبي وقاص رضي الله عنه",
+   "ref_ar": "رواه البخاري (٥٦)",
+   "ref_en": "Sahih al-Bukhari 56",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "56",
+     "sunnah_url": "https://sunnah.com/bukhari:56",
+     "dorar_url": "https://dorar.net/h/Z4FoXZ7p"
+    }
+   ],
+   "meaning": {
+    "en": "You will never spend anything seeking the Face of Allah except that you will be rewarded for it, even what you put in your wife's mouth.",
+    "id": "Tidaklah engkau menafkahkan suatu nafkah karena mengharap wajah Allah melainkan engkau akan diberi pahala karenanya, bahkan suapan yang engkau letakkan di mulut istrimu.",
+    "es": "No gastarás nada buscando el Rostro de Allah sin que seas recompensado por ello, incluso lo que pones en la boca de tu esposa.",
+    "fr": "Tu ne dépenseras rien en recherchant la Face d'Allah sans en être récompensé, même ce que tu mets dans la bouche de ton épouse.",
+    "pt": "Não gastarás nada buscando a Face de Allah sem que sejas recompensado por isso, até o que pões na boca da tua esposa.",
+    "ru": "Что бы ты ни потратил, стремясь к Лику Аллаха, ты непременно получишь за это награду, даже за кусок, который кладёшь в рот своей жене.",
+    "hi": "तुम अल्लाह की ख़ुशी चाहते हुए जो कुछ भी ख़र्च करोगे, उसका सवाब तुम्हें मिलेगा, यहाँ तक कि वह निवाला भी जो तुम अपनी पत्नी के मुँह में डालते हो।",
+    "bn": "আল্লাহর সন্তুষ্টির আশায় তুমি যা-ই ব্যয় করবে, তার প্রতিদান পাবে, এমনকি যে লোকমা তুমি তোমার স্ত্রীর মুখে তুলে দাও তারও।",
+    "ur": "تم اللہ کی رضا کے لیے جو کچھ بھی خرچ کرو گے اس کا اجر تمہیں ملے گا، یہاں تک کہ وہ لقمہ بھی جو تم اپنی بیوی کے منہ میں ڈالتے ہو۔",
+    "zh": "你为求真主的喜悦而花费的任何东西，都必得回赐，甚至你放进妻子口中的一口食物。"
+   }
+  },
+  {
+   "n": 56,
+   "ar": "مَا مِنْ مُسْلِمٍ يَغْرِسُ غَرْسًا، أَوْ يَزْرَعُ زَرْعًا، فَيَأْكُلُ مِنْهُ طَيْرٌ أَوْ إِنْسَانٌ أَوْ بَهِيمَةٌ، إِلاَّ كَانَ لَهُ بِهِ صَدَقَةٌ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٢٣٢٠) ومسلم (١٥٥٣)",
+   "ref_en": "Sahih al-Bukhari 2320, Sahih Muslim 1553a",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "2320",
+     "sunnah_url": "https://sunnah.com/bukhari:2320",
+     "dorar_url": "https://dorar.net/h/0JlkbZzT"
+    },
+    {
+     "book": "muslim",
+     "num": "1553",
+     "sunnah_url": "https://sunnah.com/muslim:1553",
+     "dorar_url": "https://dorar.net/h/r8KjBlOE"
+    }
+   ],
+   "meaning": {
+    "en": "No Muslim plants a tree or sows a crop from which a bird, a person or an animal eats, except that it is counted as charity for him.",
+    "id": "Tidaklah seorang muslim menanam pohon atau menabur benih, lalu dimakan oleh burung, manusia, atau hewan, melainkan itu menjadi sedekah baginya.",
+    "es": "Ningún musulmán planta un árbol o siembra un cultivo del que coma un pájaro, una persona o un animal, sin que ello cuente como caridad para él.",
+    "fr": "Aucun musulman ne plante un arbre ou ne sème une culture dont mange un oiseau, un homme ou une bête, sans que cela ne lui soit compté comme une aumône.",
+    "pt": "Nenhum muçulmano planta uma árvore ou semeia uma cultura da qual coma um pássaro, uma pessoa ou um animal, sem que isso conte como caridade para ele.",
+    "ru": "Если мусульманин посадит дерево или посеет посев, и от него поест птица, человек или животное, это непременно засчитается ему как милостыня.",
+    "hi": "कोई मुसलमान पेड़ लगाता है या खेती करता है, फिर उससे कोई पक्षी, इंसान या जानवर खाता है, तो वह उसके लिए सदक़ा बन जाता है।",
+    "bn": "কোনো মুসলিম গাছ লাগায় বা ফসল বোনে, আর তা থেকে পাখি, মানুষ বা পশু খায়, তবে তা তার জন্য সদকা হয়ে যায়।",
+    "ur": "کوئی مسلمان درخت لگائے یا کھیتی بوئے، پھر اس سے کوئی پرندہ، انسان یا جانور کھائے، تو وہ اس کے لیے صدقہ ہوتا ہے۔",
+    "zh": "穆斯林种一棵树或播一块田，若有鸟、人或牲畜吃了其中的果实，这就算作他的施舍。"
+   }
+  },
+  {
+   "n": 57,
+   "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+   "narrator_ar": "عن عبد الله بن مسعود رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٧٢١)",
+   "ref_en": "Sahih Muslim 2721a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2721",
+     "sunnah_url": "https://sunnah.com/muslim:2721",
+     "dorar_url": "https://dorar.net/h/xOwV4YCH"
+    }
+   ],
+   "meaning": {
+    "en": "O Allah, I ask You for guidance, piety, chastity and self-sufficiency.",
+    "id": "Ya Allah, aku memohon kepada-Mu petunjuk, ketakwaan, kesucian diri, dan kecukupan.",
+    "es": "Oh Allah, Te pido guía, piedad, castidad y suficiencia.",
+    "fr": "Ô Allah, je Te demande la guidée, la piété, la chasteté et la suffisance.",
+    "pt": "Ó Allah, peço-Te orientação, piedade, castidade e suficiência.",
+    "ru": "О Аллах, я прошу у Тебя руководства, богобоязненности, целомудрия и достатка.",
+    "hi": "ऐ अल्लाह, मैं तुझसे हिदायत, तक़वा, पाकदामनी और बेनियाज़ी माँगता हूँ।",
+    "bn": "হে আল্লাহ, আমি তোমার কাছে হিদায়াত, তাকওয়া, পবিত্রতা ও সচ্ছলতা প্রার্থনা করি।",
+    "ur": "اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاک دامنی اور غنا کا سوال کرتا ہوں۔",
+    "zh": "主啊！我向你祈求正道、敬畏、贞洁和富足。"
+   }
+  },
+  {
+   "n": 58,
+   "ar": "كَانَ أَكْثَرُ دُعَاءِ النَّبِيِّ ﷺ اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٣٨٩)",
+   "ref_en": "Sahih al-Bukhari 6389",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6389",
+     "sunnah_url": "https://sunnah.com/bukhari:6389",
+     "dorar_url": "https://dorar.net/h/WK1UAr6f"
+    }
+   ],
+   "meaning": {
+    "en": "The Prophet's most frequent supplication was: “O Allah, our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.”",
+    "id": "Doa yang paling sering dibaca Nabi adalah: “Ya Allah, Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.”",
+    "es": "La súplica más frecuente del Profeta era: «Oh Allah, Señor nuestro, danos el bien en este mundo y el bien en la Otra Vida, y protégenos del castigo del Fuego».",
+    "fr": "L'invocation la plus fréquente du Prophète était : « Ô Allah, notre Seigneur, accorde-nous une belle part ici-bas et une belle part dans l'au-delà, et préserve-nous du châtiment du Feu. »",
+    "pt": "A súplica mais frequente do Profeta era: «Ó Allah, nosso Senhor, dá-nos o bem neste mundo e o bem na Outra Vida, e protege-nos do castigo do Fogo.»",
+    "ru": "Чаще всего Пророк молился так: «О Аллах, Господь наш, даруй нам благо в этом мире и благо в Последней жизни и защити нас от мучений Огня».",
+    "hi": "नबी की सबसे ज़्यादा की जाने वाली दुआ यह थी: “ऐ अल्लाह, हमारे रब, हमें दुनिया में भलाई दे और आख़िरत में भलाई दे, और हमें आग के अज़ाब से बचा।”",
+    "bn": "নবীর সবচেয়ে বেশি পড়া দোয়া ছিল: “হে আল্লাহ, আমাদের রব, আমাদের দুনিয়াতে কল্যাণ দাও, আখিরাতে কল্যাণ দাও এবং জাহান্নামের আযাব থেকে রক্ষা করো।”",
+    "ur": "نبی کی سب سے زیادہ دعا یہ تھی: “اے اللہ! اے ہمارے رب! ہمیں دنیا میں بھلائی دے اور آخرت میں بھلائی دے، اور ہمیں آگ کے عذاب سے بچا۔”",
+    "zh": "先知最常做的祈祷是：“主啊，我们的养主！求你在今世赐我们美好，在后世也赐我们美好，求你使我们免遭火狱的刑罚。”"
+   }
+  },
+  {
+   "n": 59,
+   "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+   "narrator_ar": "عن أنس بن مالك رضي الله عنه",
+   "ref_ar": "رواه البخاري (٦٣٦٩)",
+   "ref_en": "Sahih al-Bukhari 6369",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6369",
+     "sunnah_url": "https://sunnah.com/bukhari:6369",
+     "dorar_url": "https://dorar.net/h/Vfuy9Nt9"
+    }
+   ],
+   "meaning": {
+    "en": "O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from cowardice and miserliness, and from the burden of debt and being overpowered by men.",
+    "id": "Ya Allah, aku berlindung kepada-Mu dari kecemasan dan kesedihan, dari kelemahan dan kemalasan, dari sifat pengecut dan kikir, serta dari lilitan utang dan dikuasai orang lain.",
+    "es": "Oh Allah, me refugio en Ti de la preocupación y la tristeza, de la incapacidad y la pereza, de la cobardía y la avaricia, y de la carga de las deudas y de ser dominado por los hombres.",
+    "fr": "Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l'incapacité et la paresse, la lâcheté et l'avarice, le poids des dettes et la domination des hommes.",
+    "pt": "Ó Allah, refugio-me em Ti da preocupação e da tristeza, da incapacidade e da preguiça, da cobardia e da avareza, e do peso das dívidas e de ser dominado pelos homens.",
+    "ru": "О Аллах, я прибегаю к Тебе от заботы и печали, от бессилия и лени, от трусости и скупости, от бремени долгов и притеснения людей.",
+    "hi": "ऐ अल्लाह, मैं तेरी पनाह माँगता हूँ चिंता और दुख से, बेबसी और सुस्ती से, कायरता और कंजूसी से, और क़र्ज़ के बोझ और लोगों के दबाव से।",
+    "bn": "হে আল্লাহ, আমি তোমার কাছে আশ্রয় চাই দুশ্চিন্তা ও দুঃখ থেকে, অক্ষমতা ও অলসতা থেকে, কাপুরুষতা ও কৃপণতা থেকে, এবং ঋণের বোঝা ও মানুষের প্রাধান্য থেকে।",
+    "ur": "اے اللہ! میں تیری پناہ مانگتا ہوں فکر اور غم سے، عاجزی اور سستی سے، بزدلی اور کنجوسی سے، اور قرض کے بوجھ اور لوگوں کے غلبے سے۔",
+    "zh": "主啊！我求你护佑我免遭忧虑和悲伤、无能和懒惰、怯懦和吝啬，以及债务的重压和他人的欺凌。"
+   }
+  },
+  {
+   "n": 60,
+   "ar": "مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ وَمَنْ صَلَّى الصُّبْحَ فِي جَمَاعَةٍ فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ",
+   "narrator_ar": "عن عثمان بن عفان رضي الله عنه",
+   "ref_ar": "رواه مسلم (٦٥٦)",
+   "ref_en": "Sahih Muslim 656a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "656",
+     "sunnah_url": "https://sunnah.com/muslim:656",
+     "dorar_url": "https://dorar.net/h/hO9SfyTe"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever prays 'Isha in congregation, it is as if he prayed half the night; and whoever prays Fajr in congregation, it is as if he prayed the whole night.",
+    "id": "Siapa yang shalat Isya berjamaah, seakan-akan ia shalat setengah malam; dan siapa yang shalat Subuh berjamaah, seakan-akan ia shalat sepanjang malam.",
+    "es": "Quien reza el Isha en congregación es como si rezara media noche; y quien reza el Fayr en congregación es como si rezara toda la noche.",
+    "fr": "Celui qui prie le Icha en groupe, c'est comme s'il avait prié la moitié de la nuit ; et celui qui prie le Fajr en groupe, c'est comme s'il avait prié toute la nuit.",
+    "pt": "Quem reza o Isha em congregação é como se rezasse metade da noite; e quem reza o Fajr em congregação é como se rezasse a noite toda.",
+    "ru": "Кто совершит ночную молитву (‘иша) в общине, тот словно молился половину ночи; а кто совершит утреннюю (фаджр) в общине, тот словно молился всю ночь.",
+    "hi": "जिसने इशा की नमाज़ जमाअत से पढ़ी, मानो उसने आधी रात इबादत की; और जिसने फ़ज्र की नमाज़ जमाअत से पढ़ी, मानो उसने पूरी रात इबादत की।",
+    "bn": "যে জামাতে এশার নামাজ পড়ল, সে যেন অর্ধরাত ইবাদত করল; আর যে জামাতে ফজরের নামাজ পড়ল, সে যেন পুরো রাত ইবাদত করল।",
+    "ur": "جس نے عشاء کی نماز جماعت سے پڑھی گویا اس نے آدھی رات قیام کیا، اور جس نے فجر کی نماز جماعت سے پڑھی گویا اس نے پوری رات نماز پڑھی۔",
+    "zh": "谁集体礼宵礼，犹如礼拜了半夜；谁集体礼晨礼，犹如礼拜了整夜。"
+   }
+  },
+  {
+   "n": 61,
+   "ar": "أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ فَأَكْثِرُوا الدُّعَاءَ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٤٨٢)",
+   "ref_en": "Sahih Muslim 482",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "482",
+     "sunnah_url": "https://sunnah.com/muslim:482",
+     "dorar_url": "https://dorar.net/h/mmuQXB7F"
+    }
+   ],
+   "meaning": {
+    "en": "The closest a servant is to his Lord is when he is in prostration, so increase your supplication (then).",
+    "id": "Keadaan paling dekat seorang hamba dengan Tuhannya adalah ketika ia sujud, maka perbanyaklah doa (saat itu).",
+    "es": "Lo más cerca que está el siervo de su Señor es cuando está postrado, así que multiplicad las súplicas (entonces).",
+    "fr": "Le serviteur n'est jamais aussi proche de son Seigneur que lorsqu'il est prosterné ; multipliez donc les invocations (alors).",
+    "pt": "O mais perto que o servo está do seu Senhor é quando está prostrado, por isso multiplicai as súplicas (então).",
+    "ru": "Ближе всего раб к своему Господу, когда он совершает земной поклон, так умножайте же (в нём) мольбы.",
+    "hi": "बंदा अपने रब के सबसे ज़्यादा क़रीब सजदे की हालत में होता है, इसलिए (उसमें) ख़ूब दुआ करो।",
+    "bn": "বান্দা সিজদারত অবস্থায় তার রবের সবচেয়ে নিকটবর্তী হয়, তাই (তখন) বেশি বেশি দোয়া করো।",
+    "ur": "بندہ اپنے رب کے سب سے زیادہ قریب سجدے کی حالت میں ہوتا ہے، لہٰذا (اس میں) کثرت سے دعا کرو۔",
+    "zh": "仆人最接近其养主的时候是在叩头时，所以你们（那时）要多多祈祷。"
+   }
+  },
+  {
+   "n": 62,
+   "ar": "مَنْ صَلَّى اثْنَتَىْ عَشْرَةَ رَكْعَةً فِي يَوْمٍ وَلَيْلَةٍ بُنِيَ لَهُ بِهِنَّ بَيْتٌ فِي الْجَنَّةِ",
+   "narrator_ar": "عن أم حبيبة رضي الله عنها",
+   "ref_ar": "رواه مسلم (٧٢٨)",
+   "ref_en": "Sahih Muslim 728a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "728",
+     "sunnah_url": "https://sunnah.com/muslim:728",
+     "dorar_url": "https://dorar.net/h/USL4fBoD"
+    }
+   ],
+   "meaning": {
+    "en": "Whoever prays twelve rak'ahs in a day and night, a house will be built for him in Paradise because of them.",
+    "id": "Siapa yang shalat dua belas rakaat dalam sehari semalam, dibangunkan baginya sebuah rumah di surga karenanya.",
+    "es": "Quien rece doce rakaas en un día y una noche, se le construirá por ellas una casa en el Paraíso.",
+    "fr": "Celui qui prie douze rakats en un jour et une nuit, une maison lui sera bâtie au Paradis grâce à elles.",
+    "pt": "Quem rezar doze rakaat num dia e numa noite, ser-lhe-á construída por elas uma casa no Paraíso.",
+    "ru": "Кто совершает двенадцать ракаатов в течение дня и ночи, тому за них будет построен дом в Раю.",
+    "hi": "जो दिन और रात में बारह रकअत (सुन्नत) पढ़ता है, उसके लिए उनके बदले जन्नत में एक घर बनाया जाता है।",
+    "bn": "যে দিন-রাতে বারো রাকাত (সুন্নত) নামাজ পড়ে, তার জন্য এর বিনিময়ে জান্নাতে একটি ঘর নির্মাণ করা হয়।",
+    "ur": "جو دن اور رات میں بارہ رکعتیں (سنت) پڑھے، ان کے بدلے اس کے لیے جنت میں ایک گھر بنایا جاتا ہے۔",
+    "zh": "谁在一昼夜中礼十二拜（圣行拜），真主就因此在乐园为他建一座房屋。"
+   }
+  },
+  {
+   "n": 63,
+   "ar": "رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه مسلم (٧٢٥)",
+   "ref_en": "Sahih Muslim 725a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "725",
+     "sunnah_url": "https://sunnah.com/muslim:725",
+     "dorar_url": "https://dorar.net/h/tE4c3t3U"
+    }
+   ],
+   "meaning": {
+    "en": "The two rak'ahs (sunnah) of Fajr are better than this world and all it contains.",
+    "id": "Dua rakaat (sunnah) Subuh lebih baik daripada dunia dan seisinya.",
+    "es": "Las dos rakaas (sunna) del Fayr son mejores que este mundo y todo lo que contiene.",
+    "fr": "Les deux rakats (surérogatoires) du Fajr valent mieux que ce bas monde et tout ce qu'il contient.",
+    "pt": "As duas rakaat (sunna) do Fajr são melhores do que este mundo e tudo o que ele contém.",
+    "ru": "Два ракаата (сунны) перед утренней молитвой лучше этого мира и всего, что в нём.",
+    "hi": "फ़ज्र की दो रकअत (सुन्नत) दुनिया और उसकी हर चीज़ से बेहतर हैं।",
+    "bn": "ফজরের দুই রাকাত (সুন্নত) দুনিয়া ও এর মধ্যকার সবকিছুর চেয়ে উত্তম।",
+    "ur": "فجر کی دو رکعتیں (سنت) دنیا اور اس کی ہر چیز سے بہتر ہیں۔",
+    "zh": "晨礼前的两拜（圣行拜）优于今世及其中的一切。"
+   }
+  },
+  {
+   "n": 64,
+   "ar": "لَمْ أُبْعَثْ لَعَّانًا وَإِنَّمَا بُعِثْتُ رَحْمَةً",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٥٩٩)",
+   "ref_en": "Sahih Muslim 2599",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2599",
+     "sunnah_url": "https://sunnah.com/muslim:2599",
+     "dorar_url": "https://dorar.net/h/IPXDhjb1"
+    }
+   ],
+   "meaning": {
+    "en": "I was not sent as one who curses; I was sent only as a mercy.",
+    "id": "Aku tidak diutus sebagai tukang laknat, tetapi aku diutus sebagai rahmat.",
+    "es": "No fui enviado como alguien que maldice; fui enviado solo como una misericordia.",
+    "fr": "Je n'ai pas été envoyé pour maudire ; j'ai été envoyé uniquement comme une miséricorde.",
+    "pt": "Não fui enviado como alguém que amaldiçoa; fui enviado apenas como uma misericórdia.",
+    "ru": "Я не был послан проклинающим, я был послан лишь как милость.",
+    "hi": "मुझे लानत करने वाला बनाकर नहीं भेजा गया, बल्कि मुझे रहमत बनाकर भेजा गया है।",
+    "bn": "আমাকে অভিশাপকারী হিসেবে পাঠানো হয়নি; আমাকে কেবল রহমত হিসেবে পাঠানো হয়েছে।",
+    "ur": "مجھے لعنت کرنے والا بنا کر نہیں بھیجا گیا، بلکہ مجھے رحمت بنا کر بھیجا گیا ہے۔",
+    "zh": "我不是被派来诅咒人的，我只是作为慈悯而被派遣的。"
+   }
+  },
+  {
+   "n": 65,
+   "ar": "مَا خُيِّرَ رَسُولُ اللَّهِ ﷺ بَيْنَ أَمْرَيْنِ إِلاَّ أَخَذَ أَيْسَرَهُمَا، مَا لَمْ يَكُنْ إِثْمًا، فَإِنْ كَانَ إِثْمًا كَانَ أَبْعَدَ النَّاسِ مِنْهُ، وَمَا انْتَقَمَ رَسُولُ اللَّهِ ﷺ لِنَفْسِهِ، إِلاَّ أَنْ تُنْتَهَكَ حُرْمَةُ اللَّهِ فَيَنْتَقِمَ لِلَّهِ بِهَا",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه البخاري (٣٥٦٠)",
+   "ref_en": "Sahih al-Bukhari 3560",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "3560",
+     "sunnah_url": "https://sunnah.com/bukhari:3560",
+     "dorar_url": "https://dorar.net/h/PHVWdYGB"
+    }
+   ],
+   "meaning": {
+    "en": "Whenever the Messenger of Allah was given a choice between two matters, he chose the easier one as long as it was not a sin. He never took revenge for himself, except when Allah's limits were violated.",
+    "id": "Tidaklah Rasulullah diberi pilihan antara dua perkara kecuali beliau memilih yang paling mudah selama bukan dosa. Beliau tidak pernah membalas demi dirinya sendiri, kecuali jika larangan Allah dilanggar.",
+    "es": "Siempre que al Mensajero de Allah se le daba a elegir entre dos asuntos, elegía el más fácil mientras no fuera pecado. Nunca se vengó por sí mismo, salvo cuando se violaban los límites de Allah.",
+    "fr": "Chaque fois que le Messager d'Allah avait le choix entre deux choses, il prenait la plus facile tant qu'elle n'était pas un péché. Il ne s'est jamais vengé pour lui-même, sauf quand les interdits d'Allah étaient violés.",
+    "pt": "Sempre que ao Mensageiro de Allah se dava a escolher entre dois assuntos, escolhia o mais fácil, desde que não fosse pecado. Nunca se vingou por si mesmo, exceto quando os limites de Allah eram violados.",
+    "ru": "Когда Посланнику Аллаха предоставлялся выбор между двумя делами, он выбирал более лёгкое, если оно не было грехом. Он никогда не мстил за себя, кроме случаев, когда нарушались запреты Аллаха.",
+    "hi": "जब भी अल्लाह के रसूल को दो कामों में से चुनने का अवसर दिया गया, आपने आसान को चुना जब तक वह गुनाह न हो। आपने कभी अपने लिए बदला नहीं लिया, सिवाय इसके कि अल्लाह की हदों का उल्लंघन हो।",
+    "bn": "আল্লাহর রাসূলকে যখনই দুটি বিষয়ের মধ্যে বেছে নিতে বলা হতো, তিনি সহজটি বেছে নিতেন, যদি তা গুনাহ না হতো। তিনি কখনো নিজের জন্য প্রতিশোধ নেননি, তবে আল্লাহর সীমা লঙ্ঘিত হলে ভিন্ন কথা।",
+    "ur": "جب بھی رسول اللہ کو دو کاموں میں اختیار دیا گیا، آپ نے آسان کو اختیار کیا جب تک وہ گناہ نہ ہو۔ آپ نے کبھی اپنی ذات کے لیے انتقام نہیں لیا، سوائے اس کے کہ اللہ کی حرمت پامال کی جائے۔",
+    "zh": "每当安拉的使者在两件事之间作选择时，只要不是罪过，他总选较容易的。他从不为自己报复，除非真主的禁令被侵犯。"
+   }
+  },
+  {
+   "n": 66,
+   "ar": "كَانَ يَكُونُ فِي مِهْنَةِ أَهْلِهِ ـ تَعْنِي خِدْمَةَ أَهْلِهِ ـ فَإِذَا حَضَرَتِ الصَّلاَةُ خَرَجَ إِلَى الصَّلاَةِ",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه البخاري (٦٧٦)",
+   "ref_en": "Sahih al-Bukhari 676",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "676",
+     "sunnah_url": "https://sunnah.com/bukhari:676",
+     "dorar_url": "https://dorar.net/h/ecMaGw8F"
+    }
+   ],
+   "meaning": {
+    "en": "Aisha was asked what the Prophet did at home. She said: He used to help and serve his family, and when the time for prayer came, he would go out to pray.",
+    "id": "Aisyah ditanya apa yang dilakukan Nabi di rumahnya. Ia menjawab: Beliau biasa membantu pekerjaan keluarganya, dan apabila tiba waktu shalat beliau keluar untuk shalat.",
+    "es": "Preguntaron a Aisha qué hacía el Profeta en casa. Dijo: Ayudaba y servía a su familia, y cuando llegaba la hora de la oración, salía a rezar.",
+    "fr": "On demanda à Aïcha ce que faisait le Prophète chez lui. Elle dit : Il aidait sa famille dans ses tâches, et quand venait l'heure de la prière, il sortait pour prier.",
+    "pt": "Perguntaram a Aisha o que o Profeta fazia em casa. Disse: Ajudava e servia a sua família, e quando chegava a hora da oração, saía para rezar.",
+    "ru": "Аишу спросили, чем занимался Пророк дома. Она ответила: он помогал своей семье по хозяйству, а когда наступало время молитвы, выходил на молитву.",
+    "hi": "आइशा से पूछा गया कि नबी घर में क्या करते थे। उन्होंने कहा: आप घरवालों के कामों में हाथ बँटाते थे, और जब नमाज़ का समय होता तो नमाज़ के लिए निकल जाते।",
+    "bn": "আয়েশাকে জিজ্ঞেস করা হলো, নবী ঘরে কী করতেন। তিনি বললেন: তিনি পরিবারের কাজে সাহায্য করতেন, আর নামাজের সময় হলে নামাজের জন্য বেরিয়ে যেতেন।",
+    "ur": "عائشہ سے پوچھا گیا کہ نبی گھر میں کیا کرتے تھے؟ انہوں نے فرمایا: آپ گھر والوں کے کام کاج میں ہاتھ بٹاتے تھے، اور جب نماز کا وقت ہوتا تو نماز کے لیے تشریف لے جاتے۔",
+    "zh": "有人问阿伊莎先知在家做什么，她说：他常帮家人做家务，礼拜时间一到，他就出去礼拜。"
+   }
+  },
+  {
+   "n": 67,
+   "ar": "الْمَاهِرُ بِالْقُرْآنِ مَعَ السَّفَرَةِ الْكِرَامِ الْبَرَرَةِ وَالَّذِي يَقْرَأُ الْقُرْآنَ وَيَتَتَعْتَعُ فِيهِ وَهُوَ عَلَيْهِ شَاقٌّ لَهُ أَجْرَانِ",
+   "narrator_ar": "عن عائشة رضي الله عنها",
+   "ref_ar": "رواه مسلم (٧٩٨)",
+   "ref_en": "Sahih Muslim 798a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "798",
+     "sunnah_url": "https://sunnah.com/muslim:798",
+     "dorar_url": "https://dorar.net/h/lEMzVaI6"
+    }
+   ],
+   "meaning": {
+    "en": "One who is skilled in the Qur'an is with the noble, righteous scribes (angels); and one who recites it with difficulty, stumbling over it, will have a double reward.",
+    "id": "Orang yang mahir membaca Al-Qur'an bersama para malaikat pencatat yang mulia lagi berbakti; dan orang yang membaca Al-Qur'an dengan terbata-bata dan merasa sulit, ia mendapat dua pahala.",
+    "es": "Quien domina el Corán estará con los nobles y piadosos escribas (ángeles); y quien lo recita con dificultad, trabándose, tendrá doble recompensa.",
+    "fr": "Celui qui maîtrise le Coran sera avec les nobles et vertueux scribes (les anges) ; et celui qui le récite en butant, avec difficulté, aura une double récompense.",
+    "pt": "Quem domina o Alcorão estará com os nobres e virtuosos escribas (anjos); e quem o recita com dificuldade, tropeçando, terá dupla recompensa.",
+    "ru": "Искусный в чтении Корана будет с благородными, праведными писцами (ангелами), а тот, кто читает его с запинками и трудом, получит двойную награду.",
+    "hi": "क़ुरआन में माहिर व्यक्ति सम्मानित और नेक फ़रिश्तों के साथ होगा; और जो क़ुरआन अटक-अटक कर कठिनाई से पढ़ता है, उसे दोगुना सवाब मिलेगा।",
+    "bn": "কুরআনে দক্ষ ব্যক্তি সম্মানিত ও পুণ্যবান ফেরেশতাদের সাথে থাকবে; আর যে কষ্ট করে আটকে আটকে কুরআন পড়ে, তার জন্য দ্বিগুণ সওয়াব।",
+    "ur": "قرآن میں ماہر شخص معزز اور نیک فرشتوں کے ساتھ ہوگا؛ اور جو قرآن اٹک اٹک کر مشقت سے پڑھتا ہے اس کے لیے دوہرا اجر ہے۔",
+    "zh": "精通《古兰经》的人与尊贵、善良的记录天使同在；诵读《古兰经》时结结巴巴、感到困难的人，得到双倍的回赐。"
+   }
+  },
+  {
+   "n": 68,
+   "ar": "كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ، أَوْ عَابِرُ سَبِيلٍ",
+   "narrator_ar": "عن عبد الله بن عمر رضي الله عنهما",
+   "ref_ar": "رواه البخاري (٦٤١٦)",
+   "ref_en": "Sahih al-Bukhari 6416",
+   "books": [
+    {
+     "book": "bukhari",
+     "num": "6416",
+     "sunnah_url": "https://sunnah.com/bukhari:6416",
+     "dorar_url": "https://dorar.net/h/scFZxN1c"
+    }
+   ],
+   "meaning": {
+    "en": "Be in this world as if you were a stranger or a wayfarer.",
+    "id": "Jadilah engkau di dunia seakan-akan orang asing atau seorang pengembara.",
+    "es": "Sé en este mundo como si fueras un extranjero o un viajero de paso.",
+    "fr": "Sois dans ce monde comme un étranger ou un voyageur de passage.",
+    "pt": "Sê neste mundo como se fosses um estrangeiro ou um viajante de passagem.",
+    "ru": "Будь в этом мире словно чужестранец или путник.",
+    "hi": "दुनिया में ऐसे रहो जैसे तुम कोई परदेसी हो या राह चलता मुसाफ़िर।",
+    "bn": "দুনিয়াতে এমনভাবে থাকো যেন তুমি একজন অপরিচিত বা পথচারী মুসাফির।",
+    "ur": "دنیا میں ایسے رہو گویا تم اجنبی ہو یا راہ چلتے مسافر۔",
+    "zh": "你在今世要像一个异乡人，或一个过路的旅人。"
+   }
+  },
+  {
+   "n": 69,
+   "ar": "إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٥٦٤)",
+   "ref_en": "Sahih Muslim 2564c",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2564",
+     "sunnah_url": "https://sunnah.com/muslim:2564c",
+     "dorar_url": "https://dorar.net/h/nva12onJ"
+    }
+   ],
+   "meaning": {
+    "en": "Allah does not look at your appearances or your wealth, but He looks at your hearts and your deeds.",
+    "id": "Sesungguhnya Allah tidak melihat kepada rupa dan harta kalian, tetapi Dia melihat kepada hati dan amal kalian.",
+    "es": "Allah no mira vuestras apariencias ni vuestros bienes, sino que mira vuestros corazones y vuestras obras.",
+    "fr": "Allah ne regarde ni vos apparences ni vos biens, mais Il regarde vos cœurs et vos actes.",
+    "pt": "Allah não olha para as vossas aparências nem para os vossos bens, mas olha para os vossos corações e as vossas obras.",
+    "ru": "Поистине, Аллах не смотрит на ваши облики и ваше имущество, но смотрит на ваши сердца и ваши дела.",
+    "hi": "अल्लाह तुम्हारी सूरतों और तुम्हारे माल को नहीं देखता, बल्कि तुम्हारे दिलों और तुम्हारे कर्मों को देखता है।",
+    "bn": "আল্লাহ তোমাদের চেহারা ও সম্পদের দিকে তাকান না, বরং তিনি তোমাদের অন্তর ও আমলের দিকে তাকান।",
+    "ur": "اللہ تمہاری صورتوں اور تمہارے مالوں کو نہیں دیکھتا، بلکہ تمہارے دلوں اور تمہارے اعمال کو دیکھتا ہے۔",
+    "zh": "真主不看你们的外貌和财产，而是看你们的心和行为。"
+   }
+  },
+  {
+   "n": 70,
+   "ar": "إِنَّهُ لَيُغَانُ عَلَى قَلْبِي وَإِنِّي لأَسْتَغْفِرُ اللَّهَ فِي الْيَوْمِ مِائَةَ مَرَّةٍ",
+   "narrator_ar": "عن الأغر المزني رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٧٠٢)",
+   "ref_en": "Sahih Muslim 2702a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2702",
+     "sunnah_url": "https://sunnah.com/muslim:2702",
+     "dorar_url": "https://dorar.net/h/GJGySWNk"
+    }
+   ],
+   "meaning": {
+    "en": "My heart is at times overcast, and I seek Allah's forgiveness a hundred times a day.",
+    "id": "Sesungguhnya hatiku terkadang tertutupi (lalai), dan sungguh aku beristighfar kepada Allah seratus kali dalam sehari.",
+    "es": "A veces mi corazón se nubla, y pido perdón a Allah cien veces al día.",
+    "fr": "Il arrive que mon cœur soit voilé, et je demande pardon à Allah cent fois par jour.",
+    "pt": "Por vezes o meu coração fica toldado, e peço perdão a Allah cem vezes por dia.",
+    "ru": "Порой моё сердце будто покрывается пеленой, и я прошу прощения у Аллаха сто раз в день.",
+    "hi": "कभी-कभी मेरे दिल पर (ग़फ़लत का) परदा-सा आ जाता है, और मैं दिन में सौ बार अल्लाह से माफ़ी माँगता हूँ।",
+    "bn": "কখনো কখনো আমার অন্তরে আবরণ পড়ে যায়, আর আমি দিনে একশত বার আল্লাহর কাছে ক্ষমা প্রার্থনা করি।",
+    "ur": "کبھی میرے دل پر (غفلت کا) پردہ سا آ جاتا ہے، اور میں دن میں سو مرتبہ اللہ سے استغفار کرتا ہوں۔",
+    "zh": "我的心有时会被遮蔽，我每天向真主求饶恕一百次。"
+   }
+  },
+  {
+   "n": 71,
+   "ar": "جَاءَ رَجُلٌ إِلَى رَسُولِ اللَّهِ ﷺ فَقَالَ مَنْ أَحَقُّ النَّاسِ بِحُسْنِ صَحَابَتِي قَالَ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ ثُمَّ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ ثُمَّ أُمُّكَ. قَالَ ثُمَّ مَنْ قَالَ ثُمَّ أَبُوكَ",
+   "narrator_ar": "عن أبي هريرة رضي الله عنه",
+   "ref_ar": "رواه مسلم (٢٥٤٨)",
+   "ref_en": "Sahih Muslim 2548a",
+   "books": [
+    {
+     "book": "muslim",
+     "num": "2548",
+     "sunnah_url": "https://sunnah.com/muslim:2548",
+     "dorar_url": "https://dorar.net/h/Y0ncQmYf"
+    }
+   ],
+   "meaning": {
+    "en": "A man asked: “Who is most deserving of my good companionship?” He said: “Your mother.” “Then who?” “Then your mother.” “Then who?” “Then your mother.” “Then who?” “Then your father.”",
+    "id": "Seseorang bertanya: “Siapakah yang paling berhak aku pergauli dengan baik?” Beliau menjawab: “Ibumu.” “Lalu siapa?” “Ibumu.” “Lalu siapa?” “Ibumu.” “Lalu siapa?” “Kemudian ayahmu.”",
+    "es": "Un hombre preguntó: «¿Quién merece más mi buena compañía?». Dijo: «Tu madre». «¿Y luego?». «Tu madre». «¿Y luego?». «Tu madre». «¿Y luego?». «Luego tu padre».",
+    "fr": "Un homme demanda : « Qui mérite le plus ma bonne compagnie ? » Il dit : « Ta mère. » « Puis qui ? » « Ta mère. » « Puis qui ? » « Ta mère. » « Puis qui ? » « Puis ton père. »",
+    "pt": "Um homem perguntou: «Quem mais merece a minha boa companhia?» Disse: «A tua mãe.» «E depois?» «A tua mãe.» «E depois?» «A tua mãe.» «E depois?» «Depois o teu pai.»",
+    "ru": "Человек спросил: «Кто больше всех достоин моего доброго отношения?» Он ответил: «Твоя мать». «А затем?» — «Твоя мать». «А затем?» — «Твоя мать». «А затем?» — «Затем твой отец».",
+    "hi": "एक व्यक्ति ने पूछा: “मेरे अच्छे व्यवहार का सबसे ज़्यादा हक़दार कौन है?” आपने फ़रमाया: “तुम्हारी माँ।” “फिर कौन?” “तुम्हारी माँ।” “फिर कौन?” “तुम्हारी माँ।” “फिर कौन?” “फिर तुम्हारा पिता।”",
+    "bn": "এক ব্যক্তি জিজ্ঞেস করল: “আমার সদ্ব্যবহারের সবচেয়ে বেশি হকদার কে?” তিনি বললেন: “তোমার মা।” “তারপর কে?” “তোমার মা।” “তারপর কে?” “তোমার মা।” “তারপর কে?” “তারপর তোমার বাবা।”",
+    "ur": "ایک شخص نے پوچھا: “میرے حسن سلوک کا سب سے زیادہ حق دار کون ہے؟” آپ نے فرمایا: “تمہاری ماں۔” “پھر کون؟” “تمہاری ماں۔” “پھر کون؟” “تمہاری ماں۔” “پھر کون؟” “پھر تمہارا باپ۔”",
+    "zh": "一个人问：“谁最应得到我的善待？”先知说：“你的母亲。”“然后是谁？”“你的母亲。”“然后是谁？”“你的母亲。”“然后是谁？”“然后是你的父亲。”"
+   }
+  }
+ ],
+ "anchor": "2026-11-02"
+}

@@ -1,0 +1,64 @@
+name: Build Tafaul 2 iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout tafaul-2
+        uses: actions/checkout@v4
+
+      - name: Verify repo unpacked
+        run: |
+          if [ ! -f ios/Resources/icon1024.png ]; then
+            echo "Waiting for sync unpack — skipping."
+            exit 0
+          fi
+
+      - name: Install XcodeGen
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project & Build Release (iphoneos, unsigned)
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild \
+            -project Tafaul.xcodeproj \
+            -scheme Tafaul \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package Unsigned IPA & Verify
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          mkdir -p out_ipa/Payload
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app bundle: $APP_PATH"
+          cp -R "$APP_PATH" out_ipa/Payload/
+          cd out_ipa
+          zip -qr -9 Tafaul2-iOS-unsigned.ipa Payload
+          ls -lh Tafaul2-iOS-unsigned.ipa
+          plutil -p Payload/Tafaul.app/Info.plist | head -n 40
+          ls -la Payload/Tafaul.app/ | grep -E "lproj|adhkar|PlugIns"
+
+      - name: Upload iOS Unsigned IPA
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafaul2-iOS-IPA
+          path: ios/out_ipa/Tafaul2-iOS-unsigned.ipa

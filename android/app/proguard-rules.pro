@@ -1,0 +1,8 @@
+-keep class com.batoulapps.adhan.** { *; }
+-dontwarn com.google.errorprone.annotations.**
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keep,includedescriptorclasses class com.alsalmi.tafaul.**$$serializer { *; }
+-keepclassmembers class com.alsalmi.tafaul.** { *** Companion; }
+-keepclasseswithmembers class com.alsalmi.tafaul.** { kotlinx.serialization.KSerializer serializer(...); }

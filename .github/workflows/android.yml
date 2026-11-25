@@ -1,0 +1,94 @@
+name: Build Tafaul 2 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tafaul-2
+        uses: actions/checkout@v4
+
+      - name: Verify repo unpacked
+        run: |
+          if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "Waiting for sync unpack — gradle-wrapper.jar not present yet, skipping."
+            exit 0
+          fi
+
+      - name: Set up JDK 17
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-tafaul2-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-tafaul2-
+
+      - name: Run Tafaul 2 Unit Tests
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Tafaul2FeaturesTest" --tests "com.alsalmi.tafaul.PrayerTest" --info
+
+      - name: Generate Tafaul 2 Release Keystore
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        run: |
+          mkdir -p /tmp/ks
+          keytool -genkeypair -v \
+            -keystore /tmp/ks/tafaul2-release.keystore \
+            -storetype PKCS12 \
+            -alias tafaul \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "Tafaul2Release#2026" \
+            -keypass "Tafaul2Release#2026" \
+            -dname "CN=Tafaul 2, OU=AlSalmi, O=Tafaul, L=Riyadh, C=SA"
+
+      - name: Build Signed Release APK
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        working-directory: android
+        env:
+          TAFAUL_KS_FILE: /tmp/ks/tafaul2-release.keystore
+          TAFAUL_KS_PASS: "Tafaul2Release#2026"
+        run: |
+          ./gradlew assembleRelease
+
+      - name: Verify APK Integrity & Signing
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        run: |
+          mkdir -p out_apk
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $APK"
+          cp "$APK" out_apk/Tafaul2-Android.apk
+          cp /tmp/ks/tafaul2-release.keystore out_apk/tafaul2-release.keystore
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/apksigner" verify --verbose --print-certs out_apk/Tafaul2-Android.apk
+          "$BT/aapt2" dump badging out_apk/Tafaul2-Android.apk | head -n 10
+          ls -lh out_apk/Tafaul2-Android.apk
+
+      - name: Upload Android APK & Keystore
+        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafaul2-Android-APK
+          path: out_apk/

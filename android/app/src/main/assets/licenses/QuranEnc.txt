@@ -1,0 +1,22 @@
+QuranEnc.com — Translations of the Meanings of the Noble Quran
+Terms and Policies (quranenc.com/en/home/api/, read 22 Oct 2026):
+Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+1. No modification, addition, or deletion of the content.
+2. Clearly referring to the publisher and the source (QuranEnc.com).
+3. Mentioning the version number when re-publishing the translation.
+4. Keeping the transcript information inside the document.
+5. Notifying the source (QuranEnc.com) of any note on the translation.
+6. Updating the translation according to the latest version issued from the source (QuranEnc.com).
+7. Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.
+
+Translations used in this app (verse texts copied verbatim from the QuranEnc API, with their footnotes):
+- English Translation - Rowwad Translation Center — v1.0.20 — https://quranenc.com/en/browse/english_rwwad
+- French Translation - Rachid Maach — v1.0.3 — https://quranenc.com/en/browse/french_rashid
+- Spanish Translation - Isa Garcia — v1.0.2 — https://quranenc.com/en/browse/spanish_garcia
+- Portuguese Translation - Helmi Nasr — v1.4.1 — https://quranenc.com/en/browse/portuguese_nasr
+- Indonesian Translation - Ministry of Religious Affairs — v1.0.1 — https://quranenc.com/en/browse/indonesian_affairs
+- Chinese Translation - Muhammad Makeen — v1.0.2 — https://quranenc.com/en/browse/chinese_makin
+- Urdu Translation - Muhammad Junagarhi — v1.1.3 — https://quranenc.com/en/browse/urdu_junagarhi
+- Hindi Translation - Azizul Haq Al-Omari — v1.1.5 — https://quranenc.com/en/browse/hindi_omari
+- Bengali Translation - Rowwad Translation Center — v1.1.2 — https://quranenc.com/en/browse/bengali_rwwad
+- Russian Translation - Rowwad Translation Center — v1.0.1 — https://quranenc.com/en/browse/russian_rwwad
