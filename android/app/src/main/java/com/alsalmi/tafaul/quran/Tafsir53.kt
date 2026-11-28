@@ -66,19 +66,24 @@ object TafsirStore {
         synchronized(lock) {
             cache[kind]?.let { return it }
             val parsed = runCatching {
-                App.ctx.assets.open(kind.asset).use { raw ->
-                    GZIPInputStream(raw).use { gz ->
-                        val text = BufferedReader(InputStreamReader(gz, Charsets.UTF_8)).readText()
-                        val root = JSONObject(text)
-                        val out = HashMap<Int, List<String>>(114)
-                        for (s in 1..114) {
-                            val arr = root.optJSONArray(s.toString()) ?: continue
-                            val list = ArrayList<String>(arr.length())
-                            for (i in 0 until arr.length()) list.add(arr.optString(i, ""))
-                            out[s] = list
-                        }
-                        out
+                val rawStream = runCatching { App.ctx.assets.open(kind.asset) }.getOrNull()
+                    ?: App.ctx.assets.open(kind.asset.removeSuffix(".gz"))
+                java.io.BufferedInputStream(rawStream).use { bis ->
+                    bis.mark(4)
+                    val b0 = bis.read()
+                    val b1 = bis.read()
+                    bis.reset()
+                    val decoded = if (b0 == 0x1F && b1 == 0x8B) GZIPInputStream(bis) else bis
+                    val text = BufferedReader(InputStreamReader(decoded, Charsets.UTF_8)).readText()
+                    val root = JSONObject(text)
+                    val out = HashMap<Int, List<String>>(114)
+                    for (s in 1..114) {
+                        val arr = root.optJSONArray(s.toString()) ?: continue
+                        val list = ArrayList<String>(arr.length())
+                        for (i in 0 until arr.length()) list.add(arr.optString(i, ""))
+                        out[s] = list
                     }
+                    out
                 }
             }.getOrDefault(emptyMap())
             if (parsed.isNotEmpty()) cache[kind] = parsed

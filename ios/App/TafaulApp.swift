@@ -458,6 +458,12 @@ struct RootView: View {
             }
             .scrollBottomMargin16(82)   // v5.3: last rows clear the floating glass capsule bar
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
+            // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
+            .sheet(item: $remote.sheet) { s in
+                RemoteSheetView(sheet: s)
+                    .environmentObject(remote).environmentObject(theme)
+                    .environment(\.locale, Lang.locale)
+            }
             if store.tabBarHiders == 0 && !splash.v {
                 VStack {
                     Spacer(minLength: 0)
@@ -465,12 +471,6 @@ struct RootView: View {
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .zIndex(5)
-            }
-            // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
-            .sheet(item: $remote.sheet) { s in
-                RemoteSheetView(sheet: s)
-                    .environmentObject(remote).environmentObject(theme)
-                    .environment(\.locale, Lang.locale)
             }
             CelebrationOverlay()
             if splash.v {

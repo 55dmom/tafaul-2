@@ -181,6 +181,7 @@ class Tafaul2FeaturesTest {
 
     @Test
     fun allTenRecitersConfiguredWithVerifiedBitratesAndIsolation() {
+        init()
         assertEquals(10, Recite.allReciters.size)
         val ids = Recite.allReciters.map { it.id }.toSet()
         assertTrue("ar.alafasy" in ids)
@@ -208,6 +209,7 @@ class Tafaul2FeaturesTest {
 
     @Test
     fun bothOfflineTafsirsHaveExact6236AyahsNonEmpty() {
+        init()
         assertEquals(6236, TafsirStore.count(TafsirKind.MOYASSAR))
         assertEquals(6236, TafsirStore.count(TafsirKind.MOKHTASAR))
         for (kind in TafsirKind.entries) {
@@ -223,6 +225,7 @@ class Tafaul2FeaturesTest {
 
     @Test
     fun storyCardRendersAllThemesAndAspectRatios() {
+        init()
         val payload = StoryCardPayload(
             badge = "آية كريمة",
             text = "﴿اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ﴾",
