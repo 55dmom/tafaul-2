@@ -453,8 +453,7 @@ struct DhikrCard: View {
     }
 
     private func openShare() {
-        let masa = a.session == .masa && x.masa_text != nil
-        share.v = ShareDhikr(x: x, text: x.text(for: a.session), trKey: x.id + (masa ? "#m" : ""))
+        store.storyCard = StoryCardPayload.fromDhikr(x, textOverride: x.text(for: a.session))
     }
 
     private func counter(left: Int, done: Bool) -> some View {

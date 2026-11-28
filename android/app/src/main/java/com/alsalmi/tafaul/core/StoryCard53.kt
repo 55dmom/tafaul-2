@@ -1,0 +1,486 @@
+package com.alsalmi.tafaul
+
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
+import android.text.TextPaint
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * v5.3.0 — Story-Ready Share Card Studio (9:16 Story & 1:1 Square, 4 Tafaul themes)
+ * Works for Quran Ayahs (+ optional Tafsir snippet), Adhkar, Duas, and Daily Hadith.
+ */
+enum class StoryTheme(
+    val id: String,
+    val titleKey: String,
+    val bgTop: Int,
+    val bgMid: Int,
+    val bgBot: Int,
+    val glow: Int,
+    val accent: Int,
+    val textPrimary: Int,
+    val textSecondary: Int,
+    val cardFill: Int,
+    val frameAlpha: Int,
+) {
+    GOLDEN_NIGHT(
+        "golden_night", "ليل ذهبي",
+        0xFF0A0F18.toInt(), 0xFF141E2E.toInt(), 0xFF080C14.toInt(),
+        0x38E8C16E.toInt(), 0xFFE8C16E.toInt(), 0xFFFAF6EE.toInt(), 0xCCDED3BE.toInt(),
+        0x1FE8C16E.toInt(), 110,
+    ),
+    EMERALD(
+        "emerald", "أخضر زمردي",
+        0xFF06211B.toInt(), 0xFF0D3B31.toInt(), 0xFF051813.toInt(),
+        0x33E5C97B.toInt(), 0xFFE5C97B.toInt(), 0xFFF7FBF9.toInt(), 0xCCD0E2DA.toInt(),
+        0x1CE5C97B.toInt(), 105,
+    ),
+    WARM_SAND(
+        "warm_sand", "رمل دافئ",
+        0xFFF8F1E3.toInt(), 0xFFEEE2CC.toInt(), 0xFFF5EBDA.toInt(),
+        0x26A87A2D.toInt(), 0xFF9A6E2A.toInt(), 0xFF1F1912.toInt(), 0xCC5B4B36.toInt(),
+        0x169A6E2A.toInt(), 95,
+    ),
+    SERENE_DAWN(
+        "serene_dawn", "فجر هادئ",
+        0xFF18192C.toInt(), 0xFF2E2747.toInt(), 0xFF4B334E.toInt(),
+        0x33F2D28B.toInt(), 0xFFF2D28B.toInt(), 0xFFFFFFFF.toInt(), 0xCCE6DDF0.toInt(),
+        0x1EF2D28B.toInt(), 105,
+    );
+}
+
+enum class StoryAspect(val w: Int, val h: Int, val labelKey: String) {
+    STORY(1080, 1920, "ستوري 9:16"),
+    SQUARE(1080, 1080, "مربع 1:1"),
+}
+
+data class StoryCardPayload(
+    val badge: String,
+    val text: String,
+    val reference: String,
+    val subtitle: String? = null,
+    val isQuran: Boolean = false,
+    val tafsirSnippet: String? = null,
+    val tafsirLabel: String? = null,
+) {
+    companion object {
+        fun fromAyah(globalAyah: Int, kind: TafsirKind = TafsirStore.selected): StoryCardPayload {
+            val (s, a) = MushafData.locate(globalAyah)
+            val txt = MushafData.split(globalAyah).second
+            val taf = TafsirStore.text(kind, s, a)?.let { raw ->
+                if (raw.length > 260) raw.take(257).trimEnd() + "…" else raw
+            }
+            return StoryCardPayload(
+                badge = L("آية كريمة"),
+                text = "﴿$txt﴾",
+                reference = L("سورة {0} · الآية {1}", Mushaf.surahName(s), Mushaf.ar(a)),
+                isQuran = true,
+                tafsirSnippet = taf,
+                tafsirLabel = L(kind.titleKey),
+            )
+        }
+
+        fun fromDhikr(x: Dhikr): StoryCardPayload {
+            val isQuran = x.kind == "quran"
+            val body = if (isQuran) "﴿${x.text}﴾" else x.text
+            return StoryCardPayload(
+                badge = x.kindTitle,
+                text = body,
+                reference = x.sourceLine,
+                subtitle = x.title?.takeIf { it.isNotBlank() },
+                isQuran = isQuran,
+            )
+        }
+
+        fun fromHadith(narrator: String?, text: String, ref: String?): StoryCardPayload = StoryCardPayload(
+            badge = L("حديث نبوي"),
+            text = text,
+            reference = ref?.takeIf { it.isNotBlank() } ?: L("حديث شريف"),
+            subtitle = narrator?.takeIf { it.isNotBlank() },
+            isQuran = false,
+        )
+    }
+}
+
+object StoryCardRenderer {
+    fun render(
+        payload: StoryCardPayload,
+        theme: StoryTheme,
+        aspect: StoryAspect,
+        includeTafsir: Boolean,
+    ): Bitmap {
+        val W = aspect.w
+        val H = aspect.h
+        val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        // 1. Background multi-stop vertical gradient
+        p.shader = LinearGradient(
+            0f, 0f, W * 0.25f, H.toFloat(),
+            intArrayOf(theme.bgTop, theme.bgMid, theme.bgBot),
+            floatArrayOf(0f, 0.52f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+
+        // 2. Soft ambient radial glow at top-center
+        p.shader = RadialGradient(
+            W / 2f, H * 0.24f, W * 0.72f,
+            intArrayOf(theme.glow, 0x00000000),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+        p.shader = null
+
+        // 3. Double ornamental geometric frame with corner diamond accents
+        val outer = 52f
+        val inner = 68f
+        p.style = Paint.Style.STROKE
+        p.color = android.graphics.Color.argb(theme.frameAlpha, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
+        p.strokeWidth = 2.4f
+        c.drawRoundRect(RectF(outer, outer, W - outer, H - outer), 38f, 38f, p)
+        p.strokeWidth = 1.2f
+        p.color = android.graphics.Color.argb(theme.frameAlpha / 2, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
+        c.drawRoundRect(RectF(inner, inner, W - inner, H - inner), 28f, 28f, p)
+
+        // Corner stars/diamonds
+        p.style = Paint.Style.FILL
+        p.color = theme.accent
+        fun drawDiamond(cx: Float, cy: Float, r: Float) {
+            val path = Path().apply {
+                moveTo(cx, cy - r); lineTo(cx + r, cy); lineTo(cx, cy + r); lineTo(cx - r, cy); close()
+            }
+            c.drawPath(path, p)
+        }
+        for (cx in floatArrayOf(outer + 28f, W - outer - 28f)) {
+            for (cy in floatArrayOf(outer + 28f, H - outer - 28f)) {
+                drawDiamond(cx, cy, 6.5f)
+            }
+        }
+
+        val uiTfBold = AppFont.tajawal.typeface(true)
+        val uiTfReg = AppFont.tajawal.typeface(false)
+        val quranTf = Fonts.quranTypeface ?: AppFont.amiri.typeface(false)
+        val bodyTf = if (payload.isQuran) quranTf else AppFont.amiri.typeface(false)
+
+        val contentW = (W - 220f).toInt()
+
+        // 4. Top badge pill
+        val topY = if (aspect == StoryAspect.STORY) 170f else 120f
+        val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = theme.accent
+            textSize = 30f
+            typeface = uiTfBold
+        }
+        val bw = badgePaint.measureText(payload.badge) + 64f
+        val bh = 58f
+        val bx = (W - bw) / 2f
+        p.style = Paint.Style.FILL
+        p.color = theme.cardFill
+        c.drawRoundRect(RectF(bx, topY, bx + bw, topY + bh), bh / 2f, bh / 2f, p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 1.5f
+        p.color = android.graphics.Color.argb(110, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
+        c.drawRoundRect(RectF(bx, topY, bx + bw, topY + bh), bh / 2f, bh / 2f, p)
+        p.style = Paint.Style.FILL
+        val fmBadge = badgePaint.fontMetrics
+        c.drawText(payload.badge, (W - badgePaint.measureText(payload.badge)) / 2f, topY + bh / 2f - (fmBadge.ascent + fmBadge.descent) / 2f, badgePaint)
+
+        // Ornamental divider under badge
+        val div1Y = topY + bh + 38f
+        drawOrnamentRule(c, W / 2f, div1Y, 260f, theme.accent)
+
+        // Footer zone reserved at bottom
+        val footerY = H - (if (aspect == StoryAspect.STORY) 150f else 115f)
+        drawOrnamentRule(c, W / 2f, footerY - 46f, 220f, theme.accent)
+        val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = theme.textSecondary
+            textSize = 28f
+            typeface = uiTfBold
+        }
+        val footTxt = L("من تطبيق تفاؤل")
+        c.drawText(footTxt, (W - footerPaint.measureText(footTxt)) / 2f, footerY + 6f, footerPaint)
+
+        // Available vertical box for subtitle + body + optional tafsir + reference
+        val boxTop = div1Y + 42f
+        val boxBot = footerY - 82f
+        val availH = (boxBot - boxTop).coerceAtLeast(320f)
+
+        val showTafsir = includeTafsir && !payload.tafsirSnippet.isNullOrBlank()
+
+        fun makeLayout(txt: String, size: Float, tf: Typeface, col: Int, lineMult: Float): StaticLayout {
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = col
+                textSize = size
+                typeface = tf
+            }
+            return StaticLayout.Builder.obtain(txt, 0, txt.length, tp, contentW)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setLineSpacing(0f, lineMult)
+                .setIncludePad(true)
+                .build()
+        }
+
+        // Subtitle (optional narrator / title)
+        val subLayout = payload.subtitle?.let { makeLayout(it, 31f, uiTfBold, theme.accent, 1.35f) }
+        val refLayout = makeLayout(payload.reference, 30f, uiTfBold, theme.accent, 1.3f)
+
+        // Auto-size main body text to fit gracefully inside availH
+        var bodySize = if (payload.isQuran) (if (aspect == StoryAspect.STORY) 62f else 54f) else (if (aspect == StoryAspect.STORY) 52f else 46f)
+        if (showTafsir) bodySize -= 8f
+        val minBodySize = 26f
+        val bodyLineMult = if (payload.isQuran) 1.55f else 1.48f
+
+        var bodyLayout: StaticLayout
+        var tafsirLayout: StaticLayout? = null
+        var tafsirHeadLayout: StaticLayout? = null
+        while (true) {
+            bodyLayout = makeLayout(payload.text, bodySize, bodyTf, theme.textPrimary, bodyLineMult)
+            var totalH = bodyLayout.height + refLayout.height + 42f
+            if (subLayout != null) totalH += subLayout.height + 24f
+            if (showTafsir) {
+                val tSize = (bodySize * 0.56f).coerceIn(22f, 30f)
+                tafsirHeadLayout = makeLayout(payload.tafsirLabel ?: L("التفسير الميسّر"), 24f, uiTfBold, theme.accent, 1.2f)
+                tafsirLayout = makeLayout(payload.tafsirSnippet!!, tSize, AppFont.amiri.typeface(false), theme.textSecondary, 1.45f)
+                totalH += tafsirHeadLayout.height + tafsirLayout.height + 64f
+            }
+            if (totalH <= availH || bodySize <= minBodySize) break
+            bodySize -= 2.5f
+        }
+
+        var blockH = bodyLayout.height + refLayout.height + 36f
+        if (subLayout != null) blockH += subLayout.height + 24f
+        if (tafsirLayout != null && tafsirHeadLayout != null) blockH += tafsirHeadLayout.height + tafsirLayout.height + 64f
+
+        var y = boxTop + ((availH - blockH) / 2f).coerceAtLeast(0f)
+        val leftX = (W - contentW) / 2f
+
+        if (subLayout != null) {
+            c.save(); c.translate(leftX, y); subLayout.draw(c); c.restore()
+            y += subLayout.height + 24f
+        }
+
+        c.save(); c.translate(leftX, y); bodyLayout.draw(c); c.restore()
+        y += bodyLayout.height + 28f
+
+        c.save(); c.translate(leftX, y); refLayout.draw(c); c.restore()
+        y += refLayout.height + 26f
+
+        if (tafsirLayout != null && tafsirHeadLayout != null) {
+            val boxH = tafsirHeadLayout.height + tafsirLayout.height + 44f
+            val rect = RectF(leftX - 24f, y, leftX + contentW + 24f, y + boxH)
+            p.style = Paint.Style.FILL
+            p.color = theme.cardFill
+            c.drawRoundRect(rect, 26f, 26f, p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 1.2f
+            p.color = android.graphics.Color.argb(80, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
+            c.drawRoundRect(rect, 26f, 26f, p)
+            c.save(); c.translate(leftX, y + 18f); tafsirHeadLayout.draw(c); c.restore()
+            c.save(); c.translate(leftX, y + 22f + tafsirHeadLayout.height); tafsirLayout.draw(c); c.restore()
+        }
+
+        return bmp
+    }
+
+    private fun drawOrnamentRule(c: Canvas, cx: Float, cy: Float, halfW: Float, color: Int) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = LinearGradient(
+            cx - halfW, cy, cx + halfW, cy,
+            intArrayOf(0x00000000, color, 0x00000000),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        p.strokeWidth = 2f
+        c.drawLine(cx - halfW, cy, cx + halfW, cy, p)
+        p.shader = null
+        p.color = color
+        p.style = Paint.Style.FILL
+        val r = 6f
+        val path = Path().apply {
+            moveTo(cx, cy - r); lineTo(cx + r, cy); lineTo(cx, cy + r); lineTo(cx - r, cy); close()
+        }
+        c.drawPath(path, p)
+    }
+
+    fun saveToGallery(bmp: Bitmap): Boolean = runCatching {
+        val resolver = App.ctx.contentResolver
+        val name = "Tafaul_Card_${System.currentTimeMillis()}.png"
+        val cv = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, name)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Tafaul")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+        }
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+        resolver.openOutputStream(uri)?.use { out ->
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+        } ?: return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            cv.clear()
+            cv.put(MediaStore.Images.Media.IS_PENDING, 0)
+            resolver.update(uri, cv, null, null)
+        }
+        true
+    }.getOrDefault(false)
+}
+
+fun showStoryCardSheet(payload: StoryCardPayload) {
+    Sheets.show { StoryCardSheetContent(payload) }
+}
+
+@Composable
+fun StoryCardSheetContent(payload: StoryCardPayload) {
+    val t = tt()
+    var theme by remember { mutableStateOf(StoryTheme.GOLDEN_NIGHT) }
+    var aspect by remember { mutableStateOf(StoryAspect.STORY) }
+    var includeTafsir by remember { mutableStateOf(payload.tafsirSnippet != null) }
+    var saved by remember { mutableStateOf(false) }
+
+    val previewBitmap = remember(payload, theme, aspect, includeTafsir) {
+        StoryCardRenderer.render(payload, theme, aspect, includeTafsir)
+    }
+
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PIcon("sparkle", t.accent, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Txt(L("بطاقة مشاركة"), size = 18.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            // Aspect ratio pill toggle
+            Row(Modifier.clip(RoundedCornerShape(12.dp)).background(t.soft).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                for (a in StoryAspect.entries) {
+                    val sel = aspect == a
+                    Box(
+                        Modifier.clip(RoundedCornerShape(9.dp))
+                            .background(if (sel) t.accent else Color.Transparent)
+                            .clickable { aspect = a; saved = false }
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                    ) {
+                        Txt(L(a.labelKey), size = 11.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) t.onAccent else t.fg)
+                    }
+                }
+            }
+        }
+
+        // Live card preview
+        Box(
+            Modifier.fillMaxWidth().height(if (aspect == StoryAspect.STORY) 310.dp else 255.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                bitmap = previewBitmap.asImageBitmap(),
+                contentDescription = payload.badge,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                    .border(1.dp, t.divider, RoundedCornerShape(18.dp)),
+            )
+        }
+
+        // 4 theme swatches
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (th in StoryTheme.entries) {
+                val sel = theme == th
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                        .background(if (sel) t.accent.copy(alpha = 0.14f) else t.soft)
+                        .border(if (sel) 1.5.dp else 0.5.dp, if (sel) t.accent else t.divider, RoundedCornerShape(14.dp))
+                        .clickable { theme = th; saved = false }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Box(
+                        Modifier.size(26.dp).clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(Color(th.bgTop), Color(th.bgMid), Color(th.accent))))
+                            .border(1.5.dp, Color(th.accent), CircleShape),
+                    )
+                    Txt(L(th.titleKey), size = 11.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, align = TextAlign.Center)
+                }
+            }
+        }
+
+        // Optional Tafsir toggle when sharing an Ayah
+        if (!payload.tafsirSnippet.isNullOrBlank()) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft)
+                    .clickable { includeTafsir = !includeTafsir; saved = false }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PIcon("book-open-text", t.accent, 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Txt(L("تضمين التفسير في البطاقة"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
+                Box(
+                    Modifier.size(24.dp).clip(CircleShape)
+                        .background(if (includeTafsir) t.accent else Color.Transparent)
+                        .border(1.5.dp, if (includeTafsir) t.accent else t.sub, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (includeTafsir) PIcon("check", t.onAccent, 14.dp)
+                }
+            }
+        }
+
+        // Action buttons: Save to Photos + Share
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SecondaryButton(
+                if (saved) L("تم الحفظ") else L("حفظ بالصور"),
+                {
+                    if (StoryCardRenderer.saveToGallery(previewBitmap)) {
+                        saved = true
+                        Sheets.toast.value = L("تم حفظ البطاقة في ألبوم الصور")
+                    }
+                },
+                Modifier.weight(1f),
+                icon = if (saved) "check" else "floppy-disk",
+            )
+            PrimaryButton(
+                L("مشاركة البطاقة"),
+                { ShareHub.image(previewBitmap, null) },
+                Modifier.weight(1.25f),
+                icon = "share-network",
+            )
+        }
+    }
+}

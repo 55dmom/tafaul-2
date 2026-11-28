@@ -117,6 +117,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>{0} h</string>
 	<key>{0} ساعة و{1} دقيقة</key>
 	<string>{0} h {1} min</string>
+	<key>{0} سورة محمّلة</key>
+	<string>{0} surahs downloaded</string>
 	<key>{0} صفحات اليوم، تكمل من صفحة {1}</key>
 	<string>{0} pages today, continue from page {1}</string>
 	<key>{0} ك.ب</key>
@@ -203,6 +205,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>{0} verses</string>
 	<key>آية قرآنية</key>
 	<string>Quranic verse</string>
+	<key>آية كريمة</key>
+	<string>Quran Verse</string>
 	<key>آيفون وأندرويد · تيليجرام</key>
 	<string>iPhone &amp; Android · Telegram</string>
 	<key>أبدِ إعجابك بالمنشورات</key>
@@ -257,6 +261,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Well done!</string>
 	<key>أخرى</key>
 	<string>Other</string>
+	<key>أخضر زمردي</key>
+	<string>Emerald</string>
 	<key>أخلاق</key>
 	<string>Character</string>
 	<key>أداة «تصميمي» تأخذ خطها من «تصميم الويدجت». الأدوات الأخرى تتبع خط التطبيق إذا وصلها الإعداد، وأدوات «منوّع · خط …» لها خط ثابت.</key>
@@ -577,6 +583,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Choose the card that appears first under the title.</string>
 	<key>اختر التحدي</key>
 	<string>Choose a challenge</string>
+	<key>اختر القارئ المفضّل للتلاوة؛ العفاسي مضمّن بـ41 سورة بدون نت وباقي القرّاء يُحمّلون حسب السورة.</key>
+	<string>Choose your preferred reciter; Alafasy includes 41 offline surahs and other reciters download per surah.</string>
 	<key>اختر النوع: «تصميمي» (اللي صمّمته)، منوّع، أذكار، أبيات شعر، أو «منوّع · خط …»</key>
 	<string>Pick a type: «My Design» (the one you designed), Mixed, Adhkar, Poetry, or «Mixed · Font …»</string>
 	<key>اختر تحدياً آخر</key>
@@ -601,6 +609,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Hadith scholars disagreed on its grading: some graded it authentic and others weak or defective. It's kept with this mark and doesn't appear in widgets or notifications.</string>
 	<key>اختيار الأهداف</key>
 	<string>Choose goals</string>
+	<key>اختيار القارئ</key>
+	<string>Choose Reciter</string>
 	<key>ادخل بحساب Google لتُحفظ إعداداتك وترجع لك لو حذفت التطبيق، أو استمرّ كضيف وكل شيء يبقى على جوالك.</key>
 	<string>Sign in with Google to save your settings and get them back if you delete the app, or continue as a guest and everything stays on your phone.</string>
 	<key>اسألني «هل صليت؟» بعد كل صلاة</key>
@@ -615,6 +625,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Restore default</string>
 	<key>استفسار</key>
 	<string>Inquiry</string>
+	<key>استماع</key>
+	<string>Listen</string>
 	<key>استمرّ كضيف</key>
 	<string>Continue as guest</string>
 	<key>استمع</key>
@@ -905,6 +917,12 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Comments</string>
 	<key>التفاعلات</key>
 	<string>Reactions</string>
+	<key>التفسير</key>
+	<string>Tafsir</string>
+	<key>التفسير الميسّر</key>
+	<string>Al-Tafsir Al-Muyassar</string>
+	<key>التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف (QuranEnc.com)</key>
+	<string>Al-Tafsir Al-Muyassar — King Fahd Complex (QuranEnc.com)</string>
 	<key>التقرير الشهري</key>
 	<string>Monthly Report</string>
 	<key>التقرير الشهري التفصيلي</key>
@@ -1165,6 +1183,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Next</string>
 	<key>القادم والماضي</key>
 	<string>Next &amp; Previous</string>
+	<key>القارئ المختار</key>
+	<string>Selected Reciter</string>
+	<key>القارئ: {0}</key>
+	<string>Reciter: {0}</string>
 	<key>القاهرة</key>
 	<string>Cairo</string>
 	<key>القبلة</key>
@@ -1231,6 +1253,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Downloaded on your device: {0}</string>
 	<key>المحويت</key>
 	<string>Al Mahwit</string>
+	<key>المختصر في التفسير</key>
+	<string>Al-Mukhtasar fi al-Tafsir</string>
+	<key>المختصر في التفسير — مركز تفسير للدراسات القرآنية (QuranEnc.com)</key>
+	<string>Al-Mukhtasar fi al-Tafsir — Tafsir Center (QuranEnc.com)</string>
 	<key>المدينة الحالية</key>
 	<string>Current city</string>
 	<key>المدينة المنورة</key>
@@ -1461,6 +1487,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Next prayer card</string>
 	<key>بطاقة العبارة</key>
 	<string>Verse &amp; dhikr card</string>
+	<key>بطاقة ستوري</key>
+	<string>Story Card</string>
+	<key>بطاقة مشاركة</key>
+	<string>Share Card</string>
 	<key>بعد</key>
 	<string>In</string>
 	<key>بعد {0} ساعة</key>
@@ -1595,6 +1625,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Download new content ({0})</string>
 	<key>تحميل المحتوى الجديد تلقائيًا بعد ذلك</key>
 	<string>Download new content automatically from now on</string>
+	<key>تحميل عند الطلب</key>
+	<string>Download on demand</string>
 	<key>تخصيص الشاشة الرئيسية</key>
 	<string>Customize Home screen</string>
 	<key>تخطّي العمر</key>
@@ -1629,6 +1661,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Machine translation</string>
 	<key>ترجمة الأذكار والأدعية والأحاديث والشعر إلى اللغات الأخرى ترجمة تقريبية للمعنى من إعداد التطبيق، راجعناها مرتين، وتظهر دائمًا تحت النص العربي مع تنبيه أحمر. المرجع هو النص العربي.</key>
 	<string>The translations of the adhkar, duas, hadith and poetry into other languages are approximate translations of the meaning prepared by the app. They were reviewed twice and always appear under the Arabic text with a red notice. The Arabic text is the reference.</string>
+	<key>ترجمة المعنى</key>
+	<string>Translation</string>
 	<key>ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي</key>
 	<string>An approximate translation of the meaning, not a literal one — the Arabic text is the reference</string>
 	<key>ترجمة معاني القرآن الكريم</key>
@@ -1669,6 +1703,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Widget Designer</string>
 	<key>تصميمي</key>
 	<string>My Design</string>
+	<key>تضمين التفسير في البطاقة</key>
+	<string>Include Tafsir on card</string>
 	<key>تطبيق تفاؤل</key>
 	<string>Tafaul app</string>
 	<key>تطوير السالمي</key>
@@ -1711,10 +1747,14 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Couldn’t sign in right now. You can continue as a guest and try again later from Settings.</string>
 	<key>تعذّر تحميل الأذكار</key>
 	<string>Couldn't load the adhkar</string>
+	<key>تعذّر تحميل التفسير.</key>
+	<string>Could not load tafsir.</string>
 	<key>تعذّر تحميل بعض المحتوى — سنحاول لاحقًا</key>
 	<string>Couldn’t download some content — we’ll try again later</string>
 	<key>تعذّر تحميل ترجمة المعاني الآن، فيظهر النص العربي فقط.</key>
 	<string>The translation of the meanings couldn’t be loaded right now, so only the Arabic text is shown.</string>
+	<key>تعذّر تحميل ترجمة المعاني، تأكد من الإنترنت.</key>
+	<string>Could not load translation. Check your internet.</string>
 	<key>تعذّر تشغيل الآية، أعد تحميل السورة.</key>
 	<string>Couldn’t play the verse. Re-download the surah.</string>
 	<key>تعذّر تشغيل التلاوة، اضغط تشغيل مرة ثانية.</key>
@@ -1731,6 +1771,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Comment from a hidden account</string>
 	<key>تغيير الصورة</key>
 	<string>Change photo</string>
+	<key>تغيير القارئ</key>
+	<string>Change</string>
 	<key>تفاؤل</key>
 	<string>Tafaul</string>
 	<key>تفاؤل · منوّع</key>
@@ -1767,6 +1809,12 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>More below</string>
 	<key>تلاوات العفاسي</key>
 	<string>Alafasy recitations</string>
+	<key>تلاوات القرآن الكريم — المصادر والشروط</key>
+	<string>Quran Recitations — Sources &amp; Terms</string>
+	<key>تلاوات القرّاء</key>
+	<string>Recitations</string>
+	<key>تلاوة {0} تُحمّل لكل سورة مرة واحدة وتبقى على جوالك للاستماع بدون نت.</key>
+	<string>{0}'s recitation downloads once per surah and stays on your phone for offline listening.</string>
 	<key>تلاوة مشاري العفاسي — المصدر والشروط</key>
 	<string>Mishary Alafasy recitation — source and terms</string>
 	<key>تلعفر</key>
@@ -1781,6 +1829,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Posting is suspended for this account</string>
 	<key>تم استرجاع إعداداتك ✓</key>
 	<string>Your settings have been restored ✓</string>
+	<key>تم الحفظ</key>
+	<string>Saved</string>
 	<key>تم الحفظ ✅</key>
 	<string>Saved ✅</string>
 	<key>تم الدخول، وتعذّرت المزامنة الآن. سنحاول لاحقًا.</key>
@@ -1799,6 +1849,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Signed out. Your settings stay on your phone.</string>
 	<key>تم حذف حسابك وبياناتك من الخادم. التطبيق يعمل الآن كضيف.</key>
 	<string>Your account and data were deleted from the server. The app now works as a guest.</string>
+	<key>تم حفظ البطاقة في ألبوم الصور</key>
+	<string>Card saved to Photos</string>
 	<key>تنبيه</key>
 	<string>Note</string>
 	<key>تنزل باقي المشاهد تلقائياً على الواي فاي، وتشتغل بعدها بدون نت</key>
@@ -1858,7 +1910,7 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<key>جارٍ تحديد موقعك…</key>
 	<string>Finding your location…</string>
 	<key>جارٍ تحميل ترجمة المعاني…</key>
-	<string>Loading the translation of the meanings…</string>
+	<string>Loading translation…</string>
 	<key>جارٍ تحميل سورة {0}… {1}</key>
 	<string>Downloading surah {0}… {1}</string>
 	<key>جارٍ فتح المصحف…</key>
@@ -1921,10 +1973,12 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>Hadibu (Socotra)</string>
 	<key>حديث اليوم</key>
 	<string>Hadith of the Day</string>
+	<key>حديث شريف</key>
+	<string>Noble Hadith</string>
 	<key>حديث فضلها مختلف فيه</key>
 	<string>The hadith on its virtue is disputed</string>
 	<key>حديث نبوي</key>
-	<string>Prophetic hadith</string>
+	<string>Prophetic Hadith</string>
 	<key>حديثة</key>
 	<string>Haditha</string>
 	<key>حدّد كم صفحة تقرأ كل يوم، ونذكّرك بالوقت اللي تختاره، ونفتح لك المصحف على الصفحة اللي وقفت عندها.</key>
@@ -1981,6 +2035,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>OK</string>
 	<key>حفظ</key>
 	<string>Save</string>
+	<key>حفظ بالصور</key>
+	<string>Save to Photos</string>
 	<key>حفظ وتطبيق على الأداة</key>
 	<string>Save &amp; apply to widget</string>
 	<key>حفظته</key>
@@ -2129,6 +2185,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Graphite</string>
 	<key>رمضان</key>
 	<string>Ramadan</string>
+	<key>رمل دافئ</key>
+	<string>Warm Sand</string>
 	<key>رملي</key>
 	<string>Sand</string>
 	<key>رملي ذهبي</key>
@@ -2171,6 +2229,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Sat</string>
 	<key>ست من شوال</key>
 	<string>Six of Shawwal</string>
+	<key>ستوري 9:16</key>
+	<string>Story 9:16</string>
 	<key>سجل الحيض والنفاس</key>
 	<string>Hayd &amp; Nifas Log</string>
 	<key>سجّل دخولك عشان تعلّق</key>
@@ -2201,6 +2261,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Soran</string>
 	<key>سورة {0}</key>
 	<string>Surah {0}</string>
+	<key>سورة {0} · الآية {1}</key>
+	<string>Surah {0} · Ayah {1}</string>
 	<key>سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت</key>
 	<string>Surah {0} is not downloaded. Download it once and it will work offline</string>
 	<key>سورة {0}، الآية {1}</key>
@@ -2257,6 +2319,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Shekhan</string>
 	<key>ص {0}</key>
 	<string>p. {0}</string>
+	<key>ص {0} · الجزء {1}</key>
+	<string>Page {0} · Juz {1}</string>
 	<key>ص {0} – {1}</key>
 	<string>pp. {0}–{1}</string>
 	<key>صار خطأ، حاول مرة ثانية</key>
@@ -2455,6 +2519,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Past period</string>
 	<key>فجر</key>
 	<string>Dawn</string>
+	<key>فجر هادئ</key>
+	<string>Serene Dawn</string>
 	<key>فحمي</key>
 	<string>Charcoal</string>
 	<key>فعّلته إدارة التطبيق لكل المستخدمين بمناسبة الوقت. يرجع ثيمك تلقائيًا لما ينتهي.</key>
@@ -2553,6 +2619,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>No verses</string>
 	<key>لا توجد بيانات بعد</key>
 	<string>No data yet</string>
+	<key>لا توجد ترجمة متوفرة لهذه الآية.</key>
+	<string>No translation available for this ayah.</string>
 	<key>لا توجد حسابات ولا تسجيل دخول: لا نطلب اسمك ولا بريدك ولا رقمك، ولا نحفظ أي بيانات شخصية على أي خادم. إعداداتك وملاحظاتك ومفضلتك وتقدّمك محفوظة على جوالك فقط، وتُحذف إذا حذفت التطبيق.</key>
 	<string>There are no accounts and no sign-in: we don't ask for your name, email or number, and we keep no personal data on any server. Your settings, notes, favourites and progress are saved on your phone only, and are deleted with the app if you remove it.</string>
 	<key>لا توجد علامات بعد. اضغط رمز العلامة أثناء القراءة لإضافة علامة.</key>
@@ -2607,6 +2675,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Not a religious text</string>
 	<key>ليل</key>
 	<string>Night</string>
+	<key>ليل ذهبي</key>
+	<string>Golden Night</string>
 	<key>مأرب</key>
 	<string>Marib</string>
 	<key>مؤذن المدينة — المسجد النبوي</key>
@@ -2713,6 +2783,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Medinan</string>
 	<key>مرات البدء من جديد</key>
 	<string>Restarts</string>
+	<key>مربع 1:1</key>
+	<string>Square 1:1</string>
 	<key>مرة ثانية</key>
 	<string>Again</string>
 	<key>مركزي</key>
@@ -2731,6 +2803,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Share</string>
 	<key>مشاركة الإنجاز</key>
 	<string>Share achievement</string>
+	<key>مشاركة البطاقة</key>
+	<string>Share Card</string>
 	<key>مشاركة التطبيق والأداة متاحة (App Group) ✓</key>
 	<string>App and widget sharing is available (App Group) ✓</string>
 	<key>مشاركة كصورة</key>
@@ -2747,6 +2821,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Your audio player can’t play the built-in recitation. Download each surah once for offline use.</string>
 	<key>مصر</key>
 	<string>Egypt</string>
+	<key>مضمّن 41 سورة</key>
+	<string>41 surahs bundled</string>
 	<key>مضمّنة في التطبيق</key>
 	<string>Included in the app</string>
 	<key>مضى على {0}</key>
@@ -2805,6 +2881,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>From the list</string>
 	<key>من المعرض</key>
 	<string>From gallery</string>
+	<key>من تطبيق تفاؤل</key>
+	<string>From Tafaul App</string>
 	<key>من موقع الجوال، ويُظهر أقرب مدينة</key>
 	<string>From your phone's location; shows the nearest city</string>
 	<key>منشور</key>

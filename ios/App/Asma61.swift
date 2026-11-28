@@ -554,7 +554,7 @@ struct HadithDayCard: View {
                     Image(systemName: "text.book.closed.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.teal)
                     Text(verbatim: s.ui("title", lang).isEmpty ? L("حديث اليوم") : s.ui("title", lang)).font(.system(size: 13, weight: .bold)).opacity(0.8)
                     Spacer()
-                    Button { CardShare.pick(CardShare.forHadith(s, h, lang), shown: nil) } label: {
+                    Button { Store.shared.storyCard = StoryCardPayload.fromHadith(narrator: h.narrator, text: h.ar, ref: lang == "ar" ? h.refAr : h.refEn) } label: {
                         Image(systemName: "square.and.arrow.up").font(.system(size: 14, weight: .semibold)).frame(width: 32, height: 32)
                     }.buttonStyle(.borderless)
                 }

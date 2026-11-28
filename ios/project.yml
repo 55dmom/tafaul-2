@@ -1,4 +1,4 @@
-# XcodeGen spec for Tafaul 2 (تفاؤل 2) — standalone iOS build
+# XcodeGen spec for Tafaul 2 (تفاؤل 2) — standalone iOS build (v5.3.0 b56)
 name: Tafaul
 options:
   deploymentTarget:
@@ -23,10 +23,34 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل 2"
-        CFBundleShortVersionString: "5.2.0"
-        CFBundleVersion: "54"
+        CFBundleShortVersionString: "5.3.0"
+        CFBundleVersion: "56"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
+        NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
+        NSSpeechRecognitionUsageDescription: "لمطابقة تلاوتك مع الآيات الكريمة في وضع الحفظ."
+        NSFaceIDUsageDescription: "لحماية بياناتك الخاصة داخل قسم الإقلاع والملاحظات."
+        NSPhotoLibraryAddUsageDescription: "لحفظ بطاقات الآيات والأذكار والأحاديث في ألبوم الصور."
+        UIBackgroundModes:
+          - audio
+        CFBundleIconFile: "AppIcon60x60@2x.png"
+        CFBundleIconFiles:
+          - "AppIcon60x60@2x.png"
+          - "AppIcon60x60@3x.png"
+          - "AppIcon76x76@2x~ipad.png"
+          - "AppIcon83.5x83.5@2x~ipad.png"
+        CFBundleIcons:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles:
+              - "AppIcon60x60"
+            CFBundleIconName: "AppIcon"
+        CFBundleIcons~ipad:
+          CFBundlePrimaryIcon:
+            CFBundleIconFiles:
+              - "AppIcon60x60"
+              - "AppIcon76x76"
+              - "AppIcon83.5x83.5"
+            CFBundleIconName: "AppIcon"
         CFBundleURLTypes:
           - CFBundleURLSchemes:
               - tafaul2
@@ -55,10 +79,11 @@ targets:
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
-        MARKETING_VERSION: "5.2.0"
-        CURRENT_PROJECT_VERSION: "54"
+        MARKETING_VERSION: "5.3.0"
+        CURRENT_PROJECT_VERSION: "56"
     dependencies:
       - target: TafaulWidget
+      - sdk: libz.tbd
   TafaulWidget:
     type: app-extension
     platform: iOS
@@ -73,8 +98,15 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل 2"
-        CFBundleShortVersionString: "5.2.0"
-        CFBundleVersion: "54"
+        CFBundleShortVersionString: "5.3.0"
+        CFBundleVersion: "56"
+        NSWidgetWantsLocation: true
+        UIAppFonts:
+          - Amiri-Bold.ttf
+          - Amiri-Regular.ttf
+          - AmiriQuran-Regular.ttf
+          - Tajawal-Bold.ttf
+          - Tajawal-Medium.ttf
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -84,5 +116,5 @@ targets:
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
-        MARKETING_VERSION: "5.2.0"
-        CURRENT_PROJECT_VERSION: "54"
+        MARKETING_VERSION: "5.3.0"
+        CURRENT_PROJECT_VERSION: "56"

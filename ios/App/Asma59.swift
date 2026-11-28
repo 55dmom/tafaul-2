@@ -253,6 +253,11 @@ struct AsmaView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(hideBar ? .hidden : .automatic, for: .tabBar)
+            .onChange16(of: hideBar) { old, now in
+                if now && !old { Store.shared.pushHideTabBar() }
+                else if !now && old { Store.shared.popHideTabBar() }
+            }
+            .onDisappear { if hideBar { Store.shared.popHideTabBar() } }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: m.quiz ? m.set.ui("quiz", AsmaData.lang) : (m.set.ui("title", AsmaData.lang).isEmpty ? L("أسماء الله الحسنى") : m.set.ui("title", AsmaData.lang)))

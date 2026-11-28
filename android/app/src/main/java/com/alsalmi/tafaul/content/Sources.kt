@@ -33,7 +33,7 @@ object CtLicenses {
     fun title(name: String): String = when {
         name.startsWith("Phosphor") -> "Phosphor Icons — MIT License"
         name.startsWith("Adhan-recordings") -> L("تسجيلات الأذان — المصادر")
-        name.startsWith("Recitation-Alafasy") -> L("تلاوة مشاري العفاسي — المصدر والشروط")
+        name.startsWith("Recitation-Alafasy") -> L("تلاوات القرآن الكريم — المصادر والشروط")
         name.startsWith("FluentEmoji") -> "Fluent Emoji (Microsoft) — MIT License"
         name.startsWith("Tanzil") -> "Tanzil Quran Text — CC BY 3.0"
         name.startsWith("QuranEnc") -> "QuranEnc.com — Terms"

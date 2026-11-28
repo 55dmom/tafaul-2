@@ -746,6 +746,10 @@ Translations used in this app (verse texts copied verbatim from the QuranEnc API
 - Hindi Translation - Azizul Haq Al-Omari — v1.1.5 — https://quranenc.com/en/browse/hindi_omari
 - Bengali Translation - Rowwad Translation Center — v1.1.2 — https://quranenc.com/en/browse/bengali_rwwad
 - Russian Translation - Rowwad Translation Center — v1.0.1 — https://quranenc.com/en/browse/russian_rwwad
+
+Arabic Tafsirs bundled offline verbatim (all 6,236 ayahs each, unmodified):
+- التفسير الميسّر (مجمع الملك فهد لطباعة المصحف الشريف) — arabic_moyassar — https://quranenc.com/ar/browse/arabic_moyassar
+- المختصر في التفسير (مركز تفسير للدراسات القرآنية) — arabic_mokhtasar — https://quranenc.com/ar/browse/arabic_mokhtasar
 """
     static let tanzil = """
 Tanzil Quran Text (Uthmani, Version 1.1)
@@ -805,7 +809,7 @@ Please check updates at: http://tanzil.net/updates/
                     .environment(\.layoutDirection, .leftToRight)
                     .multilineTextAlignment(.leading)
                     .textSelection(.enabled)
-            } header: { Text(L("تلاوة مشاري العفاسي — المصدر والشروط")) }
+            } header: { Text(L("تلاوات القرآن الكريم — المصادر والشروط")) }
             Section {
                 Text(L("ترجمة الأذكار والأدعية والأحاديث والشعر إلى اللغات الأخرى ترجمة تقريبية للمعنى من إعداد التطبيق، راجعناها مرتين، وتظهر دائمًا تحت النص العربي مع تنبيه أحمر. المرجع هو النص العربي."))
             } header: { Text(L("الترجمات التقريبية")) }

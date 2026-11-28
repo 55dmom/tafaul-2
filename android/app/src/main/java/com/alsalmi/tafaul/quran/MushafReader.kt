@@ -308,11 +308,17 @@ fun StopSheetContent(ids: List<Int>) {
                         Text(words, Modifier.weight(1f), color = t.fg, fontFamily = Fonts.quran, fontSize = 17.sp, maxLines = 1, lineHeight = 34.sp)
                     }
                     val marked = MushafMarks.contains(g)
-                    if (ReciteFeatures.on) Box(Modifier.size(36.dp).clip(RoundedCornerShape(50)).clickable { Sheets.close(); RecitePlayer.play(g) }, contentAlignment = Alignment.Center) {
-                        PIcon("play", t.accent, 18.dp, fill = true)   // v5.0: listen from this ayah
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable { showAyahTafsirSheet(g) }, contentAlignment = Alignment.Center) {
+                        PIcon("book-open-text", t.accent, 17.dp)   // v5.3: offline tafsir (Moyassar & Mokhtasar)
                     }
-                    Box(Modifier.size(36.dp).clip(RoundedCornerShape(50)).clickable { MushafMarks.toggle(g) }, contentAlignment = Alignment.Center) {
-                        PIcon("bookmark", if (marked) Color(0xFFF2994A) else t.sub, 18.dp)
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable { showStoryCardSheet(StoryCardPayload.fromAyah(g)) }, contentAlignment = Alignment.Center) {
+                        PIcon("sparkle", t.accent, 16.dp)          // v5.3: story share card
+                    }
+                    if (ReciteFeatures.on) Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable { Sheets.close(); RecitePlayer.play(g) }, contentAlignment = Alignment.Center) {
+                        PIcon("play", t.accent, 17.dp, fill = true)   // v5.0: listen from this ayah
+                    }
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable { MushafMarks.toggle(g) }, contentAlignment = Alignment.Center) {
+                        PIcon("bookmark", if (marked) Color(0xFFF2994A) else t.sub, 17.dp)
                     }
                 }
             }
@@ -336,6 +342,7 @@ private fun showViewSheet() {
         Txt(Mushaf.ar(userSize.toInt()), Modifier.fillMaxWidth(), size = 13.sp, color = t.sub, align = TextAlign.Center)
         ToggleRow(L("عرض الصفحات"), pagedOn, { Prefs.setBool("mushaf.paged", it) }, icon = "book-open", iconColor = "green")
         if (!Lang.isArabic) ToggleRow(L("إظهار الترجمة"), Prefs.bool("showTr", true), { Prefs.setBool("showTr", it) }, icon = "translate", iconColor = "blue")
+        if (ReciteFeatures.on) SecondaryButton(L("القارئ: {0}", Recite.currentReciter.shortAr), { showReciterSheet() }, Modifier.fillMaxWidth(), icon = "headphones")
     }
 }
 
@@ -410,6 +417,7 @@ private fun MushafPager(range: MushafRange) {
                 Khatma.watch()
                 TopBar(pageTitle(cur), actions = {
                     if (Khatma.active && Khatma.status() != null) RoundIconButton("book-bookmark", { showKhatmaSheet() }, tint = if (Khatma.isRead(cur)) accent else null)
+                    RoundIconButton("book-open-text", { showAyahTafsirSheet(MushafStop.g.value?.takeIf { it in MushafPages.range(cur) } ?: first) }, tint = accent)
                     if (ReciteFeatures.on) RoundIconButton("headphones", { reciteFrom(MushafStop.g.value?.takeIf { it in MushafPages.range(cur) } ?: first) }, tint = if (RecitePlayer.active) accent else null)
                     RoundIconButton("bookmark-simple", { MushafMarks.toggle(first) }, tint = if (MushafMarks.contains(first)) accent else null)
                     RoundIconButton("text-aa", { showViewSheet() })
@@ -472,6 +480,7 @@ private fun MushafScroll(range: MushafRange) {
     ThemedBackground {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TopBar(title, actions = {
+                RoundIconButton("book-open-text", { showAyahTafsirSheet(current) }, tint = accent)
                 if (ReciteFeatures.on) RoundIconButton("headphones", { reciteFrom(current) }, tint = if (RecitePlayer.active) accent else null)
                 RoundIconButton("bookmark-simple", { MushafMarks.toggle(current) }, tint = if (MushafMarks.contains(current)) accent else null)
                 RoundIconButton("text-aa", { showViewSheet() })

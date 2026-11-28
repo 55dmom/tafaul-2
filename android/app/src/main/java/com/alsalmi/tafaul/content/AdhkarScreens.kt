@@ -286,5 +286,5 @@ fun ctDhikrImage(x: Dhikr, session: AdhkarSession?, palette: Palette): Bitmap {
 }
 
 fun ctShareDhikr(x: Dhikr, session: AdhkarSession?, palette: Palette) {
-    runCatching { ShareHub.image(ctDhikrImage(x, session, palette)) }
+    runCatching { showStoryCardSheet(StoryCardPayload.fromDhikr(x)) }
 }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.alsalmi.tafaul2"
         minSdk = 26
         targetSdk = 35
-        versionCode = 68
-        versionName = "5.2.0"
+        versionCode = 69
+        versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
     signingConfigs {
@@ -42,7 +42,7 @@ android {
         resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.version", "/META-INF/*.kotlin_module", "kotlin/**", "DebugProbesKt.bin") }
     }
     testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "1536m"; it.jvmArgs("-Xss4m"); it.systemProperty("shots.dir", System.getProperty("shots.dir") ?: "build/shots"); System.getProperty("tsb.seg")?.let { v -> it.systemProperty("tsb.seg", v) }; System.getProperty("asma.seg")?.let { v -> it.systemProperty("asma.seg", v) }; System.getProperty("asma.frames")?.let { v -> it.systemProperty("asma.frames", v) }; for (k in listOf("v62.seg", "v62.frames", "v62.dur", "t51.seg", "t51.frames", "tour.only")) System.getProperty(k)?.let { v -> it.systemProperty(k, v) } } } }
-    androidResources { noCompress += listOf("webm") }   // v4.9.6-adhan: openRawResourceFd needs the adhan files stored
+    androidResources { noCompress += listOf("webm", "gz") }   // v4.9.6-adhan: openRawResourceFd needs the adhan files stored
     dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
 

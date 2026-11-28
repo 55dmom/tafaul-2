@@ -1,23 +1,23 @@
-تلاوة الشيخ مشاري بن راشد العفاسي — المصدر والشروط
-Recitation: Sheikh Mishary Rashid Alafasy (murattal, Hafs) — source and terms
+تلاوات القرآن الكريم (10 قرّاء) — المصادر والشروط
+Quran Recitations (10 Reciters, Murattal, Hafs) — Sources and Terms
 
 المصدر / Source
-- Per-ayah MP3 recordings "ar.alafasy" served by the Islamic Network / AlQuran.Cloud audio CDN:
-  https://cdn.islamic.network/quran/audio/128/ar.alafasy/<ayah number 1..6236>.mp3 (bundled copies, re-encoded)
-  https://cdn.islamic.network/quran/audio/64/ar.alafasy/<ayah number>.mp3 (surahs downloaded inside the app)
-  These are the same verse-by-verse recordings published by EveryAyah.com.
-- Bundled in the app (works offline from install): al-Fatiha (1), al-Kahf (18), Ya-Sin (36), al-Mulk (67) and Juz Amma (78–114):
-  794 ayah files, re-encoded to mono (Android: Opus 32 kbps; iPhone: AAC 40 kbps). Nothing was cut or edited inside a recording.
-- Every other surah is downloaded by the user, one tap per surah, from the address above, and kept on the phone.
+- Per-ayah MP3 recordings served by the Islamic Network / AlQuran.Cloud audio CDN (the same verse-by-verse recordings published by EveryAyah.com):
+  1. الشيخ مشاري راشد العفاسي — ar.alafasy — https://cdn.islamic.network/quran/audio/64/ar.alafasy/<ayah 1..6236>.mp3
+     (Default reciter. Bundled offline in app: al-Fatiha (1), al-Kahf (18), Ya-Sin (36), al-Mulk (67) and Juz Amma (78–114): 794 ayah files re-encoded to mono; Android Opus 32 kbps / iOS AAC 40 kbps; nothing cut or edited.)
+  2. الشيخ محمود خليل الحصري — ar.husary — https://cdn.islamic.network/quran/audio/64/ar.husary/<ayah>.mp3
+  3. الشيخ ماهر المعيقلي — ar.mahermuaiqly — https://cdn.islamic.network/quran/audio/64/ar.mahermuaiqly/<ayah>.mp3
+  4. الشيخ عبدالرحمن السديس — ar.abdurrahmaansudais — https://cdn.islamic.network/quran/audio/64/ar.abdurrahmaansudais/<ayah>.mp3
+  5. الشيخ سعود الشريم — ar.saoodshuraym — https://cdn.islamic.network/quran/audio/64/ar.saoodshuraym/<ayah>.mp3
+  6. الشيخ علي الحذيفي — ar.hudhaify — https://cdn.islamic.network/quran/audio/64/ar.hudhaify/<ayah>.mp3
+  7. الشيخ عبدالباسط عبدالصمد — ar.abdulsamad — https://cdn.islamic.network/quran/audio/64/ar.abdulsamad/<ayah>.mp3
+  8. الشيخ محمد أيوب — ar.muhammadayyoub — https://cdn.islamic.network/quran/audio/128/ar.muhammadayyoub/<ayah>.mp3
+  9. الشيخ أبو بكر الشاطري — ar.shaatree — https://cdn.islamic.network/quran/audio/64/ar.shaatree/<ayah>.mp3
+  10. الشيخ أيمن سويد — ar.aymanswoaid — https://cdn.islamic.network/quran/audio/64/ar.aymanswoaid/<ayah>.mp3
+- All additional reciters and non-bundled surahs are downloaded on demand by the user directly from the source URLs above and stored locally for offline listening.
 
-الشروط / Terms (as stated by the sources, read 2 Nov 2026)
-- Islamic Network (operator of the API/CDN), answering a developer who asked whether apps may use and redistribute these
-  recordings (community.islamic.network, thread 231): most of the audio is public-domain material taken from everyayah.com /
-  globalquran.com; "There is no explicit right granted — what comes with something in the public domain is the right exercised.
-  So it may be called implied"; apps may use and redistribute the recordings ("Yes"); attribute where possible; do not put what the
-  reciter made available for free behind a paywall; the copyright still remains with the reciter.
-- QuranicAudio.com (another host of the same reciter): personal, non-commercial use only.
+الشروط / Terms (as stated by the sources)
+- Islamic Network (operator of the API/CDN, community.islamic.network, thread 231): the verse-by-verse audio is public material sourced from everyayah.com / globalquran.com; apps may use and stream/cache the recordings for free non-commercial use with attribution, without modifying the recordings and without placing them behind a paywall; copyright remains with the respective reciters.
 - No source states a formal open licence (such as Creative Commons) for these recordings.
 
-How «تفاؤل» uses them: free app, no ads, no paywall, recordings unchanged in content, the reciter and source credited here and
-in the player («مشاري العفاسي»). If the rights holder asks, the recordings will be removed.
+How «تفاؤل» uses them: free app, no ads, no paywall, recordings unchanged in content, each reciter and source credited here and inside the recitation player. If any rights holder asks, the recordings will be removed promptly.

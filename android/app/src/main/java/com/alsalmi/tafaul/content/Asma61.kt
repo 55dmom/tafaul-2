@@ -589,7 +589,7 @@ fun HadithDayCard() {
             PIcon("quotes", t.accent, 16.dp)
             Spacer(Modifier.width(7.dp))
             Txt(d.ui("title", lang).ifBlank { "حديث اليوم" }, Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.Bold, color = t.sub, maxLines = 1)
-            Box(Modifier.size(34.dp).clip(CircleShape).background(t.soft).clickable { CardShare.pick(ctx, CardShare.forHadith(d, h, lang), null) }.testTag("hadith-share"),
+            Box(Modifier.size(34.dp).clip(CircleShape).background(t.soft).clickable { showStoryCardSheet(StoryCardPayload.fromHadith(h.narrator, h.ar, h.refAr)) }.testTag("hadith-share"),
                 contentAlignment = Alignment.Center) { PIcon("share-network", t.fg, 17.dp) }
         }
         Spacer(Modifier.height(6.dp))

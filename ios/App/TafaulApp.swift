@@ -36,10 +36,15 @@ final class Store: ObservableObject {
         didSet { SharedSettings.font = font }
     }
     @Published var shareItem: ShareItem?
+    @Published var storyCard: StoryCardPayload?
+    @Published var tabBarHiders: Int = 0
+    func pushHideTabBar() { tabBarHiders += 1 }
+    func popHideTabBar() { tabBarHiders = max(0, tabBarHiders - 1) }
     private var recent: [Int] = []
 
     init() {
         Store.registerFonts()
+        UITabBar.appearance().isHidden = true
         // v3.5: system texts (pickers, share sheet, permission prompts) follow the app language from the next launch
         if UserDefaults.standard.string(forKey: "lang.sys") != Lang.current.rawValue {
             UserDefaults.standard.set([Lang.current.rawValue], forKey: "AppleLanguages")
@@ -409,26 +414,32 @@ struct RootView: View {
         case "quit":   // v5.1 b52: «الإقلاع» in the slot «صفحات» had (same tag 10)
             NavigationStack(path: store.pathBinding(10)) { QuitListView().navigationDestination(for: Route.self) { RouteDest481(r: $0) } }
                 .tabItem { Label { Text(L("الإقلاع")) } icon: { ThemeTabIcon.image(theme.decor?.icons["tab:quit"], "leaf.fill") } }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(10)
         case "adhkar":
             AdhkarView()
                 .tabItem { Label { Text(L("أذكاري")) } icon: { ThemeTabIcon.image(theme.decor?.icons["tab:adhkar"], "book.closed.fill") } }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(2)
         case "home":
             HomeView()
                 .tabItem { Label { Text(L("الرئيسية")) } icon: { Image(uiImage: BigTabIcon.homeCircle(UIColor(theme.palette.accent(dark: scheme == .dark)), icon: theme.decor?.icons["tab:home"])) } }   // v3.10 b19: raised accent circle
+                .toolbar(.hidden, for: .tabBar)
                 .tag(0)
         case "duas":
             DuasView(asTab: true)
                 .tabItem { Label { Text(L("دعائي")) } icon: { ThemeTabIcon.image(theme.decor?.icons["tab:duas"], "hands.and.sparkles.fill") } }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(12)
         case "settings":
             NavigationStack(path: store.pathBinding(13)) { MoreView().navigationDestination(for: Route.self) { RouteDest481(r: $0) } }
                 .tabItem { Label { Text(L("الإعدادات")) } icon: { ThemeTabIcon.image(theme.decor?.icons["tab:settings"], "gearshape.fill") } }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(13)
         default:
             ExtraTab481(id: id)
                 .tabItem { Label { Text(Nav481.label(id)) } icon: { Image(systemName: Nav481.symbol(id)) } }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(Nav481.tag(id))
         }
     }
@@ -445,8 +456,16 @@ struct RootView: View {
                 // 4.8.1 b38: the order / set of tabs can come from the dashboard (nav.tabs, 1–6); none → the five below, unchanged.
                 ForEach(barTabs, id: \.self) { id in tabView(id) }
             }
-            .scrollBottomMargin16(64)   // v3.5: last rows clear the floating tab bar
+            .scrollBottomMargin16(82)   // v5.3: last rows clear the floating glass capsule bar
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
+            if store.tabBarHiders == 0 && !splash.v {
+                VStack {
+                    Spacer(minLength: 0)
+                    FloatingGlassTabBar(tabs: barTabs)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .zIndex(5)
+            }
             // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
             .sheet(item: $remote.sheet) { s in
                 RemoteSheetView(sheet: s)
@@ -482,6 +501,12 @@ struct RootView: View {
         .tint(theme.palette.accent(dark: scheme == .dark))
         .sheet(item: $store.shareItem) { item in
             ShareHubSheet(items: item.items)      // v4.1 b25: preview + واتساب · انستجرام · سناب شات · المزيد
+        }
+        .sheet(item: $store.storyCard) { payload in
+            StoryCardStudioSheet(payload: payload)
+                .environmentObject(theme)
+                .environment(\.layoutDirection, Lang.direction)
+                .environment(\.locale, Lang.locale)
         }
         // v5.1 b52: no sign-in screen any more — only the first-run onboarding
         .fullScreenCover(isPresented: Binding(get: { !profile.onboarded && !splash.v }, set: { _ in })) {
@@ -551,5 +576,126 @@ struct SplashView: View {
             .foregroundStyle(.white)
         }
         .environment(\.layoutDirection, Lang.direction)
+    }
+}
+
+
+// MARK: - v5.3.0 Floating Glass Capsule Bottom Bar (restores exact v1 Liquid Glass pill look on all iOS 16–26)
+
+struct FloatingGlassTabBar: View {
+    let tabs: [String]
+    @EnvironmentObject var store: Store
+    @EnvironmentObject var theme: ThemeStore
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        let accent = theme.palette.accent(dark: dark)
+        let inactiveColor: Color = dark ? .white : Color(white: 0.14)
+        let activePill: Color = dark ? Color.black.opacity(0.56) : accent.opacity(0.14)
+
+        HStack(spacing: 2) {
+            ForEach(tabs, id: \.self) { id in
+                let tag = Nav481.tag(id)
+                let sel = store.tab == tag
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        if store.tab == tag {
+                            store.paths[tag] = []
+                        } else {
+                            store.tab = tag
+                        }
+                    }
+                } label: {
+                    tabCell(id: id, sel: sel, accent: accent, inactive: inactiveColor)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background {
+                            if sel {
+                                Capsule()
+                                    .fill(activePill)
+                                    .overlay(
+                                        Capsule()
+                                            .strokeBorder(dark ? Color.white.opacity(0.08) : accent.opacity(0.18), lineWidth: 0.6)
+                                    )
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        .frame(height: 64)
+        .background {
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(dark ? Color(red: 0.08, green: 0.09, blue: 0.11).opacity(0.64) : Color.white.opacity(0.72))
+                Capsule().strokeBorder(
+                    LinearGradient(
+                        colors: dark
+                            ? [Color.white.opacity(0.30), Color.white.opacity(0.08)]
+                            : [Color.white.opacity(0.95), Color.black.opacity(0.10)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.9
+                )
+            }
+            .shadow(color: Color.black.opacity(dark ? 0.50 : 0.14), radius: 18, y: 8)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+        .environment(\.layoutDirection, Lang.direction)
+    }
+
+    @ViewBuilder
+    private func tabCell(id: String, sel: Bool, accent: Color, inactive: Color) -> some View {
+        let label = Nav481.label(id)
+        let color = sel ? accent : inactive
+        VStack(spacing: id == "home" ? 2 : 3) {
+            if id == "home" {
+                ZStack {
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 34, height: 34)
+                        .shadow(color: .black.opacity(0.28), radius: 3, y: 1.5)
+                    if let custom = ThemeTabIcon.whiteGlyph(theme.decor?.icons["tab:home"]) {
+                        Image(uiImage: custom)
+                            .resizable()
+                            .renderingMode(.template)
+                            .scaledToFit()
+                            .foregroundStyle(Color.white)
+                            .frame(width: 17, height: 17)
+                    } else {
+                        Image(systemName: "house.fill")
+                            .font(.system(size: 15.5, weight: .semibold))
+                            .foregroundStyle(Color.white)
+                    }
+                }
+            } else {
+                iconView(id)
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(color)
+                    .frame(height: 24)
+            }
+            Text(verbatim: label)
+                .font(.system(size: label.count > 9 ? 9.5 : 10.5, weight: sel ? .bold : .semibold))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+    }
+
+    @ViewBuilder
+    private func iconView(_ id: String) -> some View {
+        switch id {
+        case "quit": ThemeTabIcon.image(theme.decor?.icons["tab:quit"], "leaf.fill")
+        case "adhkar": ThemeTabIcon.image(theme.decor?.icons["tab:adhkar"], "book.closed.fill")
+        case "duas": ThemeTabIcon.image(theme.decor?.icons["tab:duas"], "hands.and.sparkles.fill")
+        case "settings": ThemeTabIcon.image(theme.decor?.icons["tab:settings"], "gearshape.fill")
+        default: Image(systemName: Nav481.symbol(id))
+        }
     }
 }

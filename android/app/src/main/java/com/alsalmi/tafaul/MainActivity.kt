@@ -112,36 +112,82 @@ fun MainTabs() {
     }
 }
 
-/** Tab bar (RTL right→left): الإقلاع • أذكاري • الرئيسية (raised accent circle) • دعائي • الإعدادات. */
+/** Tab bar (RTL right→left): الإقلاع • أذكاري • الرئيسية (golden circle + label) • دعائي • الإعدادات — v1 floating glass capsule. */
 @Composable
 fun TabBar(modifier: Modifier = Modifier) {
     val t = tt()
-    // v4.8.1: ids/order from the dashboard (NavCfg); unset = the 4.8 bar exactly
     val items = NavCfg.tabs.map { Triple(it, NavCfg.label(it), NavCfg.icon(it)) }
-    val shape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(34.dp)
+    val glassBg = if (t.dark) Color(0xFF14161A).copy(alpha = 0.88f) else Color.White.copy(alpha = 0.94f)
+    val rimBrush = Brush.verticalGradient(
+        listOf(
+            Color.White.copy(alpha = if (t.dark) 0.28f else 0.95f),
+            Color.White.copy(alpha = if (t.dark) 0.08f else 0.18f),
+        )
+    )
+    val activePillBg = if (t.dark) Color.Black.copy(alpha = 0.56f) else t.accent.copy(alpha = 0.14f)
+    val inactiveColor = if (t.dark) Color.White else Color(0xFF1A1D22)
+
     Row(
-        modifier.navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().height(66.dp)
-            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f)).clip(shape)
-            .background(if (t.dark) Color(0xFF14181E).copy(alpha = 0.92f) else Color.White.copy(alpha = 0.94f))
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.25f else 0.9f), Color.White.copy(alpha = 0.04f))), shape),
+        modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .height(66.dp)
+            .shadow(20.dp, shape, ambientColor = Color.Black.copy(alpha = 0.42f), spotColor = Color.Black.copy(alpha = 0.42f))
+            .clip(shape)
+            .background(glassBg)
+            .border(1.dp, rimBrush, shape)
+            .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for ((id, label, icon) in items) {
             val sel = Nav.tab.value == id
             val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).then(clickMod({ Nav.selectTab(id) })), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            val pillShape = RoundedCornerShape(28.dp)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(pillShape)
+                    .background(if (sel) activePillBg else Color.Transparent)
+                    .then(clickMod({ Nav.selectTab(id) })),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
                 if (id == "home") {
-                    Box(Modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(t.accent), contentAlignment = Alignment.Center) {
-                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(26.dp)) else PIcon(themed ?: icon, t.onAccent, 26.dp, fill = true)
+                    Box(
+                        Modifier.size(34.dp).shadow(5.dp, CircleShape).clip(CircleShape).background(t.accent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(19.dp))
+                        else PIcon(themed ?: icon, Color.White, 19.dp, fill = true)
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    FixedFontScale {
+                        Txt(
+                            label, Modifier.padding(horizontal = 2.dp),
+                            size = if (label.length > 9) 9.sp else 10.sp,
+                            weight = if (sel) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (sel) t.accent else inactiveColor,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, softWrap = false, align = TextAlign.Center,
+                        )
                     }
                 } else {
                     Box {
-                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(24.dp)) else PIcon(themed ?: icon, if (sel) t.accent else t.fg.copy(alpha = 0.82f), 25.dp, fill = true)   // v4.9.6: filled glyphs like the iPhone bar
+                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(23.dp))
+                        else PIcon(themed ?: icon, if (sel) t.accent else inactiveColor, 24.dp, fill = true)
                     }
                     Spacer(Modifier.height(3.dp))
-                    // v5.1.1: long labels («Quit Habits» «My Adhkar») ran into each other — fixed size, a little air, smaller when long, ellipsis
-                    FixedFontScale { Txt(label, Modifier.padding(horizontal = 2.dp), size = if (label.length > 9) 9.5.sp else 10.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                        color = if (sel) t.accent else t.fg.copy(alpha = 0.82f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, softWrap = false, align = TextAlign.Center) }
+                    FixedFontScale {
+                        Txt(
+                            label, Modifier.padding(horizontal = 2.dp),
+                            size = if (label.length > 9) 9.sp else 10.sp,
+                            weight = if (sel) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (sel) t.accent else inactiveColor,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, softWrap = false, align = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

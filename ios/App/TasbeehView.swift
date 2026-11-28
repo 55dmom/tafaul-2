@@ -210,6 +210,11 @@ struct TasbeehView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(hideBar ? .hidden : .automatic, for: .tabBar)
+            .onChange16(of: hideBar) { old, now in
+                if now && !old { Store.shared.pushHideTabBar() }
+                else if !now && old { Store.shared.popHideTabBar() }
+            }
+            .onDisappear { if hideBar { Store.shared.popHideTabBar() } }
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button { TsbShare.share(shown: m.shown, sel: sel) } label: {

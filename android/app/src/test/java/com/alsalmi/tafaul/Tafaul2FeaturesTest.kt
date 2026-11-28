@@ -178,4 +178,66 @@ class Tafaul2FeaturesTest {
             assertFalse("Blank ref for $id", d.ref.isNullOrBlank())
         }
     }
+
+    @Test
+    fun allTenRecitersConfiguredWithVerifiedBitratesAndIsolation() {
+        assertEquals(10, Recite.allReciters.size)
+        val ids = Recite.allReciters.map { it.id }.toSet()
+        assertTrue("ar.alafasy" in ids)
+        assertTrue("ar.husary" in ids)
+        assertTrue("ar.mahermuaiqly" in ids)
+        assertTrue("ar.abdurrahmaansudais" in ids)
+        assertTrue("ar.saoodshuraym" in ids)
+        assertTrue("ar.hudhaify" in ids)
+        assertTrue("ar.abdulsamad" in ids)
+        assertTrue("ar.muhammadayyoub" in ids)
+        assertTrue("ar.shaatree" in ids)
+        assertTrue("ar.aymanswoaid" in ids)
+
+        // ar.muhammadayyoub uses 128 kbps; others use 64 kbps
+        assertEquals(128, Recite.reciterById("ar.muhammadayyoub").bitrate)
+        assertTrue(Recite.url(1, 1, "ar.muhammadayyoub").contains("/128/ar.muhammadayyoub/1.mp3"))
+        assertTrue(Recite.url(1, 1, "ar.husary").contains("/64/ar.husary/1.mp3"))
+        assertTrue(Recite.isBundled(1, "ar.alafasy"))
+        assertFalse(Recite.isBundled(1, "ar.husary"))
+
+        // Backward compatible dlKey for alafasy vs scoped dlKey for others
+        assertEquals("recite.dl.2", Recite.dlKey(2, "ar.alafasy"))
+        assertEquals("recite.dl.ar.husary.2", Recite.dlKey(2, "ar.husary"))
+    }
+
+    @Test
+    fun bothOfflineTafsirsHaveExact6236AyahsNonEmpty() {
+        assertEquals(6236, TafsirStore.count(TafsirKind.MOYASSAR))
+        assertEquals(6236, TafsirStore.count(TafsirKind.MOKHTASAR))
+        for (kind in TafsirKind.entries) {
+            val f1 = TafsirStore.text(kind, 1, 1)
+            val kursi = TafsirStore.text(kind, 2, 255)
+            val nas = TafsirStore.text(kind, 114, 6)
+            assertNotNull("Missing 1:1 in $kind", f1)
+            assertNotNull("Missing 2:255 in $kind", kursi)
+            assertNotNull("Missing 114:6 in $kind", nas)
+            assertTrue("Short 2:255 in $kind", kursi!!.length > 40)
+        }
+    }
+
+    @Test
+    fun storyCardRendersAllThemesAndAspectRatios() {
+        val payload = StoryCardPayload(
+            badge = "آية كريمة",
+            text = "﴿اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ﴾",
+            reference = "سورة البقرة · الآية ٢٥٥",
+            isQuran = true,
+            tafsirSnippet = "الله الذي لا معبود بحق سواه، الحي الذي له جميع معاني الحياة الكاملة.",
+            tafsirLabel = "التفسير الميسّر",
+        )
+        for (th in StoryTheme.entries) {
+            for (ar in StoryAspect.entries) {
+                val bmp = StoryCardRenderer.render(payload, th, ar, includeTafsir = true)
+                assertEquals(ar.w, bmp.width)
+                assertEquals(ar.h, bmp.height)
+                bmp.recycle()
+            }
+        }
+    }
 }

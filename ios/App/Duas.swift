@@ -54,7 +54,7 @@ struct DuasView: View {
                 }
                 ForEach(cats.filter { c in list.contains { ($0.category ?? L("أدعية")) == c } }, id: \.self) { c in
                     Section(header: ThemedHeader(L(c), symbol: "hands.sparkles.fill")) {
-                        ForEach(list.filter { ($0.category ?? L("أدعية")) == c }) { x in DuaRow(x: x) { shareD.v = ShareDhikr(x: x, text: x.text, trKey: x.id) } }
+                        ForEach(list.filter { ($0.category ?? L("أدعية")) == c }) { x in DuaRow(x: x) { Store.shared.storyCard = StoryCardPayload.fromDhikr(x) } }
                     }
                 }
             }

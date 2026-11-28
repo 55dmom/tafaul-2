@@ -557,6 +557,9 @@ struct MushafReader: View {
     @AppStorage("showTr") private var showTr = true
     @AppStorage("mushaf.paged") private var paged = true       // v3.10 b21: pages like a printed mushaf (default)
     @StateObject private var m = MushafReaderModel()
+    @StateObject private var tafsirItem = VBox<AyahTafsirItem?>(nil)
+    @StateObject private var showReciters = VBox<Bool>(false)
+    @StateObject private var barHidden = VBox<Bool>(false)
 
     private var data: MushafData { MushafData.shared }
     private var span: ClosedRange<Int> {
@@ -600,7 +603,23 @@ struct MushafReader: View {
         .navigationTitle(Text(verbatim: paged && m.page > 0 ? pageTitle(m.page) : title))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) { if V62.reciteOn { RecitePlayerBar(accent: accent) } }   // v5.0 b49
-        .onDisappear { if !Self.keepPlaying { player.stop() }; Self.keepPlaying = false }
+        .onAppear { if !barHidden.v { barHidden.v = true; store.pushHideTabBar() } }
+        .onDisappear {
+            if barHidden.v { barHidden.v = false; store.popHideTabBar() }
+            if !Self.keepPlaying { player.stop() }; Self.keepPlaying = false
+        }
+        .sheet(item: $tafsirItem.v) { item in
+            AyahTafsirSheet(startAyah: item.globalAyah)
+                .environmentObject(theme)
+                .environment(\.layoutDirection, Lang.direction)
+                .environment(\.locale, Lang.locale)
+        }
+        .sheet(isPresented: Binding(get: { showReciters.v }, set: { showReciters.v = $0 })) {
+            ReciterPickerSheet()
+                .environmentObject(theme)
+                .environment(\.layoutDirection, Lang.direction)
+                .environment(\.locale, Lang.locale)
+        }
         .task {
             if !m.ready { m.ready = await Task.detached(priority: .userInitiated) { MushafData.shared.load() }.value }
         }
@@ -750,6 +769,10 @@ struct MushafReader: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if khatma.active, let ks = khatma.status { khatmaMenu(ks, cur) }
+                Button {
+                    let g = range.focus.flatMap { MushafPages.range(cur).contains($0) ? $0 : nil } ?? stop.g.flatMap { MushafPages.range(cur).contains($0) ? $0 : nil } ?? first
+                    tafsirItem.v = AyahTafsirItem(id: g)
+                } label: { Label(L("التفسير"), systemImage: "text.book.closed") }
                 if V62.reciteOn { listenButton(range.focus.flatMap { MushafPages.range(cur).contains($0) ? $0 : nil } ?? stop.g.flatMap { MushafPages.range(cur).contains($0) ? $0 : nil } ?? first, accent) }
                 Button { marks.toggle(first) } label: {
                     Label(marks.contains(first) ? L("إزالة العلامة") : L("إضافة علامة"),
@@ -796,10 +819,11 @@ struct MushafReader: View {
     private func listenButton(_ from: Int, _ accent: Color) -> some View {
         Menu {
             Button { player.play(from) } label: { Label(L("استمع"), systemImage: "play.fill") }
+            Button { showReciters.v = true } label: { Label(L("القارئ: {0}", Recite.currentReciter.shortAr), systemImage: "person.wave.2") }
             Toggle(L("تكرار الآية: يعمل"), isOn: Binding(get: { player.repeatAyah }, set: { player.repeatAyah = $0 }))
             Toggle(L("بعد السورة: التالية"), isOn: Binding(get: { player.continueNext }, set: { player.continueNext = $0 }))
-            Button { Self.keepPlaying = true; store.path.append(.reciteDownloads) } label: { Label(L("تلاوات العفاسي"), systemImage: "icloud.and.arrow.down") }
-        } label: { Label(L("مشاري العفاسي"), systemImage: player.cur != nil ? "headphones.circle.fill" : "headphones") }
+            Button { Self.keepPlaying = true; store.path.append(.reciteDownloads) } label: { Label(L("تلاوات القرّاء"), systemImage: "icloud.and.arrow.down") }
+        } label: { Label(Recite.currentReciter.shortAr, systemImage: player.cur != nil ? "headphones.circle.fill" : "headphones") }
         primaryAction: { if player.cur != nil { player.toggle() } else { player.play(from) } }
     }
 
@@ -844,6 +868,7 @@ struct MushafReader: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { tafsirItem.v = AyahTafsirItem(id: current) } label: { Label(L("التفسير"), systemImage: "text.book.closed") }
                 if V62.reciteOn { listenButton(current, accent) }
                 Button { marks.toggle(current) } label: {
                     Label(marks.contains(current) ? L("إزالة العلامة") : L("إضافة علامة"),
@@ -983,6 +1008,21 @@ struct MushafReader: View {
                         ForEach(ids, id: \.self) { g in Button { player.play(g) } label: { Text(verbatim: stopLabel(g)) } }
                     } label: { Label(L("استمع"), systemImage: "play.circle") }
                 }
+            }
+            if ids.count == 1 {
+                Button { tafsirItem.v = AyahTafsirItem(id: ids[0]) } label: { Label(L("التفسير"), systemImage: "text.book.closed") }
+                Button { store.storyCard = StoryCardPayload.fromAyah(ids[0]) } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
+            } else {
+                Menu {
+                    ForEach(ids, id: \.self) { g in
+                        Button { tafsirItem.v = AyahTafsirItem(id: g) } label: { Text(verbatim: stopLabel(g)) }
+                    }
+                } label: { Label(L("التفسير"), systemImage: "text.book.closed") }
+                Menu {
+                    ForEach(ids, id: \.self) { g in
+                        Button { store.storyCard = StoryCardPayload.fromAyah(g) } label: { Text(verbatim: stopLabel(g)) }
+                    }
+                } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
             }
             if V62.on("hifz_enabled") {
                 Button { store.path.append(.hifz(-MushafPages.page(of: ids[0]))) } label: { Label(L("وضع الحفظ لهذه الآيات"), systemImage: "brain") }

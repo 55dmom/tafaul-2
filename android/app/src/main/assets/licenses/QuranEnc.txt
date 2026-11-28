@@ -1,13 +1,17 @@
-QuranEnc.com — Translations of the Meanings of the Noble Quran
-Terms and Policies (quranenc.com/en/home/api/, read 22 Oct 2026):
-Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+QuranEnc.com — Translations of the Meanings & Arabic Tafsirs of the Noble Quran
+Terms and Policies (quranenc.com/en/home/api/):
+Contents can be downloaded and re-published, with the following terms and conditions:
 1. No modification, addition, or deletion of the content.
 2. Clearly referring to the publisher and the source (QuranEnc.com).
-3. Mentioning the version number when re-publishing the translation.
+3. Mentioning the version number when re-publishing the translation/tafsir.
 4. Keeping the transcript information inside the document.
-5. Notifying the source (QuranEnc.com) of any note on the translation.
-6. Updating the translation according to the latest version issued from the source (QuranEnc.com).
-7. Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.
+5. Notifying the source (QuranEnc.com) of any note on the content.
+6. Updating according to the latest version issued from the source (QuranEnc.com).
+7. Inappropriate advertisements must not be included when displaying translations or tafsirs of the Noble Quran.
+
+Arabic Tafsirs bundled offline verbatim (all 6,236 ayahs each, unmodified, from QuranEnc API):
+- التفسير الميسّر (مجمع الملك فهد لطباعة المصحف الشريف) — arabic_moyassar — https://quranenc.com/ar/browse/arabic_moyassar
+- المختصر في التفسير (مركز تفسير للدراسات القرآنية) — arabic_mokhtasar — https://quranenc.com/ar/browse/arabic_mokhtasar
 
 Translations used in this app (verse texts copied verbatim from the QuranEnc API, with their footnotes):
 - English Translation - Rowwad Translation Center — v1.0.20 — https://quranenc.com/en/browse/english_rwwad
