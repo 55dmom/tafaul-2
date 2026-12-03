@@ -138,14 +138,16 @@ struct AyahTafsirSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @StateObject private var curG: VBox<Int>
-    @StateObject private var tab = VBox<Int>(TafsirStore.selected == .mokhtasar ? 1 : 0)
+    @StateObject private var tab: VBox<Int>
     @StateObject private var copied = VBox<Bool>(false)
     @StateObject private var storyPayload = VBox<StoryCardPayload?>(nil)
     @ObservedObject private var meanings = MeaningStore.shared
 
-    init(startAyah: Int) {
+    /// kind: which tafsir opens first (the ayah menu offers both); nil = the one the reader used last.
+    init(startAyah: Int, kind: TafsirKind? = nil) {
         self.startAyah = max(0, min(MushafMeta.total - 1, startAyah))
         _curG = StateObject(wrappedValue: VBox(max(0, min(MushafMeta.total - 1, startAyah))))
+        _tab = StateObject(wrappedValue: VBox<Int>((kind ?? TafsirStore.selected) == .mokhtasar ? 1 : 0))
     }
 
     var body: some View {

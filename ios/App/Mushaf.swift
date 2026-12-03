@@ -552,6 +552,8 @@ struct MushafReader: View {
     @ObservedObject private var stop = MushafStop.shared            // v4.1 b24 «وقفت هنا»
     @ObservedObject private var khatma = KhatmaStore.shared         // v4.1 b24 «ختمتي»
     @ObservedObject private var player = RecitePlayer.shared        // v5.0 b49 «تلاوة العفاسي»: the ayah being recited is highlighted
+    @ObservedObject private var ayahMenu = AyahMenuModel.shared     // v5.4: the ayah tapped (its menu sheet is open)
+    @ObservedObject private var colorMarks = AyahColorMarks.shared  // v5.4: colour marks on ayat
     @Environment(\.dynamicTypeSize) private var dts
     @AppStorage("mushaf.size") private var size: Double = 26
     @AppStorage("showTr") private var showTr = true
@@ -617,6 +619,13 @@ struct MushafReader: View {
         .sheet(isPresented: Binding(get: { showReciters.v }, set: { showReciters.v = $0 })) {
             ReciterPickerSheet()
                 .environmentObject(theme)
+                .environment(\.layoutDirection, Lang.direction)
+                .environment(\.locale, Lang.locale)
+        }
+        .sheet(isPresented: Binding(get: { ayahMenu.g != nil }, set: { if !$0 { ayahMenu.g = nil } })) {   // v5.4: tap an ayah
+            AyahMenuSheet()
+                .environmentObject(theme)
+                .environmentObject(store)
                 .environment(\.layoutDirection, Lang.direction)
                 .environment(\.locale, Lang.locale)
         }
@@ -704,7 +713,10 @@ struct MushafReader: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { m.chrome.toggle() } }
+        .onTapGesture {
+            if Date().timeIntervalSince(AyahMenuModel.shared.openedAt) < 0.45 { return }   // that tap opened an ayah's menu
+            withAnimation(.easeInOut(duration: 0.2)) { m.chrome.toggle() }
+        }
     }
     private func pageBar(_ p: Int, _ accent: Color) -> some View {
         let g = MushafPages.range(p).lowerBound
@@ -925,43 +937,34 @@ struct MushafReader: View {
         }
     }
 
-    private func marker(_ a: Int, _ accent: Color) -> AttributedString {
-        var m = AttributedString(" \u{06DD}" + Mushaf.digits(a) + " ")
-        m.foregroundColor = accent
-        return m
+    /// v5.4: the ayah-end sign is Tafaul's own badge (khatam star + number) placed inline after each ayah, instead of the font's
+    /// U+06DD ornament. The ayah text itself is untouched. filled = the «وقفت هنا» ayah or the ayah whose menu is open.
+    private func ayahBadge(_ g: Int, _ z: CGFloat, _ accent: Color, filled: Bool, stopped: Bool) -> Text {
+        let a = data.locate(g).1
+        let dark = scheme == .dark
+        let img = TafaulBadge.image(a, side: z * 0.95, ring: UIColor(accent), ink: TafaulInk.inkUI(dark), filled: filled)
+        var b = Text(Image(uiImage: img)).baselineOffset(-z * 0.15)
+        if stopped, #available(iOS 18.0, *) { b = b.customAttribute(StopMarkAttr()) }
+        return Text(verbatim: "\u{00A0}") + b + Text(verbatim: " ")
     }
 
-    private func arabic(_ ids: [Int], _ accent: Color) -> AttributedString {
-        var s = AttributedString()
-        for g in ids {
-            let (_, a) = data.locate(g)
-            var t = AttributedString(data.split(g).text)
-            if g == player.cur && !player.inBasmala { t.backgroundColor = accent.opacity(0.30) }
-            else if g == range.focus { t.backgroundColor = accent.opacity(0.18) }
-            s += t
-            s += marker(a, accent)
-        }
-        return s
+    /// One ayah as a run of the page's Text: its characters (with the recitation / selection / colour highlight and a link that
+    /// the ayah menu catches), then its badge.
+    private func ayahRun(_ g: Int, _ accent: Color, _ z: CGFloat) -> Text {
+        var t = AttributedString(data.split(g).text)
+        let selected = ayahMenu.g == g
+        if g == player.cur && !player.inBasmala { t.backgroundColor = accent.opacity(0.30) }
+        else if selected { t.backgroundColor = accent.opacity(0.24) }
+        else if g == range.focus { t.backgroundColor = accent.opacity(0.18) }
+        else if let c = colorMarks.color(g) { t.backgroundColor = c.opacity(0.30) }
+        t.link = URL(string: "tafaul-ayah://\(g)")
+        let stopped = stop.g == g
+        return Text(t) + ayahBadge(g, z, accent, filled: stopped || selected, stopped: stopped)
     }
 
-    /// v4.1 b24: the same characters as arabic(ids), as one Text; the ayah-end ornament of the «وقفت هنا» ayah carries
-    /// StopMarkAttr so StopMarkRenderer can draw the ribbon next to it. Glyphs, colours and line breaks are unchanged.
-    private func arabicText(_ ids: [Int], _ accent: Color) -> Text {
-        guard let sg = stop.g, let k = ids.firstIndex(of: sg) else { return Text(arabic(ids, accent)) }
-        var mid = AttributedString(data.split(sg).text)
-        if sg == player.cur && !player.inBasmala { mid.backgroundColor = accent.opacity(0.30) }
-        else if sg == range.focus { mid.backgroundColor = accent.opacity(0.18) }
-        let markText: Text
-        if #available(iOS 18.0, *) {
-            markText = Text(marker(data.locate(sg).1, accent)).customAttribute(StopMarkAttr())
-        } else {
-            // iOS 17 has no TextRenderer: the stopped ayah's end ornament gets a light accent background instead of the ribbon
-            var m = marker(data.locate(sg).1, accent)
-            m.backgroundColor = accent.opacity(0.35)
-            markText = Text(m)
-        }
-        var t = Text(arabic(Array(ids[..<k]), accent)) + Text(mid) + markText
-        if k + 1 < ids.count { t = t + Text(arabic(Array(ids[(k + 1)...]), accent)) }
+    private func arabicText(_ ids: [Int], _ accent: Color, _ z: CGFloat) -> Text {
+        var t = Text(verbatim: "")
+        for g in ids { t = t + ayahRun(g, accent, z) }
         return t
     }
     /// «الآية ٢٥٥ — اللَّهُ لَا إِلَـٰهَ…» (the first words, characters unchanged) for the «وقفت هنا» list.
@@ -976,11 +979,19 @@ struct MushafReader: View {
         let (s, a0) = data.locate(ids[0])
         let z = fs ?? CGFloat(size)
         VStack(alignment: .leading, spacing: 8) {
-            arabicText(ids, accent)
+            arabicText(ids, accent, z)
                 .font(.custom(Mushaf.font, size: z))
                 .lineSpacing(z * (fs == nil ? 0.45 : MushafFit.lineSpacing))
                 .multilineTextAlignment(.leading)
-                .modifier(StopMarkMod(on: stop.g.map { ids.contains($0) } ?? false, tint: accent))
+                .modifier(StopMarkMod(on: stop.g.map { ids.contains($0) } ?? false, tint: accent, em: z))
+                .tint(Color.primary)                                    // the ayah links keep the text colour
+                .environment(\.openURL, OpenURLAction { url in         // v5.4: a tap on an ayah opens its menu
+                    let raw = url.absoluteString
+                    guard raw.hasPrefix("tafaul-ayah://"), let g = Int(raw.dropFirst("tafaul-ayah://".count)),
+                          g >= 0, g < MushafMeta.total else { return .systemAction }
+                    AyahMenuModel.shared.open(g)
+                    return .handled
+                })
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             if tr { meaning(s, a0, z) }
@@ -1062,16 +1073,17 @@ struct MushafReader: View {
         let i = MushafMeta.surahs[s - 1]
         let basmala = data.split(data.global(s, 1)).basmala
         let z = fs ?? CGFloat(size)
+        let dark = scheme == .dark
+        let bh: CGFloat = fs.map { min(44, max(30, $0 * 2.3)) } ?? 58          // v5.4: Tafaul's banner replaces the plain frame
+        let bf: CGFloat = max(13, bh * 0.40)                                     // the name fits inside the cartouche, marks included
         return VStack(spacing: fs.map { $0 * 0.25 } ?? 10) {
-            VStack(spacing: fs == nil ? 4 : 1) {
-                Text(verbatim: "سورة " + i.name).font(.custom(Mushaf.font, size: fs.map { min(22, $0) } ?? 26))
+            VStack(spacing: fs == nil ? 6 : 2) {
+                TafaulSurahBanner(title: "سورة " + i.name, accent: accent, gold: TafaulInk.gold(dark), ink: TafaulInk.ink(dark),
+                                  h: bh, fontSize: bf)
                 Text(verbatim: (Lang.isArabic ? "" : i.tname + " · ") + (i.medinan ? L("مدنية") : L("مكية")) + " · " + L("آياتها {0}", i.ayas.ar))
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, fs == nil ? 12 : 4)
-            .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(accent.opacity(0.45), lineWidth: 1.5))
             if let b = basmala {
                 Text(verbatim: b).font(.custom(Mushaf.font, size: z)).frame(maxWidth: .infinity)
             }

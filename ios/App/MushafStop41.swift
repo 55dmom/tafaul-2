@@ -39,31 +39,28 @@ final class MushafStop: ObservableObject {
 @available(iOS 18.0, *)
 struct StopMarkAttr: TextAttribute {}
 
-/// Draws the text unchanged, then a small ribbon above the marked ayah-end ornament.
+/// Draws the text unchanged, then a small ribbon above the marked ayah-number badge.
+/// v5.4: the marker is now the inline ayah-number badge (an image run), so the ribbon is sized from the font size `em`.
 @available(iOS 18.0, *)
 struct StopMarkRenderer: TextRenderer {
     var tint: Color
+    var em: CGFloat
 
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
         for line in layout { ctx.draw(line) }          // the Qur'an text exactly as laid out
         for line in layout {
-            var box: CGRect? = nil
-            var em: CGFloat = 0
+            var midX: CGFloat? = nil
             var baseline: CGFloat = 0
             for run in line where run[StopMarkAttr.self] != nil {
                 let b = run.typographicBounds
-                let h = b.ascent + b.descent
-                guard h > 0 else { continue }
-                let e = h / 2.449                     // Amiri Quran: ascent 1.815 + descent 0.634 em
-                if b.width < e * 0.5 { continue }      // the spaces around the ornament
-                if e > em { em = e; baseline = b.origin.y }
-                let r = CGRect(x: b.origin.x, y: b.origin.y - b.ascent, width: b.width, height: h)
-                box = box.map { $0.union(r) } ?? r
+                if b.width < em * 0.4 { continue }      // anything narrower than the badge
+                midX = b.origin.x + b.width / 2
+                baseline = b.origin.y
             }
-            guard let r = box, em > 0 else { continue }
-            // the ornament reaches ≈0.70 em above the baseline; the ribbon hangs in the free space above it
+            guard let mx = midX, em > 0 else { continue }
+            // the badge reaches ≈0.80 em above the baseline; the ribbon hangs in the free space above it
             let w = max(5, em * 0.30), h = w * 1.55
-            let x = r.midX - w / 2
+            let x = mx - w / 2
             let y = baseline - em * 0.80 - h
             var p = Path()
             p.move(to: CGPoint(x: x, y: y))
@@ -82,8 +79,9 @@ struct StopMarkRenderer: TextRenderer {
 struct StopMarkMod: ViewModifier {
     let on: Bool
     let tint: Color
+    var em: CGFloat = 24
     @ViewBuilder func body(content: Content) -> some View {
         // v4.3: TextRenderer is iOS 18+; on iOS 17 the ornament carries a light tint instead (see Mushaf.arabicText).
-        if on, #available(iOS 18.0, *) { content.textRenderer(StopMarkRenderer(tint: tint)) } else { content }
+        if on, #available(iOS 18.0, *) { content.textRenderer(StopMarkRenderer(tint: tint, em: em)) } else { content }
     }
 }
