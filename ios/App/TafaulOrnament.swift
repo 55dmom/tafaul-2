@@ -210,7 +210,6 @@ enum TafaulBadge {
         fmt.opaque = false
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: s, height: s), format: fmt)
         let img = renderer.image { rc in
-            let c = rc.cgContext
             let mid = CGPoint(x: s / 2, y: s / 2)
             let R = s / 2 - 0.6
 
@@ -240,16 +239,9 @@ enum TafaulBadge {
             let digits = str.count
             let fs = s * (digits == 1 ? 0.44 : (digits == 2 ? 0.38 : 0.31))
             let font = UIFont(name: "Amiri-Bold", size: fs) ?? UIFont.boldSystemFont(ofSize: fs)
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: str, attributes: [.font: font]))
-            let b = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
-            c.saveGState()
-            c.setFillColor((filled ? UIColor.white : ink).cgColor)
-            c.textMatrix = .identity
-            c.translateBy(x: 0, y: s)
-            c.scaleBy(x: 1, y: -1)
-            c.textPosition = CGPoint(x: mid.x - b.midX, y: s / 2 - b.midY)
-            CTLineDraw(line, c)
-            c.restoreGState()
+            let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: filled ? UIColor.white : ink]
+            let sz = (str as NSString).size(withAttributes: attrs)
+            (str as NSString).draw(at: CGPoint(x: mid.x - sz.width / 2, y: mid.y - sz.height / 2 - fs * 0.02), withAttributes: attrs)
         }
         img.accessibilityLabel = L("الآية {0}", n.ar)
         cache.setObject(img, forKey: k)

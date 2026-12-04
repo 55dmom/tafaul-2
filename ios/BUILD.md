@@ -525,3 +525,13 @@ See build.sh. Package: Payload/Tafaul.app + PlugIns/TafaulWidget.appex, zipped a
 - Tafsir53.swift: `AyahTafsirSheet(startAyah:kind:)` can open on a chosen tafsir.
 - NOT compiled here (no Swift toolchain in the editing session). Check on a device: tap on an ayah, long-press on an ayah (iOS may show its link menu
   over the old context menu — every action is also in the new sheet), page fitting on pages with 3 surah headers (page 604), badge baseline at large/small sizes.
+
+## v5.4 — الستوري القرآني المتحرك 🎬 (StoryVideo54.swift) — NOT compiled in the authoring environment
+- 5th story option (`StoryTheme.video`): reuses the Tasbih scene engine untouched (TsbMedia/TsbScenes/TsbVideo). Scenes come from the server manifest and download only when tapped.
+- Recitation: one ayah file via `Recite.url` (never the whole surah), cached in the Mushaf folder; «حذف التلاوات المحمّلة للستوري» removes them.
+- Sounds: scene sound or generated wind/waves/rain textures (WAV in Caches), ducked under the recitation.
+- Export: AVMutableComposition + AVVideoCompositionCoreAnimationTool + AVAssetExportSession (mp4). Uses AVFoundation (already linked by Celebration.swift).
+- Footer of all story cards = Telegram download line. «حمّل تطبيق تفاؤل» promo sheet uses AppInfo.channelURL / Remote latest downloadURL / AppInfo.shareURL only.
+- TafaulBadge now draws digits with UIKit only (no CGContext/CoreText calls).
+- BEFORE SHIPPING: compile; diff `llvm-objdump` dylib list (no new Swift-overlay dylibs); on device test: scene download, recitation download, preview sound, export/save/share (WhatsApp, Telegram), tafsir tail, and that the exported audio is in sync.
+- Needs scenes in the manifest for sea/sky/storm/rain/sunrise/trees/birds/mountains categories — check the server list.
