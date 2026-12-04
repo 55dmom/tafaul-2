@@ -832,7 +832,7 @@ struct StoryVideoControls: View {
 /// the download link from the server's version record (fallback: the share URL set in About / the dashboard). Nothing is invented here.
 enum AppPromo {
     static var channel: URL { AppInfo.channelURL ?? LocalOnly51.telegram }
-    static var download: URL { AppLinks.url(AppLinks.downloadKey) ?? Remote.shared.latest?.downloadURL ?? AppInfo.shareURL }
+    static var download: URL { AppLinks.url(AppLinks.downloadKey) ?? Remote.shared.config.latest?.downloadURL ?? AppInfo.shareURL }
     static var handle: String {
         let p = channel.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return p.isEmpty ? channel.host ?? "" : "@" + p
