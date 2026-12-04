@@ -18,7 +18,7 @@ import AVFoundation
 // MARK: - Ambient sounds
 
 enum StoryAmbient: String, CaseIterable, Identifiable {
-    case scene, wind, waves, rain, thunder, none
+    case scene, wind, waves, rain, thunder, birds, none
     var id: String { rawValue }
     var titleKey: String {
         switch self {
@@ -27,6 +27,7 @@ enum StoryAmbient: String, CaseIterable, Identifiable {
         case .waves: return "أمواج"
         case .rain: return "مطر"
         case .thunder: return "مطر ورعد"
+        case .birds: return "عصافير"
         case .none: return "بدون صوت"
         }
     }
@@ -37,6 +38,7 @@ enum StoryAmbient: String, CaseIterable, Identifiable {
         case .waves: return "water.waves"
         case .rain: return "cloud.rain"
         case .thunder: return "cloud.bolt.rain"
+        case .birds: return "bird"
         case .none: return "speaker.slash"
         }
     }
@@ -47,7 +49,7 @@ enum NatureSynth {
     static let rate = 22050.0
 
     static func file(_ kind: StoryAmbient) -> URL? {
-        guard kind == .wind || kind == .waves || kind == .rain || kind == .thunder else { return nil }
+        guard kind == .wind || kind == .waves || kind == .rain || kind == .thunder || kind == .birds else { return nil }
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
         let dir = base.appendingPathComponent("story-ambient", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -66,7 +68,44 @@ enum NatureSynth {
     }
 
     /// n + m samples of the raw texture.
+    /// Soft morning birdsong: short rising/falling whistles in small phrases, far apart, over a very quiet air bed. No melody, no music.
+    private static func birds(_ count: Int) -> [Double] {
+        var rng = Rng(s: 0x51ED270B)
+        var out = [Double](repeating: 0, count: count)
+        let tau = 2 * Double.pi
+        var air = 0.0
+        for i in 0..<count { air += (rng.next() - air) * 0.01; out[i] = air * 0.12 }
+        func u() -> Double { (rng.next() + 1) / 2 }
+        var t = 0.6
+        let total = Double(count) / rate
+        while t < total - 0.5 {
+            let base = 2200 + u() * 2600
+            let notes = 2 + Int(u() * 4)
+            let up = u() > 0.5
+            let amp = 0.25 + u() * 0.35
+            var nt = t
+            for _ in 0..<notes {
+                let dur = 0.07 + u() * 0.09
+                let f0 = base * (0.9 + u() * 0.2), f1 = f0 * (up ? 1.25 : 0.8)
+                let n0 = Int(nt * rate), n1 = min(count, Int((nt + dur) * rate))
+                var ph = 0.0
+                if n0 < n1 {
+                    for i in n0..<n1 {
+                        let x = Double(i - n0) / Double(n1 - n0)
+                        let f = f0 + (f1 - f0) * x
+                        ph += tau * f / rate
+                        out[i] += sin(ph) * sin(Double.pi * x) * amp * (0.8 + 0.2 * sin(ph * 0.013))
+                    }
+                }
+                nt += dur + 0.05 + u() * 0.07
+            }
+            t = nt + 0.9 + u() * 3.2
+        }
+        return out
+    }
+
     private static func raw(_ kind: StoryAmbient, _ count: Int) -> [Double] {
+        if kind == .birds { return birds(count) }
         var rng = Rng(s: 0x9E3779B97F4A7C15)
         var out = [Double](repeating: 0, count: count)
         var a = 0.0, b = 0.0, c = 0.0, env = 0.0
@@ -793,7 +832,7 @@ struct StoryVideoControls: View {
 /// the download link from the server's version record (fallback: the share URL set in About / the dashboard). Nothing is invented here.
 enum AppPromo {
     static var channel: URL { AppInfo.channelURL ?? LocalOnly51.telegram }
-    static var download: URL { Remote.shared.latest?.downloadURL ?? AppInfo.shareURL }
+    static var download: URL { AppLinks.url(AppLinks.downloadKey) ?? Remote.shared.latest?.downloadURL ?? AppInfo.shareURL }
     static var handle: String {
         let p = channel.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return p.isEmpty ? channel.host ?? "" : "@" + p
@@ -920,5 +959,80 @@ struct AppPromoSheet: View {
         }
         .environment(\.layoutDirection, Lang.direction)
         .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
+    }
+}
+
+// MARK: - روابط التطبيق (editable without touching the code)
+
+/// Links the owner types in «حول التطبيق ▸ روابط التطبيق». They are kept on this phone and win over the server's values; empty = back to the server / default.
+enum AppLinks {
+    static let channelKey = "telegram_channel_url"
+    static let downloadKey = "download_url"
+    private static func k(_ key: String) -> String { "applinks." + key }
+
+    static func override(_ key: String) -> String? {
+        guard key == channelKey || key == downloadKey || key == "share_url" else { return nil }
+        let s = (UserDefaults.standard.string(forKey: k(key)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.isEmpty { return nil }
+        if key == "share_url" { return UserDefaults.standard.string(forKey: k(downloadKey)).flatMap { $0.isEmpty ? nil : $0 } }
+        return s
+    }
+    static func url(_ key: String) -> URL? {
+        guard let s = override(key), let u = URL(string: s), u.scheme?.lowercased() == "https", u.host != nil else { return nil }
+        return u
+    }
+    static func stored(_ key: String) -> String { UserDefaults.standard.string(forKey: k(key)) ?? "" }
+    static func set(_ key: String, _ v: String) {
+        let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { UserDefaults.standard.removeObject(forKey: k(key)) } else { UserDefaults.standard.set(t, forKey: k(key)) }
+    }
+    /// nil = valid (or empty); otherwise the reason.
+    static func check(_ key: String, _ v: String) -> String? {
+        let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return nil }
+        guard let u = URL(string: t), u.scheme?.lowercased() == "https", let h = u.host?.lowercased() else { return L("الرابط يجب أن يبدأ بـ https://") }
+        if key == channelKey, !(h == "t.me" || h == "telegram.me" || h.hasSuffix(".t.me")) { return L("رابط تيليجرام يجب أن يكون من t.me") }
+        return nil
+    }
+}
+
+struct AppLinksView: View {
+    @StateObject private var channel = VBox<String>(AppLinks.stored(AppLinks.channelKey))
+    @StateObject private var download = VBox<String>(AppLinks.stored(AppLinks.downloadKey))
+    @StateObject private var savedNote = VBox<Bool>(false)
+
+    private func field(_ title: String, _ key: String, _ box: VBox<String>, _ hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: title).font(.subheadline.weight(.semibold))
+            TextField("https://", text: Binding(get: { box.v }, set: { box.v = $0; savedNote.v = false }))
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                .environment(\.layoutDirection, .leftToRight)
+            if let e = AppLinks.check(key, box.v) { Text(verbatim: e).font(.caption).foregroundStyle(.red) }
+            else { Text(verbatim: hint).font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                field(L("رابط قناة تيليجرام"), AppLinks.channelKey, channel, L("الافتراضي: ") + AppPromo.channel.absoluteString)
+                field(L("رابط تحميل التطبيق"), AppLinks.downloadKey, download, L("الافتراضي: ") + AppPromo.download.absoluteString)
+            } footer: { Text(verbatim: L("تظهر هذه الروابط في تذييل بطاقات الستوري وبطاقة «حمّل تطبيق تفاؤل» وفي المشاركة. اترك الخانة فارغة للرجوع إلى القيمة الافتراضية.")) }
+            Section {
+                Button {
+                    guard AppLinks.check(AppLinks.channelKey, channel.v) == nil, AppLinks.check(AppLinks.downloadKey, download.v) == nil else { return }
+                    AppLinks.set(AppLinks.channelKey, channel.v)
+                    AppLinks.set(AppLinks.downloadKey, download.v)
+                    savedNote.v = true
+                } label: { Label(savedNote.v ? L("تم الحفظ") : L("حفظ"), systemImage: savedNote.v ? "checkmark" : "tray.and.arrow.down") }
+                Button(role: .destructive) {
+                    channel.v = ""; download.v = ""
+                    AppLinks.set(AppLinks.channelKey, ""); AppLinks.set(AppLinks.downloadKey, "")
+                    savedNote.v = false
+                } label: { Label(L("إعادة الافتراضي"), systemImage: "arrow.uturn.backward") }
+            }
+        }
+        .navigationTitle(L("روابط التطبيق"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

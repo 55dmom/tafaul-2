@@ -24,6 +24,7 @@ enum AppInfo {
     static let fallbackShareURL = "https://tafaul.sites.tab.bot/"
 
     static func value(_ k: String) -> String? {
+        if let o = AppLinks.override(k) { return o }       // v5.4: links the owner typed in «روابط التطبيق»
         let r = Remote.shared
         for v in [r.config.info[k], r.ui.config[k]] {
             if let s = v?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { return s }
@@ -161,6 +162,10 @@ struct AboutView: View {
                     link("play.rectangle.fill", AppInfo.youtubeRed, L("يوتيوب"), AppInfo.youtubeHandle) { openURL(yt) }
                 }
             } header: { Text(L("قنوات خاصة بالتطبيق")) }
+            }
+
+            Section {          // v5.4: editable app links (Telegram channel, download link) — no code change needed
+                NavigationLink { AppLinksView() } label: { Label(L("روابط التطبيق (تيليجرام والتحميل)"), systemImage: "link") }
             }
 
             Section {

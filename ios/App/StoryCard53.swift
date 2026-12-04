@@ -287,14 +287,14 @@ struct StoryCardGraphic: View {
                 VStack(spacing: 2) {
                     HStack(spacing: 5) {
                         Image(systemName: "sun.max.fill")
-                        Text(verbatim: ShareBrand.footer)
+                        Text(verbatim: L("لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}", "\u{2066}" + AppPromo.handle + "\u{2069}"))
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.system(size: 10.5, weight: .semibold))
-                    Text(verbatim: "t.me/tafaulapp")
+                    Text(verbatim: AppPromo.short(AppPromo.channel))
                         .font(.system(size: 10, weight: .medium))
                         .opacity(0.8)
                         .environment(\.layoutDirection, .leftToRight)
@@ -346,7 +346,8 @@ enum StoryCardRenderer {
 }
 
 struct StoryCardStudioSheet: View {
-    let payload: StoryCardPayload
+    @StateObject private var cur: VBox<StoryCardPayload>      // v5.4: the ayah can be changed inside the studio
+    private var payload: StoryCardPayload { cur.v }
     @EnvironmentObject var themeStore: ThemeStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -361,7 +362,7 @@ struct StoryCardStudioSheet: View {
     @StateObject private var showPromo = VBox<Bool>(false)
 
     init(payload: StoryCardPayload) {
-        self.payload = payload
+        _cur = StateObject(wrappedValue: VBox(payload))
         _includeTafsir = StateObject(wrappedValue: VBox(payload.tafsirSnippet != nil))
     }
 
@@ -390,6 +391,8 @@ struct StoryCardStudioSheet: View {
                     }
                     .padding(4)
                     .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+                    ayahNavigator(accent)
 
                     // Live scaled preview
                     let previewScale: CGFloat = aspect.v == .story ? 0.52 : 0.72
@@ -513,6 +516,57 @@ struct StoryCardStudioSheet: View {
             AppPromoSheet().environmentObject(themeStore)
         }
         .onDisappear { vm.preview.stop() }
+    }
+
+    private func go(_ g: Int) {
+        guard g >= 0, g < MushafMeta.total else { return }
+        let p = StoryCardPayload.fromAyah(g)
+        cur.v = p
+        includeTafsir.v = p.tafsirSnippet != nil
+        saved.v = false
+        vm.preview.stop()
+        if selectedTheme.v == .video { vm.ensureAudio(p.ayah) }
+    }
+
+    private func chip(_ t: String, _ accent: Color) -> some View {
+        HStack(spacing: 6) {
+            Text(verbatim: t).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .bold))
+        }
+        .foregroundStyle(accent)
+        .frame(maxWidth: .infinity).padding(.vertical, 9)
+        .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// v5.4: surah + ayah pickers and previous / next ayah (only for a Quran ayah card).
+    @ViewBuilder private func ayahNavigator(_ accent: Color) -> some View {
+        if let g = payload.ayah {
+            let (s, a) = MushafData.shared.locate(g)
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Menu {
+                        ForEach(1...114, id: \.self) { n in
+                            Button { go(MushafMeta.surahs[n - 1].start) } label: { Text(verbatim: Mushaf.surahName(n)) }
+                        }
+                    } label: { chip(L("سورة {0}", Mushaf.surahName(s)), accent) }
+                    Menu {
+                        ForEach(1...MushafMeta.surahs[s - 1].ayas, id: \.self) { n in
+                            Button { go(MushafData.shared.global(s, n)) } label: { Text(verbatim: n.ar) }
+                        }
+                    } label: { chip(L("الآية {0}", a.ar), accent) }
+                }
+                HStack(spacing: 8) {
+                    Button { go(g - 1) } label: {
+                        Label(L("الآية السابقة"), systemImage: "chevron.right").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 9)
+                    }
+                    .buttonStyle(.bordered).tint(accent).disabled(g <= 0)
+                    Button { go(g + 1) } label: {
+                        Label(L("الآية التالية"), systemImage: "chevron.left").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 9)
+                    }
+                    .buttonStyle(.borderedProminent).tint(accent).disabled(g >= MushafMeta.total - 1)
+                }
+            }
+        }
     }
 
     /// v5.4: save / share the finished MP4.
