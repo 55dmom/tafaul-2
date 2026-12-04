@@ -2,8 +2,13 @@ name: Build Tafaul 2 iOS IPA
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
   push:
-    branches: [ main, feature/ayah-menu-ornament ]
+    branches: [ main, feature/ayah-menu-ornament, feature/story-multi-ayah-preview-v2 ]
     paths:
       - 'ios/**'
       - '.github/workflows/ios.yml'
@@ -17,10 +22,10 @@ jobs:
 
       - name: Verify repo unpacked
         run: |
-          if [ ! -f ios/Resources/icon1024.png ]; then
-            echo "Waiting for sync unpack — skipping."
-            exit 0
-          fi
+          test -f ios/Resources/icon1024.png || {
+            echo "::error::Required iOS resources are missing; refusing to report a skipped build as success."
+            exit 1
+          }
 
       - name: Install XcodeGen
         if: hashFiles('ios/Resources/icon1024.png') != ''
@@ -53,14 +58,28 @@ jobs:
         working-directory: ios
         run: |
           mkdir -p out_ipa/Payload
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          echo "Found app bundle: $APP_PATH"
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" -print -quit)
+          test -n "$APP_PATH" || { echo "::error::Release .app bundle was not produced"; exit 1; }
           cp -R "$APP_PATH" out_ipa/Payload/
           cd out_ipa
           zip -qr -9 Tafaul2-iOS-unsigned.ipa Payload
-          ls -lh Tafaul2-iOS-unsigned.ipa
-          plutil -p Payload/Tafaul.app/Info.plist | head -n 40
-          ls -la Payload/Tafaul.app/ | grep -E "lproj|adhkar|PlugIns"
+          unzip -t Tafaul2-iOS-unsigned.ipa
+          test -s Tafaul2-iOS-unsigned.ipa
+          plutil -lint Payload/*.app/Info.plist
+          find Payload -type f | sort
+          du -sh Payload Tafaul2-iOS-unsigned.ipa
+
+      - name: Package contents report (size check)
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          cd out_ipa
+          RES=$(find Payload -type f | wc -l)
+          echo "::notice title=ipa size::$(ls -l Tafaul2-iOS-unsigned.ipa | awk '{print $5}') bytes; $RES files; uncompressed $(du -sk Payload | cut -f1) KB"
+          echo "::notice title=top files::$(find Payload -type f -exec ls -l {} + | awk '{print $5, $9}' | sort -rn | head -12 | sed 's#Payload/Tafaul.app/##' | tr '\n' ';')"
+          echo "::notice title=tasbih assets::$(find Payload -name 'tsb_*' | sed 's#Payload/Tafaul.app/##' | tr '\n' ' ')"
+          echo "::notice title=licenses::$(find Payload -ipath '*Licenses*' -type f | sed 's#.*/##' | tr '\n' ' ')"
+          echo "::notice title=plugins::$(ls Payload/Tafaul.app/PlugIns 2>/dev/null | tr '\n' ' ')"
 
       - name: List linked libraries (dylib check)
         if: hashFiles('ios/Resources/icon1024.png') != ''

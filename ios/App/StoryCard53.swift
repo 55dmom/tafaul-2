@@ -360,6 +360,12 @@ struct StoryCardStudioSheet: View {
     @StateObject private var vm = StoryVideoModel()
     @StateObject private var videoShare = VBox<StoryShareFile?>(nil)
     @StateObject private var showPromo = VBox<Bool>(false)
+    @StateObject private var multi = VBox<Bool>(false)                              // v5.4: optional «عدة آيات»
+    @StateObject private var sel = VBox<[StoryVideoModel.Item]>([])
+    @StateObject private var rangeFrom = VBox<Int>(1)
+    @StateObject private var rangeTo = VBox<Int>(1)
+    @StateObject private var multiNote = VBox<String?>(nil)
+    @StateObject private var previewFile = VBox<StoryShareFile?>(nil)
 
     init(payload: StoryCardPayload) {
         _cur = StateObject(wrappedValue: VBox(payload))
@@ -393,6 +399,7 @@ struct StoryCardStudioSheet: View {
                     .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
 
                     ayahNavigator(accent)
+                    if selectedTheme.v == .video { multiSection(accent) }
 
                     // Live scaled preview
                     let previewScale: CGFloat = aspect.v == .story ? 0.52 : 0.72
@@ -509,6 +516,12 @@ struct StoryCardStudioSheet: View {
         .sheet(item: $shareItem.v) { item in
             ShareHubSheet(items: item.items)
         }
+        .sheet(item: $previewFile.v) { f in
+            StoryVideoPlayerSheet(url: f.url,
+                                  onSave: { UISaveVideoAtPathToSavedPhotosAlbum(f.url.path, nil, nil, nil); saved.v = true },
+                                  onShare: { previewFile.v = nil; later { videoShare.v = StoryShareFile(url: f.url) } },
+                                  saved: saved.v)
+        }
         .sheet(item: $videoShare.v) { f in
             ActivityView(items: [f.url]).presentationDetents([.medium, .large]).ignoresSafeArea()
         }
@@ -524,6 +537,8 @@ struct StoryCardStudioSheet: View {
         cur.v = p
         includeTafsir.v = p.tafsirSnippet != nil
         saved.v = false
+        let (_, na) = MushafData.shared.locate(g)
+        rangeFrom.v = na; rangeTo.v = na
         vm.preview.stop()
         if selectedTheme.v == .video { vm.ensureAudio(p.ayah) }
     }
@@ -569,6 +584,94 @@ struct StoryCardStudioSheet: View {
         }
     }
 
+    private func later(_ work: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work) }
+
+    /// What goes into the video: the picked list (multi mode) or just the current ayah / card (default).
+    private var items: [StoryVideoModel.Item] {
+        if multi.v && !sel.v.isEmpty { return sel.v }
+        return [StoryVideoModel.Item(payload: payload)]
+    }
+
+    private func addRange() {
+        guard let g = payload.ayah else { return }
+        let (s, _) = MushafData.shared.locate(g)
+        let lo = min(rangeFrom.v, rangeTo.v), hi = max(rangeFrom.v, rangeTo.v)
+        var added = 0, skipped = 0
+        for n in lo...hi {
+            let gg = MushafData.shared.global(s, n)
+            if sel.v.contains(where: { $0.payload.ayah == gg }) { continue }
+            if sel.v.count >= StoryVideoModel.maxItems { skipped += 1; continue }
+            sel.v.append(StoryVideoModel.Item(payload: StoryCardPayload.fromAyah(gg)))
+            added += 1
+        }
+        saved.v = false
+        multiNote.v = skipped > 0 ? L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", String(StoryVideoModel.maxItems), String(skipped)) : nil
+        if added > 0 { vm.ensureAudio(payload.ayah) }
+    }
+
+    /// v5.4: optional list of several ayat — add a range, reorder, remove, set the time of each; a single ayah stays the default.
+    @ViewBuilder private func multiSection(_ accent: Color) -> some View {
+        if let g = payload.ayah {
+            let (s, _) = MushafData.shared.locate(g)
+            let count = MushafMeta.surahs[s - 1].ayas
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: Binding(get: { multi.v }, set: { on in
+                    multi.v = on; saved.v = false
+                    if on && sel.v.isEmpty { sel.v = [StoryVideoModel.Item(payload: payload)] }
+                })) {
+                    Label(L("عدة آيات في ستوري واحد (اختياري)"), systemImage: "list.number").font(.subheadline.weight(.semibold))
+                }
+                .tint(accent)
+                if multi.v {
+                    HStack(spacing: 8) {
+                        Menu {
+                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n } label: { Text(verbatim: n.ar) } }
+                        } label: { chip(L("من آية {0}", min(rangeFrom.v, count).ar), accent) }
+                        Menu {
+                            ForEach(1...count, id: \.self) { n in Button { rangeTo.v = n } label: { Text(verbatim: n.ar) } }
+                        } label: { chip(L("إلى آية {0}", min(rangeTo.v, count).ar), accent) }
+                    }
+                    Button { addRange() } label: {
+                        Label(L("إضافة إلى القائمة"), systemImage: "plus.circle.fill").font(.footnote.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 9)
+                    }
+                    .buttonStyle(.borderedProminent).tint(accent)
+                    if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
+                    ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in
+                        multiRow(i, it, accent)
+                    }
+                    Text(verbatim: L("الآيات تظهر بالترتيب أعلاه. الوقت تلقائي حسب طول الآية والتلاوة، ويمكن تعديله لكل آية."))
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            .padding(14)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    private func multiRow(_ i: Int, _ it: StoryVideoModel.Item, _ accent: Color) -> some View {
+        HStack(spacing: 6) {
+            Text(verbatim: "\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(accent).frame(width: 20)
+            Text(verbatim: it.payload.reference).font(.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 4)
+            Menu {
+                Button(L("تلقائي")) { sel.v[i].manualSeconds = nil; saved.v = false }
+                ForEach([4.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0], id: \.self) { sec in
+                    Button(L("{0} ثانية", String(Int(sec)))) { sel.v[i].manualSeconds = sec; saved.v = false }
+                }
+            } label: {
+                Text(verbatim: it.manualSeconds.map { L("{0} ث", String(Int($0))) } ?? L("تلقائي"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(accent)
+                    .padding(.horizontal, 8).padding(.vertical, 4).background(accent.opacity(0.12), in: Capsule())
+            }
+            Button { if i > 0 { sel.v.swapAt(i, i - 1); saved.v = false } } label: { Image(systemName: "arrow.up") }.disabled(i == 0)
+            Button { if i < sel.v.count - 1 { sel.v.swapAt(i, i + 1); saved.v = false } } label: { Image(systemName: "arrow.down") }.disabled(i >= sel.v.count - 1)
+            Button(role: .destructive) { sel.v.remove(at: i); saved.v = false } label: { Image(systemName: "trash") }
+        }
+        .font(.system(size: 14))
+        .buttonStyle(.borderless)
+        .padding(.vertical, 2)
+    }
+
     /// v5.4: save / share the finished MP4.
     @ViewBuilder private func videoActions(_ accent: Color) -> some View {
         VStack(spacing: 8) {
@@ -581,10 +684,21 @@ struct StoryCardStudioSheet: View {
             if let e = vm.exportError {
                 Text(verbatim: e).font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
             }
+            Button {
+                Task {
+                    if let u = await vm.makeVideo(items: items, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                        previewFile.v = StoryShareFile(url: u)
+                    }
+                }
+            } label: {
+                Label(L("معاينة الفيديو النهائي"), systemImage: "play.rectangle.fill")
+                    .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+            }
+            .buttonStyle(.borderedProminent).tint(accent)
             HStack(spacing: 10) {
                 Button {
                     Task {
-                        if let u = await vm.makeVideo(payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                        if let u = await vm.makeVideo(items: items, aspect: aspect.v, includeTafsir: includeTafsir.v) {
                             UISaveVideoAtPathToSavedPhotosAlbum(u.path, nil, nil, nil)
                             saved.v = true
                         }
@@ -596,7 +710,7 @@ struct StoryCardStudioSheet: View {
                 .buttonStyle(.bordered)
                 Button {
                     Task {
-                        if let u = await vm.makeVideo(payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                        if let u = await vm.makeVideo(items: items, aspect: aspect.v, includeTafsir: includeTafsir.v) {
                             videoShare.v = StoryShareFile(url: u)
                         }
                     }
