@@ -514,3 +514,24 @@ See build.sh. Package: Payload/Tafaul.app + PlugIns/TafaulWidget.appex, zipped a
 - Build: `bash build.sh app` then `python3 package493b42.py` (stage41→stage42; copies tsb_moon* from android t42 res/raw; merges ../i18n/delta_v53_all.json into <lp>/Localizable.strings).
 - Checks: llvm-objdump is /home/user/iosbuild/swift64/usr/bin/llvm-objdump. dylibs-used identical to b41; SwiftUICore binds 16 same; CGContext.addArc (Swift overlay) pulled in libswiftCoreGraphics.dylib — replaced by UIBezierPath, avoid CG Swift-overlay methods.
 - ipa 7,089,790 B sha256 439062939f1a846a356b4bbc292ec4fcbdfc4abab1bd07d4f835e1cd377e3763.
+
+## v5.4 (Dec 3, 2026) — زخرفة تفاؤل + قائمة الآية
+- New App/TafaulOrnament.swift: `TafaulSurahBanner` (surah-name banner: pointed cartouche, two «شمس تفاؤل» medallions = khatam star holding the app-icon sun, lattice band),
+  `TafaulBadge` (ayah-number badge image, cached per number/size/colour), `AyahMenuSheet` (bottom sheet when an ayah is tapped: two tafsir options,
+  colour marks, personal note, story/copy/«وقفت هنا»/hifz, reciter bar), `AyahColorMarks` ("mushaf.colormarks") and `AyahNotes` ("mushaf.ayahnotes") — both on-device only, not in SyncKeys.
+- Mushaf.swift: the ayah-end sign is now the inline badge (`Text(Image)`) instead of the font's U+06DD ornament; the ayah text is untouched. Each ayah run carries a
+  `tafaul-ayah://<global index>` link caught by `OpenURLAction` → opens the menu. Tapping an ayah no longer toggles the bars (0.45 s guard).
+- MushafStop41.swift: the «وقفت هنا» ribbon is sized from the font size (`em`) because its anchor is now the badge image run.
+- Tafsir53.swift: `AyahTafsirSheet(startAyah:kind:)` can open on a chosen tafsir.
+- NOT compiled here (no Swift toolchain in the editing session). Check on a device: tap on an ayah, long-press on an ayah (iOS may show its link menu
+  over the old context menu — every action is also in the new sheet), page fitting on pages with 3 surah headers (page 604), badge baseline at large/small sizes.
+
+## v5.4 — الستوري القرآني المتحرك 🎬 (StoryVideo54.swift) — NOT compiled in the authoring environment
+- 5th story option (`StoryTheme.video`): reuses the Tasbih scene engine untouched (TsbMedia/TsbScenes/TsbVideo). Scenes come from the server manifest and download only when tapped.
+- Recitation: one ayah file via `Recite.url` (never the whole surah), cached in the Mushaf folder; «حذف التلاوات المحمّلة للستوري» removes them.
+- Sounds: scene sound or generated wind/waves/rain textures (WAV in Caches), ducked under the recitation.
+- Export: AVMutableComposition + AVVideoCompositionCoreAnimationTool + AVAssetExportSession (mp4). Uses AVFoundation (already linked by Celebration.swift).
+- Footer of all story cards = Telegram download line. «حمّل تطبيق تفاؤل» promo sheet uses AppInfo.channelURL / Remote latest downloadURL / AppInfo.shareURL only.
+- TafaulBadge now draws digits with UIKit only (no CGContext/CoreText calls).
+- BEFORE SHIPPING: compile; diff `llvm-objdump` dylib list (no new Swift-overlay dylibs); on device test: scene download, recitation download, preview sound, export/save/share (WhatsApp, Telegram), tafsir tail, and that the exported audio is in sync.
+- Needs scenes in the manifest for sea/sky/storm/rain/sunrise/trees/birds/mountains categories — check the server list.

@@ -8,6 +8,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
     case emerald = "emerald"
     case warmSand = "warm_sand"
     case sereneDawn = "serene_dawn"
+    case video = "quran_video"          // v5.4: «الستوري القرآني المتحرك 🎬» — moving scene behind a transparent card
 
     var id: String { rawValue }
 
@@ -17,6 +18,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
         case .emerald: return "أخضر زمردي"
         case .warmSand: return "رمل دافئ"
         case .sereneDawn: return "فجر هادئ"
+        case .video: return "الستوري القرآني المتحرك 🎬"
         }
     }
 
@@ -26,6 +28,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
         case .emerald: return [Color(storyHex: 0x06211B), Color(storyHex: 0x0D3B31), Color(storyHex: 0x051813)]
         case .warmSand: return [Color(storyHex: 0xF8F1E3), Color(storyHex: 0xEEE2CC), Color(storyHex: 0xF5EBDA)]
         case .sereneDawn: return [Color(storyHex: 0x18192C), Color(storyHex: 0x2E2747), Color(storyHex: 0x4B334E)]
+        case .video: return [Color(storyHex: 0x0A0F18), Color(storyHex: 0x1B2A3F), Color(storyHex: 0x080C14)]
         }
     }
 
@@ -35,6 +38,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
         case .emerald: return Color(storyHex: 0xE5C97B)
         case .warmSand: return Color(storyHex: 0x9A6E2A)
         case .sereneDawn: return Color(storyHex: 0xF2D28B)
+        case .video: return Color(storyHex: 0xE8C16E)
         }
     }
 
@@ -44,6 +48,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
         case .emerald: return Color(storyHex: 0xF7FBF9)
         case .warmSand: return Color(storyHex: 0x1F1912)
         case .sereneDawn: return .white
+        case .video: return .white
         }
     }
 
@@ -53,6 +58,7 @@ enum StoryTheme: String, CaseIterable, Identifiable {
         case .emerald: return Color(storyHex: 0xD0E2DA).opacity(0.85)
         case .warmSand: return Color(storyHex: 0x5B4B36).opacity(0.85)
         case .sereneDawn: return Color(storyHex: 0xE6DDF0).opacity(0.88)
+        case .video: return Color.white.opacity(0.88)
         }
     }
 
@@ -100,6 +106,7 @@ struct StoryCardPayload: Identifiable {
     let isQuran: Bool
     let tafsirSnippet: String?
     let tafsirLabel: String?
+    var ayah: Int? = nil               // v5.4: global ayah index (recitation in the story video)
 
     static func fromAyah(_ g: Int, kind: TafsirKind = TafsirStore.selected) -> StoryCardPayload {
         let (s, a) = MushafData.shared.locate(g)
@@ -115,7 +122,8 @@ struct StoryCardPayload: Identifiable {
             subtitle: nil,
             isQuran: true,
             tafsirSnippet: snippet,
-            tafsirLabel: L(kind.titleKey)
+            tafsirLabel: L(kind.titleKey),
+            ayah: g
         )
     }
 
@@ -152,6 +160,8 @@ struct StoryCardGraphic: View {
     let theme: StoryTheme
     let aspect: StoryAspect
     let includeTafsir: Bool
+    var dim: Double = 0                // v5.4 video theme: dim over the moving scene
+    var transparent = false            // v5.4 video theme: no background (the scene shows through)
 
     private var bodyFontSize: CGFloat {
         let n = payload.text.count
@@ -174,7 +184,13 @@ struct StoryCardGraphic: View {
         let showTaf = includeTafsir && (payload.tafsirSnippet?.isEmpty == false)
         ZStack {
             // 1. Multi-stop gradient background
-            LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            if transparent {
+                // light dim + a soft vignette so the ayah stays clear over the moving scene
+                Color.black.opacity(dim)
+                LinearGradient(colors: [Color.black.opacity(0.28), .clear, Color.black.opacity(0.34)], startPoint: .top, endPoint: .bottom)
+            } else {
+                LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
 
             // 2. Soft top ambient radial glow
             RadialGradient(
@@ -267,9 +283,24 @@ struct StoryCardGraphic: View {
 
                 ornamentDivider
 
-                Text(verbatim: L("من تطبيق تفاؤل"))
-                    .font(.custom("Tajawal-Bold", size: 10.5))
-                    .foregroundStyle(theme.textSecondary)
+                // v5.4: Telegram download line (same wording as the adhkar share card) + the channel link
+                VStack(spacing: 2) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sun.max.fill")
+                        Text(verbatim: ShareBrand.footer)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.system(size: 10.5, weight: .semibold))
+                    Text(verbatim: "t.me/tafaulapp")
+                        .font(.system(size: 10, weight: .medium))
+                        .opacity(0.8)
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                .foregroundStyle(theme.textSecondary)
+                .frame(maxWidth: 304)
             }
             .padding(.vertical, aspect == .story ? 42 : 30)
         }
@@ -303,6 +334,15 @@ enum StoryCardRenderer {
         renderer.scale = 3.0
         return renderer.uiImage
     }
+
+    /// v5.4: the card alone on a transparent background (dim included) — laid over the moving scene in the exported video.
+    @MainActor
+    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double) -> UIImage? {
+        let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, dim: dim, transparent: true)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 3.0
+        return renderer.uiImage
+    }
 }
 
 struct StoryCardStudioSheet: View {
@@ -316,6 +356,9 @@ struct StoryCardStudioSheet: View {
     @StateObject private var includeTafsir: VBox<Bool>
     @StateObject private var saved = VBox<Bool>(false)
     @StateObject private var shareItem = VBox<ShareItem?>(nil)
+    @StateObject private var vm = StoryVideoModel()
+    @StateObject private var videoShare = VBox<StoryShareFile?>(nil)
+    @StateObject private var showPromo = VBox<Bool>(false)
 
     init(payload: StoryCardPayload) {
         self.payload = payload
@@ -351,6 +394,9 @@ struct StoryCardStudioSheet: View {
                     // Live scaled preview
                     let previewScale: CGFloat = aspect.v == .story ? 0.52 : 0.72
                     let sz = aspect.v.size
+                    if selectedTheme.v == .video {
+                        StoryVideoPreview(vm: vm, payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v)
+                    } else {
                     StoryCardGraphic(
                         payload: payload,
                         theme: selectedTheme.v,
@@ -362,6 +408,7 @@ struct StoryCardStudioSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.15), lineWidth: 1))
                     .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
+                    }
 
                     // 4 theme swatches
                     HStack(spacing: 8) {
@@ -369,6 +416,7 @@ struct StoryCardStudioSheet: View {
                             let sel = selectedTheme.v == th
                             Button {
                                 selectedTheme.v = th; saved.v = false
+                                if th == .video { vm.loadScenes(); vm.ensureAudio(payload.ayah) } else { vm.preview.stop() }
                             } label: {
                                 VStack(spacing: 6) {
                                     Circle()
@@ -377,7 +425,8 @@ struct StoryCardStudioSheet: View {
                                         .overlay(Circle().strokeBorder(th.accent, lineWidth: 1.6))
                                     Text(verbatim: L(th.titleKey))
                                         .font(.system(size: 11, weight: sel ? .bold : .medium))
-                                        .lineLimit(1).minimumScaleFactor(0.8)
+                                        .lineLimit(th == .video ? 3 : 1).minimumScaleFactor(0.7)
+                                        .multilineTextAlignment(.center)
                                         .foregroundStyle(Color.primary)
                                 }
                                 .frame(maxWidth: .infinity)
@@ -400,7 +449,14 @@ struct StoryCardStudioSheet: View {
                         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
 
+                    if selectedTheme.v == .video {
+                        StoryVideoControls(vm: vm, payload: payload, accent: accent)
+                    }
+
                     // Actions: Save + Share
+                    if selectedTheme.v == .video {
+                        videoActions(accent)
+                    } else {
                     HStack(spacing: 10) {
                         Button {
                             if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v) {
@@ -428,6 +484,13 @@ struct StoryCardStudioSheet: View {
                         .buttonStyle(.borderedProminent)
                         .tint(accent)
                     }
+                    }
+
+                    Button { showPromo.v = true } label: {
+                        Label(L("حمّل تطبيق تفاؤل"), systemImage: "paperplane.fill")
+                            .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 11)
+                    }
+                    .buttonStyle(.bordered).tint(accent)
                 }
                 .padding(16)
             }
@@ -442,6 +505,54 @@ struct StoryCardStudioSheet: View {
         .environment(\.layoutDirection, Lang.direction)
         .sheet(item: $shareItem.v) { item in
             ShareHubSheet(items: item.items)
+        }
+        .sheet(item: $videoShare.v) { f in
+            ActivityView(items: [f.url]).presentationDetents([.medium, .large]).ignoresSafeArea()
+        }
+        .sheet(isPresented: $showPromo.v) {
+            AppPromoSheet().environmentObject(themeStore)
+        }
+        .onDisappear { vm.preview.stop() }
+    }
+
+    /// v5.4: save / share the finished MP4.
+    @ViewBuilder private func videoActions(_ accent: Color) -> some View {
+        VStack(spacing: 8) {
+            if let p = vm.exportProgress {
+                VStack(spacing: 4) {
+                    ProgressView(value: min(max(p, 0.02), 1)).tint(accent)
+                    Text(verbatim: L("جارٍ تجهيز الفيديو…")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if let e = vm.exportError {
+                Text(verbatim: e).font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    Task {
+                        if let u = await vm.makeVideo(payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                            UISaveVideoAtPathToSavedPhotosAlbum(u.path, nil, nil, nil)
+                            saved.v = true
+                        }
+                    }
+                } label: {
+                    Label(saved.v ? L("تم الحفظ") : L("حفظ الفيديو"), systemImage: saved.v ? "checkmark" : "square.and.arrow.down")
+                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.bordered)
+                Button {
+                    Task {
+                        if let u = await vm.makeVideo(payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                            videoShare.v = StoryShareFile(url: u)
+                        }
+                    }
+                } label: {
+                    Label(L("مشاركة الفيديو"), systemImage: "square.and.arrow.up")
+                        .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent).tint(accent)
+            }
+            .disabled(vm.exportProgress != nil)
         }
     }
 }
