@@ -62,6 +62,15 @@ jobs:
           plutil -p Payload/Tafaul.app/Info.plist | head -n 40
           ls -la Payload/Tafaul.app/ | grep -E "lproj|adhkar|PlugIns"
 
+      - name: List linked libraries (dylib check)
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          otool -L out_ipa/Payload/Tafaul.app/Tafaul | tail -n +2 | awk '{print $1}' | sort > libs.txt
+          echo "::notice title=linked libs::$(tr '\n' ' ' < libs.txt)"
+          echo "::notice title=non-system libs::$(grep -v -E '^(/usr/lib|/System/Library)|@rpath' libs.txt | tr '\n' ' ')"
+          echo "::notice title=swift overlay libs::$(grep -E 'libswift' libs.txt | tr '\n' ' ')"
+
       - name: Upload iOS Unsigned IPA
         if: hashFiles('ios/Resources/icon1024.png') != ''
         uses: actions/upload-artifact@v4
