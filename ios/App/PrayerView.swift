@@ -390,6 +390,10 @@ struct PrayerSettingsView: View {
             }
 
             Section {
+                NavigationLink { AdhanView() } label: { Label(L("الأذان"), systemImage: "speaker.wave.3.fill") }
+            }
+
+            Section {
                 Toggle(L("اسألني «هل صليت؟» بعد كل صلاة"), isOn: $ps.checkReminders)
                 if ps.checkReminders {
                     Picker(L("وقت السؤال"), selection: $ps.checkDelay) {

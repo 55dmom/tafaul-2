@@ -1,0 +1,50 @@
+Adhan recordings in this build (Tafaul 5.0.2, Android vc64)
+
+Real human recordings only — no music, no instruments, no synthesized voices. Every file carries a FREE licence that allows
+redistribution (Wikimedia Commons: CC0 / CC BY 3.0 / CC BY-SA 4.0). Changes made to every file: leading/trailing silence trimmed,
+loudness normalised (-17 LUFS), re-encoded as Opus 32 kbps mono (plus any cut noted below). The unlicensed recordings of
+earlier test builds (vc57–vc63) were removed. At Fajr the chosen «Fajr adhan» plays (it contains «الصلاة خير من النوم»).
+
+[makkah_haram_maghrib] Maghrib adhan — Masjid al-Haram, Makkah (recorded by 3omar Faruq, 2012)
+  «Maghrib Adhan at the Masjid al Haram, Mecca - 25 Feb, 2012» by 3omar Faruq, CC BY 3.0, via Wikimedia Commons
+  Source: https://commons.wikimedia.org/wiki/File:Maghrib_Adhan_at_the_Masjid_al_Haram,_Mecca_-_25_Feb,_2012.webm
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. Commons import of a YouTube video the channel licensed CC BY 3.0 (YouTubeReview on the page); first 111 s of crowd ambience before the adhan were cut; crowd ambience under the adhan remains
+  Duration in app: 190.1 s
+
+[madinah_ejaz215] Adhan — Prophet's Mosque, Madinah (recorded by ejaz215)
+  «33937 ejaz215 call-to-prayer-from-the-prophet-s-mo» by ejaz215 (freesound.org), CC BY 3.0, via Wikimedia Commons
+  Source: https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. Madinah is the recorder's own description on freesound (sound 33937), not independently verified; imported to Commons from freesound under CC BY 3.0
+  Duration in app: 185.6 s
+
+[synagda] Adhan — free recording (Adam-synagda)
+  «Beautiful adhan» by Adam-synagda, CC0, via Wikimedia Commons (attribution not required, given as courtesy)
+  Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+  Licence: CC0 1.0 Universal (public domain dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. uploader states own work, CC0; muezzin and place not named on the page
+  Duration in app: 153.0 s
+
+[andrewler] Adhan — free recording (Andrewler)
+  «Azan» by Andrewler, CC BY-SA 4.0, via Wikimedia Commons
+  Source: https://commons.wikimedia.org/wiki/File:Azan.ogg
+  Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. uploader states own work; the original also has the post-adhan du‘a (159–183 s) which was cut at the phrase boundary after the final «لا إله إلا الله»; muezzin/place not named
+  Duration in app: 158.1 s
+
+[malmo_fajr] Fajr adhan — Islamic Center Malmö, Sweden (muezzin Besim Azemi)
+  «Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012» by Islamic Center Malmö, CC BY 3.0, via Wikimedia Commons
+  Source: https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malmö_Mosque_-_19_August_2012.webm
+  Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. Commons import of a YouTube video licensed CC BY 3.0 by the Islamic Center Malmö channel; muezzin name from the page's description; the salawat after the adhan (from ~240 s) was cut; the «الصلاة خير من النوم» lines transcribe as «…من النار/الندى» (accent), present twice at ~188–207 s
+  Duration in app: 234.4 s
+
+[ghana_fajr] Fajr adhan — Ghana (recorded by daSupremo, Ramadan 2026)
+  «Athan during Ramadan 2» by daSupremo, CC BY-SA 4.0, via Wikimedia Commons
+  Source: https://commons.wikimedia.org/wiki/File:Athan_during_Ramadan_2.wav
+  Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+  Changes: trimmed silence, loudness-normalised, re-encoded. Wiki Loves Ramadan 2026 (Ghana) upload, own work; fast-paced adhan (82 s). gpt-4o-transcribe on the original lists all 15 Fajr phrases incl. «أشهد أن محمدا رسول الله» ×2 and «الصلاة خير من النوم» ×2; whisper on the processed file shows 2× «الصلاة خير من النوم» but merges the 2nd Prophet-shahada into one fast segment — worth one by-ear check
+  Duration in app: 82.5 s
+
+CC BY-SA 4.0 files: the modified recordings are shared under the same licence (CC BY-SA 4.0).

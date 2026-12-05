@@ -22,6 +22,9 @@ targets:
       - path: Licenses
         type: folder
         buildPhase: resources
+      - path: recite
+        type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:

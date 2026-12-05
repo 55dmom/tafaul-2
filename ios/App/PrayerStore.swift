@@ -638,6 +638,24 @@ enum Notifications {
             repeating += 1      // counted against the 61 so «هل صليت؟» never pushes past iOS's 64
         }
 
+        // v6.3 · the adhan at each prayer time (opt-in): the next 3 days, ≤ 15 requests, counted against the 61 budget below
+        if AdhanSettings.on {
+            var n = 0
+            adhanLoop: for day in 0..<4 {
+                guard let date = cal.date(byAdding: .day, value: day, to: today), let t = ps.times(date) else { continue }
+                for (p, at) in [(Prayer.fajr, t.fajr), (.dhuhr, t.dhuhr), (.asr, t.asr), (.maghrib, t.maghrib), (.isha, t.isha)] where AdhanSettings.enabled(p) && at > now {
+                    if n >= 15 { break adhanLoop }
+                    let c = content(L("حان وقت صلاة {0}", p.title), L("حيّ على الصلاة"), open: nil)
+                    c.sound = UNNotificationSound(named: UNNotificationSoundName(AdhanSettings.voice(for: p).soundName))
+                    c.interruptionLevel = .timeSensitive
+                    let dc = comps([.year, .month, .day, .hour, .minute, .second], from: at)
+                    add(UNNotificationRequest(identifier: "adhan.\(DayKey.of(date)).\(p.rawValue)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: false)))
+                    repeating += 1
+                    n += 1
+                }
+            }
+        }
+
         // 2) one-off plans
         var fasting: [Plan] = []
         if ps.fastReminders {

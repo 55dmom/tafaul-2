@@ -1,0 +1,2892 @@
+{
+ "version": 2,
+ "updated": "2026-11-02",
+ "list": "tirmidhi_allah_first",
+ "source": "Names and order: the Tirmidhi 3507 text («الله» + 98 names, الرحمن … الصبور), checked against sunnah.com tirmidhi:3507 and dorar.net (al-Albani, ضعيف الترمذي 3507); owner chose this list on 2026-11-02",
+ "hadith_ar": "إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ",
+ "hadith_ref": "رواه البخاري (2736، 7392) ومسلم (2677)",
+ "intro": {
+  "ar": "هُوَ اللَّهُ الَّذِي لَا إِلَهَ إِلَّا هُوَ",
+  "en": "He is Allah; there is no god but He",
+  "id": "Dialah Allah, tiada tuhan selain Dia",
+  "es": "Él es Allah, no hay dios sino Él",
+  "fr": "C'est Lui Allah, nul dieu autre que Lui",
+  "pt": "Ele é Allah, não há deus além d'Ele",
+  "ru": "Он — Аллах, нет божества, кроме Него",
+  "hi": "वही अल्लाह है, जिसके सिवा कोई पूज्य नहीं",
+  "bn": "তিনিই আল্লাহ, যিনি ছাড়া কোনো উপাস্য নেই",
+  "ur": "وہی اللہ ہے جس کے سوا کوئی معبود نہیں",
+  "zh": "祂是真主，除祂外绝无应受崇拜的",
+  "source": "from the wording of the Tirmidhi hadith (3507) that introduces the list"
+ },
+ "ui": {
+  "ar": {
+   "title": "أسماء الله الحسنى",
+   "tap_hint": "اضغط للانتقال للاسم التالي",
+   "done_title": "أتممت الأسماء الحسنى التسعة والتسعين",
+   "done_sub": "قال النبي صلى الله عليه وسلم: «إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ» متفق عليه",
+   "restart": "ابدأ من جديد",
+   "next": "التالي",
+   "prev": "السابق",
+   "hadith_ar": "إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ",
+   "hadith_ref": "رواه البخاري (2736، 7392) ومسلم (2677)",
+   "day_title": "اسم اليوم",
+   "share": "مشاركة",
+   "share_story": "ستوري",
+   "share_square": "مربع",
+   "share_pick": "اختر شكل الصورة",
+   "share_from": "من أسماء الله الحسنى",
+   "quiz": "احفظها",
+   "quiz_sub": "اختبر حفظك لأسماء الله الحسنى",
+   "quiz_q_name": "أيُّ اسمٍ هذا معناه؟",
+   "quiz_q_meaning": "ما معنى هذا الاسم؟",
+   "quiz_mastered": "أتقنت {0} من {1}",
+   "quiz_streak": "أيام متتالية",
+   "quiz_round": "السؤال {0} من {1}",
+   "quiz_correct": "أحسنت",
+   "quiz_wrong": "الإجابة الصحيحة",
+   "quiz_result": "{0} من {1} إجابات صحيحة",
+   "quiz_again": "جولة جديدة",
+   "quiz_back": "العودة إلى الأسماء",
+   "quiz_start": "ابدأ",
+   "notif_day": "تنبيه «اسم اليوم» صباحًا",
+   "widget_desc": "اسم من أسماء الله الحسنى كل يوم مع معناه"
+  },
+  "en": {
+   "title": "The Beautiful Names of Allah",
+   "tap_hint": "Tap to move to the next name",
+   "done_title": "You have completed the 99 Beautiful Names",
+   "done_sub": "The Prophet (peace be upon him) said: \"Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.\" (Bukhari, Muslim)",
+   "restart": "Start again",
+   "next": "Next",
+   "prev": "Previous",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Name of the Day",
+   "share": "Share",
+   "share_story": "Story",
+   "share_square": "Square",
+   "share_pick": "Choose the image shape",
+   "share_from": "From the Beautiful Names of Allah",
+   "quiz": "Memorise",
+   "quiz_sub": "Test how well you know the Beautiful Names",
+   "quiz_q_name": "Which name has this meaning?",
+   "quiz_q_meaning": "What does this name mean?",
+   "quiz_mastered": "{0} of {1} mastered",
+   "quiz_streak": "day streak",
+   "quiz_round": "Question {0} of {1}",
+   "quiz_correct": "Well done",
+   "quiz_wrong": "Correct answer",
+   "quiz_result": "{0} of {1} correct",
+   "quiz_again": "New round",
+   "quiz_back": "Back to the names",
+   "quiz_start": "Start",
+   "notif_day": "Morning “Name of the Day” reminder",
+   "widget_desc": "One of the Beautiful Names of Allah each day, with its meaning"
+  },
+  "id": {
+   "title": "Asmaul Husna",
+   "tap_hint": "Ketuk untuk nama berikutnya",
+   "done_title": "Anda telah menyelesaikan 99 Asmaul Husna",
+   "done_sub": "Nabi shallallahu 'alaihi wa sallam bersabda: \"Sesungguhnya Allah memiliki sembilan puluh sembilan nama, seratus kurang satu; siapa yang menghitungnya akan masuk surga.\" (HR. Bukhari dan Muslim)",
+   "restart": "Mulai lagi",
+   "next": "Berikutnya",
+   "prev": "Sebelumnya",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Nama Hari Ini",
+   "share": "Bagikan",
+   "share_story": "Story",
+   "share_square": "Persegi",
+   "share_pick": "Pilih bentuk gambar",
+   "share_from": "Dari Asmaul Husna",
+   "quiz": "Hafalkan",
+   "quiz_sub": "Uji hafalan Asmaul Husna Anda",
+   "quiz_q_name": "Nama manakah yang bermakna ini?",
+   "quiz_q_meaning": "Apa makna nama ini?",
+   "quiz_mastered": "{0} dari {1} dikuasai",
+   "quiz_streak": "hari berturut-turut",
+   "quiz_round": "Soal {0} dari {1}",
+   "quiz_correct": "Bagus sekali",
+   "quiz_wrong": "Jawaban yang benar",
+   "quiz_result": "{0} dari {1} benar",
+   "quiz_again": "Babak baru",
+   "quiz_back": "Kembali ke Asmaul Husna",
+   "quiz_start": "Mulai",
+   "notif_day": "Pengingat pagi “Nama Hari Ini”",
+   "widget_desc": "Satu nama dari Asmaul Husna setiap hari beserta maknanya"
+  },
+  "es": {
+   "title": "Los Bellos Nombres de Allah",
+   "tap_hint": "Toca para pasar al siguiente nombre",
+   "done_title": "Has completado los 99 Bellos Nombres",
+   "done_sub": "El Profeta (la paz sea con él) dijo: «Allah tiene noventa y nueve nombres, cien menos uno; quien los enumere entrará en el Paraíso». (Bujari y Muslim)",
+   "restart": "Empezar de nuevo",
+   "next": "Siguiente",
+   "prev": "Anterior",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Nombre del día",
+   "share": "Compartir",
+   "share_story": "Historia",
+   "share_square": "Cuadrado",
+   "share_pick": "Elige la forma de la imagen",
+   "share_from": "De los Bellos Nombres de Allah",
+   "quiz": "Memoriza",
+   "quiz_sub": "Pon a prueba lo que sabes de los Bellos Nombres",
+   "quiz_q_name": "¿Qué nombre tiene este significado?",
+   "quiz_q_meaning": "¿Qué significa este nombre?",
+   "quiz_mastered": "{0} de {1} dominados",
+   "quiz_streak": "días seguidos",
+   "quiz_round": "Pregunta {0} de {1}",
+   "quiz_correct": "¡Muy bien!",
+   "quiz_wrong": "Respuesta correcta",
+   "quiz_result": "{0} de {1} correctas",
+   "quiz_again": "Nueva ronda",
+   "quiz_back": "Volver a los nombres",
+   "quiz_start": "Empezar",
+   "notif_day": "Aviso matinal del «Nombre del día»",
+   "widget_desc": "Uno de los Bellos Nombres de Allah cada día, con su significado"
+  },
+  "fr": {
+   "title": "Les Plus Beaux Noms d'Allah",
+   "tap_hint": "Touchez pour passer au nom suivant",
+   "done_title": "Vous avez parcouru les 99 Plus Beaux Noms",
+   "done_sub": "Le Prophète (paix et salut sur lui) a dit : « Allah a quatre-vingt-dix-neuf noms, cent moins un ; quiconque les dénombre entrera au Paradis. » (Al-Bukhari et Muslim)",
+   "restart": "Recommencer",
+   "next": "Suivant",
+   "prev": "Précédent",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Nom du jour",
+   "share": "Partager",
+   "share_story": "Story",
+   "share_square": "Carré",
+   "share_pick": "Choisissez le format de l’image",
+   "share_from": "Des plus beaux noms d’Allah",
+   "quiz": "Mémoriser",
+   "quiz_sub": "Testez votre connaissance des plus beaux noms",
+   "quiz_q_name": "Quel nom a ce sens ?",
+   "quiz_q_meaning": "Que signifie ce nom ?",
+   "quiz_mastered": "{0} sur {1} maîtrisés",
+   "quiz_streak": "jours d’affilée",
+   "quiz_round": "Question {0} sur {1}",
+   "quiz_correct": "Bravo",
+   "quiz_wrong": "Bonne réponse",
+   "quiz_result": "{0} sur {1} correctes",
+   "quiz_again": "Nouvelle manche",
+   "quiz_back": "Retour aux noms",
+   "quiz_start": "Commencer",
+   "notif_day": "Rappel du matin « Nom du jour »",
+   "widget_desc": "Un des plus beaux noms d’Allah chaque jour, avec son sens"
+  },
+  "pt": {
+   "title": "Os Belos Nomes de Allah",
+   "tap_hint": "Toque para ir ao próximo nome",
+   "done_title": "Você completou os 99 Belos Nomes",
+   "done_sub": "O Profeta (que a paz esteja com ele) disse: \"Allah tem noventa e nove nomes, cem menos um; quem os enumerar entrará no Paraíso.\" (Bukhari e Muslim)",
+   "restart": "Começar de novo",
+   "next": "Próximo",
+   "prev": "Anterior",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Nome do dia",
+   "share": "Compartilhar",
+   "share_story": "Story",
+   "share_square": "Quadrado",
+   "share_pick": "Escolha o formato da imagem",
+   "share_from": "Dos Belos Nomes de Allah",
+   "quiz": "Memorize",
+   "quiz_sub": "Teste o quanto você sabe dos Belos Nomes",
+   "quiz_q_name": "Qual nome tem este significado?",
+   "quiz_q_meaning": "O que significa este nome?",
+   "quiz_mastered": "{0} de {1} dominados",
+   "quiz_streak": "dias seguidos",
+   "quiz_round": "Pergunta {0} de {1}",
+   "quiz_correct": "Muito bem",
+   "quiz_wrong": "Resposta correta",
+   "quiz_result": "{0} de {1} corretas",
+   "quiz_again": "Nova rodada",
+   "quiz_back": "Voltar aos nomes",
+   "quiz_start": "Começar",
+   "notif_day": "Lembrete matinal do “Nome do dia”",
+   "widget_desc": "Um dos Belos Nomes de Allah a cada dia, com o seu significado"
+  },
+  "ru": {
+   "title": "Прекрасные имена Аллаха",
+   "tap_hint": "Нажмите, чтобы перейти к следующему имени",
+   "done_title": "Вы прошли все 99 прекрасных имён",
+   "done_sub": "Пророк (мир ему и благословение Аллаха) сказал: «Поистине, у Аллаха девяносто девять имён, сто без одного; кто перечислит их, войдёт в Рай». (аль-Бухари, Муслим)",
+   "restart": "Начать заново",
+   "next": "Далее",
+   "prev": "Назад",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "Имя дня",
+   "share": "Поделиться",
+   "share_story": "История",
+   "share_square": "Квадрат",
+   "share_pick": "Выберите формат изображения",
+   "share_from": "Из прекрасных имён Аллаха",
+   "quiz": "Запомни",
+   "quiz_sub": "Проверьте, как вы знаете прекрасные имена",
+   "quiz_q_name": "Какое имя имеет это значение?",
+   "quiz_q_meaning": "Что означает это имя?",
+   "quiz_mastered": "Выучено {0} из {1}",
+   "quiz_streak": "дней подряд",
+   "quiz_round": "Вопрос {0} из {1}",
+   "quiz_correct": "Отлично",
+   "quiz_wrong": "Правильный ответ",
+   "quiz_result": "{0} из {1} верно",
+   "quiz_again": "Новый раунд",
+   "quiz_back": "Назад к именам",
+   "quiz_start": "Начать",
+   "notif_day": "Утреннее напоминание «Имя дня»",
+   "widget_desc": "Одно из прекрасных имён Аллаха каждый день с его значением"
+  },
+  "hi": {
+   "title": "अल्लाह के सुंदर नाम",
+   "tap_hint": "अगले नाम के लिए टैप करें",
+   "done_title": "आपने 99 सुंदर नाम पूरे कर लिए",
+   "done_sub": "नबी (सल्लल्लाहु अलैहि वसल्लम) ने फ़रमाया: \"अल्लाह के निन्यानवे नाम हैं, सौ में एक कम; जो उन्हें गिनकर याद करे, वह जन्नत में दाख़िल होगा।\" (बुख़ारी, मुस्लिम)",
+   "restart": "फिर से शुरू करें",
+   "next": "अगला",
+   "prev": "पिछला",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "आज का नाम",
+   "share": "शेयर करें",
+   "share_story": "स्टोरी",
+   "share_square": "चौकोर",
+   "share_pick": "तस्वीर का आकार चुनें",
+   "share_from": "अल्लाह के सुंदर नामों में से",
+   "quiz": "याद करें",
+   "quiz_sub": "अल्लाह के सुंदर नामों की अपनी याद परखें",
+   "quiz_q_name": "किस नाम का यह अर्थ है?",
+   "quiz_q_meaning": "इस नाम का अर्थ क्या है?",
+   "quiz_mastered": "{1} में से {0} याद",
+   "quiz_streak": "लगातार दिन",
+   "quiz_round": "प्रश्न {0} / {1}",
+   "quiz_correct": "बहुत अच्छे",
+   "quiz_wrong": "सही उत्तर",
+   "quiz_result": "{1} में से {0} सही",
+   "quiz_again": "नया दौर",
+   "quiz_back": "नामों पर वापस",
+   "quiz_start": "शुरू करें",
+   "notif_day": "सुबह “आज का नाम” याद दिलाना",
+   "widget_desc": "हर दिन अल्लाह के सुंदर नामों में से एक, अर्थ के साथ"
+  },
+  "bn": {
+   "title": "আল্লাহর সুন্দর নামসমূহ",
+   "tap_hint": "পরের নামে যেতে ট্যাপ করুন",
+   "done_title": "আপনি ৯৯টি সুন্দর নাম সম্পূর্ণ করেছেন",
+   "done_sub": "নবী (সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম) বলেছেন: \"নিশ্চয়ই আল্লাহর নিরানব্বইটি নাম আছে, একশো থেকে এক কম; যে তা গণনা করবে সে জান্নাতে প্রবেশ করবে।\" (বুখারী, মুসলিম)",
+   "restart": "আবার শুরু করুন",
+   "next": "পরবর্তী",
+   "prev": "আগের",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "আজকের নাম",
+   "share": "শেয়ার করুন",
+   "share_story": "স্টোরি",
+   "share_square": "বর্গাকার",
+   "share_pick": "ছবির আকার বেছে নিন",
+   "share_from": "আল্লাহর সুন্দর নামসমূহ থেকে",
+   "quiz": "মুখস্থ করুন",
+   "quiz_sub": "আল্লাহর সুন্দর নামগুলো কতটা মনে আছে যাচাই করুন",
+   "quiz_q_name": "কোন নামের এই অর্থ?",
+   "quiz_q_meaning": "এই নামের অর্থ কী?",
+   "quiz_mastered": "{1}টির মধ্যে {0}টি আয়ত্ত",
+   "quiz_streak": "টানা দিন",
+   "quiz_round": "প্রশ্ন {0} / {1}",
+   "quiz_correct": "চমৎকার",
+   "quiz_wrong": "সঠিক উত্তর",
+   "quiz_result": "{1}টির মধ্যে {0}টি সঠিক",
+   "quiz_again": "নতুন রাউন্ড",
+   "quiz_back": "নামগুলোতে ফিরে যান",
+   "quiz_start": "শুরু করুন",
+   "notif_day": "সকালে “আজকের নাম” রিমাইন্ডার",
+   "widget_desc": "প্রতিদিন আল্লাহর সুন্দর নামসমূহের একটি, অর্থসহ"
+  },
+  "ur": {
+   "title": "اللہ کے اسمائے حسنیٰ",
+   "tap_hint": "اگلے نام کے لیے ٹیپ کریں",
+   "done_title": "آپ نے ننانوے اسمائے حسنیٰ مکمل کر لیے",
+   "done_sub": "نبی کریم صلی اللہ علیہ وسلم نے فرمایا: \"اللہ کے ننانوے نام ہیں، ایک کم سو؛ جس نے انہیں شمار کیا وہ جنت میں داخل ہوگا۔\" (بخاری، مسلم)",
+   "restart": "دوبارہ شروع کریں",
+   "next": "اگلا",
+   "prev": "پچھلا",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "آج کا نام",
+   "share": "شیئر کریں",
+   "share_story": "اسٹوری",
+   "share_square": "مربع",
+   "share_pick": "تصویر کی شکل منتخب کریں",
+   "share_from": "اللہ کے اسمائے حسنیٰ میں سے",
+   "quiz": "یاد کریں",
+   "quiz_sub": "اسمائے حسنیٰ کی اپنی یادداشت جانچیں",
+   "quiz_q_name": "کس نام کا یہ معنی ہے؟",
+   "quiz_q_meaning": "اس نام کا معنی کیا ہے؟",
+   "quiz_mastered": "{1} میں سے {0} یاد",
+   "quiz_streak": "مسلسل دن",
+   "quiz_round": "سوال {0} از {1}",
+   "quiz_correct": "بہت خوب",
+   "quiz_wrong": "درست جواب",
+   "quiz_result": "{1} میں سے {0} درست",
+   "quiz_again": "نیا دور",
+   "quiz_back": "ناموں پر واپس",
+   "quiz_start": "شروع کریں",
+   "notif_day": "صبح “آج کا نام” کی یاد دہانی",
+   "widget_desc": "ہر دن اللہ کے اسمائے حسنیٰ میں سے ایک نام، معنی کے ساتھ"
+  },
+  "zh": {
+   "title": "真主的美名",
+   "tap_hint": "点按进入下一个尊名",
+   "done_title": "你已读完九十九个美名",
+   "done_sub": "先知（愿主福安之）说：“真主有九十九个尊名，即一百少一个；谁计数它们，谁就进入乐园。”（布哈里、穆斯林辑录）",
+   "restart": "重新开始",
+   "next": "下一个",
+   "prev": "上一个",
+   "hadith_ref": "Sahih al-Bukhari 2736, 7392; Sahih Muslim 2677",
+   "day_title": "今日尊名",
+   "share": "分享",
+   "share_story": "竖版",
+   "share_square": "方形",
+   "share_pick": "选择图片形状",
+   "share_from": "真主的美名",
+   "quiz": "背诵",
+   "quiz_sub": "测试你对真主美名的记忆",
+   "quiz_q_name": "哪个尊名是这个意思？",
+   "quiz_q_meaning": "这个尊名是什么意思？",
+   "quiz_mastered": "已掌握 {0} / {1}",
+   "quiz_streak": "连续天数",
+   "quiz_round": "第 {0} 题，共 {1} 题",
+   "quiz_correct": "答对了",
+   "quiz_wrong": "正确答案",
+   "quiz_result": "答对 {0} / {1}",
+   "quiz_again": "再来一轮",
+   "quiz_back": "返回尊名",
+   "quiz_start": "开始",
+   "notif_day": "早晨“今日尊名”提醒",
+   "widget_desc": "每天一个真主的美名及其含义"
+  }
+ },
+ "day": {
+  "anchor": "2026-11-02",
+  "notif_hour": 8,
+  "notif_minute": 0
+ },
+ "quiz_groups": [
+  [
+   2,
+   3,
+   31,
+   43,
+   48,
+   79,
+   83
+  ],
+  [
+   4,
+   77,
+   84
+  ],
+  [
+   8,
+   39,
+   40,
+   41,
+   44,
+   51,
+   53,
+   56
+  ],
+  [
+   12,
+   13,
+   14,
+   59,
+   95
+  ],
+  [
+   15,
+   35,
+   80,
+   82
+  ],
+  [
+   9,
+   10,
+   16,
+   54,
+   55,
+   69,
+   70
+  ],
+  [
+   11,
+   34,
+   37,
+   38,
+   42,
+   49,
+   66,
+   78,
+   85
+  ],
+  [
+   17,
+   18,
+   43,
+   79,
+   88,
+   89
+  ],
+  [
+   20,
+   27,
+   28,
+   32,
+   44,
+   51,
+   58
+  ],
+  [
+   19,
+   29,
+   30,
+   47,
+   86
+  ],
+  [
+   33,
+   99
+  ],
+  [
+   21,
+   90
+  ],
+  [
+   22,
+   17,
+   24,
+   25,
+   92
+  ],
+  [
+   50,
+   60,
+   61
+  ],
+  [
+   63,
+   64,
+   96
+  ],
+  [
+   73,
+   96,
+   97
+  ],
+  [
+   36,
+   57,
+   49
+  ],
+  [
+   46,
+   65,
+   88
+  ],
+  [
+   1,
+   67,
+   68
+  ],
+  [
+   93,
+   94,
+   98
+  ],
+  [
+   5,
+   6,
+   7
+  ],
+  [
+   23,
+   26,
+   91
+  ]
+ ],
+ "names": [
+  {
+   "n": 1,
+   "ar": "اللَّهُ",
+   "plain": "الله",
+   "tr": "Allāh",
+   "tr_local": {
+    "ru": "Аллах",
+    "hi": "अल्लाह",
+    "bn": "আল্লাহ"
+   },
+   "meaning": {
+    "ar": "المألوه المعبود بحقٍّ وحده، ذو الألوهية على خلقه أجمعين، الجامع لصفات الكمال",
+    "en": "Allah, the One alone truly worthy of worship, who possesses every attribute of perfection",
+    "id": "Allah, satu-satunya yang berhak disembah, pemilik segala sifat kesempurnaan",
+    "es": "Allah, el Único verdaderamente digno de adoración, poseedor de todos los atributos de perfección",
+    "fr": "Allah, le Seul véritablement digne d'adoration, possesseur de tous les attributs de perfection",
+    "pt": "Allah, o Único verdadeiramente digno de adoração, possuidor de todos os atributos de perfeição",
+    "ru": "Аллах — единственный, Кто истинно достоин поклонения, обладающий всеми качествами совершенства",
+    "hi": "अल्लाह — वही अकेला सच्चा पूज्य, जो हर पूर्ण गुण का स्वामी है",
+    "bn": "আল্লাহ — একমাত্র সত্য উপাস্য, যিনি পূর্ণতার সকল গুণের অধিকারী",
+    "ur": "اللہ — وہی اکیلا سچا معبود، جو تمام صفاتِ کمال کا مالک ہے",
+    "zh": "真主——唯一真正应受崇拜的主，具备一切完美的属性"
+   }
+  },
+  {
+   "n": 2,
+   "ar": "الرَّحْمَنُ",
+   "plain": "الرحمن",
+   "tr": "Ar-Raḥmān",
+   "tr_local": {
+    "ru": "Ар-Рахман",
+    "hi": "अर-रहमान",
+    "bn": "আর-রহমান"
+   },
+   "meaning": {
+    "ar": "ذو الرحمة الواسعة التي وسعت كل شيء في الدنيا والآخرة",
+    "en": "The Most Merciful, whose vast mercy encompasses all things",
+    "id": "Yang Maha Pengasih, yang rahmat-Nya luas meliputi segala sesuatu",
+    "es": "El Compasivo, cuya inmensa misericordia abarca todas las cosas",
+    "fr": "Le Tout Miséricordieux, dont la vaste miséricorde embrasse toute chose",
+    "pt": "O Clemente, cuja vasta misericórdia abrange todas as coisas",
+    "ru": "Милостивый, Чья безграничная милость объемлет всё сущее",
+    "hi": "अत्यंत कृपाशील, जिसकी विशाल दया हर चीज़ पर छाई है",
+    "bn": "পরম করুণাময়, যাঁর অসীম দয়া সবকিছুকে পরিবেষ্টন করে আছে",
+    "ur": "نہایت مہربان، جس کی وسیع رحمت ہر چیز پر چھائی ہوئی ہے",
+    "zh": "至仁的主，祂广大的慈恩包容万物"
+   }
+  },
+  {
+   "n": 3,
+   "ar": "الرَّحِيمُ",
+   "plain": "الرحيم",
+   "tr": "Ar-Raḥīm",
+   "tr_local": {
+    "ru": "Ар-Рахим",
+    "hi": "अर-रहीम",
+    "bn": "আর-রহীম"
+   },
+   "meaning": {
+    "ar": "الذي يرحم عباده المؤمنين رحمة خاصة، فيهديهم ويثيبهم ويكرمهم",
+    "en": "The Most Compassionate, who bestows special mercy on the believers",
+    "id": "Yang Maha Penyayang, yang mencurahkan rahmat khusus bagi orang beriman",
+    "es": "El Misericordioso, que concede una misericordia especial a los creyentes",
+    "fr": "Le Très Miséricordieux, qui accorde une miséricorde particulière aux croyants",
+    "pt": "O Misericordioso, que concede misericórdia especial aos crentes",
+    "ru": "Милосердный, оказывающий особую милость верующим",
+    "hi": "अत्यंत दयावान, जो ईमान वालों पर विशेष दया करता है",
+    "bn": "অতি দয়ালু, যিনি মুমিনদের প্রতি বিশেষ দয়া করেন",
+    "ur": "بہت رحم کرنے والا، جو ایمان والوں پر خاص رحمت فرماتا ہے",
+    "zh": "至慈的主，祂特别慈悯归信的人"
+   }
+  },
+  {
+   "n": 4,
+   "ar": "الْمَلِكُ",
+   "plain": "الملك",
+   "tr": "Al-Malik",
+   "tr_local": {
+    "ru": "Аль-Малик",
+    "hi": "अल-मलिक",
+    "bn": "আল-মালিক"
+   },
+   "meaning": {
+    "ar": "صاحب الملك التام، يأمر وينهى ويتصرف في خلقه كما يشاء",
+    "en": "The King, who owns all things and governs His creation as He wills",
+    "id": "Yang Maha Merajai, pemilik segala sesuatu yang mengatur makhluk-Nya sesuai kehendak-Nya",
+    "es": "El Rey, dueño de todo, que gobierna Su creación como Él quiere",
+    "fr": "Le Roi, possesseur de toute chose, qui régit Sa création comme Il veut",
+    "pt": "O Rei, dono de tudo, que governa Sua criação como Ele quer",
+    "ru": "Царь, владеющий всем и управляющий творением, как пожелает",
+    "hi": "बादशाह, जो हर चीज़ का मालिक है और अपनी सृष्टि पर जैसा चाहे शासन करता है",
+    "bn": "মহাঅধিপতি, যিনি সবকিছুর মালিক এবং ইচ্ছামতো সৃষ্টিকে পরিচালনা করেন",
+    "ur": "حقیقی بادشاہ، جو ہر چیز کا مالک ہے اور اپنی مخلوق میں جیسے چاہے تصرف کرتا ہے",
+    "zh": "掌权的君王，拥有万物，随意治理祂的造化"
+   }
+  },
+  {
+   "n": 5,
+   "ar": "الْقُدُّوسُ",
+   "plain": "القدوس",
+   "tr": "Al-Quddūs",
+   "tr_local": {
+    "ru": "Аль-Куддус",
+    "hi": "अल-क़ुद्दूस",
+    "bn": "আল-কুদ্দুস"
+   },
+   "meaning": {
+    "ar": "المنزَّه المطهَّر عن كل نقص وعيب، الموصوف بصفات الكمال",
+    "en": "The Most Holy, pure and free from every flaw and imperfection",
+    "id": "Yang Maha Suci, bersih dari segala kekurangan dan cela",
+    "es": "El Santísimo, puro y libre de todo defecto e imperfección",
+    "fr": "Le Très Saint, pur et exempt de tout défaut et de toute imperfection",
+    "pt": "O Santíssimo, puro e livre de todo defeito e imperfeição",
+    "ru": "Пресвятой, чистый и свободный от всякого недостатка",
+    "hi": "परम पवित्र, जो हर कमी और दोष से पाक है",
+    "bn": "পরম পবিত্র, যিনি সব ত্রুটি ও অপূর্ণতা থেকে মুক্ত",
+    "ur": "نہایت پاک، جو ہر عیب اور نقص سے پاک ہے",
+    "zh": "至圣的主，清净无染，超绝一切缺陷"
+   }
+  },
+  {
+   "n": 6,
+   "ar": "السَّلَامُ",
+   "plain": "السلام",
+   "tr": "As-Salām",
+   "tr_local": {
+    "ru": "Ас-Салям",
+    "hi": "अस-सलाम",
+    "bn": "আস-সালাম"
+   },
+   "meaning": {
+    "ar": "السالم من كل عيب ونقص، ومنه السلام والأمان لعباده",
+    "en": "The Source of Peace, free from every defect, who grants peace and safety",
+    "id": "Yang Maha Sejahtera, bebas dari segala cela, pemberi keselamatan",
+    "es": "La Paz, libre de todo defecto, que concede paz y seguridad",
+    "fr": "La Paix, exempt de tout défaut, qui accorde paix et sécurité",
+    "pt": "A Paz, livre de todo defeito, que concede paz e segurança",
+    "ru": "Мир, свободный от всякого изъяна, дарующий мир и безопасность",
+    "hi": "शांति का स्रोत, हर दोष से सुरक्षित, जो शांति और सलामती देता है",
+    "bn": "শান্তিদাতা, সব ত্রুটি থেকে মুক্ত, যিনি শান্তি ও নিরাপত্তা দান করেন",
+    "ur": "سراپا سلامتی، ہر عیب سے محفوظ، جو امن و سلامتی عطا کرتا ہے",
+    "zh": "赐平安的主，完美无缺，赐予平安与安宁"
+   }
+  },
+  {
+   "n": 7,
+   "ar": "الْمُؤْمِنُ",
+   "plain": "المؤمن",
+   "tr": "Al-Muʾmin",
+   "tr_local": {
+    "ru": "Аль-Му'мин",
+    "hi": "अल-मोमिन",
+    "bn": "আল-মুমিন"
+   },
+   "meaning": {
+    "ar": "الذي صدّق رسله بالآيات، ويؤمِّن عباده المؤمنين من الخوف والعذاب",
+    "en": "The Giver of Security, who confirms His messengers' truth and grants safety",
+    "id": "Yang Maha Memberi Keamanan, membenarkan para rasul-Nya dan memberi rasa aman",
+    "es": "El Dador de Seguridad, que confirma la verdad de Sus mensajeros y da seguridad",
+    "fr": "Celui qui donne la sécurité et confirme la véracité de Ses messagers",
+    "pt": "O Doador de Segurança, que confirma a verdade de Seus mensageiros e dá proteção",
+    "ru": "Дарующий безопасность, подтверждающий правдивость Своих посланников",
+    "hi": "अमन देने वाला, जो अपने रसूलों की सच्चाई की पुष्टि करता है और सुरक्षा देता है",
+    "bn": "নিরাপত্তাদাতা, যিনি তাঁর রাসূলদের সত্যতা প্রমাণ করেন ও নিরাপত্তা দেন",
+    "ur": "امن دینے والا، جو اپنے رسولوں کی تصدیق کرتا اور بندوں کو امان دیتا ہے",
+    "zh": "赐安宁的主，证实祂的使者们，赐人安全"
+   }
+  },
+  {
+   "n": 8,
+   "ar": "الْمُهَيْمِنُ",
+   "plain": "المهيمن",
+   "tr": "Al-Muhaymin",
+   "tr_local": {
+    "ru": "Аль-Мухаймин",
+    "hi": "अल-मुहैमिन",
+    "bn": "আল-মুহাইমিন"
+   },
+   "meaning": {
+    "ar": "الرقيب المطَّلع على خلقه، الشاهد على أعمالهم، القائم عليهم",
+    "en": "The Guardian, who watches over and witnesses all His creation",
+    "id": "Yang Maha Memelihara, mengawasi dan menyaksikan seluruh makhluk-Nya",
+    "es": "El Custodio, que vigila y es testigo de toda Su creación",
+    "fr": "Le Prédominant, qui veille sur toute Sa création et en est témoin",
+    "pt": "O Vigilante, que observa e testemunha toda a Sua criação",
+    "ru": "Хранитель, наблюдающий за всем творением и свидетельствующий о нём",
+    "hi": "निगहबान, जो अपनी पूरी सृष्टि की निगरानी करता और उस पर गवाह है",
+    "bn": "রক্ষক ও তত্ত্বাবধায়ক, যিনি সমগ্র সৃষ্টির ওপর দৃষ্টি রাখেন ও সাক্ষী থাকেন",
+    "ur": "نگہبان، جو اپنی ساری مخلوق پر نگران اور ان کے اعمال کا گواہ ہے",
+    "zh": "监护的主，监察并见证祂的一切造化"
+   }
+  },
+  {
+   "n": 9,
+   "ar": "الْعَزِيزُ",
+   "plain": "العزيز",
+   "tr": "Al-ʿAzīz",
+   "tr_local": {
+    "ru": "Аль-Азиз",
+    "hi": "अल-अज़ीज़",
+    "bn": "আল-আযীয"
+   },
+   "meaning": {
+    "ar": "الغالب الذي لا يُغلب، القوي المنيع الذي له العزة كلها",
+    "en": "The Almighty, the Invincible, to whom all might belongs",
+    "id": "Yang Maha Perkasa, tak terkalahkan, milik-Nya segala kemuliaan",
+    "es": "El Poderoso, el Invencible, a quien pertenece todo el poder",
+    "fr": "Le Tout-Puissant, l'Invincible, à qui appartient toute la puissance",
+    "pt": "O Poderoso, o Invencível, a quem pertence todo o poder",
+    "ru": "Могущественный, Непобедимый, Которому принадлежит всё могущество",
+    "hi": "प्रभुत्वशाली, जिसे कोई पराजित नहीं कर सकता, सारी इज़्ज़त उसी की है",
+    "bn": "মহাপরাক্রমশালী, যিনি অজেয় এবং সব সম্মান যাঁর",
+    "ur": "زبردست غالب، جسے کوئی مغلوب نہیں کر سکتا، ساری عزت اسی کی ہے",
+    "zh": "万能的主，不可战胜，一切尊荣都归于祂"
+   }
+  },
+  {
+   "n": 10,
+   "ar": "الْجَبَّارُ",
+   "plain": "الجبار",
+   "tr": "Al-Jabbār",
+   "tr_local": {
+    "ru": "Аль-Джаббар",
+    "hi": "अल-जब्बार",
+    "bn": "আল-জাব্বার"
+   },
+   "meaning": {
+    "ar": "العالي على خلقه، النافذ أمره، الذي يجبر كسر الضعفاء والمنكسرين",
+    "en": "The Compeller, whose will prevails and who mends what is broken",
+    "id": "Yang Maha Gagah, kehendak-Nya pasti berlaku dan Dia memulihkan yang patah",
+    "es": "El Que todo lo somete, cuya voluntad prevalece y que repara lo quebrantado",
+    "fr": "Le Contraignant, dont la volonté s'impose et qui répare ce qui est brisé",
+    "pt": "O Compulsor, cuja vontade prevalece e que restaura o que está quebrado",
+    "ru": "Могучий, Чья воля непреклонна, исцеляющий сломленных",
+    "hi": "प्रबल, जिसका आदेश लागू होता है और जो टूटे हुओं को जोड़ता है",
+    "bn": "মহাপ্রতাপশালী, যাঁর আদেশ কার্যকর এবং যিনি ভগ্নহৃদয়কে জোড়া লাগান",
+    "ur": "زبردست، جس کا حکم نافذ ہے اور جو ٹوٹے دلوں کو جوڑتا ہے",
+    "zh": "强大的主，祂的命令必然实现，祂抚慰破碎的心"
+   }
+  },
+  {
+   "n": 11,
+   "ar": "الْمُتَكَبِّرُ",
+   "plain": "المتكبر",
+   "tr": "Al-Mutakabbir",
+   "tr_local": {
+    "ru": "Аль-Мутакаббир",
+    "hi": "अल-मुतकब्बिर",
+    "bn": "আল-মুতাকাব্বির"
+   },
+   "meaning": {
+    "ar": "المتعالي بعظمته عن كل سوء ونقص، العظيم الذي له الكبرياء",
+    "en": "The Supreme in Greatness, exalted above every flaw; all majesty is His",
+    "id": "Yang Maha Megah, Mahatinggi kebesaran-Nya, suci dari segala keburukan",
+    "es": "El Supremo en Grandeza, exaltado sobre toda imperfección; Suya es la majestad",
+    "fr": "Le Suprême en Grandeur, élevé au-dessus de toute imperfection",
+    "pt": "O Supremo em Grandeza, exaltado acima de toda imperfeição",
+    "ru": "Превосходящий величием, превыше всякого недостатка",
+    "hi": "सर्वोच्च महानता वाला, हर बुराई और कमी से बहुत ऊँचा",
+    "bn": "সর্বশ্রেষ্ঠ মহিমার অধিকারী, সব ত্রুটি থেকে বহু ঊর্ধ্বে",
+    "ur": "بڑائی والا، اپنی عظمت میں ہر برائی اور نقص سے بلند",
+    "zh": "尊大的主，以祂的伟大超绝一切缺陷，至尊属于祂"
+   }
+  },
+  {
+   "n": 12,
+   "ar": "الْخَالِقُ",
+   "plain": "الخالق",
+   "tr": "Al-Khāliq",
+   "tr_local": {
+    "ru": "Аль-Халик",
+    "hi": "अल-ख़ालिक़",
+    "bn": "আল-খালিক"
+   },
+   "meaning": {
+    "ar": "الذي أوجد جميع المخلوقات من العدم وقدّرها بحكمته",
+    "en": "The Creator, who brought all things into being and determined their measure",
+    "id": "Yang Maha Pencipta, yang mengadakan segala sesuatu dan menetapkan ukurannya",
+    "es": "El Creador, que hizo existir todas las cosas y determinó su medida",
+    "fr": "Le Créateur, qui a fait exister toute chose et en a fixé la mesure",
+    "pt": "O Criador, que fez existir todas as coisas e determinou sua medida",
+    "ru": "Творец, сотворивший всё из небытия и определивший меру всему",
+    "hi": "रचयिता, जिसने हर चीज़ को अस्तित्व दिया और उसका अंदाज़ा ठहराया",
+    "bn": "সৃষ্টিকর্তা, যিনি সবকিছু অস্তিত্বে এনেছেন ও তার পরিমাণ নির্ধারণ করেছেন",
+    "ur": "پیدا کرنے والا، جس نے ہر چیز کو عدم سے وجود دیا اور اس کا اندازہ مقرر کیا",
+    "zh": "创造的主，从无中造化万物并为其定下尺度"
+   }
+  },
+  {
+   "n": 13,
+   "ar": "الْبَارِئُ",
+   "plain": "البارئ",
+   "tr": "Al-Bāriʾ",
+   "tr_local": {
+    "ru": "Аль-Бари",
+    "hi": "अल-बारी",
+    "bn": "আল-বারী"
+   },
+   "meaning": {
+    "ar": "الذي أوجد الخلق وميّز بعضه عن بعض، بلا خلل ولا تفاوت",
+    "en": "The Maker, who brings creation into being, distinct and without flaw",
+    "id": "Yang Maha Mengadakan, yang mewujudkan makhluk dengan sempurna dan saling berbeda",
+    "es": "El Hacedor, que da existencia a la creación, diferenciada y sin defecto",
+    "fr": "Le Producteur, qui fait exister la création, distincte et sans défaut",
+    "pt": "O Produtor, que dá existência à criação, distinta e sem defeito",
+    "ru": "Создатель, вызывающий творения к бытию различными и без изъяна",
+    "hi": "अस्तित्व देने वाला, जो सृष्टि को अलग-अलग और बिना दोष के बनाता है",
+    "bn": "উদ্ভাবনকর্তা, যিনি সৃষ্টিকে নিখুঁত ও স্বতন্ত্রভাবে অস্তিত্বে আনেন",
+    "ur": "وجود بخشنے والا، جو مخلوق کو بے عیب اور ایک دوسرے سے ممتاز بناتا ہے",
+    "zh": "造化的主，使万物各具特性、完美无瑕地存在"
+   }
+  },
+  {
+   "n": 14,
+   "ar": "الْمُصَوِّرُ",
+   "plain": "المصور",
+   "tr": "Al-Muṣawwir",
+   "tr_local": {
+    "ru": "Аль-Мусаввир",
+    "hi": "अल-मुसव्विर",
+    "bn": "আল-মুসাওয়ির"
+   },
+   "meaning": {
+    "ar": "الذي صوّر المخلوقات وأعطى كل مخلوق صورته وهيئته الخاصة",
+    "en": "The Fashioner, who gives every creature its own form and shape",
+    "id": "Yang Maha Membentuk Rupa, memberi setiap makhluk bentuknya sendiri",
+    "es": "El Formador, que da a cada criatura su propia forma y figura",
+    "fr": "Le Formateur, qui donne à chaque créature sa propre forme",
+    "pt": "O Formador, que dá a cada criatura sua própria forma",
+    "ru": "Дающий облик, придающий каждому творению свой образ",
+    "hi": "रूप देने वाला, जो हर प्राणी को उसकी अपनी शक्ल-सूरत देता है",
+    "bn": "আকৃতিদাতা, যিনি প্রত্যেক সৃষ্টিকে তার নিজস্ব রূপ দান করেন",
+    "ur": "صورت گری کرنے والا، جو ہر مخلوق کو اس کی خاص شکل و صورت دیتا ہے",
+    "zh": "赋形的主，赋予每一被造物各自的形象"
+   }
+  },
+  {
+   "n": 15,
+   "ar": "الْغَفَّارُ",
+   "plain": "الغفار",
+   "tr": "Al-Ghaffār",
+   "tr_local": {
+    "ru": "Аль-Гаффар",
+    "hi": "अल-ग़फ़्फ़ार",
+    "bn": "আল-গাফফার"
+   },
+   "meaning": {
+    "ar": "الذي يغفر الذنوب ويسترها مهما كثرت لمن تاب إليه",
+    "en": "The Ever-Forgiving, who forgives and covers sins again and again",
+    "id": "Yang Maha Pengampun, yang terus-menerus mengampuni dan menutupi dosa",
+    "es": "El Perdonador, que perdona y cubre los pecados una y otra vez",
+    "fr": "Celui qui pardonne sans cesse, qui efface et couvre les péchés",
+    "pt": "O Perdoador, que perdoa e encobre os pecados repetidamente",
+    "ru": "Всепрощающий, вновь и вновь прощающий и скрывающий грехи",
+    "hi": "बार-बार क्षमा करने वाला, जो पापों को माफ़ करता और ढाँपता है",
+    "bn": "বারবার ক্ষমাকারী, যিনি গুনাহ মাফ করেন ও গোপন রাখেন",
+    "ur": "بار بار بخشنے والا، جو گناہوں کو معاف کرتا اور ان پر پردہ ڈالتا ہے",
+    "zh": "多恕的主，屡屡饶恕并遮掩罪过"
+   }
+  },
+  {
+   "n": 16,
+   "ar": "الْقَهَّارُ",
+   "plain": "القهار",
+   "tr": "Al-Qahhār",
+   "tr_local": {
+    "ru": "Аль-Каххар",
+    "hi": "अल-क़ह्हार",
+    "bn": "আল-কাহহার"
+   },
+   "meaning": {
+    "ar": "الذي قهر جميع المخلوقات وذلّت له، فلا يخرج شيء عن سلطانه",
+    "en": "The Subduer, who has dominion over all creation; none escapes His power",
+    "id": "Yang Maha Menundukkan, seluruh makhluk tunduk di bawah kekuasaan-Nya",
+    "es": "El Dominador, que somete a toda la creación; nada escapa a Su poder",
+    "fr": "Le Dominateur Suprême, qui soumet toute la création ; rien n'échappe à Son pouvoir",
+    "pt": "O Dominador, que subjuga toda a criação; nada escapa ao Seu poder",
+    "ru": "Покоряющий, Которому подвластно всё творение; ничто не уйдёт от Его власти",
+    "hi": "सब पर प्रभुत्व रखने वाला, सारी सृष्टि उसके अधीन है, कोई उसकी शक्ति से बाहर नहीं",
+    "bn": "মহাপ্রতাপশালী, সমস্ত সৃষ্টি যাঁর অধীন, কেউ তাঁর ক্ষমতার বাইরে নয়",
+    "ur": "سب پر غالب، ساری مخلوق اس کے آگے مغلوب ہے، کوئی اس کی قدرت سے باہر نہیں",
+    "zh": "制服万物的主，万物皆顺服于祂，无一能逃脱祂的权能"
+   }
+  },
+  {
+   "n": 17,
+   "ar": "الْوَهَّابُ",
+   "plain": "الوهاب",
+   "tr": "Al-Wahhāb",
+   "tr_local": {
+    "ru": "Аль-Ваххаб",
+    "hi": "अल-वह्हाब",
+    "bn": "আল-ওয়াহহাব"
+   },
+   "meaning": {
+    "ar": "كثير العطايا والهبات، يعطي بلا عوض لمن يشاء",
+    "en": "The Bestower, who gives gifts abundantly, freely and without return",
+    "id": "Yang Maha Pemberi Karunia, memberi dengan melimpah tanpa mengharap balasan",
+    "es": "El Otorgador, que concede dones en abundancia, sin esperar nada a cambio",
+    "fr": "Le Donateur, qui accorde Ses dons en abondance, sans contrepartie",
+    "pt": "O Doador, que concede dádivas em abundância, sem nada em troca",
+    "ru": "Дарующий, щедро наделяющий дарами без всякого возмещения",
+    "hi": "बहुत देने वाला, जो बिना किसी बदले के भरपूर नेमतें देता है",
+    "bn": "মহাদাতা, যিনি বিনিময় ছাড়াই অফুরন্ত দান করেন",
+    "ur": "بہت عطا کرنے والا، جو بغیر کسی بدلے کے بے حساب دیتا ہے",
+    "zh": "博施的主，无需回报地慷慨赐予恩典"
+   }
+  },
+  {
+   "n": 18,
+   "ar": "الرَّزَّاقُ",
+   "plain": "الرزاق",
+   "tr": "Ar-Razzāq",
+   "tr_local": {
+    "ru": "Ар-Раззак",
+    "hi": "अर-रज़्ज़ाक़",
+    "bn": "আর-রাযযাক"
+   },
+   "meaning": {
+    "ar": "الذي تكفّل بأرزاق جميع الخلق، فلا تقوم حياة أحد إلا برزقه",
+    "en": "The Provider, who guarantees the sustenance of every living being",
+    "id": "Yang Maha Pemberi Rezeki, yang menjamin rezeki seluruh makhluk",
+    "es": "El Proveedor, que garantiza el sustento de todo ser viviente",
+    "fr": "Le Pourvoyeur, qui garantit la subsistance de tout être vivant",
+    "pt": "O Provedor, que garante o sustento de todo ser vivo",
+    "ru": "Наделяющий пропитанием, обеспечивающий удел каждого живого существа",
+    "hi": "रोज़ी देने वाला, जिसने हर जीव की रोज़ी अपने ज़िम्मे ली है",
+    "bn": "রিযিকদাতা, যিনি প্রত্যেক প্রাণীর জীবিকার দায়িত্ব নিয়েছেন",
+    "ur": "رزق دینے والا، جس نے ہر جاندار کے رزق کا ذمہ لیا ہے",
+    "zh": "供给的主，担保一切生灵的给养"
+   }
+  },
+  {
+   "n": 19,
+   "ar": "الْفَتَّاحُ",
+   "plain": "الفتاح",
+   "tr": "Al-Fattāḥ",
+   "tr_local": {
+    "ru": "Аль-Фаттах",
+    "hi": "अल-फ़त्ताह",
+    "bn": "আল-ফাত্তাহ"
+   },
+   "meaning": {
+    "ar": "الذي يفتح أبواب الرحمة والرزق لعباده، ويحكم بينهم بالحق",
+    "en": "The Opener, who opens the doors of mercy and provision and judges with truth",
+    "id": "Yang Maha Pembuka, membuka pintu rahmat dan rezeki serta memutuskan dengan benar",
+    "es": "El Que abre las puertas de la misericordia y el sustento y juzga con verdad",
+    "fr": "Celui qui ouvre les portes de la miséricorde et de la subsistance et juge avec vérité",
+    "pt": "O Que abre as portas da misericórdia e do sustento e julga com a verdade",
+    "ru": "Открывающий врата милости и удела и судящий по истине",
+    "hi": "खोलने वाला, जो रहमत और रोज़ी के द्वार खोलता है और सच्चा फ़ैसला करता है",
+    "bn": "উন্মুক্তকারী, যিনি রহমত ও রিযিকের দরজা খোলেন এবং সত্য দিয়ে ফয়সালা করেন",
+    "ur": "کھولنے والا، جو رحمت و رزق کے دروازے کھولتا اور حق کے ساتھ فیصلہ کرتا ہے",
+    "zh": "开启的主，开启慈恩与给养之门，并以真理裁决"
+   }
+  },
+  {
+   "n": 20,
+   "ar": "الْعَلِيمُ",
+   "plain": "العليم",
+   "tr": "Al-ʿAlīm",
+   "tr_local": {
+    "ru": "Аль-Алим",
+    "hi": "अल-अलीम",
+    "bn": "আল-আলীম"
+   },
+   "meaning": {
+    "ar": "الذي أحاط علمه بكل شيء، ظاهره وباطنه، ماضيه ومستقبله",
+    "en": "The All-Knowing, whose knowledge encompasses everything, hidden and open",
+    "id": "Yang Maha Mengetahui, ilmu-Nya meliputi segala yang tampak dan tersembunyi",
+    "es": "El Omnisciente, cuyo conocimiento abarca todo, lo oculto y lo manifiesto",
+    "fr": "L'Omniscient, dont la science embrasse tout, le caché comme l'apparent",
+    "pt": "O Onisciente, cujo conhecimento abrange tudo, o oculto e o manifesto",
+    "ru": "Всезнающий, Чьё знание объемлет всё явное и сокрытое",
+    "hi": "सब कुछ जानने वाला, जिसका ज्ञान हर छिपी और खुली चीज़ को घेरे है",
+    "bn": "সর্বজ্ঞ, যাঁর জ্ঞান প্রকাশ্য ও গোপন সবকিছুকে পরিবেষ্টন করে",
+    "ur": "سب کچھ جاننے والا، جس کا علم ہر ظاہر اور پوشیدہ چیز کو گھیرے ہوئے ہے",
+    "zh": "全知的主，祂的知识周知一切隐微与显著"
+   }
+  },
+  {
+   "n": 21,
+   "ar": "الْقَابِضُ",
+   "plain": "القابض",
+   "tr": "Al-Qābiḍ",
+   "tr_local": {
+    "ru": "Аль-Кабид",
+    "hi": "अल-क़ाबिज़",
+    "bn": "আল-কাবিদ"
+   },
+   "meaning": {
+    "ar": "الذي يقبض الرزق والأرواح ويضيّق على من يشاء بحكمته",
+    "en": "The Withholder, who constricts provision and takes souls by His wisdom",
+    "id": "Yang Maha Menyempitkan, menahan rezeki dan mencabut nyawa dengan hikmah-Nya",
+    "es": "El Que restringe, que limita el sustento y toma las almas con Su sabiduría",
+    "fr": "Celui qui restreint la subsistance et reprend les âmes selon Sa sagesse",
+    "pt": "O Que restringe o sustento e toma as almas com Sua sabedoria",
+    "ru": "Сжимающий, ограничивающий удел и забирающий души по Своей мудрости",
+    "hi": "तंगी करने वाला, जो अपनी हिकमत से रोज़ी रोकता और प्राण लेता है",
+    "bn": "সংকোচনকারী, যিনি প্রজ্ঞা অনুযায়ী রিযিক সংকুচিত করেন ও প্রাণ হরণ করেন",
+    "ur": "تنگی کرنے والا، جو اپنی حکمت سے رزق تنگ کرتا اور روحیں قبض کرتا ہے",
+    "zh": "紧缩的主，凭祂的智慧紧缩给养、收回灵魂"
+   }
+  },
+  {
+   "n": 22,
+   "ar": "الْبَاسِطُ",
+   "plain": "الباسط",
+   "tr": "Al-Bāsiṭ",
+   "tr_local": {
+    "ru": "Аль-Басит",
+    "hi": "अल-बासित",
+    "bn": "আল-বাসিত"
+   },
+   "meaning": {
+    "ar": "الذي يبسط الرزق ويوسّعه لمن يشاء بجوده ورحمته",
+    "en": "The Expander, who extends provision generously to whom He wills",
+    "id": "Yang Maha Melapangkan, melapangkan rezeki bagi siapa yang Dia kehendaki",
+    "es": "El Que extiende, que amplía el sustento generosamente a quien Él quiere",
+    "fr": "Celui qui étend généreusement la subsistance à qui Il veut",
+    "pt": "O Que expande generosamente o sustento a quem Ele quer",
+    "ru": "Расширяющий, щедро увеличивающий удел, кому пожелает",
+    "hi": "कुशादगी देने वाला, जिसे चाहे भरपूर रोज़ी देता है",
+    "bn": "সম্প্রসারণকারী, যাকে ইচ্ছা উদারভাবে রিযিক প্রশস্ত করেন",
+    "ur": "کشادگی دینے والا، جس کے لیے چاہے رزق فراخ کر دیتا ہے",
+    "zh": "宽展的主，随意为人宽裕给养"
+   }
+  },
+  {
+   "n": 23,
+   "ar": "الْخَافِضُ",
+   "plain": "الخافض",
+   "tr": "Al-Khāfiḍ",
+   "tr_local": {
+    "ru": "Аль-Хафид",
+    "hi": "अल-ख़ाफ़िज़",
+    "bn": "আল-খাফিদ"
+   },
+   "meaning": {
+    "ar": "الذي يخفض الجبابرة والمتكبرين ويضعهم بعدله",
+    "en": "The Abaser, who lowers the arrogant and the tyrants by His justice",
+    "id": "Yang Maha Merendahkan, merendahkan orang sombong dan zalim dengan keadilan-Nya",
+    "es": "El Que humilla, que rebaja a los soberbios y tiranos con Su justicia",
+    "fr": "Celui qui abaisse les orgueilleux et les tyrans par Sa justice",
+    "pt": "O Que rebaixa os arrogantes e tiranos com Sua justiça",
+    "ru": "Унижающий, низводящий надменных и тиранов по Своей справедливости",
+    "hi": "नीचा करने वाला, जो अपने न्याय से घमंडियों और ज़ालिमों को नीचा करता है",
+    "bn": "অবনতকারী, যিনি ন্যায়বিচারে অহংকারী ও জালিমদের নত করেন",
+    "ur": "پست کرنے والا، جو اپنے عدل سے متکبروں اور ظالموں کو پست کرتا ہے",
+    "zh": "贬抑的主，以祂的公正贬抑傲慢者与暴虐者"
+   }
+  },
+  {
+   "n": 24,
+   "ar": "الرَّافِعُ",
+   "plain": "الرافع",
+   "tr": "Ar-Rāfiʿ",
+   "tr_local": {
+    "ru": "Ар-Рафи",
+    "hi": "अर-राफ़ि",
+    "bn": "আর-রাফি"
+   },
+   "meaning": {
+    "ar": "الذي يرفع أولياءه وأهل طاعته بالإيمان والعلم",
+    "en": "The Exalter, who raises His devoted servants through faith and knowledge",
+    "id": "Yang Maha Meninggikan, mengangkat derajat hamba-Nya dengan iman dan ilmu",
+    "es": "El Que eleva a Sus siervos devotos por la fe y el conocimiento",
+    "fr": "Celui qui élève Ses serviteurs fidèles par la foi et la science",
+    "pt": "O Que eleva Seus servos devotos pela fé e pelo conhecimento",
+    "ru": "Возвышающий, возносящий преданных рабов верой и знанием",
+    "hi": "ऊँचा करने वाला, जो ईमान और इल्म से अपने नेक बंदों का दर्जा बढ़ाता है",
+    "bn": "উন্নীতকারী, যিনি ঈমান ও জ্ঞানের মাধ্যমে অনুগত বান্দাদের মর্যাদা বাড়ান",
+    "ur": "بلند کرنے والا، جو ایمان اور علم کے ذریعے اپنے فرمانبرداروں کو بلند کرتا ہے",
+    "zh": "擢升的主，以信仰和知识提升顺从祂的仆人"
+   }
+  },
+  {
+   "n": 25,
+   "ar": "الْمُعِزُّ",
+   "plain": "المعز",
+   "tr": "Al-Muʿizz",
+   "tr_local": {
+    "ru": "Аль-Му'изз",
+    "hi": "अल-मुइज़्ज़",
+    "bn": "আল-মুইয"
+   },
+   "meaning": {
+    "ar": "الذي يهب العزة لمن يشاء من عباده، فلا عزة إلا منه",
+    "en": "The Giver of Honour, who grants honour to whom He wills",
+    "id": "Yang Maha Memuliakan, memberi kemuliaan kepada siapa yang Dia kehendaki",
+    "es": "El Que honra, que concede honor a quien Él quiere",
+    "fr": "Celui qui donne l'honneur à qui Il veut",
+    "pt": "O Que honra, que concede honra a quem Ele quer",
+    "ru": "Возвеличивающий, дарующий честь, кому пожелает",
+    "hi": "इज़्ज़त देने वाला, जिसे चाहे सम्मान देता है",
+    "bn": "সম্মানদাতা, যাকে ইচ্ছা সম্মান দান করেন",
+    "ur": "عزت دینے والا، جسے چاہے عزت عطا کرتا ہے",
+    "zh": "赐尊荣的主，随意赐人尊荣"
+   }
+  },
+  {
+   "n": 26,
+   "ar": "الْمُذِلُّ",
+   "plain": "المذل",
+   "tr": "Al-Mudhill",
+   "tr_local": {
+    "ru": "Аль-Музилль",
+    "hi": "अल-मुज़िल्ल",
+    "bn": "আল-মুযিল্ল"
+   },
+   "meaning": {
+    "ar": "الذي يُذلّ من يشاء ممن عصاه وتكبّر، بعدله وحكمته",
+    "en": "The Humiliator, who abases whom He wills of the defiant, by His justice",
+    "id": "Yang Maha Menghinakan, menghinakan pendurhaka yang Dia kehendaki dengan keadilan-Nya",
+    "es": "El Que deshonra a quien Él quiere de entre los rebeldes, con Su justicia",
+    "fr": "Celui qui avilit qui Il veut parmi les rebelles, selon Sa justice",
+    "pt": "O Que humilha a quem Ele quer dentre os rebeldes, com Sua justiça",
+    "ru": "Унижающий непокорных, кого пожелает, по Своей справедливости",
+    "hi": "ज़िल्लत देने वाला, जो अपने न्याय से जिस नाफ़रमान को चाहे अपमानित करता है",
+    "bn": "অপমানকারী, যিনি ন্যায়বিচারে যে অবাধ্যকে চান লাঞ্ছিত করেন",
+    "ur": "ذلت دینے والا، جو اپنے عدل سے جس نافرمان کو چاہے ذلیل کرتا ہے",
+    "zh": "使人卑贱的主，以公正使祂所意欲的悖逆者卑贱"
+   }
+  },
+  {
+   "n": 27,
+   "ar": "السَّمِيعُ",
+   "plain": "السميع",
+   "tr": "As-Samīʿ",
+   "tr_local": {
+    "ru": "Ас-Сами",
+    "hi": "अस-समी",
+    "bn": "আস-সামী"
+   },
+   "meaning": {
+    "ar": "الذي يسمع جميع الأصوات على اختلاف اللغات والحاجات، لا يخفى عليه شيء",
+    "en": "The All-Hearing, who hears every voice in every language and every need",
+    "id": "Yang Maha Mendengar, mendengar setiap suara dalam segala bahasa dan kebutuhan",
+    "es": "El Omnioyente, que oye toda voz, en toda lengua y toda necesidad",
+    "fr": "Celui qui entend tout, chaque voix, en toute langue et pour tout besoin",
+    "pt": "O Oniouvinte, que ouve toda voz, em toda língua e toda necessidade",
+    "ru": "Всеслышащий, слышащий каждый голос на любом языке и любую нужду",
+    "hi": "सब कुछ सुनने वाला, जो हर भाषा में हर आवाज़ और हर ज़रूरत सुनता है",
+    "bn": "সর্বশ্রোতা, যিনি সব ভাষায় প্রতিটি আওয়াজ ও প্রয়োজন শোনেন",
+    "ur": "سب کچھ سننے والا، جو ہر زبان میں ہر آواز اور ہر حاجت سنتا ہے",
+    "zh": "全听的主，听见一切语言的每一声音与祈求"
+   }
+  },
+  {
+   "n": 28,
+   "ar": "الْبَصِيرُ",
+   "plain": "البصير",
+   "tr": "Al-Baṣīr",
+   "tr_local": {
+    "ru": "Аль-Басир",
+    "hi": "अल-बसीर",
+    "bn": "আল-বাসীর"
+   },
+   "meaning": {
+    "ar": "الذي يرى كل شيء وإن دقّ وخفي، ويعلم أحوال عباده",
+    "en": "The All-Seeing, who sees all things, however small or hidden",
+    "id": "Yang Maha Melihat, melihat segala sesuatu walau kecil dan tersembunyi",
+    "es": "El Omnividente, que ve todas las cosas, por pequeñas u ocultas que sean",
+    "fr": "Celui qui voit tout, aussi infime ou caché que ce soit",
+    "pt": "O Onividente, que vê todas as coisas, por menores ou ocultas que sejam",
+    "ru": "Всевидящий, видящий всё, даже мельчайшее и сокрытое",
+    "hi": "सब कुछ देखने वाला, जो हर चीज़ देखता है चाहे वह कितनी ही छोटी या छिपी हो",
+    "bn": "সর্বদ্রষ্টা, যিনি সবকিছু দেখেন, তা যত ক্ষুদ্র বা গোপনই হোক",
+    "ur": "سب کچھ دیکھنے والا، جو ہر چیز دیکھتا ہے چاہے وہ کتنی ہی باریک یا پوشیدہ ہو",
+    "zh": "全观的主，看见一切，无论多么微小或隐秘"
+   }
+  },
+  {
+   "n": 29,
+   "ar": "الْحَكَمُ",
+   "plain": "الحكم",
+   "tr": "Al-Ḥakam",
+   "tr_local": {
+    "ru": "Аль-Хакам",
+    "hi": "अल-हकम",
+    "bn": "আল-হাকাম"
+   },
+   "meaning": {
+    "ar": "الذي يحكم بين عباده بالعدل في الدنيا والآخرة، ولا رادّ لحكمه",
+    "en": "The Judge, who judges between His servants with justice; none can reverse His judgement",
+    "id": "Yang Maha Menetapkan Hukum, mengadili hamba-Nya dengan adil, tiada yang menolak putusan-Nya",
+    "es": "El Juez, que juzga entre Sus siervos con justicia; nadie revoca Su juicio",
+    "fr": "Le Juge, qui juge entre Ses serviteurs avec justice ; nul ne revient sur Son jugement",
+    "pt": "O Juiz, que julga entre Seus servos com justiça; ninguém revoga Seu julgamento",
+    "ru": "Судья, судящий рабов по справедливости; никто не отменит Его решения",
+    "hi": "फ़ैसला करने वाला, जो बंदों के बीच न्याय से फ़ैसला करता है, कोई उसे पलट नहीं सकता",
+    "bn": "মহাবিচারক, যিনি বান্দাদের মাঝে ন্যায়ের সাথে বিচার করেন, কেউ তা রদ করতে পারে না",
+    "ur": "فیصلہ کرنے والا، جو بندوں کے درمیان عدل سے فیصلہ کرتا ہے، کوئی اس کا حکم ٹال نہیں سکتا",
+    "zh": "裁判的主，以公正裁决众仆，无人能推翻祂的判决"
+   }
+  },
+  {
+   "n": 30,
+   "ar": "الْعَدْلُ",
+   "plain": "العدل",
+   "tr": "Al-ʿAdl",
+   "tr_local": {
+    "ru": "Аль-Адль",
+    "hi": "अल-अद्ल",
+    "bn": "আল-আদল"
+   },
+   "meaning": {
+    "ar": "الذي لا يظلم أحدًا، وكل أقواله وأفعاله وأحكامه عدل",
+    "en": "The Just, who wrongs no one; all His words, acts and rulings are justice",
+    "id": "Yang Maha Adil, tidak menzalimi siapa pun; semua firman, perbuatan dan hukum-Nya adil",
+    "es": "El Justo, que no oprime a nadie; todas Sus palabras, actos y juicios son justicia",
+    "fr": "Le Juste, qui ne lèse personne ; toutes Ses paroles, actions et décisions sont justice",
+    "pt": "O Justo, que não oprime ninguém; todas as Suas palavras, atos e juízos são justiça",
+    "ru": "Справедливый, никого не притесняющий; все Его слова, дела и решения справедливы",
+    "hi": "न्यायकारी, जो किसी पर ज़ुल्म नहीं करता, उसकी हर बात, काम और फ़ैसला न्याय है",
+    "bn": "ন্যায়পরায়ণ, যিনি কারো প্রতি জুলুম করেন না; তাঁর সব কথা, কাজ ও বিধান ন্যায়সঙ্গত",
+    "ur": "سراپا عدل، جو کسی پر ظلم نہیں کرتا، اس کی ہر بات، فعل اور حکم عدل ہے",
+    "zh": "公正的主，不亏枉任何人，祂的言行与判决尽是公正"
+   }
+  },
+  {
+   "n": 31,
+   "ar": "اللَّطِيفُ",
+   "plain": "اللطيف",
+   "tr": "Al-Laṭīf",
+   "tr_local": {
+    "ru": "Аль-Лятыф",
+    "hi": "अल-लतीफ़",
+    "bn": "আল-লাতীফ"
+   },
+   "meaning": {
+    "ar": "الذي يعلم دقائق الأمور، ويوصل الخير لعباده من حيث لا يشعرون",
+    "en": "The Subtle, the Gentle, who knows the finest details and brings good to His servants unseen",
+    "id": "Yang Maha Lembut, mengetahui hal terhalus dan menyampaikan kebaikan tanpa disadari hamba-Nya",
+    "es": "El Sutil, que conoce los detalles más finos y hace llegar el bien a Sus siervos sin que lo noten",
+    "fr": "Le Subtil, qui connaît les moindres détails et fait parvenir le bien à Ses serviteurs à leur insu",
+    "pt": "O Sutil, que conhece os menores detalhes e faz chegar o bem a Seus servos sem que percebam",
+    "ru": "Добрый и Проницательный, знающий тончайшее и незаметно приводящий рабов к благу",
+    "hi": "सूक्ष्मदर्शी और कृपालु, जो बारीक बातों को जानता और अनदेखे तरीक़े से बंदों तक भलाई पहुँचाता है",
+    "bn": "সূক্ষ্মদর্শী ও কোমল, যিনি সূক্ষ্মতম বিষয় জানেন এবং অজান্তে বান্দাদের কাছে কল্যাণ পৌঁছান",
+    "ur": "باریک بین اور مہربان، جو باریک باتوں کو جانتا اور بندوں تک بے خبری میں بھلائی پہنچاتا ہے",
+    "zh": "精微的主，洞悉最细微之事，在人不觉之中把福祉带给祂的仆人"
+   }
+  },
+  {
+   "n": 32,
+   "ar": "الْخَبِيرُ",
+   "plain": "الخبير",
+   "tr": "Al-Khabīr",
+   "tr_local": {
+    "ru": "Аль-Хабир",
+    "hi": "अल-ख़बीर",
+    "bn": "আল-খাবীর"
+   },
+   "meaning": {
+    "ar": "العالم ببواطن الأمور وحقائقها وخفاياها",
+    "en": "The All-Aware, who knows the inner reality and secrets of all things",
+    "id": "Yang Maha Mengenal, mengetahui hakikat dan rahasia segala sesuatu",
+    "es": "El Bien Informado, que conoce la realidad interior y los secretos de todo",
+    "fr": "Le Parfaitement Connaisseur, qui sait la réalité intime et les secrets de toute chose",
+    "pt": "O Bem-Informado, que conhece a realidade interior e os segredos de tudo",
+    "ru": "Ведающий, знающий скрытую суть и тайны всех вещей",
+    "hi": "पूरी ख़बर रखने वाला, जो हर चीज़ की भीतरी हक़ीक़त और रहस्यों को जानता है",
+    "bn": "সর্ববিষয়ে অবগত, যিনি সবকিছুর অন্তর্নিহিত সত্য ও রহস্য জানেন",
+    "ur": "باخبر، جو ہر چیز کی اندرونی حقیقت اور رازوں کو جانتا ہے",
+    "zh": "彻知的主，洞悉万物的内在真相与奥秘"
+   }
+  },
+  {
+   "n": 33,
+   "ar": "الْحَلِيمُ",
+   "plain": "الحليم",
+   "tr": "Al-Ḥalīm",
+   "tr_local": {
+    "ru": "Аль-Халим",
+    "hi": "अल-हलीम",
+    "bn": "আল-হালীম"
+   },
+   "meaning": {
+    "ar": "الذي يرى معاصي العباد ولا يعاجلهم بالعقوبة، ليتوبوا",
+    "en": "The Forbearing, who sees His servants' sins yet does not hasten their punishment",
+    "id": "Yang Maha Penyantun, melihat dosa hamba-Nya namun tidak segera menghukum",
+    "es": "El Indulgente, que ve los pecados de Sus siervos y no se apresura a castigarlos",
+    "fr": "Le Longanime, qui voit les péchés de Ses serviteurs sans hâter leur châtiment",
+    "pt": "O Tolerante, que vê os pecados de Seus servos e não Se apressa em puni-los",
+    "ru": "Выдержанный, видящий грехи рабов и не спешащий с наказанием",
+    "hi": "सहनशील, जो बंदों के गुनाह देखता है फिर भी सज़ा देने में जल्दी नहीं करता",
+    "bn": "পরম সহনশীল, যিনি বান্দার পাপ দেখেও শাস্তি দিতে তাড়াহুড়া করেন না",
+    "ur": "بردبار، جو بندوں کے گناہ دیکھتا ہے پھر بھی سزا دینے میں جلدی نہیں کرتا",
+    "zh": "宽容的主，看见众仆的罪过，却不急于惩罚"
+   }
+  },
+  {
+   "n": 34,
+   "ar": "الْعَظِيمُ",
+   "plain": "العظيم",
+   "tr": "Al-ʿAẓīm",
+   "tr_local": {
+    "ru": "Аль-Азым",
+    "hi": "अल-अज़ीम",
+    "bn": "আল-আযীম"
+   },
+   "meaning": {
+    "ar": "الذي له العظمة الكاملة في ذاته وأسمائه وصفاته",
+    "en": "The Magnificent, whose greatness is perfect in His Essence, Names and Attributes",
+    "id": "Yang Maha Agung, sempurna keagungan-Nya dalam Dzat, nama dan sifat-Nya",
+    "es": "El Magnífico, cuya grandeza es perfecta en Su Esencia, Nombres y Atributos",
+    "fr": "Le Magnifique, dont la grandeur est parfaite en Son Essence, Ses Noms et Ses Attributs",
+    "pt": "O Magnífico, cuja grandeza é perfeita em Sua Essência, Nomes e Atributos",
+    "ru": "Великий, совершенный величием в Своей Сущности, Именах и Атрибутах",
+    "hi": "महान, जिसकी महानता उसकी ज़ात, नामों और गुणों में पूर्ण है",
+    "bn": "মহামহিম, যাঁর মহত্ত্ব তাঁর সত্তা, নাম ও গুণে পরিপূর্ণ",
+    "ur": "عظمت والا، جس کی عظمت اس کی ذات، ناموں اور صفات میں کامل ہے",
+    "zh": "伟大的主，祂的本体、尊名与属性完美伟大"
+   }
+  },
+  {
+   "n": 35,
+   "ar": "الْغَفُورُ",
+   "plain": "الغفور",
+   "tr": "Al-Ghafūr",
+   "tr_local": {
+    "ru": "Аль-Гафур",
+    "hi": "अल-ग़फ़ूर",
+    "bn": "আল-গাফুর"
+   },
+   "meaning": {
+    "ar": "كثير المغفرة، يستر ذنوب عباده ويتجاوز عنها",
+    "en": "The All-Forgiving, abundant in forgiveness, who covers and pardons sins",
+    "id": "Yang Maha Pengampun, banyak ampunan-Nya, menutupi dan memaafkan dosa",
+    "es": "El Indulgentísimo, abundante en perdón, que cubre y perdona los pecados",
+    "fr": "Le Pardonneur, abondant en pardon, qui couvre et efface les péchés",
+    "pt": "O Perdoador, abundante em perdão, que encobre e perdoa os pecados",
+    "ru": "Прощающий, обильный прощением, скрывающий и прощающий грехи",
+    "hi": "अत्यंत क्षमाशील, जो बहुत माफ़ करता और गुनाहों को ढाँपकर छोड़ देता है",
+    "bn": "অতি ক্ষমাশীল, যিনি অফুরন্ত ক্ষমা করেন এবং গুনাহ গোপন রাখেন",
+    "ur": "بہت بخشنے والا، جو بندوں کے گناہوں پر پردہ ڈالتا اور درگزر کرتا ہے",
+    "zh": "至赦的主，饶恕广大，遮掩并宽恕罪过"
+   }
+  },
+  {
+   "n": 36,
+   "ar": "الشَّكُورُ",
+   "plain": "الشكور",
+   "tr": "Ash-Shakūr",
+   "tr_local": {
+    "ru": "Аш-Шакур",
+    "hi": "अश-शकूर",
+    "bn": "আশ-শাকুর"
+   },
+   "meaning": {
+    "ar": "الذي يثيب على القليل من العمل بالكثير من الأجر",
+    "en": "The Appreciative, who rewards a little good with an abundant reward",
+    "id": "Yang Maha Mensyukuri, membalas amal sedikit dengan pahala yang berlimpah",
+    "es": "El Agradecido, que recompensa el poco bien con una recompensa abundante",
+    "fr": "Le Reconnaissant, qui récompense le peu de bien par une large récompense",
+    "pt": "O Agradecido, que recompensa o pouco bem com recompensa abundante",
+    "ru": "Благодарный, вознаграждающий за малое добро обильной наградой",
+    "hi": "क़द्रदान, जो थोड़े से अमल का बहुत बड़ा बदला देता है",
+    "bn": "গুণগ্রাহী, যিনি অল্প আমলের জন্য বিপুল প্রতিদান দেন",
+    "ur": "قدردان، جو تھوڑے عمل پر بہت زیادہ اجر دیتا ہے",
+    "zh": "酬谢的主，以丰厚的报酬回赐微小的善功"
+   }
+  },
+  {
+   "n": 37,
+   "ar": "الْعَلِيُّ",
+   "plain": "العلي",
+   "tr": "Al-ʿAliyy",
+   "tr_local": {
+    "ru": "Аль-Алий",
+    "hi": "अल-अली",
+    "bn": "আল-আলী"
+   },
+   "meaning": {
+    "ar": "العالي فوق خلقه بذاته، وبقدره وقهره",
+    "en": "The Most High, above His creation in His Essence, His status and His dominion",
+    "id": "Yang Maha Tinggi, di atas makhluk-Nya dengan Dzat, kedudukan dan kekuasaan-Nya",
+    "es": "El Altísimo, por encima de Su creación en Su Esencia, rango y dominio",
+    "fr": "Le Très-Haut, au-dessus de Sa création par Son Essence, Son rang et Sa domination",
+    "pt": "O Altíssimo, acima de Sua criação em Sua Essência, posição e domínio",
+    "ru": "Высочайший, превыше творений Своей Сущностью, достоинством и властью",
+    "hi": "सर्वोच्च, जो अपनी ज़ात, मर्तबे और प्रभुत्व से अपनी सृष्टि के ऊपर है",
+    "bn": "সুউচ্চ, যিনি সত্তা, মর্যাদা ও আধিপত্যে সৃষ্টির ঊর্ধ্বে",
+    "ur": "بلند و برتر، جو اپنی ذات، مرتبے اور غلبے میں مخلوق سے بلند ہے",
+    "zh": "至高的主，以祂的本体、品位与权能高于一切造化"
+   }
+  },
+  {
+   "n": 38,
+   "ar": "الْكَبِيرُ",
+   "plain": "الكبير",
+   "tr": "Al-Kabīr",
+   "tr_local": {
+    "ru": "Аль-Кабир",
+    "hi": "अल-कबीर",
+    "bn": "আল-কাবীর"
+   },
+   "meaning": {
+    "ar": "الذي هو أكبر من كل شيء، العظيم في ذاته وصفاته",
+    "en": "The Most Great, greater than everything in His Essence and Attributes",
+    "id": "Yang Maha Besar, lebih besar dari segala sesuatu dalam Dzat dan sifat-Nya",
+    "es": "El Grande, más grande que todo en Su Esencia y Atributos",
+    "fr": "Le Grand, plus grand que toute chose en Son Essence et Ses Attributs",
+    "pt": "O Grande, maior que tudo em Sua Essência e Atributos",
+    "ru": "Большой, превосходящий всё Своей Сущностью и Атрибутами",
+    "hi": "सबसे बड़ा, जो अपनी ज़ात और गुणों में हर चीज़ से बड़ा है",
+    "bn": "সুমহান, যিনি সত্তা ও গুণে সবকিছুর চেয়ে বড়",
+    "ur": "سب سے بڑا، جو اپنی ذات اور صفات میں ہر چیز سے بڑا ہے",
+    "zh": "至大的主，祂的本体与属性大于万物"
+   }
+  },
+  {
+   "n": 39,
+   "ar": "الْحَفِيظُ",
+   "plain": "الحفيظ",
+   "tr": "Al-Ḥafīẓ",
+   "tr_local": {
+    "ru": "Аль-Хафиз",
+    "hi": "अल-हफ़ीज़",
+    "bn": "আল-হাফীয"
+   },
+   "meaning": {
+    "ar": "الذي يحفظ السماوات والأرض، ويحفظ عباده وأعمالهم",
+    "en": "The Preserver, who guards the heavens and the earth, His servants and their deeds",
+    "id": "Yang Maha Memelihara, menjaga langit dan bumi, hamba-hamba-Nya dan amal mereka",
+    "es": "El Preservador, que guarda los cielos y la tierra, a Sus siervos y sus obras",
+    "fr": "Le Préservateur, qui garde les cieux et la terre, Ses serviteurs et leurs œuvres",
+    "pt": "O Preservador, que guarda os céus e a terra, Seus servos e suas obras",
+    "ru": "Хранящий, оберегающий небеса и землю, Своих рабов и их деяния",
+    "hi": "रक्षा करने वाला, जो आसमानों, ज़मीन, अपने बंदों और उनके कर्मों की हिफ़ाज़त करता है",
+    "bn": "মহারক্ষক, যিনি আকাশ ও পৃথিবী, বান্দা ও তাদের আমল সংরক্ষণ করেন",
+    "ur": "حفاظت کرنے والا، جو آسمانوں، زمین، بندوں اور ان کے اعمال کی حفاظت کرتا ہے",
+    "zh": "保护的主，护持诸天与大地，护佑众仆并记录其行为"
+   }
+  },
+  {
+   "n": 40,
+   "ar": "الْمُقِيتُ",
+   "plain": "المقيت",
+   "tr": "Al-Muqīt",
+   "tr_local": {
+    "ru": "Аль-Мукит",
+    "hi": "अल-मुक़ीत",
+    "bn": "আল-মুকীত"
+   },
+   "meaning": {
+    "ar": "الذي خلق الأقوات وأوصلها إلى كل مخلوق، القادر الحافظ لكل شيء",
+    "en": "The Nourisher, who creates sustenance and delivers it to every creature",
+    "id": "Yang Maha Pemberi Kecukupan, menciptakan makanan dan menyampaikannya kepada setiap makhluk",
+    "es": "El Sustentador, que crea el alimento y lo hace llegar a cada criatura",
+    "fr": "Le Nourricier, qui crée la nourriture et la fait parvenir à chaque créature",
+    "pt": "O Sustentador, que cria o alimento e o faz chegar a cada criatura",
+    "ru": "Питающий, создающий пропитание и доставляющий его каждому творению",
+    "hi": "पालन करने वाला, जो भोजन पैदा करता और हर प्राणी तक पहुँचाता है",
+    "bn": "খাদ্যদাতা, যিনি খাদ্য সৃষ্টি করে প্রত্যেক সৃষ্টির কাছে পৌঁছে দেন",
+    "ur": "روزی پہنچانے والا، جو غذا پیدا کرتا اور ہر مخلوق تک پہنچاتا ہے",
+    "zh": "养育的主，创造食粮并送达每一被造物"
+   }
+  },
+  {
+   "n": 41,
+   "ar": "الْحَسِيبُ",
+   "plain": "الحسيب",
+   "tr": "Al-Ḥasīb",
+   "tr_local": {
+    "ru": "Аль-Хасиб",
+    "hi": "अल-हसीब",
+    "bn": "আল-হাসীব"
+   },
+   "meaning": {
+    "ar": "الكافي لعباده كل ما أهمّهم، والمحاسب لهم على أعمالهم",
+    "en": "The Reckoner, sufficient for His servants and who holds them to account",
+    "id": "Yang Maha Mencukupi dan Maha Membuat Perhitungan atas amal hamba-Nya",
+    "es": "El Que basta a Sus siervos y les pide cuentas de sus obras",
+    "fr": "Celui qui suffit à Ses serviteurs et leur demande compte de leurs actes",
+    "pt": "O Suficiente para Seus servos, que lhes pede contas de suas obras",
+    "ru": "Достаточный для рабов и ведущий счёт их деяниям",
+    "hi": "काफ़ी होने वाला और हिसाब लेने वाला, जो बंदों के लिए काफ़ी है और उनके कर्मों का हिसाब लेगा",
+    "bn": "যথেষ্ট ও হিসাব গ্রহণকারী, যিনি বান্দাদের জন্য যথেষ্ট এবং আমলের হিসাব নেবেন",
+    "ur": "کافی اور حساب لینے والا، جو بندوں کے لیے کافی ہے اور ان کے اعمال کا حساب لے گا",
+    "zh": "清算的主，祂足以护佑众仆，并清算他们的行为"
+   }
+  },
+  {
+   "n": 42,
+   "ar": "الْجَلِيلُ",
+   "plain": "الجليل",
+   "tr": "Al-Jalīl",
+   "tr_local": {
+    "ru": "Аль-Джалиль",
+    "hi": "अल-जलील",
+    "bn": "আল-জালীল"
+   },
+   "meaning": {
+    "ar": "الموصوف بصفات الجلال والعظمة والكبرياء",
+    "en": "The Majestic, possessing all attributes of majesty, greatness and grandeur",
+    "id": "Yang Maha Luhur, memiliki segala sifat keagungan dan kebesaran",
+    "es": "El Majestuoso, que posee todos los atributos de majestad y grandeza",
+    "fr": "Le Majestueux, qui possède tous les attributs de majesté et de grandeur",
+    "pt": "O Majestoso, que possui todos os atributos de majestade e grandeza",
+    "ru": "Величественный, обладающий всеми атрибутами величия и могущества",
+    "hi": "प्रतापी, जिसमें जलाल, महानता और बड़ाई के सारे गुण हैं",
+    "bn": "মহিমান্বিত, যিনি মহিমা, মহত্ত্ব ও গৌরবের সব গুণের অধিকারী",
+    "ur": "جلال والا، جو جلال، عظمت اور کبریائی کی تمام صفات کا مالک ہے",
+    "zh": "尊严的主，具备一切威严、伟大与崇高的属性"
+   }
+  },
+  {
+   "n": 43,
+   "ar": "الْكَرِيمُ",
+   "plain": "الكريم",
+   "tr": "Al-Karīm",
+   "tr_local": {
+    "ru": "Аль-Карим",
+    "hi": "अल-करीम",
+    "bn": "আল-কারীম"
+   },
+   "meaning": {
+    "ar": "كثير الخير والعطاء، يعطي ما يشاء لمن يشاء بلا حساب",
+    "en": "The Most Generous, abundant in goodness, who gives what He wills without measure",
+    "id": "Yang Maha Mulia, melimpah kebaikan-Nya, memberi tanpa batas",
+    "es": "El Generoso, abundante en bien, que da lo que quiere sin medida",
+    "fr": "Le Très Généreux, abondant en bienfaits, qui donne ce qu'Il veut sans compter",
+    "pt": "O Generoso, abundante em bem, que dá o que quer sem medida",
+    "ru": "Щедрый, обильный благом, дарующий что пожелает без счёта",
+    "hi": "अत्यंत उदार, बहुत भलाई करने वाला, जो चाहे बेहिसाब देता है",
+    "bn": "মহাদানশীল, অফুরন্ত কল্যাণময়, যিনি ইচ্ছামতো অগণিত দান করেন",
+    "ur": "کریم، بے حد بھلائی والا، جو چاہے بے حساب عطا کرتا ہے",
+    "zh": "慷慨的主，恩泽广大，随意无量地赐予"
+   }
+  },
+  {
+   "n": 44,
+   "ar": "الرَّقِيبُ",
+   "plain": "الرقيب",
+   "tr": "Ar-Raqīb",
+   "tr_local": {
+    "ru": "Ар-Ракиб",
+    "hi": "अर-रक़ीब",
+    "bn": "আর-রাকীব"
+   },
+   "meaning": {
+    "ar": "المطّلع على ما في القلوب، الحافظ لأعمال العباد لا يغيب عنه شيء",
+    "en": "The Ever-Watchful, who observes what is in the hearts; nothing escapes Him",
+    "id": "Yang Maha Mengawasi, mengetahui isi hati; tiada yang luput dari-Nya",
+    "es": "El Vigilante, que observa lo que hay en los corazones; nada se Le escapa",
+    "fr": "L'Observateur, qui voit ce que renferment les cœurs ; rien ne Lui échappe",
+    "pt": "O Observador, que vê o que há nos corações; nada Lhe escapa",
+    "ru": "Наблюдающий, ведающий тем, что в сердцах; ничто не скрыто от Него",
+    "hi": "निगरानी करने वाला, जो दिलों का हाल जानता है, उससे कुछ छिपा नहीं",
+    "bn": "সদা পর্যবেক্ষক, যিনি অন্তরের খবর জানেন, কিছুই তাঁর অগোচরে নয়",
+    "ur": "نگرانی کرنے والا، جو دلوں کا حال جانتا ہے، اس سے کچھ چھپا نہیں",
+    "zh": "监察的主，洞察人心，无一能逃脱祂的监视"
+   }
+  },
+  {
+   "n": 45,
+   "ar": "الْمُجِيبُ",
+   "plain": "المجيب",
+   "tr": "Al-Mujīb",
+   "tr_local": {
+    "ru": "Аль-Муджиб",
+    "hi": "अल-मुजीब",
+    "bn": "আল-মুজীব"
+   },
+   "meaning": {
+    "ar": "الذي يجيب دعاء الداعين ويعطي السائلين",
+    "en": "The Responsive, who answers the prayers of those who call upon Him",
+    "id": "Yang Maha Mengabulkan, menjawab doa orang yang berdoa kepada-Nya",
+    "es": "El Que responde las súplicas de quienes Le invocan",
+    "fr": "Celui qui exauce les invocations de ceux qui L'implorent",
+    "pt": "O Que atende as súplicas daqueles que O invocam",
+    "ru": "Отвечающий на мольбы взывающих к Нему",
+    "hi": "दुआ क़बूल करने वाला, जो पुकारने वालों की पुकार का जवाब देता है",
+    "bn": "দোয়া কবুলকারী, যিনি আহ্বানকারীর ডাকে সাড়া দেন",
+    "ur": "دعا قبول کرنے والا، جو پکارنے والوں کی پکار کا جواب دیتا ہے",
+    "zh": "应答的主，应答向祂祈求者的祈祷"
+   }
+  },
+  {
+   "n": 46,
+   "ar": "الْوَاسِعُ",
+   "plain": "الواسع",
+   "tr": "Al-Wāsiʿ",
+   "tr_local": {
+    "ru": "Аль-Васи",
+    "hi": "अल-वासि",
+    "bn": "আল-ওয়াসি"
+   },
+   "meaning": {
+    "ar": "الواسع في صفاته وفضله ورحمته وعلمه",
+    "en": "The All-Encompassing, vast in His attributes, bounty, mercy and knowledge",
+    "id": "Yang Maha Luas, luas sifat, karunia, rahmat dan ilmu-Nya",
+    "es": "El Inmenso, vasto en Sus atributos, favor, misericordia y conocimiento",
+    "fr": "L'Immense, vaste en Ses attributs, Sa grâce, Sa miséricorde et Sa science",
+    "pt": "O Vasto, imenso em Seus atributos, favor, misericórdia e conhecimento",
+    "ru": "Объемлющий, безграничный в атрибутах, милости, щедрости и знании",
+    "hi": "विशाल, जिसके गुण, कृपा, दया और ज्ञान असीम हैं",
+    "bn": "সর্বব্যাপী প্রশস্ত, যাঁর গুণ, অনুগ্রহ, দয়া ও জ্ঞান অসীম",
+    "ur": "وسعت والا، جس کی صفات، فضل، رحمت اور علم بے حد وسیع ہیں",
+    "zh": "宽大的主，祂的属性、恩惠、慈悯与知识无比宽广"
+   }
+  },
+  {
+   "n": 47,
+   "ar": "الْحَكِيمُ",
+   "plain": "الحكيم",
+   "tr": "Al-Ḥakīm",
+   "tr_local": {
+    "ru": "Аль-Хаким",
+    "hi": "अल-हकीम",
+    "bn": "আল-হাকীম"
+   },
+   "meaning": {
+    "ar": "الذي يضع الأشياء في مواضعها، فلا يأمر ولا يفعل إلا لحكمة",
+    "en": "The All-Wise, who puts everything in its right place; He commands and acts only with wisdom",
+    "id": "Yang Maha Bijaksana, menempatkan segala sesuatu pada tempatnya dengan hikmah",
+    "es": "El Sabio, que pone cada cosa en su lugar; no ordena ni actúa sino con sabiduría",
+    "fr": "Le Sage, qui met chaque chose à sa place ; Il n'ordonne et n'agit qu'avec sagesse",
+    "pt": "O Sábio, que põe cada coisa em seu lugar; só ordena e age com sabedoria",
+    "ru": "Мудрый, ставящий всё на своё место; повелевает и действует лишь с мудростью",
+    "hi": "तत्वदर्शी, जो हर चीज़ को उसकी सही जगह रखता है, उसका हर आदेश और काम हिकमत से है",
+    "bn": "প্রজ্ঞাময়, যিনি সবকিছু যথাস্থানে রাখেন, প্রজ্ঞা ছাড়া আদেশ বা কাজ করেন না",
+    "ur": "حکمت والا، جو ہر چیز کو اس کی جگہ رکھتا ہے، اس کا ہر حکم اور فعل حکمت پر مبنی ہے",
+    "zh": "至睿的主，使万物各得其所，祂的命令与作为无不蕴含智慧"
+   }
+  },
+  {
+   "n": 48,
+   "ar": "الْوَدُودُ",
+   "plain": "الودود",
+   "tr": "Al-Wadūd",
+   "tr_local": {
+    "ru": "Аль-Вадуд",
+    "hi": "अल-वदूद",
+    "bn": "আল-ওয়াদুদ"
+   },
+   "meaning": {
+    "ar": "الذي يحب أنبياءه وأولياءه، ويحبونه ويتقربون إليه",
+    "en": "The Loving, who loves His prophets and righteous servants, and is loved by them",
+    "id": "Yang Maha Mencintai, mencintai para nabi dan hamba saleh-Nya, dan dicintai mereka",
+    "es": "El Amoroso, que ama a Sus profetas y siervos piadosos, y es amado por ellos",
+    "fr": "Le Bien-Aimant, qui aime Ses prophètes et Ses serviteurs pieux, et qui est aimé d'eux",
+    "pt": "O Amoroso, que ama Seus profetas e servos piedosos, e é amado por eles",
+    "ru": "Любящий, любящий Своих пророков и праведных рабов и любимый ими",
+    "hi": "प्रेम करने वाला, जो अपने नबियों और नेक बंदों से प्रेम करता है और वे उससे प्रेम करते हैं",
+    "bn": "প্রেমময়, যিনি নবী ও নেক বান্দাদের ভালোবাসেন এবং তারাও তাঁকে ভালোবাসে",
+    "ur": "محبت کرنے والا، جو اپنے نبیوں اور نیک بندوں سے محبت کرتا ہے اور وہ اس سے محبت کرتے ہیں",
+    "zh": "慈爱的主，喜爱祂的众先知和清廉的仆人，他们也敬爱祂"
+   }
+  },
+  {
+   "n": 49,
+   "ar": "الْمَجِيدُ",
+   "plain": "المجيد",
+   "tr": "Al-Majīd",
+   "tr_local": {
+    "ru": "Аль-Маджид",
+    "hi": "अल-मजीद",
+    "bn": "আল-মাজীদ"
+   },
+   "meaning": {
+    "ar": "ذو المجد الواسع والشرف الكامل وكثرة الخير",
+    "en": "The All-Glorious, of vast glory, perfect honour and abundant goodness",
+    "id": "Yang Maha Mulia, luas kemuliaan-Nya dan melimpah kebaikan-Nya",
+    "es": "El Glorioso, de vasta gloria, honor perfecto y bien abundante",
+    "fr": "Le Glorieux, d'une gloire immense, d'un honneur parfait et d'un bien abondant",
+    "pt": "O Glorioso, de vasta glória, honra perfeita e bem abundante",
+    "ru": "Славный, безграничный в славе, совершенный в чести и обильный благом",
+    "hi": "महिमावान, जिसकी महिमा विशाल, गौरव पूर्ण और भलाई अपार है",
+    "bn": "মহাগৌরবময়, যাঁর গৌরব বিশাল, মর্যাদা পূর্ণ ও কল্যাণ অফুরন্ত",
+    "ur": "بزرگی والا، جس کی بزرگی وسیع، شرف کامل اور بھلائی بے پایاں ہے",
+    "zh": "荣耀的主，荣耀广大，尊贵完美，福泽丰厚"
+   }
+  },
+  {
+   "n": 50,
+   "ar": "الْبَاعِثُ",
+   "plain": "الباعث",
+   "tr": "Al-Bāʿith",
+   "tr_local": {
+    "ru": "Аль-Ба'ис",
+    "hi": "अल-बाइस",
+    "bn": "আল-বাইস"
+   },
+   "meaning": {
+    "ar": "الذي يبعث الخلق بعد موتهم للحساب، وبعث الرسل إلى الناس",
+    "en": "The Resurrector, who raises the dead for the Reckoning and sent the messengers",
+    "id": "Yang Maha Membangkitkan, menghidupkan yang mati untuk hisab dan mengutus para rasul",
+    "es": "El Que resucita a los muertos para el Juicio y envió a los mensajeros",
+    "fr": "Celui qui ressuscite les morts pour le Jugement et qui a envoyé les messagers",
+    "pt": "O Que ressuscita os mortos para o Juízo e enviou os mensageiros",
+    "ru": "Воскрешающий мёртвых для Суда и пославший посланников",
+    "hi": "उठाने वाला, जो हिसाब के लिए मुर्दों को ज़िंदा करेगा और जिसने रसूल भेजे",
+    "bn": "পুনরুত্থানকারী, যিনি হিসাবের জন্য মৃতদের জীবিত করবেন এবং রাসূল পাঠিয়েছেন",
+    "ur": "اٹھانے والا، جو حساب کے لیے مردوں کو زندہ کرے گا اور جس نے رسول بھیجے",
+    "zh": "复活的主，为清算而复活死者，并派遣了众使者"
+   }
+  },
+  {
+   "n": 51,
+   "ar": "الشَّهِيدُ",
+   "plain": "الشهيد",
+   "tr": "Ash-Shahīd",
+   "tr_local": {
+    "ru": "Аш-Шахид",
+    "hi": "अश-शहीद",
+    "bn": "আশ-শাহীদ"
+   },
+   "meaning": {
+    "ar": "المطّلع على كل شيء، الشاهد على أعمال عباده",
+    "en": "The Witness, who sees all things and witnesses every deed of His servants",
+    "id": "Yang Maha Menyaksikan, mengetahui segala sesuatu dan menyaksikan amal hamba-Nya",
+    "es": "El Testigo, que observa todo y presencia cada acto de Sus siervos",
+    "fr": "Le Témoin, qui voit toute chose et témoigne de chaque acte de Ses serviteurs",
+    "pt": "A Testemunha, que vê tudo e presencia cada ato de Seus servos",
+    "ru": "Свидетель, ведающий всем и свидетельствующий о каждом деянии рабов",
+    "hi": "गवाह, जो हर चीज़ से अवगत है और बंदों के हर कर्म का साक्षी है",
+    "bn": "মহাসাক্ষী, যিনি সবকিছু জানেন এবং বান্দাদের প্রতিটি আমলের সাক্ষী",
+    "ur": "گواہ، جو ہر چیز سے باخبر اور بندوں کے ہر عمل کا گواہ ہے",
+    "zh": "见证的主，洞悉一切，见证众仆的每一行为"
+   }
+  },
+  {
+   "n": 52,
+   "ar": "الْحَقُّ",
+   "plain": "الحق",
+   "tr": "Al-Ḥaqq",
+   "tr_local": {
+    "ru": "Аль-Хакк",
+    "hi": "अल-हक़्क़",
+    "bn": "আল-হাক্ক"
+   },
+   "meaning": {
+    "ar": "الثابت الذي لا شك فيه، وجوده حق وقوله حق ووعده حق",
+    "en": "The Truth, whose existence, word and promise are true beyond doubt",
+    "id": "Yang Maha Benar, keberadaan, firman dan janji-Nya benar tanpa keraguan",
+    "es": "La Verdad, cuya existencia, palabra y promesa son verdaderas sin duda",
+    "fr": "La Vérité, dont l'existence, la parole et la promesse sont vraies sans aucun doute",
+    "pt": "A Verdade, cuja existência, palavra e promessa são verdadeiras sem dúvida",
+    "ru": "Истина, Чьё бытие, слово и обещание несомненно истинны",
+    "hi": "परम सत्य, जिसका अस्तित्व, वचन और वादा बिना संदेह सच है",
+    "bn": "পরম সত্য, যাঁর অস্তিত্ব, বাণী ও প্রতিশ্রুতি নিঃসন্দেহে সত্য",
+    "ur": "سراپا حق، جس کا وجود، کلام اور وعدہ بلا شبہ سچا ہے",
+    "zh": "真实的主，祂的存在、言语与诺言确凿无疑"
+   }
+  },
+  {
+   "n": 53,
+   "ar": "الْوَكِيلُ",
+   "plain": "الوكيل",
+   "tr": "Al-Wakīl",
+   "tr_local": {
+    "ru": "Аль-Вакиль",
+    "hi": "अल-वकील",
+    "bn": "আল-ওয়াকীল"
+   },
+   "meaning": {
+    "ar": "المتولّي تدبير خلقه، الكافي لمن توكّل عليه",
+    "en": "The Trustee, who manages all affairs and suffices whoever relies on Him",
+    "id": "Yang Maha Mewakili, mengurus segala urusan dan mencukupi orang yang bertawakal",
+    "es": "El Guardián, que administra todos los asuntos y basta a quien confía en Él",
+    "fr": "Le Garant, qui gère toute chose et suffit à quiconque place sa confiance en Lui",
+    "pt": "O Guardião, que administra todos os assuntos e basta a quem confia n'Ele",
+    "ru": "Попечитель, управляющий всеми делами и достаточный уповающему на Него",
+    "hi": "कार्यसाधक, जो सारे कामों का प्रबंध करता है और भरोसा करने वाले के लिए काफ़ी है",
+    "bn": "কর্মবিধায়ক, যিনি সব কাজ পরিচালনা করেন এবং ভরসাকারীর জন্য যথেষ্ট",
+    "ur": "کارساز، جو سب کاموں کی تدبیر کرتا اور بھروسہ کرنے والے کے لیے کافی ہے",
+    "zh": "托靠的主，掌管万事，足以护佑一切信托祂的人"
+   }
+  },
+  {
+   "n": 54,
+   "ar": "الْقَوِيُّ",
+   "plain": "القوي",
+   "tr": "Al-Qawiyy",
+   "tr_local": {
+    "ru": "Аль-Кавий",
+    "hi": "अल-क़वी",
+    "bn": "আল-কাওয়ী"
+   },
+   "meaning": {
+    "ar": "صاحب القوة الكاملة الذي لا يعجزه شيء",
+    "en": "The All-Strong, of perfect strength, whom nothing can overpower",
+    "id": "Yang Maha Kuat, sempurna kekuatan-Nya, tiada yang dapat melemahkan-Nya",
+    "es": "El Fuerte, de fuerza perfecta, a quien nada puede vencer",
+    "fr": "Le Fort, d'une force parfaite, que rien ne peut affaiblir",
+    "pt": "O Forte, de força perfeita, a quem nada pode vencer",
+    "ru": "Сильный, совершенный в силе, Которого ничто не одолеет",
+    "hi": "शक्तिशाली, जिसकी शक्ति पूर्ण है, कोई चीज़ उसे बेबस नहीं कर सकती",
+    "bn": "মহাশক্তিমান, যাঁর শক্তি পরিপূর্ণ, কোনো কিছু তাঁকে অক্ষম করতে পারে না",
+    "ur": "قوت والا، جس کی قوت کامل ہے، کوئی چیز اسے عاجز نہیں کر سکتی",
+    "zh": "强大的主，力量完美，无物能使祂无能为力"
+   }
+  },
+  {
+   "n": 55,
+   "ar": "الْمَتِينُ",
+   "plain": "المتين",
+   "tr": "Al-Matīn",
+   "tr_local": {
+    "ru": "Аль-Матин",
+    "hi": "अल-मतीन",
+    "bn": "আল-মাতীন"
+   },
+   "meaning": {
+    "ar": "شديد القوة، الذي لا تنقطع قوته ولا يلحقه تعب",
+    "en": "The Firm, intense in strength, whose power never weakens or tires",
+    "id": "Yang Maha Kokoh, sangat kuat, kekuatan-Nya tak pernah melemah atau letih",
+    "es": "El Firme, de fuerza intensa, cuyo poder nunca se debilita ni se cansa",
+    "fr": "Le Ferme, d'une force intense qui ne faiblit ni ne se lasse jamais",
+    "pt": "O Firme, de força intensa, cujo poder nunca enfraquece nem se cansa",
+    "ru": "Крепкий, Чья мощь никогда не ослабевает и не знает усталости",
+    "hi": "अत्यंत दृढ़, जिसकी शक्ति कभी कम नहीं होती और जिसे थकान नहीं छूती",
+    "bn": "সুদৃঢ়, প্রবল শক্তিধর, যাঁর শক্তি কখনো কমে না, ক্লান্তি স্পর্শ করে না",
+    "ur": "نہایت مضبوط، جس کی قوت کبھی کم نہیں ہوتی اور نہ اسے تھکن چھوتی ہے",
+    "zh": "坚定的主，力量极其坚强，永不衰减，永不疲倦"
+   }
+  },
+  {
+   "n": 56,
+   "ar": "الْوَلِيُّ",
+   "plain": "الولي",
+   "tr": "Al-Waliyy",
+   "tr_local": {
+    "ru": "Аль-Валий",
+    "hi": "अल-वली",
+    "bn": "আল-ওয়ালী"
+   },
+   "meaning": {
+    "ar": "الناصر لعباده المؤمنين، المتولّي أمورهم بالحفظ والتوفيق",
+    "en": "The Protecting Friend, who supports the believers and takes charge of their affairs",
+    "id": "Yang Maha Melindungi, penolong orang beriman yang mengurus urusan mereka",
+    "es": "El Protector, que apoya a los creyentes y se encarga de sus asuntos",
+    "fr": "L'Allié Protecteur, qui soutient les croyants et prend en charge leurs affaires",
+    "pt": "O Protetor, que apoia os crentes e cuida de seus assuntos",
+    "ru": "Покровитель, помогающий верующим и заботящийся об их делах",
+    "hi": "संरक्षक मित्र, जो ईमान वालों की मदद करता और उनके कामों को संभालता है",
+    "bn": "অভিভাবক বন্ধু, যিনি মুমিনদের সাহায্য করেন ও তাদের বিষয়াদি দেখাশোনা করেন",
+    "ur": "حامی و مددگار، جو ایمان والوں کی مدد کرتا اور ان کے کام سنوارتا ہے",
+    "zh": "护佑的主，援助归信者，照管他们的事务"
+   }
+  },
+  {
+   "n": 57,
+   "ar": "الْحَمِيدُ",
+   "plain": "الحميد",
+   "tr": "Al-Ḥamīd",
+   "tr_local": {
+    "ru": "Аль-Хамид",
+    "hi": "अल-हमीद",
+    "bn": "আল-হামীদ"
+   },
+   "meaning": {
+    "ar": "المحمود في ذاته وأسمائه وصفاته وأفعاله",
+    "en": "The Praiseworthy, praised in His Essence, Names, Attributes and actions",
+    "id": "Yang Maha Terpuji, terpuji dalam Dzat, nama, sifat dan perbuatan-Nya",
+    "es": "El Digno de Alabanza, alabado en Su Esencia, Nombres, Atributos y actos",
+    "fr": "Le Digne de louange, loué en Son Essence, Ses Noms, Ses Attributs et Ses actes",
+    "pt": "O Louvável, louvado em Sua Essência, Nomes, Atributos e atos",
+    "ru": "Достохвальный, восхваляемый в Сущности, Именах, Атрибутах и делах",
+    "hi": "प्रशंसनीय, जो अपनी ज़ात, नामों, गुणों और कामों में प्रशंसा के योग्य है",
+    "bn": "প্রশংসিত, যিনি তাঁর সত্তা, নাম, গুণ ও কাজে প্রশংসার যোগ্য",
+    "ur": "لائق حمد، جو اپنی ذات، ناموں، صفات اور افعال میں قابلِ تعریف ہے",
+    "zh": "可颂的主，祂的本体、尊名、属性与作为皆受赞颂"
+   }
+  },
+  {
+   "n": 58,
+   "ar": "الْمُحْصِي",
+   "plain": "المحصي",
+   "tr": "Al-Muḥṣī",
+   "tr_local": {
+    "ru": "Аль-Мухси",
+    "hi": "अल-मुह्सी",
+    "bn": "আল-মুহসী"
+   },
+   "meaning": {
+    "ar": "الذي أحاط بكل شيء عددًا، وأحصى أعمال عباده",
+    "en": "The Enumerator, who knows the exact number of all things and records every deed",
+    "id": "Yang Maha Menghitung, mengetahui bilangan segala sesuatu dan mencatat setiap amal",
+    "es": "El Que todo lo cuenta, que conoce el número exacto de las cosas y registra cada obra",
+    "fr": "Celui qui dénombre tout, qui connaît le nombre exact de toute chose et consigne chaque acte",
+    "pt": "O Que tudo enumera, que conhece o número exato de todas as coisas e registra cada obra",
+    "ru": "Исчисляющий, знающий точное число всего и учитывающий каждое деяние",
+    "hi": "गिनने वाला, जो हर चीज़ की गिनती जानता और हर कर्म को दर्ज रखता है",
+    "bn": "পরিগণনাকারী, যিনি সবকিছুর সঠিক সংখ্যা জানেন ও প্রতিটি আমল লিপিবদ্ধ রাখেন",
+    "ur": "شمار کرنے والا، جو ہر چیز کی گنتی جانتا اور ہر عمل کو محفوظ رکھتا ہے",
+    "zh": "计算的主，知晓万物的确切数目，记录每一行为"
+   }
+  },
+  {
+   "n": 59,
+   "ar": "الْمُبْدِئُ",
+   "plain": "المبدئ",
+   "tr": "Al-Mubdiʾ",
+   "tr_local": {
+    "ru": "Аль-Мубди",
+    "hi": "अल-मुब्दी",
+    "bn": "আল-মুবদি"
+   },
+   "meaning": {
+    "ar": "الذي بدأ خلق الأشياء وأوجدها أول مرة",
+    "en": "The Originator, who began creation and brought all things into being the first time",
+    "id": "Yang Maha Memulai, yang memulai penciptaan segala sesuatu untuk pertama kali",
+    "es": "El Que inicia, que comenzó la creación y dio existencia a todo por primera vez",
+    "fr": "Celui qui commence, qui a initié la création et fait exister toute chose une première fois",
+    "pt": "O Que inicia, que começou a criação e deu existência a tudo pela primeira vez",
+    "ru": "Начинающий, впервые сотворивший всё сущее",
+    "hi": "आरंभ करने वाला, जिसने हर चीज़ को पहली बार पैदा किया",
+    "bn": "সূচনাকারী, যিনি প্রথমবার সবকিছু সৃষ্টি করেছেন",
+    "ur": "ابتدا کرنے والا، جس نے ہر چیز کو پہلی بار پیدا کیا",
+    "zh": "始创的主，最初创造了万物"
+   }
+  },
+  {
+   "n": 60,
+   "ar": "الْمُعِيدُ",
+   "plain": "المعيد",
+   "tr": "Al-Muʿīd",
+   "tr_local": {
+    "ru": "Аль-Му'ид",
+    "hi": "अल-मुईद",
+    "bn": "আল-মুঈদ"
+   },
+   "meaning": {
+    "ar": "الذي يعيد الخلق بعد فنائهم يوم القيامة",
+    "en": "The Restorer, who brings creation back to life after its end, on the Day of Resurrection",
+    "id": "Yang Maha Mengembalikan, menghidupkan kembali makhluk setelah binasa pada Hari Kiamat",
+    "es": "El Que restaura, que devuelve la vida a la creación el Día de la Resurrección",
+    "fr": "Celui qui ramène la création à la vie après sa fin, au Jour de la Résurrection",
+    "pt": "O Que restaura a criação à vida no Dia da Ressurreição",
+    "ru": "Возвращающий, воссоздающий творения после их гибели в День воскресения",
+    "hi": "लौटाने वाला, जो क़यामत के दिन सृष्टि को मिट जाने के बाद फिर से पैदा करेगा",
+    "bn": "পুনঃসৃষ্টিকারী, যিনি কিয়ামতের দিন বিলুপ্তির পর সৃষ্টিকে আবার ফিরিয়ে আনবেন",
+    "ur": "دوبارہ پیدا کرنے والا، جو قیامت کے دن فنا کے بعد مخلوق کو لوٹائے گا",
+    "zh": "复造的主，在复生日使消亡的造化重新复活"
+   }
+  },
+  {
+   "n": 61,
+   "ar": "الْمُحْيِي",
+   "plain": "المحيي",
+   "tr": "Al-Muḥyī",
+   "tr_local": {
+    "ru": "Аль-Мухьи",
+    "hi": "अल-मुह्यी",
+    "bn": "আল-মুহয়ী"
+   },
+   "meaning": {
+    "ar": "الذي يحيي الموتى، ويحيي الأرض بالمطر والقلوب بالإيمان",
+    "en": "The Giver of Life, who revives the dead, the earth with rain and hearts with faith",
+    "id": "Yang Maha Menghidupkan, menghidupkan yang mati, bumi dengan hujan dan hati dengan iman",
+    "es": "El Que da la vida, que revive a los muertos, la tierra con la lluvia y los corazones con la fe",
+    "fr": "Celui qui donne la vie aux morts, à la terre par la pluie et aux cœurs par la foi",
+    "pt": "O Que dá a vida aos mortos, à terra pela chuva e aos corações pela fé",
+    "ru": "Оживляющий мёртвых, землю дождём и сердца верой",
+    "hi": "जीवन देने वाला, जो मुर्दों को, बारिश से ज़मीन को और ईमान से दिलों को ज़िंदा करता है",
+    "bn": "জীবনদাতা, যিনি মৃতকে, বৃষ্টিতে জমিনকে ও ঈমানে অন্তরকে জীবিত করেন",
+    "ur": "زندگی دینے والا، جو مردوں کو، بارش سے زمین کو اور ایمان سے دلوں کو زندہ کرتا ہے",
+    "zh": "赐生命的主，使死者复活，以雨使大地复苏，以信仰使心灵复苏"
+   }
+  },
+  {
+   "n": 62,
+   "ar": "الْمُمِيتُ",
+   "plain": "المميت",
+   "tr": "Al-Mumīt",
+   "tr_local": {
+    "ru": "Аль-Мумит",
+    "hi": "अल-मुमीत",
+    "bn": "আল-মুমীত"
+   },
+   "meaning": {
+    "ar": "الذي يميت الأحياء إذا انقضت آجالهم، فلا يموت أحد إلا بإذنه",
+    "en": "The Giver of Death, who causes the living to die when their term ends",
+    "id": "Yang Maha Mematikan, mematikan makhluk hidup ketika ajalnya tiba",
+    "es": "El Que da la muerte a los vivos cuando se cumple su plazo",
+    "fr": "Celui qui donne la mort aux vivants lorsque leur terme arrive",
+    "pt": "O Que dá a morte aos vivos quando seu prazo se cumpre",
+    "ru": "Умерщвляющий живых по истечении их срока",
+    "hi": "मृत्यु देने वाला, जो जीवों को उनकी मुद्दत पूरी होने पर मौत देता है",
+    "bn": "মৃত্যুদাতা, যিনি নির্ধারিত সময় শেষ হলে জীবিতদের মৃত্যু দেন",
+    "ur": "موت دینے والا، جو زندوں کو ان کی مدت پوری ہونے پر موت دیتا ہے",
+    "zh": "使死亡的主，在期限届满时使生者死亡"
+   }
+  },
+  {
+   "n": 63,
+   "ar": "الْحَيُّ",
+   "plain": "الحي",
+   "tr": "Al-Ḥayy",
+   "tr_local": {
+    "ru": "Аль-Хайй",
+    "hi": "अल-हय्य",
+    "bn": "আল-হাইয়্য"
+   },
+   "meaning": {
+    "ar": "الحي حياة كاملة دائمة، لا يموت ولا تأخذه سنة ولا نوم",
+    "en": "The Ever-Living, whose life is perfect and eternal; He neither dies nor sleeps",
+    "id": "Yang Maha Hidup, hidup-Nya sempurna dan kekal, tidak mati dan tidak tidur",
+    "es": "El Viviente, de vida perfecta y eterna; no muere ni duerme",
+    "fr": "Le Vivant, d'une vie parfaite et éternelle ; Il ne meurt ni ne dort",
+    "pt": "O Vivente, de vida perfeita e eterna; não morre nem dorme",
+    "ru": "Живой, вечной совершенной жизнью; не умирает и не спит",
+    "hi": "सदा जीवित, जिसका जीवन पूर्ण और शाश्वत है, न उसे मौत आती है न नींद",
+    "bn": "চিরঞ্জীব, যাঁর জীবন পূর্ণ ও চিরস্থায়ী, তিনি মরেন না, ঘুমান না",
+    "ur": "ہمیشہ زندہ، جس کی زندگی کامل اور دائمی ہے، نہ اسے موت ہے نہ نیند",
+    "zh": "永生的主，生命完美永恒，不死亡，也不睡眠"
+   }
+  },
+  {
+   "n": 64,
+   "ar": "الْقَيُّومُ",
+   "plain": "القيوم",
+   "tr": "Al-Qayyūm",
+   "tr_local": {
+    "ru": "Аль-Каййум",
+    "hi": "अल-क़य्यूम",
+    "bn": "আল-কাইয়্যুম"
+   },
+   "meaning": {
+    "ar": "القائم بنفسه الغني عن غيره، المقيم لجميع خلقه",
+    "en": "The Self-Subsisting, who needs none and sustains all of creation",
+    "id": "Yang Maha Berdiri Sendiri, tidak butuh siapa pun dan mengurus seluruh makhluk",
+    "es": "El Autosubsistente, que no necesita a nadie y sostiene a toda la creación",
+    "fr": "Celui qui subsiste par Lui-même, qui n'a besoin de rien et soutient toute la création",
+    "pt": "O Autossubsistente, que não precisa de ninguém e sustenta toda a criação",
+    "ru": "Вседержитель, ни в ком не нуждающийся и поддерживающий всё творение",
+    "hi": "स्वयं क़ायम, जिसे किसी की ज़रूरत नहीं और जो सारी सृष्टि को संभाले हुए है",
+    "bn": "চিরস্থায়ী ধারক, যিনি কারো মুখাপেক্ষী নন এবং সমগ্র সৃষ্টিকে ধারণ করে আছেন",
+    "ur": "سب کو قائم رکھنے والا، جو خود قائم ہے، کسی کا محتاج نہیں اور ساری مخلوق کو سنبھالے ہوئے ہے",
+    "zh": "自存的主，无求于任何人，维护一切造化"
+   }
+  },
+  {
+   "n": 65,
+   "ar": "الْوَاجِدُ",
+   "plain": "الواجد",
+   "tr": "Al-Wājid",
+   "tr_local": {
+    "ru": "Аль-Ваджид",
+    "hi": "अल-वाजिद",
+    "bn": "আল-ওয়াজিদ"
+   },
+   "meaning": {
+    "ar": "الغني الذي لا يفتقر إلى شيء، ويجد كل ما يريد",
+    "en": "The Finder, the Rich who lacks nothing and finds whatever He wills",
+    "id": "Yang Maha Menemukan, Maha Kaya, tidak kekurangan apa pun dan mendapatkan apa yang Dia kehendaki",
+    "es": "El Que encuentra, el Rico a quien nada falta y que halla lo que quiere",
+    "fr": "Celui qui trouve, le Riche à qui rien ne manque et qui obtient ce qu'Il veut",
+    "pt": "O Que encontra, o Rico a quem nada falta e que obtém o que quer",
+    "ru": "Находящий, Богатый, ни в чём не нуждающийся и находящий всё, что пожелает",
+    "hi": "पाने वाला, ऐसा धनी जिसे किसी चीज़ की कमी नहीं और जो चाहे पा लेता है",
+    "bn": "প্রাপক, এমন ধনী যাঁর কোনো অভাব নেই এবং যা ইচ্ছা পান",
+    "ur": "پانے والا، ایسا غنی جسے کسی چیز کی کمی نہیں اور جو چاہے پا لیتا ہے",
+    "zh": "富足的主，一无所缺，所欲皆得"
+   }
+  },
+  {
+   "n": 66,
+   "ar": "الْمَاجِدُ",
+   "plain": "الماجد",
+   "tr": "Al-Mājid",
+   "tr_local": {
+    "ru": "Аль-Маджид",
+    "hi": "अल-माजिद",
+    "bn": "আল-মাজিদ"
+   },
+   "meaning": {
+    "ar": "واسع المجد والكرم، كثير العطاء والإحسان",
+    "en": "The Noble, vast in glory and generosity, abundant in giving",
+    "id": "Yang Maha Mulia, luas kemuliaan dan kedermawanan-Nya, banyak pemberian-Nya",
+    "es": "El Noble, vasto en gloria y generosidad, abundante en dádivas",
+    "fr": "Le Noble, d'une gloire et d'une générosité immenses, abondant en dons",
+    "pt": "O Nobre, vasto em glória e generosidade, abundante em dádivas",
+    "ru": "Благородный, безграничный в славе и щедрости, обильный дарами",
+    "hi": "श्रेष्ठ, जिसकी बुज़ुर्गी और उदारता विशाल और देन भरपूर है",
+    "bn": "মহিমান্বিত, যাঁর মর্যাদা ও বদান্যতা বিশাল, দান অফুরন্ত",
+    "ur": "بزرگ و کریم، جس کی بزرگی اور سخاوت وسیع اور عطا بے پایاں ہے",
+    "zh": "尊荣的主，荣耀与慷慨广大，恩赐丰厚"
+   }
+  },
+  {
+   "n": 67,
+   "ar": "الْوَاحِدُ",
+   "plain": "الواحد",
+   "tr": "Al-Wāḥid",
+   "tr_local": {
+    "ru": "Аль-Вахид",
+    "hi": "अल-वाहिद",
+    "bn": "আল-ওয়াহিদ"
+   },
+   "meaning": {
+    "ar": "المتفرّد بالألوهية والربوبية، لا شريك له",
+    "en": "The One, alone in His lordship and in being worshipped; He has no partner",
+    "id": "Yang Maha Esa, satu-satunya Tuhan dan Pengatur, tiada sekutu bagi-Nya",
+    "es": "El Único, solo en Su señorío y en ser adorado; no tiene asociado",
+    "fr": "L'Unique, seul Seigneur et seul digne d'adoration ; Il n'a pas d'associé",
+    "pt": "O Único, só Ele é Senhor e digno de adoração; não tem parceiro",
+    "ru": "Единый, единственный Господь и Достойный поклонения; нет у Него сотоварища",
+    "hi": "एक, जो अकेला पालनहार और इबादत के योग्य है, उसका कोई साझी नहीं",
+    "bn": "এক, যিনি একমাত্র প্রতিপালক ও ইবাদতের যোগ্য, তাঁর কোনো শরিক নেই",
+    "ur": "ایک، جو اکیلا رب اور معبود ہے، اس کا کوئی شریک نہیں",
+    "zh": "独一的主，唯一的养主和受拜者，没有伙伴"
+   }
+  },
+  {
+   "n": 68,
+   "ar": "الصَّمَدُ",
+   "plain": "الصمد",
+   "tr": "Aṣ-Ṣamad",
+   "tr_local": {
+    "ru": "Ас-Самад",
+    "hi": "अस-समद",
+    "bn": "আস-সামাদ"
+   },
+   "meaning": {
+    "ar": "السيد الكامل الذي تقصده الخلائق كلها في حوائجها",
+    "en": "The Eternal Refuge, the perfect Master to whom all creation turns in need",
+    "id": "Yang Maha Dibutuhkan, Tuan sempurna tempat seluruh makhluk bergantung",
+    "es": "El Absoluto, el Señor perfecto a quien toda la creación acude en su necesidad",
+    "fr": "L'Absolu, le Maître parfait vers qui toute la création se tourne dans le besoin",
+    "pt": "O Absoluto, o Senhor perfeito a quem toda a criação recorre em sua necessidade",
+    "ru": "Самодостаточный, совершенный Господин, к Которому все творения обращаются в нужде",
+    "hi": "बेनियाज़, ऐसा पूर्ण स्वामी जिसकी ओर सारी सृष्टि अपनी ज़रूरतों में रुख़ करती है",
+    "bn": "অমুখাপেক্ষী, এমন পূর্ণ প্রভু যাঁর কাছে সমগ্র সৃষ্টি প্রয়োজনে ধাবিত হয়",
+    "ur": "بے نیاز، ایسا کامل سردار جس کی طرف ساری مخلوق اپنی حاجتوں میں رجوع کرتی ہے",
+    "zh": "永恒的主，完美的主宰，万物有所需求皆归向祂"
+   }
+  },
+  {
+   "n": 69,
+   "ar": "الْقَادِرُ",
+   "plain": "القادر",
+   "tr": "Al-Qādir",
+   "tr_local": {
+    "ru": "Аль-Кадир",
+    "hi": "अल-क़ादिर",
+    "bn": "আল-কাদির"
+   },
+   "meaning": {
+    "ar": "الذي يقدر على كل شيء، فلا يعجزه شيء",
+    "en": "The All-Capable, who has power over all things; nothing is beyond Him",
+    "id": "Yang Maha Kuasa, berkuasa atas segala sesuatu; tiada yang mustahil bagi-Nya",
+    "es": "El Capaz, que tiene poder sobre todas las cosas; nada está fuera de Su alcance",
+    "fr": "Le Capable, qui a pouvoir sur toute chose ; rien ne Le dépasse",
+    "pt": "O Capaz, que tem poder sobre todas as coisas; nada está além d'Ele",
+    "ru": "Всемогущий, властный над всем; нет ничего, что не в Его силах",
+    "hi": "सामर्थ्यवान, जो हर चीज़ पर क़ादिर है, कुछ भी उसकी शक्ति से बाहर नहीं",
+    "bn": "সর্বশক্তিমান, যিনি সবকিছুর ওপর ক্ষমতাবান, কিছুই তাঁর সাধ্যের বাইরে নয়",
+    "ur": "قدرت والا، جو ہر چیز پر قادر ہے، کوئی چیز اس کی قدرت سے باہر نہیں",
+    "zh": "全能的主，对万事都有能力，无一超出祂的能力"
+   }
+  },
+  {
+   "n": 70,
+   "ar": "الْمُقْتَدِرُ",
+   "plain": "المقتدر",
+   "tr": "Al-Muqtadir",
+   "tr_local": {
+    "ru": "Аль-Муктадир",
+    "hi": "अल-मुक़्तदिर",
+    "bn": "আল-মুকতাদির"
+   },
+   "meaning": {
+    "ar": "التامّ القدرة، الذي تنفذ قدرته في كل شيء",
+    "en": "The All-Powerful, of complete power that prevails over everything",
+    "id": "Yang Maha Berkuasa penuh, kekuasaan-Nya berlaku atas segala sesuatu",
+    "es": "El Omnipotente, de poder completo que prevalece sobre todo",
+    "fr": "Le Tout-Puissant, au pouvoir complet qui s'exerce sur toute chose",
+    "pt": "O Onipotente, de poder completo que prevalece sobre tudo",
+    "ru": "Всесильный, совершенный в могуществе, проявляющемся во всём",
+    "hi": "पूर्ण सामर्थ्य वाला, जिसकी क़ुदरत हर चीज़ पर लागू है",
+    "bn": "পূর্ণ ক্ষমতাবান, যাঁর ক্ষমতা সবকিছুর ওপর কার্যকর",
+    "ur": "کامل قدرت والا، جس کی قدرت ہر چیز پر نافذ ہے",
+    "zh": "大能的主，能力完全，施行于万物"
+   }
+  },
+  {
+   "n": 71,
+   "ar": "الْمُقَدِّمُ",
+   "plain": "المقدم",
+   "tr": "Al-Muqaddim",
+   "tr_local": {
+    "ru": "Аль-Мукаддим",
+    "hi": "अल-मुक़द्दिम",
+    "bn": "আল-মুকাদ্দিম"
+   },
+   "meaning": {
+    "ar": "الذي يقدّم ما يشاء ومن يشاء بحكمته وعدله",
+    "en": "The Expediter, who brings forward what and whom He wills by His wisdom",
+    "id": "Yang Maha Mendahulukan, mendahulukan apa dan siapa yang Dia kehendaki dengan hikmah-Nya",
+    "es": "El Que adelanta, que antepone lo que quiere y a quien quiere con Su sabiduría",
+    "fr": "Celui qui avance ce qu'Il veut et qui Il veut, selon Sa sagesse",
+    "pt": "O Que antecipa o que quer e a quem quer, com Sua sabedoria",
+    "ru": "Выдвигающий вперёд, кого и что пожелает, по Своей мудрости",
+    "hi": "आगे करने वाला, जो अपनी हिकमत से जिसे और जो चाहे आगे बढ़ाता है",
+    "bn": "অগ্রবর্তীকারী, যিনি প্রজ্ঞা অনুযায়ী যাকে ও যা ইচ্ছা এগিয়ে দেন",
+    "ur": "آگے کرنے والا، جو اپنی حکمت سے جسے اور جو چاہے آگے کرتا ہے",
+    "zh": "提前的主，凭祂的智慧随意使人与事提前"
+   }
+  },
+  {
+   "n": 72,
+   "ar": "الْمُؤَخِّرُ",
+   "plain": "المؤخر",
+   "tr": "Al-Muʾakhkhir",
+   "tr_local": {
+    "ru": "Аль-Муаххир",
+    "hi": "अल-मुअख़्ख़िर",
+    "bn": "আল-মুআখখির"
+   },
+   "meaning": {
+    "ar": "الذي يؤخّر ما يشاء ومن يشاء بحكمته",
+    "en": "The Delayer, who puts back what and whom He wills by His wisdom",
+    "id": "Yang Maha Mengakhirkan, menangguhkan apa dan siapa yang Dia kehendaki dengan hikmah-Nya",
+    "es": "El Que retrasa, que pospone lo que quiere y a quien quiere con Su sabiduría",
+    "fr": "Celui qui retarde ce qu'Il veut et qui Il veut, selon Sa sagesse",
+    "pt": "O Que adia o que quer e a quem quer, com Sua sabedoria",
+    "ru": "Отодвигающий назад, кого и что пожелает, по Своей мудрости",
+    "hi": "पीछे करने वाला, जो अपनी हिकमत से जिसे और जो चाहे पीछे रखता है",
+    "bn": "পশ্চাৎবর্তীকারী, যিনি প্রজ্ঞা অনুযায়ী যাকে ও যা ইচ্ছা পিছিয়ে দেন",
+    "ur": "پیچھے کرنے والا، جو اپنی حکمت سے جسے اور جو چاہے پیچھے کرتا ہے",
+    "zh": "延后的主，凭祂的智慧随意使人与事延后"
+   }
+  },
+  {
+   "n": 73,
+   "ar": "الْأَوَّلُ",
+   "plain": "الأول",
+   "tr": "Al-Awwal",
+   "tr_local": {
+    "ru": "Аль-Авваль",
+    "hi": "अल-अव्वल",
+    "bn": "আল-আউয়াল"
+   },
+   "meaning": {
+    "ar": "الذي ليس قبله شيء",
+    "en": "The First, before whom there is nothing",
+    "id": "Yang Maha Awal, tiada sesuatu pun sebelum-Nya",
+    "es": "El Primero, antes de quien no hay nada",
+    "fr": "Le Premier, avant qui il n'y a rien",
+    "pt": "O Primeiro, antes de quem não há nada",
+    "ru": "Первый, прежде Которого нет ничего",
+    "hi": "सबसे पहला, जिससे पहले कुछ नहीं",
+    "bn": "অনাদি, যাঁর পূর্বে কিছুই নেই",
+    "ur": "سب سے پہلا، جس سے پہلے کچھ نہیں",
+    "zh": "首先的主，在祂之前无物"
+   }
+  },
+  {
+   "n": 74,
+   "ar": "الْآخِرُ",
+   "plain": "الآخر",
+   "tr": "Al-Ākhir",
+   "tr_local": {
+    "ru": "Аль-Ахир",
+    "hi": "अल-आख़िर",
+    "bn": "আল-আখির"
+   },
+   "meaning": {
+    "ar": "الذي ليس بعده شيء",
+    "en": "The Last, after whom there is nothing",
+    "id": "Yang Maha Akhir, tiada sesuatu pun sesudah-Nya",
+    "es": "El Último, después de quien no hay nada",
+    "fr": "Le Dernier, après qui il n'y a rien",
+    "pt": "O Último, depois de quem não há nada",
+    "ru": "Последний, после Которого нет ничего",
+    "hi": "सबसे अंतिम, जिसके बाद कुछ नहीं",
+    "bn": "অনন্ত, যাঁর পরে কিছুই নেই",
+    "ur": "سب سے آخر، جس کے بعد کچھ نہیں",
+    "zh": "末后的主，在祂之后无物"
+   }
+  },
+  {
+   "n": 75,
+   "ar": "الظَّاهِرُ",
+   "plain": "الظاهر",
+   "tr": "Aẓ-Ẓāhir",
+   "tr_local": {
+    "ru": "Аз-Захир",
+    "hi": "अज़-ज़ाहिर",
+    "bn": "আয-যাহির"
+   },
+   "meaning": {
+    "ar": "الذي ليس فوقه شيء، العالي على كل شيء",
+    "en": "The Most Evident, above whom there is nothing",
+    "id": "Yang Maha Nyata, tiada sesuatu pun di atas-Nya",
+    "es": "El Manifiesto, por encima de quien no hay nada",
+    "fr": "L'Apparent, au-dessus de qui il n'y a rien",
+    "pt": "O Manifesto, acima de quem não há nada",
+    "ru": "Явный, выше Которого нет ничего",
+    "hi": "सबसे ज़ाहिर, जिसके ऊपर कुछ नहीं",
+    "bn": "প্রকাশ্য, যাঁর ঊর্ধ্বে কিছুই নেই",
+    "ur": "ظاہر، جس کے اوپر کچھ نہیں",
+    "zh": "显著的主，在祂之上无物"
+   }
+  },
+  {
+   "n": 76,
+   "ar": "الْبَاطِنُ",
+   "plain": "الباطن",
+   "tr": "Al-Bāṭin",
+   "tr_local": {
+    "ru": "Аль-Батын",
+    "hi": "अल-बातिन",
+    "bn": "আল-বাতিন"
+   },
+   "meaning": {
+    "ar": "الذي ليس دونه شيء، القريب المحيط العليم بالخفايا",
+    "en": "The Most Inward, nothing is nearer than Him; He knows all that is hidden",
+    "id": "Yang Maha Batin, tiada yang lebih dekat dari-Nya; Dia mengetahui segala yang tersembunyi",
+    "es": "El Oculto, nada está más cerca que Él; conoce todo lo escondido",
+    "fr": "Le Caché, rien n'est plus proche que Lui ; Il connaît tout ce qui est secret",
+    "pt": "O Oculto, nada está mais perto que Ele; conhece tudo o que é escondido",
+    "ru": "Скрытый, ничто не ближе Него; Он знает всё сокровенное",
+    "hi": "सबसे भीतर, जिससे निकट कुछ नहीं, वह हर छिपी चीज़ को जानता है",
+    "bn": "গোপন, যাঁর চেয়ে নিকটে কিছুই নেই, তিনি সব গোপন বিষয় জানেন",
+    "ur": "باطن، جس سے زیادہ قریب کچھ نہیں، وہ ہر پوشیدہ چیز کو جانتا ہے",
+    "zh": "隐微的主，没有什么比祂更近，祂知晓一切隐秘"
+   }
+  },
+  {
+   "n": 77,
+   "ar": "الْوَالِي",
+   "plain": "الوالي",
+   "tr": "Al-Wālī",
+   "tr_local": {
+    "ru": "Аль-Вали",
+    "hi": "अल-वाली",
+    "bn": "আল-ওয়ালী"
+   },
+   "meaning": {
+    "ar": "المالك للأشياء، المتولّي أمورها والمتصرف فيها بما يشاء",
+    "en": "The Governor, who owns all things and manages their affairs as He wills",
+    "id": "Yang Maha Menguasai, pemilik dan pengatur segala urusan sesuai kehendak-Nya",
+    "es": "El Gobernante, dueño de todas las cosas, que dirige sus asuntos como quiere",
+    "fr": "Le Gouverneur, possesseur de toute chose, qui en dirige les affaires comme Il veut",
+    "pt": "O Governante, dono de todas as coisas, que dirige seus assuntos como quer",
+    "ru": "Правитель, владеющий всем и управляющий всеми делами, как пожелает",
+    "hi": "शासक, जो हर चीज़ का मालिक है और उसके कामों को जैसा चाहे चलाता है",
+    "bn": "কর্তৃত্বশীল, যিনি সবকিছুর মালিক এবং ইচ্ছামতো সব বিষয় পরিচালনা করেন",
+    "ur": "حاکم و کارساز، جو ہر چیز کا مالک ہے اور اس کے امور جیسے چاہے چلاتا ہے",
+    "zh": "治理的主，拥有万物，随意掌管一切事务"
+   }
+  },
+  {
+   "n": 78,
+   "ar": "الْمُتَعَالِي",
+   "plain": "المتعالي",
+   "tr": "Al-Mutaʿālī",
+   "tr_local": {
+    "ru": "Аль-Мута'али",
+    "hi": "अल-मुतआली",
+    "bn": "আল-মুতাআলী"
+   },
+   "meaning": {
+    "ar": "الذي علا على كل شيء بعظمته وقهره، وتنزّه عن كل نقص",
+    "en": "The Most Exalted, high above all things in greatness and free from all imperfection",
+    "id": "Yang Maha Tinggi, di atas segala sesuatu dalam keagungan dan suci dari segala kekurangan",
+    "es": "El Sumamente Exaltado, por encima de todo en grandeza y libre de toda imperfección",
+    "fr": "Le Très Élevé, au-dessus de tout par Sa grandeur, exempt de toute imperfection",
+    "pt": "O Sumamente Exaltado, acima de tudo em grandeza e livre de toda imperfeição",
+    "ru": "Превознесённый, превыше всего величием и чистый от всякого изъяна",
+    "hi": "अति उच्च, जो अपनी महानता में हर चीज़ से ऊँचा और हर कमी से पाक है",
+    "bn": "সর্বোচ্চ মহিমান্বিত, যিনি মহত্ত্বে সবকিছুর ঊর্ধ্বে ও সব ত্রুটি থেকে মুক্ত",
+    "ur": "نہایت بلند، جو اپنی عظمت میں ہر چیز سے برتر اور ہر نقص سے پاک ہے",
+    "zh": "崇高的主，以伟大高于万物，超绝一切缺陷"
+   }
+  },
+  {
+   "n": 79,
+   "ar": "الْبَرُّ",
+   "plain": "البر",
+   "tr": "Al-Barr",
+   "tr_local": {
+    "ru": "Аль-Барр",
+    "hi": "अल-बर्र",
+    "bn": "আল-বার্র"
+   },
+   "meaning": {
+    "ar": "كثير الخير والإحسان، العطوف على عباده المحسن إليهم",
+    "en": "The Source of All Goodness, abundant in kindness to His servants",
+    "id": "Yang Maha Melimpahkan Kebaikan, sangat baik dan penyayang kepada hamba-Nya",
+    "es": "El Bondadoso, fuente de todo bien, abundante en bondad con Sus siervos",
+    "fr": "Le Bienfaisant, source de tout bien, plein de bonté envers Ses serviteurs",
+    "pt": "O Bondoso, fonte de todo bem, abundante em bondade com Seus servos",
+    "ru": "Благостный, источник всякого блага, щедрый в доброте к рабам",
+    "hi": "परम भला, सारी भलाई का स्रोत, जो अपने बंदों पर बहुत मेहरबान है",
+    "bn": "পরম কল্যাণময়, সব কল্যাণের উৎস, বান্দাদের প্রতি অতি সদয়",
+    "ur": "نیکی کرنے والا، ہر بھلائی کا سرچشمہ، جو اپنے بندوں پر بہت مہربان ہے",
+    "zh": "至善的主，一切善的源泉，对众仆极其仁厚"
+   }
+  },
+  {
+   "n": 80,
+   "ar": "التَّوَّابُ",
+   "plain": "التواب",
+   "tr": "At-Tawwāb",
+   "tr_local": {
+    "ru": "Ат-Тавваб",
+    "hi": "अत-तव्वाब",
+    "bn": "আত-তাওয়াব"
+   },
+   "meaning": {
+    "ar": "الذي يوفّق عباده للتوبة، ويقبلها منهم مهما تكررت",
+    "en": "The Acceptor of Repentance, who guides servants to repent and accepts it again and again",
+    "id": "Yang Maha Penerima Tobat, membimbing hamba untuk bertobat dan menerimanya berulang kali",
+    "es": "El Que acepta el arrepentimiento, que guía a Sus siervos a arrepentirse y lo acepta una y otra vez",
+    "fr": "Celui qui accueille le repentir, qui y guide Ses serviteurs et l'accepte encore et encore",
+    "pt": "O Que aceita o arrependimento, que guia Seus servos a ele e o aceita repetidamente",
+    "ru": "Принимающий покаяние, ведущий рабов к нему и принимающий его вновь и вновь",
+    "hi": "तौबा क़बूल करने वाला, जो बंदों को तौबा की तौफ़ीक़ देता और उसे बार-बार क़बूल करता है",
+    "bn": "তওবা কবুলকারী, যিনি বান্দাদের তওবার তাওফিক দেন ও বারবার তা কবুল করেন",
+    "ur": "توبہ قبول کرنے والا، جو بندوں کو توبہ کی توفیق دیتا اور اسے بار بار قبول کرتا ہے",
+    "zh": "允许悔过的主，引导众仆悔过，并一再接受他们的忏悔"
+   }
+  },
+  {
+   "n": 81,
+   "ar": "الْمُنْتَقِمُ",
+   "plain": "المنتقم",
+   "tr": "Al-Muntaqim",
+   "tr_local": {
+    "ru": "Аль-Мунтаким",
+    "hi": "अल-मुन्तक़िम",
+    "bn": "আল-মুনতাকিম"
+   },
+   "meaning": {
+    "ar": "الذي يعاقب المجرمين المصرّين بعدله بعد الإمهال والإنذار",
+    "en": "The Avenger, who justly punishes persistent wrongdoers after respite and warning",
+    "id": "Yang Maha Pemberi Balasan, menghukum pendosa yang terus-menerus dengan adil setelah diberi tenggang dan peringatan",
+    "es": "El Vengador, que castiga con justicia a los malhechores obstinados tras darles plazo y advertencia",
+    "fr": "Le Vengeur, qui punit avec justice les malfaiteurs obstinés après délai et avertissement",
+    "pt": "O Vingador, que pune com justiça os malfeitores obstinados após prazo e advertência",
+    "ru": "Воздающий, справедливо карающий упорных грешников после отсрочки и предупреждения",
+    "hi": "बदला लेने वाला, जो मोहलत और चेतावनी के बाद अड़े रहने वाले अपराधियों को न्याय से सज़ा देता है",
+    "bn": "প্রতিশোধ গ্রহণকারী, যিনি অবকাশ ও সতর্কের পর অনড় অপরাধীদের ন্যায়বিচারে শাস্তি দেন",
+    "ur": "بدلہ لینے والا، جو مہلت اور تنبیہ کے بعد اڑے رہنے والے مجرموں کو عدل سے سزا دیتا ہے",
+    "zh": "惩恶的主，在宽限与警告之后，公正地惩罚执迷不悟的罪人"
+   }
+  },
+  {
+   "n": 82,
+   "ar": "الْعَفُوُّ",
+   "plain": "العفو",
+   "tr": "Al-ʿAfuww",
+   "tr_local": {
+    "ru": "Аль-Афувв",
+    "hi": "अल-अफ़ुव्व",
+    "bn": "আল-আফুউ"
+   },
+   "meaning": {
+    "ar": "الذي يمحو الذنوب ويتجاوز عنها، فلا يؤاخذ بها",
+    "en": "The Pardoner, who erases sins and overlooks them, not holding them against His servants",
+    "id": "Yang Maha Pemaaf, menghapus dosa dan tidak menghukum karenanya",
+    "es": "El Indultador, que borra los pecados y no los toma en cuenta",
+    "fr": "Celui qui efface les péchés et les pardonne, sans en tenir rigueur",
+    "pt": "O Que perdoa, que apaga os pecados e não os leva em conta",
+    "ru": "Извиняющий, стирающий грехи и не взыскивающий за них",
+    "hi": "माफ़ करने वाला, जो गुनाहों को मिटा देता है और उन पर पकड़ नहीं करता",
+    "bn": "পরম মার্জনাকারী, যিনি গুনাহ মুছে দেন এবং সেজন্য পাকড়াও করেন না",
+    "ur": "معاف کرنے والا، جو گناہوں کو مٹا دیتا ہے اور ان پر مؤاخذہ نہیں کرتا",
+    "zh": "宽恕的主，抹去罪过，不予追究"
+   }
+  },
+  {
+   "n": 83,
+   "ar": "الرَّؤُوفُ",
+   "plain": "الرؤوف",
+   "tr": "Ar-Raʾūf",
+   "tr_local": {
+    "ru": "Ар-Рауф",
+    "hi": "अर-रऊफ़",
+    "bn": "আর-রাউফ"
+   },
+   "meaning": {
+    "ar": "شديد الرأفة والرحمة بعباده",
+    "en": "The Most Kind, of profound tenderness and compassion toward His servants",
+    "id": "Yang Maha Belas Kasihan, sangat lembut dan sayang kepada hamba-Nya",
+    "es": "El Benévolo, de profunda ternura y compasión hacia Sus siervos",
+    "fr": "Le Très Bon, d'une tendresse et d'une compassion profondes envers Ses serviteurs",
+    "pt": "O Benevolente, de profunda ternura e compaixão para com Seus servos",
+    "ru": "Сострадательный, исполненный глубокой нежности и милосердия к рабам",
+    "hi": "अत्यंत करुणामय, जो अपने बंदों पर बहुत नरमी और दया करता है",
+    "bn": "অতি স্নেহশীল, বান্দাদের প্রতি গভীর কোমলতা ও দয়াময়",
+    "ur": "نہایت شفیق، جو اپنے بندوں پر بے حد نرمی اور رحم کرتا ہے",
+    "zh": "至怜的主，对众仆怀有深切的怜爱与慈悯"
+   }
+  },
+  {
+   "n": 84,
+   "ar": "مَالِكُ الْمُلْكِ",
+   "plain": "مالك الملك",
+   "tr": "Mālik al-Mulk",
+   "tr_local": {
+    "ru": "Малик аль-Мульк",
+    "hi": "मालिक-उल-मुल्क",
+    "bn": "মালিকুল মুলক"
+   },
+   "meaning": {
+    "ar": "المالك لكل شيء، يؤتي الملك من يشاء وينزعه ممن يشاء",
+    "en": "Owner of All Sovereignty, who gives dominion to whom He wills and takes it from whom He wills",
+    "id": "Pemilik Kerajaan, memberi kekuasaan kepada siapa yang Dia kehendaki dan mencabutnya dari siapa yang Dia kehendaki",
+    "es": "Dueño de la Soberanía, que da el dominio a quien quiere y lo quita a quien quiere",
+    "fr": "Possesseur de la Royauté, qui donne le pouvoir à qui Il veut et le retire à qui Il veut",
+    "pt": "Dono da Soberania, que dá o domínio a quem quer e o retira de quem quer",
+    "ru": "Владыка царства, дающий власть, кому пожелает, и отнимающий её, у кого пожелает",
+    "hi": "सारे राज्य का मालिक, जिसे चाहे सत्ता देता है और जिससे चाहे छीन लेता है",
+    "bn": "সার্বভৌমত্বের মালিক, যাকে ইচ্ছা রাজত্ব দেন এবং যার থেকে ইচ্ছা কেড়ে নেন",
+    "ur": "سارے ملک کا مالک، جسے چاہے حکومت دیتا ہے اور جس سے چاہے چھین لیتا ہے",
+    "zh": "国权的主宰，随意把国权赐予人，随意从人手中夺回"
+   }
+  },
+  {
+   "n": 85,
+   "ar": "ذُو الْجَلَالِ وَالْإِكْرَامِ",
+   "plain": "ذو الجلال والإكرام",
+   "tr": "Dhū al-Jalāli wa al-Ikrām",
+   "tr_local": {
+    "ru": "Зуль-Джаляли валь-Икрам",
+    "hi": "ज़ुल-जलालि वल-इकराम",
+    "bn": "যুল-জালালি ওয়াল-ইকরাম"
+   },
+   "meaning": {
+    "ar": "صاحب العظمة والكبرياء، المستحق للإجلال، المكرِم لأوليائه",
+    "en": "Lord of Majesty and Honour, worthy of all reverence, who honours His righteous servants",
+    "id": "Pemilik Keagungan dan Kemuliaan, layak diagungkan dan memuliakan hamba-hamba saleh-Nya",
+    "es": "Dueño de la Majestad y la Generosidad, digno de toda veneración, que honra a Sus siervos piadosos",
+    "fr": "Le Détenteur de la Majesté et de la Générosité, digne de vénération, qui honore Ses serviteurs pieux",
+    "pt": "Senhor da Majestade e da Generosidade, digno de toda reverência, que honra Seus servos piedosos",
+    "ru": "Обладатель величия и щедрости, достойный почитания, оказывающий честь праведным",
+    "hi": "जलाल और इकराम वाला, हर सम्मान के योग्य, जो अपने नेक बंदों को इज़्ज़त देता है",
+    "bn": "মহিমা ও সম্মানের অধিকারী, সব শ্রদ্ধার যোগ্য, যিনি নেক বান্দাদের সম্মানিত করেন",
+    "ur": "جلال اور اکرام والا، ہر تعظیم کا حقدار، جو اپنے نیک بندوں کو عزت بخشتا ہے",
+    "zh": "具威严与尊荣的主，配受一切尊崇，并厚待祂清廉的仆人"
+   }
+  },
+  {
+   "n": 86,
+   "ar": "الْمُقْسِطُ",
+   "plain": "المقسط",
+   "tr": "Al-Muqsiṭ",
+   "tr_local": {
+    "ru": "Аль-Муксит",
+    "hi": "अल-मुक़्सित",
+    "bn": "আল-মুকসিত"
+   },
+   "meaning": {
+    "ar": "العادل في حكمه، الذي ينصف المظلوم من الظالم",
+    "en": "The Equitable, just in His judgement, who gives the wronged their right from the wrongdoer",
+    "id": "Yang Maha Adil dalam hukum-Nya, membela orang yang dizalimi dari yang zalim",
+    "es": "El Equitativo, justo en Su juicio, que da al oprimido su derecho frente al opresor",
+    "fr": "L'Équitable, juste dans Son jugement, qui rend justice à l'opprimé face à l'oppresseur",
+    "pt": "O Equitativo, justo em Seu juízo, que dá ao oprimido seu direito diante do opressor",
+    "ru": "Беспристрастный, справедливый в суде, воздающий обиженному против обидчика",
+    "hi": "न्याय करने वाला, जो अपने फ़ैसले में न्यायी है और मज़लूम को ज़ालिम से उसका हक़ दिलाता है",
+    "bn": "ন্যায়বিচারক, যিনি বিচারে ন্যায়পরায়ণ এবং জালিমের কাছ থেকে মজলুমের হক আদায় করেন",
+    "ur": "انصاف کرنے والا، جو اپنے فیصلے میں عادل ہے اور مظلوم کو ظالم سے اس کا حق دلاتا ہے",
+    "zh": "公平的主，判决公正，为受害者向不义者讨回公道"
+   }
+  },
+  {
+   "n": 87,
+   "ar": "الْجَامِعُ",
+   "plain": "الجامع",
+   "tr": "Al-Jāmiʿ",
+   "tr_local": {
+    "ru": "Аль-Джами",
+    "hi": "अल-जामि",
+    "bn": "আল-জামি"
+   },
+   "meaning": {
+    "ar": "الذي يجمع الخلائق ليوم الحساب، ويجمع ما يشاء متى شاء",
+    "en": "The Gatherer, who will gather all creation for the Day of Reckoning",
+    "id": "Yang Maha Mengumpulkan, mengumpulkan seluruh makhluk pada Hari Perhitungan",
+    "es": "El Que reúne, que congregará a toda la creación el Día del Juicio",
+    "fr": "Celui qui rassemble toute la création pour le Jour du Jugement",
+    "pt": "O Que reúne, que congregará toda a criação no Dia do Juízo",
+    "ru": "Собирающий, Который соберёт всё творение в День расчёта",
+    "hi": "इकट्ठा करने वाला, जो हिसाब के दिन सारी सृष्टि को जमा करेगा",
+    "bn": "একত্রকারী, যিনি হিসাবের দিন সমগ্র সৃষ্টিকে একত্র করবেন",
+    "ur": "جمع کرنے والا، جو حساب کے دن ساری مخلوق کو جمع کرے گا",
+    "zh": "集合的主，将在清算日集合一切造化"
+   }
+  },
+  {
+   "n": 88,
+   "ar": "الْغَنِيُّ",
+   "plain": "الغني",
+   "tr": "Al-Ghaniyy",
+   "tr_local": {
+    "ru": "Аль-Ганий",
+    "hi": "अल-ग़नी",
+    "bn": "আল-গানী"
+   },
+   "meaning": {
+    "ar": "الغني بذاته عن جميع خلقه، وكلهم فقراء إليه",
+    "en": "The Self-Sufficient, who needs none of His creation while all are in need of Him",
+    "id": "Yang Maha Kaya, tidak butuh makhluk-Nya, sedangkan semua butuh kepada-Nya",
+    "es": "El Rico, que no necesita de Su creación, mientras todos necesitan de Él",
+    "fr": "Le Riche, qui n'a besoin de personne, alors que tous ont besoin de Lui",
+    "pt": "O Rico, que não precisa de Sua criação, enquanto todos precisam d'Ele",
+    "ru": "Богатый, не нуждающийся в творениях, тогда как все нуждаются в Нём",
+    "hi": "बेनियाज़ धनी, जिसे किसी की ज़रूरत नहीं और सब उसके मोहताज हैं",
+    "bn": "অভাবমুক্ত ধনী, যিনি কারো মুখাপেক্ষী নন, অথচ সবাই তাঁর মুখাপেক্ষী",
+    "ur": "غنی، جو اپنی مخلوق کا محتاج نہیں اور سب اس کے محتاج ہیں",
+    "zh": "无求的主，无需任何造化，而万物都需求祂"
+   }
+  },
+  {
+   "n": 89,
+   "ar": "الْمُغْنِي",
+   "plain": "المغني",
+   "tr": "Al-Mughnī",
+   "tr_local": {
+    "ru": "Аль-Мугни",
+    "hi": "अल-मुग़नी",
+    "bn": "আল-মুগনী"
+   },
+   "meaning": {
+    "ar": "الذي يغني من يشاء من عباده بفضله",
+    "en": "The Enricher, who enriches whom He wills of His servants by His bounty",
+    "id": "Yang Maha Memberi Kekayaan, mencukupkan hamba yang Dia kehendaki dengan karunia-Nya",
+    "es": "El Que enriquece a quien quiere de Sus siervos con Su favor",
+    "fr": "Celui qui enrichit qui Il veut parmi Ses serviteurs par Sa grâce",
+    "pt": "O Que enriquece a quem quer de Seus servos com Seu favor",
+    "ru": "Обогащающий, кого пожелает из рабов, по Своей щедрости",
+    "hi": "धनी बनाने वाला, जो अपनी कृपा से जिस बंदे को चाहे बेनियाज़ कर देता है",
+    "bn": "অভাবমোচনকারী, যিনি অনুগ্রহে যে বান্দাকে চান সচ্ছল করেন",
+    "ur": "غنی کرنے والا، جو اپنے فضل سے جس بندے کو چاہے غنی کر دیتا ہے",
+    "zh": "使富足的主，以祂的恩惠使祂所意欲的仆人富足"
+   }
+  },
+  {
+   "n": 90,
+   "ar": "الْمَانِعُ",
+   "plain": "المانع",
+   "tr": "Al-Māniʿ",
+   "tr_local": {
+    "ru": "Аль-Мани",
+    "hi": "अल-मानि",
+    "bn": "আল-মানি"
+   },
+   "meaning": {
+    "ar": "الذي يمنع ما يشاء عمّن يشاء بحكمته، فلا معطي لما منع",
+    "en": "The Preventer, who withholds what He wills from whom He wills by His wisdom",
+    "id": "Yang Maha Mencegah, menahan apa yang Dia kehendaki dari siapa yang Dia kehendaki dengan hikmah-Nya",
+    "es": "El Que impide, que retiene lo que quiere de quien quiere con Su sabiduría",
+    "fr": "Celui qui empêche, qui retient ce qu'Il veut de qui Il veut selon Sa sagesse",
+    "pt": "O Que impede, que retém o que quer de quem quer com Sua sabedoria",
+    "ru": "Удерживающий, лишающий, кого пожелает, чего пожелает, по Своей мудрости",
+    "hi": "रोकने वाला, जो अपनी हिकमत से जिससे जो चाहे रोक लेता है",
+    "bn": "প্রতিরোধকারী, যিনি প্রজ্ঞা অনুযায়ী যার থেকে যা ইচ্ছা আটকে রাখেন",
+    "ur": "روکنے والا، جو اپنی حکمت سے جس سے جو چاہے روک لیتا ہے",
+    "zh": "阻止的主，凭祂的智慧随意扣留，祂所扣留的无人能给予"
+   }
+  },
+  {
+   "n": 91,
+   "ar": "الضَّارُّ",
+   "plain": "الضار",
+   "tr": "Aḍ-Ḍārr",
+   "tr_local": {
+    "ru": "Ад-Дарр",
+    "hi": "अज़-ज़ार्र",
+    "bn": "আদ-দার্র"
+   },
+   "meaning": {
+    "ar": "الذي يقدّر الضرّ على من يشاء بحكمته وعدله، فلا ضرّ إلا بإذنه",
+    "en": "The Distresser, who decrees harm for whom He wills by His wisdom and justice; no harm occurs but by His leave",
+    "id": "Yang Maha Memberi Mudarat, menetapkan musibah dengan hikmah dan keadilan-Nya; tiada mudarat tanpa izin-Nya",
+    "es": "El Que decreta el daño con Su sabiduría y justicia; ningún daño ocurre sin Su permiso",
+    "fr": "Celui qui décrète le mal avec sagesse et justice ; nul mal n'arrive sans Sa permission",
+    "pt": "O Que decreta o dano com Sua sabedoria e justiça; nenhum dano ocorre sem Sua permissão",
+    "ru": "Наводящий вред по мудрости и справедливости; ничто не вредит без Его дозволения",
+    "hi": "हानि पहुँचाने वाला, जो हिकमत और न्याय से हानि तय करता है, उसकी इजाज़त बिना कोई हानि नहीं",
+    "bn": "ক্ষতির নির্ধারক, যিনি প্রজ্ঞা ও ন্যায়ে ক্ষতি নির্ধারণ করেন; তাঁর অনুমতি ছাড়া ক্ষতি হয় না",
+    "ur": "نقصان پہنچانے والا، جو حکمت اور عدل سے نقصان مقدر کرتا ہے، اس کے اذن کے بغیر کوئی نقصان نہیں",
+    "zh": "降害的主，凭智慧与公正判定灾害，非经祂的许可，无物能伤害"
+   }
+  },
+  {
+   "n": 92,
+   "ar": "النَّافِعُ",
+   "plain": "النافع",
+   "tr": "An-Nāfiʿ",
+   "tr_local": {
+    "ru": "Ан-Нафи",
+    "hi": "अन-नाफ़ि",
+    "bn": "আন-নাফি"
+   },
+   "meaning": {
+    "ar": "الذي يقدّر النفع لمن يشاء، فكل خير ونفع منه وحده",
+    "en": "The Benefactor, who decrees benefit for whom He wills; all good comes from Him alone",
+    "id": "Yang Maha Memberi Manfaat, setiap kebaikan dan manfaat hanya dari-Nya",
+    "es": "El Que beneficia a quien quiere; todo bien procede solo de Él",
+    "fr": "Celui qui accorde le profit à qui Il veut ; tout bien vient de Lui seul",
+    "pt": "O Que beneficia a quem quer; todo bem procede somente d'Ele",
+    "ru": "Приносящий пользу, кому пожелает; всякое благо только от Него",
+    "hi": "लाभ देने वाला, जिसे चाहे फ़ायदा देता है, हर भलाई केवल उसी से है",
+    "bn": "উপকারকারী, যাকে ইচ্ছা উপকার দেন; সব কল্যাণ কেবল তাঁরই পক্ষ থেকে",
+    "ur": "نفع دینے والا، جسے چاہے نفع دیتا ہے، ہر بھلائی صرف اسی کی طرف سے ہے",
+    "zh": "施益的主，随意赐人益处，一切善与益处唯独来自祂"
+   }
+  },
+  {
+   "n": 93,
+   "ar": "النُّورُ",
+   "plain": "النور",
+   "tr": "An-Nūr",
+   "tr_local": {
+    "ru": "Ан-Нур",
+    "hi": "अन-नूर",
+    "bn": "আন-নূর"
+   },
+   "meaning": {
+    "ar": "نور السماوات والأرض، الذي ينوّر قلوب المؤمنين بالهداية",
+    "en": "The Light of the heavens and the earth, who illuminates believers' hearts with guidance",
+    "id": "Cahaya langit dan bumi, yang menerangi hati orang beriman dengan petunjuk",
+    "es": "La Luz de los cielos y la tierra, que ilumina el corazón de los creyentes con la guía",
+    "fr": "La Lumière des cieux et de la terre, qui illumine le cœur des croyants par la guidée",
+    "pt": "A Luz dos céus e da terra, que ilumina o coração dos crentes com a orientação",
+    "ru": "Свет небес и земли, озаряющий сердца верующих руководством",
+    "hi": "आसमानों और ज़मीन का नूर, जो ईमान वालों के दिलों को हिदायत से रोशन करता है",
+    "bn": "আকাশ ও পৃথিবীর নূর, যিনি হিদায়াতের মাধ্যমে মুমিনদের অন্তর আলোকিত করেন",
+    "ur": "آسمانوں اور زمین کا نور، جو ایمان والوں کے دلوں کو ہدایت سے روشن کرتا ہے",
+    "zh": "诸天与大地的光，以正道照亮归信者的心"
+   }
+  },
+  {
+   "n": 94,
+   "ar": "الْهَادِي",
+   "plain": "الهادي",
+   "tr": "Al-Hādī",
+   "tr_local": {
+    "ru": "Аль-Хади",
+    "hi": "अल-हादी",
+    "bn": "আল-হাদী"
+   },
+   "meaning": {
+    "ar": "الذي يهدي عباده إلى ما ينفعهم، ويهدي من يشاء إلى الإيمان",
+    "en": "The Guide, who guides His servants to what benefits them and guides whom He wills to faith",
+    "id": "Yang Maha Pemberi Petunjuk, menunjukkan hamba kepada yang bermanfaat dan kepada iman",
+    "es": "El Guía, que orienta a Sus siervos hacia lo que les beneficia y guía a quien quiere a la fe",
+    "fr": "Le Guide, qui oriente Ses serviteurs vers ce qui leur est utile et guide qui Il veut vers la foi",
+    "pt": "O Guia, que orienta Seus servos ao que os beneficia e guia a quem quer à fé",
+    "ru": "Ведущий прямым путём к полезному и к вере, кого пожелает",
+    "hi": "मार्गदर्शक, जो बंदों को लाभदायक राह दिखाता और जिसे चाहे ईमान की हिदायत देता है",
+    "bn": "পথপ্রদর্শক, যিনি বান্দাদের কল্যাণের পথ দেখান এবং যাকে ইচ্ছা ঈমানের হিদায়াত দেন",
+    "ur": "ہدایت دینے والا، جو بندوں کو نفع کی راہ دکھاتا اور جسے چاہے ایمان کی ہدایت دیتا ہے",
+    "zh": "引导的主，引导众仆走向有益之事，随意引导人归信"
+   }
+  },
+  {
+   "n": 95,
+   "ar": "الْبَدِيعُ",
+   "plain": "البديع",
+   "tr": "Al-Badīʿ",
+   "tr_local": {
+    "ru": "Аль-Бади",
+    "hi": "अल-बदी",
+    "bn": "আল-বাদী"
+   },
+   "meaning": {
+    "ar": "الذي أبدع السماوات والأرض وخلقها على غير مثال سابق",
+    "en": "The Incomparable Originator, who created the heavens and earth without any prior model",
+    "id": "Yang Maha Pencipta tanpa contoh, menciptakan langit dan bumi tanpa contoh sebelumnya",
+    "es": "El Originador, que creó los cielos y la tierra sin modelo previo",
+    "fr": "Le Créateur sans modèle, qui a créé les cieux et la terre sans exemple préalable",
+    "pt": "O Originador, que criou os céus e a terra sem modelo anterior",
+    "ru": "Создатель небывалого, сотворивший небеса и землю без всякого образца",
+    "hi": "अनोखा रचयिता, जिसने आसमानों और ज़मीन को बिना किसी पूर्व नमूने के बनाया",
+    "bn": "অভিনব স্রষ্টা, যিনি পূর্ব নমুনা ছাড়াই আকাশ ও পৃথিবী সৃষ্টি করেছেন",
+    "ur": "بے مثال پیدا کرنے والا، جس نے آسمانوں اور زمین کو بغیر کسی سابقہ نمونے کے بنایا",
+    "zh": "独创的主，无先例地创造了诸天与大地"
+   }
+  },
+  {
+   "n": 96,
+   "ar": "الْبَاقِي",
+   "plain": "الباقي",
+   "tr": "Al-Bāqī",
+   "tr_local": {
+    "ru": "Аль-Баки",
+    "hi": "अल-बाक़ी",
+    "bn": "আল-বাকী"
+   },
+   "meaning": {
+    "ar": "الدائم الذي لا يفنى ولا يزول",
+    "en": "The Everlasting, who never perishes or ceases",
+    "id": "Yang Maha Kekal, tidak akan binasa dan tidak akan sirna",
+    "es": "El Eterno, que nunca perece ni deja de existir",
+    "fr": "L'Éternel, qui ne périt ni ne cesse jamais",
+    "pt": "O Eterno, que nunca perece nem deixa de existir",
+    "ru": "Вечный, Который никогда не исчезнет и не прекратится",
+    "hi": "सदा रहने वाला, जो कभी नष्ट या समाप्त नहीं होता",
+    "bn": "চিরস্থায়ী, যিনি কখনো ধ্বংস বা বিলীন হন না",
+    "ur": "ہمیشہ باقی رہنے والا، جو کبھی فنا یا ختم نہیں ہوتا",
+    "zh": "永存的主，永不消亡，永不止息"
+   }
+  },
+  {
+   "n": 97,
+   "ar": "الْوَارِثُ",
+   "plain": "الوارث",
+   "tr": "Al-Wārith",
+   "tr_local": {
+    "ru": "Аль-Варис",
+    "hi": "अल-वारिस",
+    "bn": "আল-ওয়ারিস"
+   },
+   "meaning": {
+    "ar": "الباقي بعد فناء الخلق، فيرث الأرض ومن عليها",
+    "en": "The Inheritor, who remains after all creation passes and inherits the earth and all on it",
+    "id": "Yang Maha Mewarisi, tetap ada setelah makhluk binasa dan mewarisi bumi beserta isinya",
+    "es": "El Heredero, que permanece tras la desaparición de la creación y hereda la tierra",
+    "fr": "L'Héritier, qui demeure après la fin de la création et hérite de la terre et de ce qu'elle porte",
+    "pt": "O Herdeiro, que permanece após o fim da criação e herda a terra e o que nela há",
+    "ru": "Наследующий, остающийся после гибели творений и наследующий землю",
+    "hi": "वारिस, जो सृष्टि के मिट जाने के बाद रहेगा और ज़मीन व उसकी हर चीज़ का वारिस होगा",
+    "bn": "উত্তরাধিকারী, যিনি সৃষ্টি বিলীন হওয়ার পর থাকবেন এবং পৃথিবী ও তার সবকিছুর উত্তরাধিকারী হবেন",
+    "ur": "وارث، جو مخلوق کے فنا ہونے کے بعد باقی رہے گا اور زمین اور اس پر موجود ہر چیز کا وارث ہوگا",
+    "zh": "继承的主，万物消亡之后祂仍存在，继承大地及其上的一切"
+   }
+  },
+  {
+   "n": 98,
+   "ar": "الرَّشِيدُ",
+   "plain": "الرشيد",
+   "tr": "Ar-Rashīd",
+   "tr_local": {
+    "ru": "Ар-Рашид",
+    "hi": "अर-रशीद",
+    "bn": "আর-রাশীদ"
+   },
+   "meaning": {
+    "ar": "الذي يرشد عباده إلى مصالحهم، وكل أفعاله صواب وحكمة",
+    "en": "The Guide to the Right Path, who directs His servants to their good; all His acts are right and wise",
+    "id": "Yang Maha Pandai, membimbing hamba kepada kebaikan; semua perbuatan-Nya benar dan bijaksana",
+    "es": "El Que guía rectamente, que dirige a Sus siervos a su bien; todos Sus actos son rectos y sabios",
+    "fr": "Le Guide vers la droiture, qui dirige Ses serviteurs vers leur bien ; tous Ses actes sont justes et sages",
+    "pt": "O Que guia retamente Seus servos ao seu bem; todos os Seus atos são retos e sábios",
+    "ru": "Направляющий к правильному, ведущий рабов к их благу; все Его дела верны и мудры",
+    "hi": "सही राह दिखाने वाला, जो बंदों को उनकी भलाई की ओर ले जाता है, उसका हर काम सही और हिकमत भरा है",
+    "bn": "সঠিক পথপ্রদর্শক, যিনি বান্দাদের কল্যাণের দিকে চালিত করেন; তাঁর সব কাজ সঠিক ও প্রজ্ঞাময়",
+    "ur": "صحیح راہ دکھانے والا، جو بندوں کو ان کی بھلائی کی طرف رہنمائی کرتا ہے، اس کا ہر کام درست اور حکیمانہ ہے",
+    "zh": "指导正道的主，引领众仆走向福祉，祂的作为尽皆正确而睿智"
+   }
+  },
+  {
+   "n": 99,
+   "ar": "الصَّبُورُ",
+   "plain": "الصبور",
+   "tr": "Aṣ-Ṣabūr",
+   "tr_local": {
+    "ru": "Ас-Сабур",
+    "hi": "अस-सबूर",
+    "bn": "আস-সাবুর"
+   },
+   "meaning": {
+    "ar": "الذي لا يعاجل العصاة بالعقوبة، ويمهلهم لعلّهم يتوبون",
+    "en": "The Most Patient, who does not hasten to punish sinners but gives them time to repent",
+    "id": "Yang Maha Sabar, tidak tergesa-gesa menghukum pendosa dan memberi mereka waktu untuk bertobat",
+    "es": "El Paciente, que no se apresura a castigar a los pecadores y les da tiempo para arrepentirse",
+    "fr": "Le Très Patient, qui ne se hâte pas de punir les pécheurs et leur laisse le temps de se repentir",
+    "pt": "O Paciente, que não Se apressa em punir os pecadores e lhes dá tempo para se arrepender",
+    "ru": "Терпеливый, не спешащий карать грешников и дающий им время на покаяние",
+    "hi": "अत्यंत धैर्यवान, जो पापियों को सज़ा देने में जल्दी नहीं करता और उन्हें तौबा का समय देता है",
+    "bn": "পরম ধৈর্যশীল, যিনি পাপীদের শাস্তিতে তাড়াহুড়া না করে তওবার সময় দেন",
+    "ur": "بڑا صبر کرنے والا، جو گنہگاروں کو سزا دینے میں جلدی نہیں کرتا اور انہیں توبہ کی مہلت دیتا ہے",
+    "zh": "至忍的主，不急于惩罚罪人，给他们悔过的时间"
+   }
+  }
+ ]
+}
