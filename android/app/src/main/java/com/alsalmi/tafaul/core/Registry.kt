@@ -74,6 +74,7 @@ fun RouteScreen(r: Route) = when (r.name) {
     "about" -> AboutScreen()
     "developer" -> DeveloperScreen()
     "licenses" -> LicensesScreen()
+    "app_links" -> AppLinksScreen()          // v5.4: Telegram channel + download link, editable
     "countries" -> CountriesScreen(r)          // v4.5 (hidden unless show_countries)
     "app_icon" -> AppIconScreen()
     // v5.1: «صفحات» / «ذكرني» are gone — an old link lands on «الإقلاع»; «تواصل معنا» = the Telegram channel

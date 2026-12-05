@@ -3,7 +3,7 @@ name: Build Tafaul 2 Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, feature/story-multi-ayah-preview-v2 ]
     paths:
       - 'android/**'
       - '.github/workflows/android.yml'
@@ -35,6 +35,17 @@ jobs:
           key: ${{ runner.os }}-gradle-tafaul2-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-tafaul2-
+
+      - name: Compile (errors surfaced as annotations)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew compileDebugKotlin --console=plain > ../compile.log 2>&1
+          RC=$?
+          grep -E "^e: " ../compile.log | sort -u | head -40 | while read -r l; do echo "::error::${l:0:900}"; done
+          tail -n 5 ../compile.log
+          exit $RC
 
       - name: Run Tafaul 2 Unit Tests
         working-directory: android

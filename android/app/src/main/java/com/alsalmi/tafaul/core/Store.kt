@@ -72,7 +72,7 @@ object AppInfo {
     const val fallbackTelegram = "https://t.me/a16da"
     const val fallbackShareURL = "https://tafaul-android.sites.tab.bot/"
 
-    private fun value(k: String): String? = runCatching { Remote.appInfo(k) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    private fun value(k: String): String? = AppLinks.override(k) ?: runCatching { Remote.appInfo(k) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }   // v5.4: links typed in «روابط التطبيق» win
     private fun https(s: String?, hosts: List<String>? = null): String? {
         val u = runCatching { android.net.Uri.parse(s ?: return null) }.getOrNull() ?: return null
         if (u.scheme?.lowercase() != "https") return null
