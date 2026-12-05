@@ -115,27 +115,43 @@ private fun stopLabel(g: Int): Pair<String, String> {
 @Composable
 private fun AyatText(ids: List<Int>, accent: Color, fs: Float, lineMul: Float, focus: Int?, stopG: Int?) {
     val t = tt()
+    val ranges = remember(ids) { ArrayList<Triple<Int, Int, Int>>() }   // (start, end, global ayah) in the annotated string
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val annot = remember(ids, accent, focus, stopG) {
+        ranges.clear()
         buildAnnotatedString {
             for (g in ids) {
+                val st0 = length
                 val a = MushafData.locate(g).second
                 val txt = MushafData.split(g).second
                 if (g == focus) withStyle(SpanStyle(background = accent.copy(alpha = 0.18f))) { append(txt) } else append(txt)
                 append(" ")
                 appendInlineContent((if (g == stopG) "s" else "o") + a, "\u06DD" + Mushaf.digits(a))
                 append(" ")
+                ranges.add(Triple(st0, length, g))
             }
         }
     }
-    val inline = remember(ids, accent, stopG, fs) {
+    val marks = ids.map { AyahMarks.color(it) }   // per-ayah colour mark (state read → recomposes on change)
+    val inline = remember(ids, accent, stopG, fs, marks) {
         ids.associate { g ->
             val a = MushafData.locate(g).second
             val stop = g == stopG
-            ((if (stop) "s" else "o") + a) to InlineTextContent(Placeholder(ORN_W.em, ORN_UP.em, PlaceholderVerticalAlign.AboveBaseline)) { AyahOrnament(a, accent, stop) }
+            ((if (stop) "s" else "o") + a) to InlineTextContent(Placeholder(ORN_W.em, ORN_UP.em, PlaceholderVerticalAlign.AboveBaseline)) { AyahOrnament(a, AyahMarks.color(g) ?: accent, stop) }
         }
     }
     Text(
-        annot, Modifier.fillMaxWidth(),
+        annot, Modifier.fillMaxWidth().pointerInput(ids) {
+            detectTapGestures(
+                onTap = { pos ->
+                    val l = layout ?: return@detectTapGestures
+                    val off = l.getOffsetForPosition(pos)
+                    ranges.firstOrNull { off >= it.first && off < it.second }?.let { showAyahMenu(it.third) }
+                },
+                onLongPress = { showStopSheet(ids) },
+            )
+        },
+        onTextLayout = { layout = it },
         color = t.fg, fontFamily = Fonts.quran, fontSize = fs.sp, lineHeight = (fs * lineMul).sp, textAlign = TextAlign.Start,
         style = TextStyle(textDirection = TextDirection.Rtl, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
         inlineContent = inline,
@@ -157,15 +173,14 @@ private fun AyahOrnament(a: Int, accent: Color, stop: Boolean) {
         val tf = Fonts.quranTypeface
         val c = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; color = accent.toArgbInt(); textSize = em }
         val nc = drawContext.canvas.nativeCanvas
-        val ow = c.measureText("\u06DD")
-        nc.drawText("\u06DD", (size.width - ow) / 2f, base, c)
-        // the number, centred in the ornament's ring
-        c.textSize = em * (if (num.length <= 2) 0.46f else 0.38f)
-        c.textAlign = android.graphics.Paint.Align.CENTER
-        val fm = c.fontMetrics
         val cy = base - em * (ORN_UP - ORN_DOWN) / 2f
-        val digitTop = -em * (if (num.length <= 2) 0.46f else 0.38f) * 0.55f   // Amiri digits ≈0.55 em tall, on the baseline
-        nc.drawText(num, size.width / 2f, cy - digitTop / 2f, c)
+        val ctr = Offset(size.width / 2f, cy)
+        val rad = minOf(size.width / 2f, em * 0.60f)
+        drawPath(TafaulShapes.octagram(ctr, rad), accent.copy(alpha = 0.16f))
+        drawPath(TafaulShapes.octagram(ctr, rad), accent, style = androidx.compose.ui.graphics.drawscope.Stroke(width = maxOf(1.2f, em * 0.05f)))
+        val fsz = em * (if (num.length <= 2) 0.46f else 0.36f)
+        c.textSize = fsz; c.textAlign = android.graphics.Paint.Align.CENTER
+        nc.drawText(num, size.width / 2f, cy + fsz * 0.55f / 2f, c)
         if (stop) {
             val w = maxOf(5f, em * 0.30f); val h = w * 1.55f
             val x = size.width / 2f - w / 2f; val y = base - em * 0.80f - h
@@ -220,15 +235,11 @@ private fun SurahHeader(s: Int, accent: Color, tr: Boolean, fs: Float?, z: Float
     val basmala = MushafData.split(MushafData.global(s, 1)).first
     LaunchedEffect(s, tr) { if (tr) MeaningStore.ensure(s) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (fs != null) (fs * 0.25f).dp else 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(
-            Modifier.fillMaxWidth().background(accent.copy(alpha = 0.08f), RoundedCornerShape(16.dp)).border(1.5.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
-                .padding(vertical = if (fs == null) 12.dp else 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (fs == null) 4.dp else 1.dp),
-        ) {
-            val ts = if (fs != null) minOf(22f, fs) else 26f
-            Text("سورة " + i.name, color = t.fg, fontFamily = Fonts.quran, fontSize = ts.sp, lineHeight = (ts * 1.9f).sp, textAlign = TextAlign.Center)
-            Txt((if (Lang.isArabic) "" else i.tname + " · ") + (if (i.medinan) L("مدنية") else L("مكية")) + " · " + L("آياتها {0}", Mushaf.ar(i.ayas)), size = 12.sp, weight = FontWeight.SemiBold, color = t.sub, align = TextAlign.Center)
+        val ts = if (fs != null) minOf(22f, fs) else 26f
+        TafaulBanner(accent, if (fs != null) (ts * 2.4f).dp else 72.dp) {
+            Text("سورة " + i.name, Modifier.offset(y = (-ts * 0.14f).dp), color = t.fg, fontFamily = Fonts.quran, fontSize = ts.sp, lineHeight = (ts * 1.5f).sp, textAlign = TextAlign.Center, maxLines = 1)
         }
+        Txt((if (Lang.isArabic) "" else i.tname + " · ") + (if (i.medinan) L("مدنية") else L("مكية")) + " · " + L("آياتها {0}", Mushaf.ar(i.ayas)), size = if (fs != null) 11.sp else 12.sp, weight = FontWeight.SemiBold, color = t.sub, align = TextAlign.Center)
         if (basmala != null) Text(basmala, Modifier.fillMaxWidth(), color = t.fg, fontFamily = Fonts.quran, fontSize = z.sp, lineHeight = (z * (AMIRI_LINE * 0.92f)).sp, textAlign = TextAlign.Center)
         if (tr) MeaningHeader(s)
     }

@@ -8,6 +8,9 @@ on:
       - 'android/**'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -52,6 +55,33 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Tafaul2FeaturesTest" --tests "com.alsalmi.tafaul.PrayerTest" --info
+
+      - name: Visual + persistence checks (v5.4 Mushaf ornaments, ayah menu)
+        working-directory: android
+        continue-on-error: true
+        run: |
+          ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Visual54Test" --info 2>&1 | tee /tmp/vis54.log | tail -40
+          RC=${PIPESTATUS[0]}
+          grep -E "FAILED|AssertionError|Exception" /tmp/vis54.log | head -10 | while read -r l; do echo "::error::$l"; done
+          exit $RC
+
+      - name: Upload v5.4 screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafaul2-Android-v54-shots
+          path: android/app/build/shots/
+          if-no-files-found: ignore
+
+      - name: Publish v5.4 screenshots to a review branch
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots && cp android/app/build/shots/v54_*.png /tmp/shots/ || exit 0
+          cd /tmp/shots && git init -q && git checkout -q -b ci-shots-v54
+          git config user.email ci@example.com && git config user.name ci
+          git add . && git commit -q -m "v5.4 screenshots from CI run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots-v54
 
       - name: Generate Tafaul 2 Release Keystore
         run: |

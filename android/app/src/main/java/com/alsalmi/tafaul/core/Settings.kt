@@ -388,6 +388,7 @@ fun AboutScreen() {
             Txt(AppInfo.copyright, size = 13.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
         }
         SettingsCard { ListRow(L("شارك التطبيق"), "share-network", "green", onClick = { AppInfo.shareApp() }) }
+        SettingsCard { ListRow(L("روابط التطبيق"), "link", "sky", subtitle = L("قناة تيليجرام ورابط التحميل"), onClick = { Nav.push("app_links") }) }   // v5.4
         // v4.6 vc46: «قنوات خاصة بالتطبيق» — ONLY the app channels (Telegram channel, Instagram, YouTube), each flag-gated; no personal rows
         val rows = ArrayList<@Composable () -> Unit>()
         AppInfo.channelURL?.let { ch -> rows += { ListRow(L("قناة تفاؤل للتحديثات"), "megaphone", "sky", onClick = { openUrl(ch) }) } }
