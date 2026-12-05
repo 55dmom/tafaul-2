@@ -1,6 +1,10 @@
 package com.alsalmi.tafaul
 
 import androidx.compose.runtime.key
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Assert.*
 import org.junit.Rule
@@ -50,7 +54,7 @@ class Visual54Test {
             at("mushaf", "sura=112"); Shots.shot(rule, "v54_mushaf_scroll_$sfx", dark = dark) { key(10 + i) { MainTabs() } }
             Prefs.setBool("mushaf.paged", true)
             at("mushaf", "sura=36"); Shots.shot(rule, "v54_mushaf_page_$sfx", dark = dark) { key(20 + i) { MainTabs() } }
-            Shots.shot(rule, "v54_ayah_menu_$sfx", dark = dark) { key(30 + i) { MainTabs(); androidx.compose.runtime.LaunchedEffect(Unit) { showAyahMenu(g) } } }
+            Shots.shot(rule, "v54_ayah_menu_$sfx", dark = dark) { key(30 + i) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(if (dark) androidx.compose.ui.graphics.Color(0xFF101418) else androidx.compose.ui.graphics.Color(0xFFF4F7F5)).padding(16.dp)) { AyahMenuContent(g) } } }
         }
     }
 }

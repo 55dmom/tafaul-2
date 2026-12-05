@@ -236,12 +236,10 @@ private fun SurahHeader(s: Int, accent: Color, tr: Boolean, fs: Float?, z: Float
     LaunchedEffect(s, tr) { if (tr) MeaningStore.ensure(s) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (fs != null) (fs * 0.25f).dp else 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val ts = if (fs != null) minOf(22f, fs) else 26f
-        TafaulBanner(accent, if (fs != null) (ts * 2.5f).dp else 78.dp) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("سورة " + i.name, color = t.fg, fontFamily = Fonts.quran, fontSize = ts.sp, lineHeight = (ts * 1.5f).sp, textAlign = TextAlign.Center, maxLines = 1)
-                Txt((if (Lang.isArabic) "" else i.tname + " · ") + (if (i.medinan) L("مدنية") else L("مكية")) + " · " + L("آياتها {0}", Mushaf.ar(i.ayas)), size = if (fs != null) 10.sp else 12.sp, weight = FontWeight.SemiBold, color = t.sub, align = TextAlign.Center)
-            }
+        TafaulBanner(accent, if (fs != null) (ts * 2.4f).dp else 72.dp) {
+            Text("سورة " + i.name, color = t.fg, fontFamily = Fonts.quran, fontSize = ts.sp, lineHeight = (ts * 1.5f).sp, textAlign = TextAlign.Center, maxLines = 1)
         }
+        Txt((if (Lang.isArabic) "" else i.tname + " · ") + (if (i.medinan) L("مدنية") else L("مكية")) + " · " + L("آياتها {0}", Mushaf.ar(i.ayas)), size = if (fs != null) 11.sp else 12.sp, weight = FontWeight.SemiBold, color = t.sub, align = TextAlign.Center)
         if (basmala != null) Text(basmala, Modifier.fillMaxWidth(), color = t.fg, fontFamily = Fonts.quran, fontSize = z.sp, lineHeight = (z * (AMIRI_LINE * 0.92f)).sp, textAlign = TextAlign.Center)
         if (tr) MeaningHeader(s)
     }
