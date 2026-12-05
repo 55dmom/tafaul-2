@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -64,6 +65,18 @@ fun AyahMenuContent(g: Int) {
             }
         } else Txt(L("لا يتوفر تفسير لهذه الآية."), size = 13.sp, color = t.sub)
         SecondaryButton(L("فتح التفسير كاملًا"), { showAyahTafsirSheet(g) }, Modifier.fillMaxWidth(), icon = "book-open-text")
+        Txt(L("علّم الآية بلون"), size = 13.sp, weight = FontWeight.SemiBold, color = t.sub)
+        val cur = AyahMarks.index(g)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            AyahMarks.palette.forEachIndexed { i, c ->
+                Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).clickable { AyahMarks.setColor(g, if (cur == i) null else i) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(if (cur == i) 32.dp else 26.dp).background(c.copy(alpha = if (cur == null || cur == i) 1f else 0.45f), RoundedCornerShape(50)))
+                    if (cur == i) PIcon("check", Color.White, 16.dp)
+                }
+            }
+        }
+        var note by remember(g) { mutableStateOf(AyahMarks.note(g)) }
+        OutlinedTextField(note, { note = it.take(2000); AyahMarks.setNote(g, note) }, Modifier.fillMaxWidth(), placeholder = { Text(L("ملاحظتك على هذه الآية")) }, minLines = 2, maxLines = 5)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tile(if (stopOn) L("إزالة وقفت هنا") else L("وقفت هنا"), "bookmark-simple", Modifier.weight(1f), stopOn) { if (stopOn) MushafStop.clear() else MushafStop.set(g); Sheets.close() }
             Tile(L("علامة"), "bookmark", Modifier.weight(1f), marked) { MushafMarks.toggle(g) }

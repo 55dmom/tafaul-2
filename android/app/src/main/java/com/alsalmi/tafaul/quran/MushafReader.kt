@@ -132,11 +132,12 @@ private fun AyatText(ids: List<Int>, accent: Color, fs: Float, lineMul: Float, f
             }
         }
     }
-    val inline = remember(ids, accent, stopG, fs) {
+    val marks = ids.map { AyahMarks.color(it) }   // per-ayah colour mark (state read → recomposes on change)
+    val inline = remember(ids, accent, stopG, fs, marks) {
         ids.associate { g ->
             val a = MushafData.locate(g).second
             val stop = g == stopG
-            ((if (stop) "s" else "o") + a) to InlineTextContent(Placeholder(ORN_W.em, ORN_UP.em, PlaceholderVerticalAlign.AboveBaseline)) { AyahOrnament(a, accent, stop) }
+            ((if (stop) "s" else "o") + a) to InlineTextContent(Placeholder(ORN_W.em, ORN_UP.em, PlaceholderVerticalAlign.AboveBaseline)) { AyahOrnament(a, AyahMarks.color(g) ?: accent, stop) }
         }
     }
     Text(

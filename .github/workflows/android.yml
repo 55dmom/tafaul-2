@@ -53,6 +53,23 @@ jobs:
           chmod +x gradlew
           ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Tafaul2FeaturesTest" --tests "com.alsalmi.tafaul.PrayerTest" --info
 
+      - name: Visual + persistence checks (v5.4 Mushaf ornaments, ayah menu)
+        working-directory: android
+        continue-on-error: true
+        run: |
+          ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Visual54Test" --info 2>&1 | tee /tmp/vis54.log | tail -40
+          RC=${PIPESTATUS[0]}
+          grep -E "FAILED|AssertionError|Exception" /tmp/vis54.log | head -10 | while read -r l; do echo "::error::$l"; done
+          exit $RC
+
+      - name: Upload v5.4 screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tafaul2-Android-v54-shots
+          path: android/app/build/shots/
+          if-no-files-found: ignore
+
       - name: Generate Tafaul 2 Release Keystore
         run: |
           mkdir -p /tmp/ks
