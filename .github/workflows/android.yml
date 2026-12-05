@@ -8,6 +8,9 @@ on:
       - 'android/**'
       - '.github/workflows/android.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -69,6 +72,16 @@ jobs:
           name: Tafaul2-Android-v54-shots
           path: android/app/build/shots/
           if-no-files-found: ignore
+
+      - name: Publish v5.4 screenshots to a review branch
+        if: github.ref != 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots && cp android/app/build/shots/v54_*.png /tmp/shots/ || exit 0
+          cd /tmp/shots && git init -q && git checkout -q -b ci-shots-v54
+          git config user.email ci@example.com && git config user.name ci
+          git add . && git commit -q -m "v5.4 screenshots from CI run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots-v54
 
       - name: Generate Tafaul 2 Release Keystore
         run: |
