@@ -79,6 +79,13 @@ enum class StoryTheme(
         0xFF18192C.toInt(), 0xFF2E2747.toInt(), 0xFF4B334E.toInt(),
         0x33F2D28B.toInt(), 0xFFF2D28B.toInt(), 0xFFFFFFFF.toInt(), 0xCCE6DDF0.toInt(),
         0x1EF2D28B.toInt(), 105,
+    ),
+    /** v5.4: «الستوري القرآني المتحرك 🎬» — a moving scene behind a transparent card (see StoryVideo54.kt). */
+    VIDEO(
+        "quran_video", "الستوري القرآني المتحرك 🎬",
+        0xFF0A0F18.toInt(), 0xFF1B2A3F.toInt(), 0xFF080C14.toInt(),
+        0x38E8C16E.toInt(), 0xFFE8C16E.toInt(), 0xFFFFFFFF.toInt(), 0xE0FFFFFF.toInt(),
+        0x1FE8C16E.toInt(), 110,
     );
 }
 
@@ -95,6 +102,7 @@ data class StoryCardPayload(
     val isQuran: Boolean = false,
     val tafsirSnippet: String? = null,
     val tafsirLabel: String? = null,
+    val ayah: Int? = null,               // v5.4: global ayah index (recitation in the story video)
 ) {
     companion object {
         fun fromAyah(globalAyah: Int, kind: TafsirKind = TafsirStore.selected): StoryCardPayload {
@@ -110,6 +118,7 @@ data class StoryCardPayload(
                 isQuran = true,
                 tafsirSnippet = taf,
                 tafsirLabel = L(kind.titleKey),
+                ayah = globalAyah,
             )
         }
 
@@ -141,6 +150,7 @@ object StoryCardRenderer {
         theme: StoryTheme,
         aspect: StoryAspect,
         includeTafsir: Boolean,
+        overlayDim: Float? = null,          // v5.4: video theme — no background, a light dim instead (the scene shows through)
     ): Bitmap {
         val W = aspect.w
         val H = aspect.h
@@ -148,24 +158,33 @@ object StoryCardRenderer {
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        // 1. Background multi-stop vertical gradient
-        p.shader = LinearGradient(
-            0f, 0f, W * 0.25f, H.toFloat(),
-            intArrayOf(theme.bgTop, theme.bgMid, theme.bgBot),
-            floatArrayOf(0f, 0.52f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+        if (overlayDim == null) {
+            // 1. Background multi-stop vertical gradient
+            p.shader = LinearGradient(
+                0f, 0f, W * 0.25f, H.toFloat(),
+                intArrayOf(theme.bgTop, theme.bgMid, theme.bgBot),
+                floatArrayOf(0f, 0.52f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
 
-        // 2. Soft ambient radial glow at top-center
-        p.shader = RadialGradient(
-            W / 2f, H * 0.24f, W * 0.72f,
-            intArrayOf(theme.glow, 0x00000000),
-            floatArrayOf(0f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
-        p.shader = null
+            // 2. Soft ambient radial glow at top-center
+            p.shader = RadialGradient(
+                W / 2f, H * 0.24f, W * 0.72f,
+                intArrayOf(theme.glow, 0x00000000),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+            p.shader = null
+        } else {
+            // video theme: a light dim + a soft vignette so the ayah stays clear over the moving scene
+            p.color = android.graphics.Color.argb((overlayDim.coerceIn(0f, 1f) * 255).toInt(), 0, 0, 0)
+            c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+            p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), intArrayOf(0x47000000, 0x00000000, 0x57000000), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+            p.shader = null
+        }
 
         // 3. Double ornamental geometric frame with corner diamond accents
         val outer = 52f
@@ -226,15 +245,22 @@ object StoryCardRenderer {
         drawOrnamentRule(c, W / 2f, div1Y, 260f, theme.accent)
 
         // Footer zone reserved at bottom
-        val footerY = H - (if (aspect == StoryAspect.STORY) 150f else 115f)
+        val footerY = H - (if (aspect == StoryAspect.STORY) 160f else 135f)
         drawOrnamentRule(c, W / 2f, footerY - 46f, 220f, theme.accent)
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.textSecondary
             textSize = 28f
             typeface = uiTfBold
         }
-        val footTxt = L("من تطبيق تفاؤل")
+        // v5.4: Telegram download line (same wording as the other share cards) + the channel link
+        val footTxt = L("لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}", "\u2066" + AppPromo.handle + "\u2069")
+        footerPaint.textSize = 26f
+        while (footerPaint.measureText(footTxt) > W - 200f && footerPaint.textSize > 15f) footerPaint.textSize -= 1f
         c.drawText(footTxt, (W - footerPaint.measureText(footTxt)) / 2f, footerY + 6f, footerPaint)
+        val linkTxt = AppPromo.short(AppPromo.channel)
+        footerPaint.textSize = 24f
+        footerPaint.alpha = 205
+        c.drawText(linkTxt, (W - footerPaint.measureText(linkTxt)) / 2f, footerY + 44f, footerPaint)
 
         // Available vertical box for subtitle + body + optional tafsir + reference
         val boxTop = div1Y + 42f
@@ -368,15 +394,20 @@ fun showStoryCardSheet(payload: StoryCardPayload) {
 }
 
 @Composable
-fun StoryCardSheetContent(payload: StoryCardPayload) {
+fun StoryCardSheetContent(initial: StoryCardPayload) {
     val t = tt()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var cur by remember { mutableStateOf(initial) }          // v5.4: the ayah can be changed inside the studio
+    val payload = cur
     var theme by remember { mutableStateOf(StoryTheme.GOLDEN_NIGHT) }
     var aspect by remember { mutableStateOf(StoryAspect.STORY) }
     var includeTafsir by remember { mutableStateOf(payload.tafsirSnippet != null) }
     var saved by remember { mutableStateOf(false) }
+    val ses = remember { StoryVideoSession() }
 
-    val previewBitmap = remember(payload, theme, aspect, includeTafsir) {
-        StoryCardRenderer.render(payload, theme, aspect, includeTafsir)
+    val overlayDim: Float? = if (theme == StoryTheme.VIDEO) StoryVideoPrefs.dim else null
+    val previewBitmap = remember(payload, theme, aspect, includeTafsir, overlayDim) {
+        StoryCardRenderer.render(payload, theme, aspect, includeTafsir, overlayDim = overlayDim)
     }
 
     Column(
@@ -408,7 +439,12 @@ fun StoryCardSheetContent(payload: StoryCardPayload) {
             Modifier.fillMaxWidth().height(if (aspect == StoryAspect.STORY) 310.dp else 255.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Image(
+            val pf = ses.previewFile
+            if (theme == StoryTheme.VIDEO && pf != null) {
+                StoryVideoPlayer(pf, aspect) { ses.previewFile = null }
+            } else if (theme == StoryTheme.VIDEO) {
+                StoryVideoLivePreview(previewBitmap, aspect, ses.sceneShown())
+            } else Image(
                 bitmap = previewBitmap.asImageBitmap(),
                 contentDescription = payload.badge,
                 contentScale = ContentScale.Fit,
@@ -425,7 +461,7 @@ fun StoryCardSheetContent(payload: StoryCardPayload) {
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                         .background(if (sel) t.accent.copy(alpha = 0.14f) else t.soft)
                         .border(if (sel) 1.5.dp else 0.5.dp, if (sel) t.accent else t.divider, RoundedCornerShape(14.dp))
-                        .clickable { theme = th; saved = false }
+                        .clickable { theme = th; saved = false; ses.previewFile = null }
                         .padding(vertical = 8.dp, horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -435,9 +471,19 @@ fun StoryCardSheetContent(payload: StoryCardPayload) {
                             .background(Brush.linearGradient(listOf(Color(th.bgTop), Color(th.bgMid), Color(th.accent))))
                             .border(1.5.dp, Color(th.accent), CircleShape),
                     )
-                    Txt(L(th.titleKey), size = 11.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, align = TextAlign.Center)
+                    Txt(L(th.titleKey), size = if (th == StoryTheme.VIDEO) 9.5.sp else 11.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = if (th == StoryTheme.VIDEO) 3 else 1, align = TextAlign.Center)
                 }
             }
+        }
+
+        // v5.4: the video option's own controls (ayah / several ayat, scene, reciter, natural sounds, dim)
+        if (theme == StoryTheme.VIDEO) {
+            StoryVideoControls(ses, payload, onGo = { g ->
+                val np = StoryCardPayload.fromAyah(g)
+                cur = np; includeTafsir = np.tafsirSnippet != null; saved = false; ses.saved = false; ses.previewFile = null
+                val a = MushafData.locate(g).second
+                ses.rangeFrom = a; ses.rangeTo = a
+            }, includeTafsir = includeTafsir, aspect = aspect)
         }
 
         // Optional Tafsir toggle when sharing an Ayah
@@ -462,6 +508,29 @@ fun StoryCardSheetContent(payload: StoryCardPayload) {
             }
         }
 
+        if (theme == StoryTheme.VIDEO) {
+            // preview the REAL video first; save / share only on a press
+            ses.progress?.let { p ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.material3.LinearProgressIndicator(progress = { p.coerceIn(0.02f, 1f) }, modifier = Modifier.fillMaxWidth(), color = t.accent)
+                    Txt(L("جارٍ تجهيز الفيديو…"), size = 12.sp, color = t.sub)
+                }
+            }
+            ses.error?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
+            PrimaryButton(L("معاينة الفيديو النهائي"), {
+                ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.previewFile = f }
+            }, Modifier.fillMaxWidth(), icon = "play", enabled = ses.progress == null)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton(if (ses.saved) L("تم الحفظ") else L("حفظ الفيديو"), {
+                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f ->
+                        if (ses.saveToGallery(f)) { ses.saved = true; Sheets.toast.value = L("تم حفظ الفيديو في ألبوم الصور") }
+                    }
+                }, Modifier.weight(1f), icon = if (ses.saved) "check" else "floppy-disk", enabled = ses.progress == null)
+                SecondaryButton(L("مشاركة الفيديو"), {
+                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.share(ctx, f) }
+                }, Modifier.weight(1f), icon = "share-network", enabled = ses.progress == null)
+            }
+        } else
         // Action buttons: Save to Photos + Share
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(
@@ -482,5 +551,6 @@ fun StoryCardSheetContent(payload: StoryCardPayload) {
                 icon = "share-network",
             )
         }
+        SecondaryButton(L("حمّل تطبيق تفاؤل"), { showAppPromoSheet() }, Modifier.fillMaxWidth(), icon = "telegram-logo")
     }
 }

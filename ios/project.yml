@@ -19,6 +19,9 @@ targets:
         buildPhase: resources
       - path: Decor
         buildPhase: resources
+      - path: Licenses
+        type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:

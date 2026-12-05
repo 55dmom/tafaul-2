@@ -8,7 +8,7 @@ on:
       - 'ios/**'
       - '.github/workflows/ios.yml'
   push:
-    branches: [ main ]
+    branches: [ main, feature/ayah-menu-ornament, feature/story-multi-ayah-preview-v2 ]
     paths:
       - 'ios/**'
       - '.github/workflows/ios.yml'
@@ -36,6 +36,7 @@ jobs:
         working-directory: ios
         run: |
           xcodegen generate
+          set +e
           xcodebuild \
             -project Tafaul.xcodeproj \
             -scheme Tafaul \
@@ -45,7 +46,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build > build.log 2>&1
+          RC=$?
+          # surface compiler errors as annotations (readable without log access)
+          grep -E "error:" build.log | sort -u | head -40 | while read -r l; do echo "::error::${l:0:900}"; done
+          tail -n 3 build.log
+          exit $RC
 
       - name: Package Unsigned IPA & Verify
         if: hashFiles('ios/Resources/icon1024.png') != ''
@@ -62,6 +68,27 @@ jobs:
           plutil -lint Payload/*.app/Info.plist
           find Payload -type f | sort
           du -sh Payload Tafaul2-iOS-unsigned.ipa
+
+      - name: Package contents report (size check)
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          cd out_ipa
+          RES=$(find Payload -type f | wc -l)
+          echo "::notice title=ipa size::$(ls -l Tafaul2-iOS-unsigned.ipa | awk '{print $5}') bytes; $RES files; uncompressed $(du -sk Payload | cut -f1) KB"
+          echo "::notice title=top files::$(find Payload -type f -exec ls -l {} + | awk '{print $5, $9}' | sort -rn | head -12 | sed 's#Payload/Tafaul.app/##' | tr '\n' ';')"
+          echo "::notice title=tasbih assets::$(find Payload -name 'tsb_*' | sed 's#Payload/Tafaul.app/##' | tr '\n' ' ')"
+          echo "::notice title=licenses::$(find Payload -ipath '*Licenses*' -type f | sed 's#.*/##' | tr '\n' ' ')"
+          echo "::notice title=plugins::$(ls Payload/Tafaul.app/PlugIns 2>/dev/null | tr '\n' ' ')"
+
+      - name: List linked libraries (dylib check)
+        if: hashFiles('ios/Resources/icon1024.png') != ''
+        working-directory: ios
+        run: |
+          otool -L out_ipa/Payload/Tafaul.app/Tafaul | tail -n +2 | awk '{print $1}' | sort > libs.txt
+          echo "::notice title=linked libs::$(tr '\n' ' ' < libs.txt)"
+          echo "::notice title=non-system libs::$(grep -v -E '^(/usr/lib|/System/Library)|@rpath' libs.txt | tr '\n' ' ')"
+          echo "::notice title=swift overlay libs::$(grep -E 'libswift' libs.txt | tr '\n' ' ')"
 
       - name: Upload iOS Unsigned IPA
         if: hashFiles('ios/Resources/icon1024.png') != ''

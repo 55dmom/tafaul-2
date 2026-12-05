@@ -84,6 +84,8 @@ fun SettingsScreen() {
             Hr()
             ListRow(L("شارك التطبيق"), "share-network", "green", onClick = { AppInfo.shareApp() })
             AppInfo.channelURL?.let { ch -> Hr(); ListRow(L("قناة تفاؤل للتحديثات"), "megaphone", "sky", onClick = { openUrl(ch) }) }
+            Hr()
+            ListRow(L("روابط التطبيق"), "link", "sky", subtitle = L("قناة تيليجرام ورابط التحميل"), onClick = { Nav.push("app_links") })   // v5.4
             AppInfo.youtubeURL?.let { yt -> Hr(); ListRow(L("قناة تفاؤل على يوتيوب"), "youtube-logo", "red", onClick = { openUrl(yt) }) }     // v4.5: hidden until youtube_url / youtube_<handle>
             Hr()
             ListRow(NavCfg.contactTitle(), "telegram-logo", "blue", subtitle = L("قناة تفاؤل في تيليجرام"), onClick = { LocalOnly51.openTelegram() })   // v5.1.1

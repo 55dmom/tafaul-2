@@ -18,7 +18,7 @@ import AVFoundation
 // MARK: - Ambient sounds
 
 enum StoryAmbient: String, CaseIterable, Identifiable {
-    case scene, wind, waves, rain, thunder, none
+    case scene, wind, waves, rain, thunder, birds, none
     var id: String { rawValue }
     var titleKey: String {
         switch self {
@@ -27,6 +27,7 @@ enum StoryAmbient: String, CaseIterable, Identifiable {
         case .waves: return "أمواج"
         case .rain: return "مطر"
         case .thunder: return "مطر ورعد"
+        case .birds: return "عصافير"
         case .none: return "بدون صوت"
         }
     }
@@ -37,6 +38,7 @@ enum StoryAmbient: String, CaseIterable, Identifiable {
         case .waves: return "water.waves"
         case .rain: return "cloud.rain"
         case .thunder: return "cloud.bolt.rain"
+        case .birds: return "bird"
         case .none: return "speaker.slash"
         }
     }
@@ -47,7 +49,7 @@ enum NatureSynth {
     static let rate = 22050.0
 
     static func file(_ kind: StoryAmbient) -> URL? {
-        guard kind == .wind || kind == .waves || kind == .rain || kind == .thunder else { return nil }
+        guard kind == .wind || kind == .waves || kind == .rain || kind == .thunder || kind == .birds else { return nil }
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
         let dir = base.appendingPathComponent("story-ambient", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -66,7 +68,44 @@ enum NatureSynth {
     }
 
     /// n + m samples of the raw texture.
+    /// Soft morning birdsong: short rising/falling whistles in small phrases, far apart, over a very quiet air bed. No melody, no music.
+    private static func birds(_ count: Int) -> [Double] {
+        var rng = Rng(s: 0x51ED270B)
+        var out = [Double](repeating: 0, count: count)
+        let tau = 2 * Double.pi
+        var air = 0.0
+        for i in 0..<count { air += (rng.next() - air) * 0.01; out[i] = air * 0.12 }
+        func u() -> Double { (rng.next() + 1) / 2 }
+        var t = 0.6
+        let total = Double(count) / rate
+        while t < total - 0.5 {
+            let base = 2200 + u() * 2600
+            let notes = 2 + Int(u() * 4)
+            let up = u() > 0.5
+            let amp = 0.25 + u() * 0.35
+            var nt = t
+            for _ in 0..<notes {
+                let dur = 0.07 + u() * 0.09
+                let f0 = base * (0.9 + u() * 0.2), f1 = f0 * (up ? 1.25 : 0.8)
+                let n0 = Int(nt * rate), n1 = min(count, Int((nt + dur) * rate))
+                var ph = 0.0
+                if n0 < n1 {
+                    for i in n0..<n1 {
+                        let x = Double(i - n0) / Double(n1 - n0)
+                        let f = f0 + (f1 - f0) * x
+                        ph += tau * f / rate
+                        out[i] += sin(ph) * sin(Double.pi * x) * amp * (0.8 + 0.2 * sin(ph * 0.013))
+                    }
+                }
+                nt += dur + 0.05 + u() * 0.07
+            }
+            t = nt + 0.9 + u() * 3.2
+        }
+        return out
+    }
+
     private static func raw(_ kind: StoryAmbient, _ count: Int) -> [Double] {
+        if kind == .birds { return birds(count) }
         var rng = Rng(s: 0x9E3779B97F4A7C15)
         var out = [Double](repeating: 0, count: count)
         var a = 0.0, b = 0.0, c = 0.0, env = 0.0
@@ -369,42 +408,60 @@ final class StoryVideoModel: ObservableObject {
         return nil
     }
 
-    func makeVideo(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool) async -> URL? {
+    /// One card of the video: a Quran ayah (or any payload) and an optional manual time on screen (seconds).
+    struct Item { var payload: StoryCardPayload; var manualSeconds: Double? = nil }
+
+    /// Longest selection we render: every card is a full-size image held in memory while the file is written.
+    static let maxItems = 20
+
+    /// Builds the REAL file that will be saved / shared (the preview plays this very file). Same inputs = same file, reused.
+    func makeVideo(items: [Item], aspect: StoryAspect, includeTafsir: Bool) async -> URL? {
         await MainActor.run { self.preview.stop(); self.exportError = nil; self.exportProgress = 0 }
+        guard !items.isEmpty else { return await fail(L("لم تُختر أي آية.")) }
+        guard items.count <= Self.maxItems else { return await fail(L("الحد الأقصى {0} آية في الفيديو الواحد حفاظاً على ذاكرة الجهاز.", String(Self.maxItems))) }
         let sh = await MainActor.run { self.shown }
         guard let sh, FileManager.default.fileExists(atPath: sh.video.path) else {
             return await fail(L("الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها."))
         }
-        let withTaf = includeTafsir && payload.tafsirSnippet != nil
-        let key = [String(payload.ayah ?? -1), reciterID, withRecitation ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol),
-                   String(dim), aspect.rawValue, withTaf ? "1" : "0", String(payload.text.hashValue)].joined(separator: "|")
+        let rid = reciterID, withRec = withRecitation
+        let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue):\($0.manualSeconds ?? 0)" }
+                   + [rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0"]).joined(separator: "|")
         if let l = lastExport, l.key == key, FileManager.default.fileExists(atPath: l.url.path) {
             await MainActor.run { self.exportProgress = nil }
             return l.url
         }
-        // recitation: this ayah only
-        var rec: URL? = nil
-        if withRecitation, let g = payload.ayah {
-            let (s, a) = MushafData.shared.locate(g)
-            rec = await StoryAyahAudio.ensure(s, a, rid: reciterID)
-            if rec == nil { return await fail(L("تعذّر تحميل تلاوة الآية. تحقق من الاتصال وحاول مرة أخرى.")) }
+        // recitation: one small file per selected ayah, never the surah
+        var recs = [URL?](repeating: nil, count: items.count)
+        if withRec {
+            for (i, it) in items.enumerated() {
+                guard let g = it.payload.ayah else { continue }
+                let (s, a) = MushafData.shared.locate(g)
+                guard let u = await StoryAyahAudio.ensure(s, a, rid: rid) else {
+                    return await fail(L("تعذّر تحميل تلاوة الآية {0}. تحقق من الاتصال وأعد المحاولة.", a.ar))
+                }
+                recs[i] = u
+                await MainActor.run { self.exportProgress = 0.04 * Double(i + 1) / Double(items.count) }
+            }
             await MainActor.run { self.storedBytes = StoryAyahAudio.bytes(); self.audio = .ready }
         }
-        await MainActor.run { self.exportProgress = 0.02 }
-        let overlay = await MainActor.run {
-            StoryCardRenderer.renderOverlay(payload: payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim)
+        var segs: [StoryVideoExporter.Segment] = []
+        for (i, it) in items.enumerated() {
+            let overlay = await MainActor.run {
+                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim)
+            }
+            guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
+            let chars = it.payload.text.count
+            let withTaf = includeTafsir && it.payload.tafsirSnippet != nil
+            let auto = Double(min(24, max(6, 4 + chars / 18))) + (withTaf ? 3 : 0)       // time on screen when there is no recitation
+            segs.append(.init(overlay: overlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds))
         }
-        guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
         let amb: URL? = await MainActor.run { self.ambientURL }
-        let chars = payload.text.count
         let input = StoryVideoExporter.Input(
             sceneVideo: sh.video,
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
-            recitation: rec, recitationVol: Float(recVol),
-            overlay: overlay,
-            size: CGSize(width: 1080, height: aspect == .story ? 1920 : 1080),
-            holdSeconds: Double(min(24, max(8, 6 + chars / 16))),
-            extraTail: withTaf ? 3.0 : 0.0)
+            recitationVol: Float(recVol),
+            segments: segs,
+            size: CGSize(width: 1080, height: aspect == .story ? 1920 : 1080))
         do {
             let url = try await StoryVideoExporter.export(input) { p in
                 DispatchQueue.main.async { self.exportProgress = 0.05 + p * 0.95 }
@@ -420,16 +477,19 @@ final class StoryVideoModel: ObservableObject {
 // MARK: - Exporter
 
 enum StoryVideoExporter {
+    struct Segment {
+        var overlay: UIImage
+        var recitation: URL?
+        var autoSeconds: Double
+        var manualSeconds: Double?
+    }
     struct Input {
         var sceneVideo: URL
         var ambient: URL?
         var ambientVol: Float
-        var recitation: URL?
         var recitationVol: Float
-        var overlay: UIImage
+        var segments: [Segment]
         var size: CGSize
-        var holdSeconds: Double          // how long the card stays when there is no recitation
-        var extraTail: Double
     }
     enum Failure: Error { case noVideo, build, export(String) }
 
@@ -442,19 +502,28 @@ enum StoryVideoExporter {
         let bgDur = CMTimeGetSeconds(try await bg.load(.duration))
         let nat = try await bgTrack.load(.naturalSize)
         let pt = try await bgTrack.load(.preferredTransform)
-        guard bgDur.isFinite, bgDur > 0.2, nat.width > 0, nat.height > 0 else { throw Failure.noVideo }
+        guard bgDur.isFinite, bgDur > 0.2, nat.width > 0, nat.height > 0, !inp.segments.isEmpty else { throw Failure.noVideo }
 
-        var recAsset: AVURLAsset? = nil
-        var recDurCM = CMTime.zero
-        if let r = inp.recitation {
-            let a = AVURLAsset(url: r)
-            let d = try await a.load(.duration)
-            if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { recAsset = a; recDurCM = d }
+        // --- timeline: every ayah gets its own slot, in the order chosen. A slot lasts as long as its recitation (+ a breath),
+        // or its automatic time when there is no recitation; a manual time can only lengthen a slot below the recitation's length.
+        let lead = 1.0, fade = 0.45, tail = 1.8
+        struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime }
+        var slots: [Slot] = []
+        var cursor = lead
+        for sg in inp.segments {
+            var rec: AVURLAsset? = nil
+            var rd = CMTime.zero
+            if let r = sg.recitation {
+                let a = AVURLAsset(url: r)
+                let d = try await a.load(.duration)
+                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = d }
+            }
+            let natural = rec != nil ? CMTimeGetSeconds(rd) + 0.9 + fade : sg.autoSeconds
+            let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
+            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd))
+            cursor += dur
         }
-        let recSec = CMTimeGetSeconds(recDurCM)
-        let lead = 1.6
-        let tail = 2.6 + inp.extraTail
-        let total = recAsset != nil ? lead + recSec + tail : lead + inp.holdSeconds + tail
+        let total = cursor + tail
 
         // --- composition: the scene looped to the full length
         let comp = AVMutableComposition()
@@ -467,8 +536,11 @@ enum StoryVideoExporter {
         }
 
         var mixParams: [AVMutableAudioMixInputParameters] = []
+        let speaking = slots.contains { $0.rec != nil }
+        let firstRec = slots.first { $0.rec != nil }?.start ?? lead
+        let lastEnd = slots.last { $0.rec != nil }.map { $0.start + $0.dur } ?? lead
 
-        // ambient: looped, soft fade in / out, ducked under the recitation
+        // ambient: looped, fades in / out, ducked while any recitation is in the video
         if let am = inp.ambient, inp.ambientVol > 0 {
             let asset = AVURLAsset(url: am)
             if let aTrack = try await asset.loadTracks(withMediaType: .audio).first {
@@ -485,9 +557,9 @@ enum StoryVideoExporter {
                     let duck = level * 0.55
                     p.setVolume(0, at: CMTime.zero)
                     p.setVolumeRamp(fromStartVolume: 0, toEndVolume: level, timeRange: CMTimeRange(start: CMTime.zero, duration: cm(0.8)))
-                    if recAsset != nil {
-                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(lead - 0.4), duration: cm(0.4)))
-                        p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(lead + recSec), duration: cm(0.8)))
+                    if speaking {
+                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(max(0.8, firstRec - 0.4)), duration: cm(0.4)))
+                        p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(lastEnd), duration: cm(0.8)))
                     }
                     p.setVolumeRamp(fromStartVolume: level, toEndVolume: 0, timeRange: CMTimeRange(start: cm(total - 1.5), duration: cm(1.5)))
                     mixParams.append(p)
@@ -495,10 +567,12 @@ enum StoryVideoExporter {
             }
         }
 
-        // recitation: starts after the card has faded in
-        if let ra = recAsset, let rTrack = try await ra.loadTracks(withMediaType: .audio).first,
-           let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
-            try rOut.insertTimeRange(CMTimeRange(start: CMTime.zero, duration: recDurCM), of: rTrack, at: cm(lead))
+        // recitations: each starts after its card has faded in
+        if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+            for sl in slots {
+                guard let ra = sl.rec, let rTrack = try await ra.loadTracks(withMediaType: .audio).first else { continue }
+                try rOut.insertTimeRange(CMTimeRange(start: CMTime.zero, duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
+            }
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)
             mixParams.append(p)
@@ -506,7 +580,7 @@ enum StoryVideoExporter {
         let mix = AVMutableAudioMix()
         mix.inputParameters = mixParams
 
-        // --- picture: aspect-fill the scene into the render size, then the card on top (fades in, fades out)
+        // --- picture: aspect-fill the scene into the render size
         let W = inp.size.width, H = inp.size.height
         func apply(_ p: CGPoint) -> CGPoint { CGPoint(x: pt.a * p.x + pt.c * p.y + pt.tx, y: pt.b * p.x + pt.d * p.y + pt.ty) }
         let corners = [CGPoint(x: 0, y: 0), CGPoint(x: nat.width, y: 0), CGPoint(x: 0, y: nat.height), CGPoint(x: nat.width, y: nat.height)].map(apply)
@@ -528,24 +602,28 @@ enum StoryVideoExporter {
         vc.frameDuration = CMTime(value: 1, timescale: 30)
         vc.instructions = [instruction]
 
+        // one layer per ayah: dissolves in at its slot, out at its end (the moving scene shows between two cards)
         let parent = CALayer()
         parent.frame = CGRect(x: 0, y: 0, width: W, height: H)
         let videoLayer = CALayer()
         videoLayer.frame = parent.frame
         parent.addSublayer(videoLayer)
-        let card = CALayer()
-        card.frame = parent.frame
-        card.contents = inp.overlay.cgImage
-        card.opacity = 1
-        let fade = CAKeyframeAnimation(keyPath: "opacity")
-        fade.values = [0.0, 0.0, 1.0, 1.0, 0.0]
-        fade.keyTimes = [0.0, 0.5 / total, 1.5 / total, (total - 1.2) / total, 1.0].map { NSNumber(value: $0) }
-        fade.beginTime = AVCoreAnimationBeginTimeAtZero
-        fade.duration = total
-        fade.isRemovedOnCompletion = false
-        fade.fillMode = .both
-        card.add(fade, forKey: "fade")
-        parent.addSublayer(card)
+        for (i, sl) in slots.enumerated() {
+            let card = CALayer()
+            card.frame = parent.frame
+            card.contents = inp.segments[i].overlay.cgImage
+            card.opacity = 0
+            let a = CAKeyframeAnimation(keyPath: "opacity")
+            let t0 = sl.start, t1 = sl.start + fade, t2 = sl.start + sl.dur - fade, t3 = sl.start + sl.dur
+            a.values = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
+            a.keyTimes = [0.0, t0 / total, t1 / total, max(t1, t2) / total, t3 / total, 1.0].map { NSNumber(value: $0) }
+            a.beginTime = AVCoreAnimationBeginTimeAtZero
+            a.duration = total
+            a.isRemovedOnCompletion = false
+            a.fillMode = .both
+            card.add(a, forKey: "show")
+            parent.addSublayer(card)
+        }
         vc.animationTool = AVVideoCompositionCoreAnimationTool(postProcessingAsVideoLayer: videoLayer, in: parent)
 
         // --- export
@@ -574,6 +652,92 @@ enum StoryVideoExporter {
         guard ses.status == .completed else { throw Failure.export(ses.error?.localizedDescription ?? "export failed") }
         progress(1)
         return out
+    }
+}
+
+// MARK: - Preview of the real file
+
+final class StoryPlayerBox: ObservableObject {
+    let player: AVPlayer
+    private var endObs: NSObjectProtocol?
+    init(_ url: URL) {
+        player = AVPlayer(url: url)
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [])
+        try? AVAudioSession.sharedInstance().setActive(true)
+    }
+    func play() {
+        player.seek(to: .zero) { [weak self] _ in self?.player.play() }
+    }
+    func stop() { player.pause() }
+}
+
+final class StoryPlayerUIView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+struct StoryPlayerView: UIViewRepresentable {
+    let player: AVPlayer
+    func makeUIView(context: Context) -> StoryPlayerUIView {
+        let v = StoryPlayerUIView()
+        v.backgroundColor = .black
+        v.playerLayer.player = player
+        v.playerLayer.videoGravity = .resizeAspect
+        return v
+    }
+    func updateUIView(_ v: StoryPlayerUIView, context: Context) {}
+}
+
+/// Plays the exported MP4 itself — what you watch is exactly what «حفظ» / «مشاركة» will give. Nothing is saved or sent until a button is pressed.
+struct StoryVideoPlayerSheet: View {
+    let url: URL
+    let onSave: () -> Void
+    let onShare: () -> Void
+    let saved: Bool
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var box: VBox<StoryPlayerBox?> = VBox(nil)
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                if let b = box.v {
+                    StoryPlayerView(player: b.player)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(.horizontal, 16)
+                } else {
+                    Spacer()
+                }
+                HStack(spacing: 10) {
+                    Button { box.v?.play() } label: {
+                        Label(L("إعادة التشغيل"), systemImage: "arrow.counterclockwise").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 11)
+                    }
+                    .buttonStyle(.bordered)
+                    Button { box.v?.stop(); dismiss() } label: {
+                        Label(L("رجوع للتعديل"), systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 11)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .padding(.horizontal, 16)
+                HStack(spacing: 10) {
+                    Button { onSave() } label: {
+                        Label(saved ? L("تم الحفظ") : L("حفظ الفيديو"), systemImage: saved ? "checkmark" : "square.and.arrow.down")
+                            .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    }
+                    .buttonStyle(.bordered)
+                    Button { box.v?.stop(); onShare() } label: {
+                        Label(L("مشاركة الفيديو"), systemImage: "square.and.arrow.up").font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .padding(.horizontal, 16).padding(.bottom, 12)
+            }
+            .navigationTitle(L("معاينة الفيديو"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { box.v?.stop(); dismiss() } } }
+            .onAppear { if box.v == nil { let b = StoryPlayerBox(url); box.v = b; b.play() } }
+            .onDisappear { box.v?.stop() }
+        }
+        .environment(\.layoutDirection, Lang.direction)
     }
 }
 
@@ -793,7 +957,7 @@ struct StoryVideoControls: View {
 /// the download link from the server's version record (fallback: the share URL set in About / the dashboard). Nothing is invented here.
 enum AppPromo {
     static var channel: URL { AppInfo.channelURL ?? LocalOnly51.telegram }
-    static var download: URL { Remote.shared.config.latest?.downloadURL ?? AppInfo.shareURL }
+    static var download: URL { AppLinks.url(AppLinks.downloadKey) ?? Remote.shared.config.latest?.downloadURL ?? AppInfo.shareURL }
     static var handle: String {
         let p = channel.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return p.isEmpty ? channel.host ?? "" : "@" + p
@@ -920,5 +1084,80 @@ struct AppPromoSheet: View {
         }
         .environment(\.layoutDirection, Lang.direction)
         .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
+    }
+}
+
+// MARK: - روابط التطبيق (editable without touching the code)
+
+/// Links the owner types in «حول التطبيق ▸ روابط التطبيق». They are kept on this phone and win over the server's values; empty = back to the server / default.
+enum AppLinks {
+    static let channelKey = "telegram_channel_url"
+    static let downloadKey = "download_url"
+    private static func k(_ key: String) -> String { "applinks." + key }
+
+    static func override(_ key: String) -> String? {
+        guard key == channelKey || key == downloadKey || key == "share_url" else { return nil }
+        let s = (UserDefaults.standard.string(forKey: k(key)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.isEmpty { return nil }
+        if key == "share_url" { return UserDefaults.standard.string(forKey: k(downloadKey)).flatMap { $0.isEmpty ? nil : $0 } }
+        return s
+    }
+    static func url(_ key: String) -> URL? {
+        guard let s = override(key), let u = URL(string: s), u.scheme?.lowercased() == "https", u.host != nil else { return nil }
+        return u
+    }
+    static func stored(_ key: String) -> String { UserDefaults.standard.string(forKey: k(key)) ?? "" }
+    static func set(_ key: String, _ v: String) {
+        let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { UserDefaults.standard.removeObject(forKey: k(key)) } else { UserDefaults.standard.set(t, forKey: k(key)) }
+    }
+    /// nil = valid (or empty); otherwise the reason.
+    static func check(_ key: String, _ v: String) -> String? {
+        let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return nil }
+        guard let u = URL(string: t), u.scheme?.lowercased() == "https", let h = u.host?.lowercased() else { return L("الرابط يجب أن يبدأ بـ https://") }
+        if key == channelKey, !(h == "t.me" || h == "telegram.me" || h.hasSuffix(".t.me")) { return L("رابط تيليجرام يجب أن يكون من t.me") }
+        return nil
+    }
+}
+
+struct AppLinksView: View {
+    @StateObject private var channel = VBox<String>(AppLinks.stored(AppLinks.channelKey))
+    @StateObject private var download = VBox<String>(AppLinks.stored(AppLinks.downloadKey))
+    @StateObject private var savedNote = VBox<Bool>(false)
+
+    private func field(_ title: String, _ key: String, _ box: VBox<String>, _ hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: title).font(.subheadline.weight(.semibold))
+            TextField("https://", text: Binding(get: { box.v }, set: { box.v = $0; savedNote.v = false }))
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                .environment(\.layoutDirection, .leftToRight)
+            if let e = AppLinks.check(key, box.v) { Text(verbatim: e).font(.caption).foregroundStyle(.red) }
+            else { Text(verbatim: hint).font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                field(L("رابط قناة تيليجرام"), AppLinks.channelKey, channel, L("الافتراضي: ") + AppPromo.channel.absoluteString)
+                field(L("رابط تحميل التطبيق"), AppLinks.downloadKey, download, L("الافتراضي: ") + AppPromo.download.absoluteString)
+            } footer: { Text(verbatim: L("تظهر هذه الروابط في تذييل بطاقات الستوري وبطاقة «حمّل تطبيق تفاؤل» وفي المشاركة. اترك الخانة فارغة للرجوع إلى القيمة الافتراضية.")) }
+            Section {
+                Button {
+                    guard AppLinks.check(AppLinks.channelKey, channel.v) == nil, AppLinks.check(AppLinks.downloadKey, download.v) == nil else { return }
+                    AppLinks.set(AppLinks.channelKey, channel.v)
+                    AppLinks.set(AppLinks.downloadKey, download.v)
+                    savedNote.v = true
+                } label: { Label(savedNote.v ? L("تم الحفظ") : L("حفظ"), systemImage: savedNote.v ? "checkmark" : "tray.and.arrow.down") }
+                Button(role: .destructive) {
+                    channel.v = ""; download.v = ""
+                    AppLinks.set(AppLinks.channelKey, ""); AppLinks.set(AppLinks.downloadKey, "")
+                    savedNote.v = false
+                } label: { Label(L("إعادة الافتراضي"), systemImage: "arrow.uturn.backward") }
+            }
+        }
+        .navigationTitle(L("روابط التطبيق"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
