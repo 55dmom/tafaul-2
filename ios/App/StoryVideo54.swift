@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import Photos
 
 // MARK: - v5.4 «الستوري القرآني المتحرك 🎬»
 //
@@ -1170,5 +1171,21 @@ struct AppLinksView: View {
         }
         .navigationTitle(L("روابط التطبيق"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Saves the exported MP4 to Photos (add-only permission). Reports the real result instead of assuming success.
+enum StoryVideoSaver {
+    static func save(_ url: URL) async -> String? {          // nil = saved, otherwise the message to show
+        let st = await withCheckedContinuation { (c: CheckedContinuation<PHAuthorizationStatus, Never>) in
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { c.resume(returning: $0) }
+        }
+        guard st == .authorized || st == .limited else { return L("لا توجد صلاحية لحفظ الصور. فعّلها من إعدادات الجوال ← تفاؤل ← الصور.") }
+        guard FileManager.default.fileExists(atPath: url.path) else { return L("ملف الفيديو لم يعد موجوداً. أنشئه من جديد.") }
+        do {
+            try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
+            return nil
+        } catch { return L("تعذّر حفظ الفيديو في الصور: {0}", error.localizedDescription) }
     }
 }

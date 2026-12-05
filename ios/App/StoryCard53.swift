@@ -518,7 +518,7 @@ struct StoryCardStudioSheet: View {
         }
         .sheet(item: $previewFile.v) { f in
             StoryVideoPlayerSheet(url: f.url,
-                                  onSave: { UISaveVideoAtPathToSavedPhotosAlbum(f.url.path, nil, nil, nil); saved.v = true },
+                                  onSave: { Task { if let m = await StoryVideoSaver.save(f.url) { vm.exportError = m } else { saved.v = true } } },
                                   onShare: { previewFile.v = nil; later { videoShare.v = StoryShareFile(url: f.url) } },
                                   saved: saved.v)
         }
@@ -699,8 +699,7 @@ struct StoryCardStudioSheet: View {
                 Button {
                     Task {
                         if let u = await vm.makeVideo(items: items, aspect: aspect.v, includeTafsir: includeTafsir.v) {
-                            UISaveVideoAtPathToSavedPhotosAlbum(u.path, nil, nil, nil)
-                            saved.v = true
+                            if let m = await StoryVideoSaver.save(u) { vm.exportError = m } else { saved.v = true }
                         }
                     }
                 } label: {
