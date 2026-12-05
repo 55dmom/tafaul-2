@@ -45,7 +45,7 @@ fun AyahMenuContent(g: Int) {
             Spacer(Modifier.width(10.dp))
             Column {
                 Txt("سورة " + info.name, size = 17.sp, weight = FontWeight.Bold)
-                Txt(L("الآية {0} · الجزء {1} · صفحة {2}", Mushaf.ar(a), Mushaf.ar(MushafData.juzOf(g)), Mushaf.ar(MushafPages.page(g))), size = 12.sp, color = t.sub)
+                Txt(L("الآية {0} · الجزء {1} · صفحة {2}", Mushaf.ar(a), Mushaf.ar(Mushaf.juzOf(g)), Mushaf.ar(MushafPages.page(g))), size = 12.sp, color = t.sub)
             }
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
