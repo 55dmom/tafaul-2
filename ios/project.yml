@@ -18,6 +18,7 @@ targets:
       - path: Fonts
         buildPhase: resources
       - path: Decor
+        type: folder        # the code loads Decor/<name>@3x.png (inDirectory: "Decor"), so it must stay a folder in the bundle
         buildPhase: resources
       - path: Licenses
         type: folder

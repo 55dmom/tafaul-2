@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import Photos
 
 // MARK: - v5.4 «الستوري القرآني المتحرك 🎬»
 //
@@ -555,13 +556,24 @@ enum StoryVideoExporter {
                     let p = AVMutableAudioMixInputParameters(track: aOut)
                     let level = inp.ambientVol
                     let duck = level * 0.55
-                    p.setVolume(0, at: CMTime.zero)
-                    p.setVolumeRamp(fromStartVolume: 0, toEndVolume: level, timeRange: CMTimeRange(start: CMTime.zero, duration: cm(0.8)))
-                    if speaking {
-                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(max(0.8, firstRec - 0.4)), duration: cm(0.4)))
-                        p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(lastEnd), duration: cm(0.8)))
+                    // AVFoundation throws (and the app dies) when two volume ramps of one track overlap, so every ramp is
+                    // clamped to start after the previous one ended and to a positive length.
+                    var cursorT = 0.0
+                    func ramp(_ from: Float, _ to: Float, _ start: Double, _ len: Double) {
+                        let s0 = max(start, cursorT)
+                        let e0 = min(start + len, total)
+                        guard e0 - s0 > 0.05 else { return }
+                        p.setVolumeRamp(fromStartVolume: from, toEndVolume: to, timeRange: CMTimeRange(start: cm(s0), end: cm(e0)))
+                        cursorT = e0
                     }
-                    p.setVolumeRamp(fromStartVolume: level, toEndVolume: 0, timeRange: CMTimeRange(start: cm(total - 1.5), duration: cm(1.5)))
+                    ramp(0, level, 0, 0.8)
+                    var cur = level
+                    if speaking {
+                        ramp(level, duck, max(0.8, firstRec - 0.4), 0.4)
+                        let up = min(lastEnd + 0.8, total - 1.5)       // never into the final fade-out
+                        if up - lastEnd > 0.05 { ramp(duck, level, lastEnd, up - lastEnd); cur = level } else { cur = duck }
+                    }
+                    ramp(cur, 0, total - 1.5, 1.5)
                     mixParams.append(p)
                 }
             }
@@ -1159,5 +1171,21 @@ struct AppLinksView: View {
         }
         .navigationTitle(L("روابط التطبيق"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Saves the exported MP4 to Photos (add-only permission). Reports the real result instead of assuming success.
+enum StoryVideoSaver {
+    static func save(_ url: URL) async -> String? {          // nil = saved, otherwise the message to show
+        let st = await withCheckedContinuation { (c: CheckedContinuation<PHAuthorizationStatus, Never>) in
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { c.resume(returning: $0) }
+        }
+        guard st == .authorized || st == .limited else { return L("لا توجد صلاحية لحفظ الصور. فعّلها من إعدادات الجوال ← تفاؤل ← الصور.") }
+        guard FileManager.default.fileExists(atPath: url.path) else { return L("ملف الفيديو لم يعد موجوداً. أنشئه من جديد.") }
+        do {
+            try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
+            return nil
+        } catch { return L("تعذّر حفظ الفيديو في الصور: {0}", error.localizedDescription) }
     }
 }
