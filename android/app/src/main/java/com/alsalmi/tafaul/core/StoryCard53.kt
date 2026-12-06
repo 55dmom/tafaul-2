@@ -328,7 +328,7 @@ object StoryCardRenderer {
         // Auto-size main body text to fit gracefully inside availH
         var bodySize = if (payload.isQuran) (if (aspect == StoryAspect.STORY) 62f else 54f) else (if (aspect == StoryAspect.STORY) 52f else 46f)
         if (showTafsir) bodySize -= 8f
-        if (multiCount > 1 && !showTafsir) bodySize = (bodySize * (1f - 0.04f * multiCount)).coerceAtLeast(minBodySize)
+        if (multiCount > 1 && !showTafsir) bodySize = (bodySize * (1f - 0.04f * multiCount)).coerceAtLeast(12f)
         val minBodySize = if (multiCount > 1) 12f else 26f
         val bodyLineMult = if (payload.isQuran) 1.55f else 1.48f
 
