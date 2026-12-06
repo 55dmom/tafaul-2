@@ -158,11 +158,8 @@ struct VerseCard: View {
                     .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).opacity(0.75)
                 Spacer(minLength: 4)
                 icon(fav ? "star.fill" : "star", fav ? .yellow : fg) { withAnimation(.spring(duration: 0.3)) { store.toggleFavorite(p.id) } }
-                Menu {
-                    Button { store.shareImage(p) } label: { Label(L("مشاركة كصورة"), systemImage: "photo") }
-                    Button { store.shareText(p) } label: { Label(L("مشاركة كنص"), systemImage: "text.quote") }
-                    Button { UIPasteboard.general.string = p.text } label: { Label(L("نسخ"), systemImage: "doc.on.doc") }
-                } label: { Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .semibold)).frame(width: 34, height: 34) }
+                // v6.4: opens the full share card (صورة | فيديو | نص) instead of the small menu
+                icon("square.and.arrow.up", fg) { store.storyCard = StoryCardPayload.fromPhrase(p) }
                 InfoButton { p.detail }
                 icon("arrow.up.left.and.arrow.down.right", fg) { openFull() }
                 icon("arrow.forward", fg) { withAnimation(.easeInOut(duration: 0.3)) { store.next() } }
