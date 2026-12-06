@@ -8,7 +8,7 @@ on:
       - 'ios/**'
       - '.github/workflows/ios.yml'
   push:
-    branches: [ main, feature/ayah-menu-ornament, feature/story-multi-ayah-preview-v2, feature/ios-android-parity ]
+    branches: [ main, feature/ayah-menu-ornament, feature/story-multi-ayah-preview-v2, feature/ios-android-parity, fix/ios-video-crash, feature/share-card-v6 ]
     paths:
       - 'ios/**'
       - '.github/workflows/ios.yml'

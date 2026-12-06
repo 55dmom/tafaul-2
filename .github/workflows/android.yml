@@ -3,7 +3,7 @@ name: Build Tafaul 2 Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feature/story-multi-ayah-preview-v2 ]
+    branches: [ main, feature/story-multi-ayah-preview-v2, feature/android-share-card-v6 ]
     paths:
       - 'android/**'
       - '.github/workflows/android.yml'
@@ -60,7 +60,7 @@ jobs:
         working-directory: android
         continue-on-error: true
         run: |
-          ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Visual54Test" --info 2>&1 | tee /tmp/vis54.log | tail -40
+          ./gradlew testDebugUnitTest --tests "com.alsalmi.tafaul.Visual54Test" --tests "com.alsalmi.tafaul.Visual64Test" --info 2>&1 | tee /tmp/vis54.log | tail -40
           RC=${PIPESTATUS[0]}
           grep -E "FAILED|AssertionError|Exception" /tmp/vis54.log | head -10 | while read -r l; do echo "::error::$l"; done
           exit $RC
@@ -77,11 +77,11 @@ jobs:
         if: github.ref != 'refs/heads/main'
         continue-on-error: true
         run: |
-          mkdir -p /tmp/shots && cp android/app/build/shots/v54_*.png /tmp/shots/ || exit 0
-          cd /tmp/shots && git init -q && git checkout -q -b ci-shots-v54
+          mkdir -p /tmp/shots && cp android/app/build/shots/v64_*.png /tmp/shots/ || exit 0
+          cd /tmp/shots && git init -q && git checkout -q -b ci-shots-v64
           git config user.email ci@example.com && git config user.name ci
-          git add . && git commit -q -m "v5.4 screenshots from CI run ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots-v54
+          git add . && git commit -q -m "v6.4 screenshots from CI run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots-v64
 
       - name: Generate Tafaul 2 Release Keystore
         run: |

@@ -79,6 +79,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.max
@@ -478,12 +479,25 @@ object StoryMixer {
     class Slot(val startSec: Double, val durSec: Double)
     class Result(val wav: File, val slots: List<Slot>, val totalSec: Double)
 
-    const val LEAD = 1.0
-    const val FADE = 0.45
+    const val LEAD = 0.8
+    const val FADE = 0.3      // cross-fade of the text at a boundary (the voice itself is never faded)
     const val TAIL = 1.8
 
+    /** Cuts the silence before the first and after the last audible sample (keeps a hair of breath), so back-to-back ayat run without gaps. */
+    fun trimSilence(r: FloatArray): FloatArray {
+        val thr = 0.012f
+        var a = 0; while (a < r.size && abs(r[a]) < thr) a++
+        var b = r.size - 1; while (b > a && abs(r[b]) < thr) b--
+        if (a >= b) return r
+        val from = max(0, a - (0.03 * RATE).toInt()); val to = min(r.size, b + (0.06 * RATE).toInt())
+        val out = r.copyOfRange(from, to)
+        val f = min(out.size / 2, (0.006 * RATE).toInt())     // 6 ms edge so a join never clicks
+        for (i in 0 until f) { val g = i.toFloat() / f; out[i] *= g; out[out.size - 1 - i] *= g }
+        return out
+    }
+
     /** One entry per card: its recitation file (or null) and the time it stays when there is no recitation / a manual time. */
-    class Part(val recitation: File?, val autoSec: Double, val manualSec: Double?)
+    class Part(val recitation: File?, val autoSec: Double)
 
     /** Lays the cards one after the other, mixes the recitations and the ducked ambient bed into one mono WAV. null = could not decode a recitation. */
     fun build(parts: List<Part>, ambient: File?, ambientVol: Float, recVol: Float, out: File, redownload: (Int) -> File?): Result? {
@@ -493,14 +507,14 @@ object StoryMixer {
             var d = decode(p.recitation)
             if (d == null) { val again = redownload(i); if (again != null) d = decode(again) }
             if (d == null) return null
-            recs.add(resample(d))
+            recs.add(trimSilence(resample(d)))
         }
         val slots = ArrayList<Slot>()
         var cursor = LEAD
         for ((i, p) in parts.withIndex()) {
             val r = recs[i]
-            val natural = if (r != null) r.size.toDouble() / RATE + 0.9 + FADE else p.autoSec
-            val dur = max(2.5, p.manualSec?.let { max(it, if (r != null) natural else 0.0) } ?: natural)
+            // the reciter's voice is the only timer: the slot is exactly the trimmed recitation
+            val dur = if (r != null) r.size.toDouble() / RATE else max(2.5, p.autoSec)
             slots.add(Slot(cursor, dur)); cursor += dur
         }
         val total = cursor + TAIL
@@ -533,7 +547,7 @@ object StoryMixer {
         }
         for ((i, r) in recs.withIndex()) {
             if (r == null) continue
-            val off = ((slots[i].startSec + FADE) * RATE).toInt()
+            val off = (slots[i].startSec * RATE).roundToInt()
             for (k in r.indices) { val j = off + k; if (j >= n) break; mix[j] += r[k] * recVol }
         }
         val pcm = ShortArray(n) { (mix[it].coerceIn(-1f, 1f) * 32767f).toInt().toShort() }
@@ -548,15 +562,15 @@ object StoryMixer {
 object StoryVideoExporter {
     class Card(val bitmap: Bitmap, val startSec: Double, val durSec: Double)
 
-    /** One card's overlay: its picture, dissolving in at its slot and out at its end. */
-    private class CardOverlay(val bmp: Bitmap, val startUs: Long, val endUs: Long, val fadeUs: Long) : BitmapOverlay() {
+    /** A layer with a piecewise alpha: 0 → 1 over [inA, inB], held, 1 → 0 over [outA, outB]. */
+    private class FadeOverlay(val bmp: Bitmap, val inA: Long, val inB: Long, val outA: Long, val outB: Long) : BitmapOverlay() {
         override fun getBitmap(presentationTimeUs: Long): Bitmap = bmp
         override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
             val t = presentationTimeUs
             val a = when {
-                t < startUs || t > endUs -> 0f
-                t < startUs + fadeUs -> (t - startUs).toFloat() / fadeUs
-                t > endUs - fadeUs -> (endUs - t).toFloat() / fadeUs
+                t <= inA || t >= outB -> 0f
+                t < inB -> (t - inA).toFloat() / (inB - inA).coerceAtLeast(1)
+                t > outA -> (outB - t).toFloat() / (outB - outA).coerceAtLeast(1)
                 else -> 1f
             }
             return OverlaySettings.Builder().setAlphaScale(a.coerceIn(0f, 1f)).build()
@@ -564,7 +578,7 @@ object StoryVideoExporter {
     }
 
     /** Runs on the main thread; [onProgress] 0…1; [done] gets success and an error text. */
-    fun export(ctx: Context, scene: File, sceneMs: Long, audio: File, totalSec: Double, w: Int, h: Int, cards: List<Card>, out: File,
+    fun export(ctx: Context, scene: File, sceneMs: Long, audio: File, totalSec: Double, w: Int, h: Int, chrome: Bitmap, cards: List<Card>, out: File,
                onProgress: (Float) -> Unit, done: (Boolean, String?) -> Unit) {
         val totalMs = (totalSec * 1000).toLong()
         val effects = Effects(emptyList(), listOf(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)))
@@ -581,7 +595,18 @@ object StoryVideoExporter {
         val videoSeq = EditedMediaItemSequence(items)
         val audioSeq = EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(audio))).build()))
         val overlays = ArrayList<TextureOverlay>()
-        for (c in cards) overlays.add(CardOverlay(c.bitmap, (c.startSec * 1_000_000).toLong(), ((c.startSec + c.durSec) * 1_000_000).toLong(), (StoryMixer.FADE * 1_000_000).toLong()))
+        fun us(x: Double) = (x * 1_000_000).toLong()
+        // the frame, dots, divider and footer stay for the whole video (full alpha from the very first frame)
+        overlays.add(FadeOverlay(chrome, -2, -1, us(totalSec) + 1, us(totalSec) + 2))
+        val half = StoryMixer.FADE / 2
+        for ((i, c) in cards.withIndex()) {
+            val st = c.startSec; val en = c.startSec + c.durSec
+            val inA = if (i == 0) max(0.0, st - StoryMixer.LEAD * 0.75) else st - half
+            val inB = if (i == 0) inA + StoryMixer.FADE * 1.5 else st + half
+            val outA = if (i == cards.size - 1) totalSec - 1.0 else en - half
+            val outB = if (i == cards.size - 1) totalSec - 0.2 else en + half
+            overlays.add(FadeOverlay(c.bitmap, us(inA), us(inB), us(outA), us(outB)))
+        }
         val comp = Composition.Builder(listOf(videoSeq, audioSeq))
             .setEffects(Effects(emptyList(), listOf(OverlayEffect(ImmutableList.copyOf<TextureOverlay>(overlays)))))
             .build()
@@ -610,7 +635,7 @@ object StoryVideoExporter {
 
 // ======================================================================================= studio state
 
-data class VideoItem(val payload: StoryCardPayload, val manualSec: Int? = null)
+data class VideoItem(val payload: StoryCardPayload)
 
 /** Persisted choices of the video option. */
 object StoryVideoPrefs {
@@ -630,10 +655,9 @@ object StoryVideoPrefs {
 }
 
 class StoryVideoSession {
-    var multi by mutableStateOf(false)
+    /** v6.4: the chosen ayah is always the start; «إلى آية» fills start…end in Qur'an order (max 10). Empty = a single ayah. */
     val items = mutableStateListOf<VideoItem>()
-    var rangeFrom by mutableIntStateOf(1)
-    var rangeTo by mutableIntStateOf(1)
+    val multi get() = items.size > 1
     var note by mutableStateOf<String?>(null)
     var progress by mutableStateOf<Float?>(null)
     var error by mutableStateOf<String?>(null)
@@ -644,7 +668,34 @@ class StoryVideoSession {
     private var lastKey: String? = null
     private var lastFile: File? = null
 
-    fun itemsFor(current: StoryCardPayload): List<VideoItem> = if (multi && items.isNotEmpty()) items.toList() else listOf(VideoItem(current))
+    fun itemsFor(current: StoryCardPayload): List<VideoItem> = if (multi && items.first().payload.ayah == current.ayah) items.toList() else listOf(VideoItem(current))
+
+    /** Sets start = [start] (global ayah) … the ayah number [toAyah] of the same surah, then fetches those recitations (one file per ayah). */
+    fun setRange(start: Int, toAyah: Int?, withTafsirKind: TafsirKind = TafsirStore.selected) {
+        items.clear(); note = null; saved = false; previewFile = null
+        val (s, a) = MushafData.locate(start)
+        if (toAyah != null && toAyah > a) {
+            val hi = min(toAyah, MushafMeta.surahs[s - 1].ayas)
+            val capped = min(hi, a + StoryVideoPrefs.MAX_ITEMS - 1)
+            if (capped < hi) note = L("الحد الأقصى {0} آيات؛ اقتُطع النطاق عند الآية {1}.", StoryVideoPrefs.MAX_ITEMS.toString(), Mushaf.ar(capped))
+            for (n in a..capped) items.add(VideoItem(StoryCardPayload.fromAyah(MushafData.global(s, n), withTafsirKind)))
+        }
+        prefetch(start, toAyah)
+    }
+
+    /** Background download of exactly the chosen ayat, so the video builds from one clean continuous track. */
+    fun prefetch(start: Int, toAyah: Int?) {
+        if (!StoryVideoPrefs.withRecitation) return
+        val rid = StoryVideoPrefs.reciterId
+        val (s, a) = MushafData.locate(start)
+        val last = min(toAyah ?: a, a + StoryVideoPrefs.MAX_ITEMS - 1)
+        audioNote = L("جارٍ تحميل التلاوة…")
+        Backend.io {
+            var ok = true
+            for (n in a..last) if (StoryAyahAudio.ensure(s, n, rid) == null) ok = false
+            Backend.main { storedBytes = StoryAyahAudio.bytes(); audioNote = if (ok) null else L("تعذّر تحميل بعض التلاوات؛ تحقق من الاتصال.") }
+        }
+    }
 
     /** The scene file to play / export: the downloaded one, or a bundled one copied out of the app. */
     fun sceneShown(): TsbMedia.Shown {
@@ -669,7 +720,7 @@ class StoryVideoSession {
         val rid = StoryVideoPrefs.reciterId; val withRec = StoryVideoPrefs.withRecitation
         val amb = StoryVideoPrefs.ambient; val ambVol = if (amb == StoryAmbient.NONE) 0f else StoryVideoPrefs.ambientVol
         val recVol = StoryVideoPrefs.recVol; val dim = StoryVideoPrefs.dim
-        val key = (its.map { "${it.payload.ayah}:${it.payload.text.hashCode()}:${it.manualSec}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir)).joinToString("|")
+        val key = (its.map { "${it.payload.ayah}:${it.payload.text.hashCode()}:" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir)).joinToString("|")
         lastFile?.let { f -> if (key == lastKey && f.exists()) { progress = null; ready(f); return } }
         Backend.io {
             fun fail(m: String) { Backend.main { progress = null; error = m } }
@@ -691,7 +742,7 @@ class StoryVideoSession {
                     }
                     val withTaf = includeTafsir && it.payload.tafsirSnippet != null
                     val auto = min(24, max(6, 4 + it.payload.text.length / 18)).toDouble() + (if (withTaf) 3 else 0)
-                    parts.add(StoryMixer.Part(f, auto, it.manualSec?.toDouble()))
+                    parts.add(StoryMixer.Part(f, auto))
                     Backend.main { progress = 0.05f * (i + 1) / its.size }
                 }
                 val wav = File(ctx.cacheDir, "story_mix.wav")
@@ -703,8 +754,9 @@ class StoryVideoSession {
                 } ?: return@io fail(L("تعذّر قراءة التلاوة على هذا الجهاز."))
                 Backend.main { progress = 0.08f; storedBytes = StoryAyahAudio.bytes() }
                 val cards = ArrayList<StoryVideoExporter.Card>()
+                val chrome = StoryCardRenderer.render(its.first().payload, StoryTheme.VIDEO, aspect, includeTafsir, overlayDim = dim, part = StoryPart.CHROME)
                 for ((i, it) in its.withIndex()) {
-                    cards.add(StoryVideoExporter.Card(StoryCardRenderer.render(it.payload, StoryTheme.VIDEO, aspect, includeTafsir, overlayDim = dim), mixed.slots[i].startSec, mixed.slots[i].durSec))
+                    cards.add(StoryVideoExporter.Card(StoryCardRenderer.render(it.payload, StoryTheme.VIDEO, aspect, includeTafsir, overlayDim = dim, part = StoryPart.CONTENT), mixed.slots[i].startSec, mixed.slots[i].durSec))
                 }
                 val sceneMs = runCatching {
                     val r = MediaMetadataRetriever()
@@ -716,7 +768,7 @@ class StoryVideoSession {
                 val out = File(dir, "tafaul-story-${System.currentTimeMillis() % 100000}.mp4")
                 Backend.main {
                     runCatching {
-                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w, aspect.h, cards, out,
+                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w, aspect.h, chrome, cards, out,
                             onProgress = { p -> progress = 0.1f + p * 0.9f },
                             done = { ok, msg ->
                                 progress = null
@@ -819,80 +871,50 @@ fun StoryVideoPlayer(file: File, aspect: StoryAspect, onBack: () -> Unit) {
     }
 }
 
-/** Everything the video option lets the person control (scene, reciter, sounds, dim, ayat list). Shown only when the video theme is selected. */
+/** v6.4: the chosen ayah is the start; the only extra choice is «إلى آية» (ayat after it, up to the end of the surah). Used by the image and the video tab. */
 @Composable
-fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: (Int) -> Unit, includeTafsir: Boolean, aspect: StoryAspect) {
+fun StoryAyahPicker(ses: StoryVideoSession, payload: StoryCardPayload, onGo: (Int) -> Unit) {
+    val t = tt()
+    val g = payload.ayah ?: return
+    val (s, a) = MushafData.locate(g)
+    val count = MushafMeta.surahs[s - 1].ayas
+    val remain = count - a
+    StoryCardBox(L("الآية"), "book-open-text") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PickChip(L("سورة {0}", Mushaf.surahName(s)), 114, { Mushaf.surahName(it + 1) }, { onGo(MushafMeta.surahs[it].start) }, Modifier.weight(1f))
+            PickChip(L("الآية {0}", Mushaf.ar(a)), count, { Mushaf.ar(it + 1) }, { onGo(MushafData.global(s, it + 1)) }, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SecondaryButton(L("الآية السابقة"), { if (g > 0) onGo(g - 1) }, Modifier.weight(1f), enabled = g > 0)
+            PrimaryButton(L("الآية التالية"), { if (g < MushafMeta.total - 1) onGo(g + 1) }, Modifier.weight(1f), enabled = g < MushafMeta.total - 1)
+        }
+        if (remain > 0) {
+            val last = if (ses.multi) ses.items.last().payload.ayah?.let { MushafData.locate(it).second } else null
+            PickChip(if (last != null) L("إلى آية {0}", Mushaf.ar(last)) else L("إلى آية… (اختياري)"), remain, { Mushaf.ar(a + 1 + it) }, { ses.setRange(g, a + 1 + it) }, Modifier.fillMaxWidth())
+            if (ses.multi) {
+                Row(Modifier.fillMaxWidth().clickable { ses.setRange(g, null) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PIcon("x", t.sub, 14.dp); Spacer(Modifier.width(6.dp))
+                    Txt(L("آية واحدة فقط"), size = 12.sp, color = t.sub)
+                }
+            }
+            Txt(L("الآية المختارة هي البداية، وتُضاف الآيات حتى النهاية تلقائياً بترتيب المصحف (حتى {0} آيات). التوقيت يتبع صوت القارئ.", StoryVideoPrefs.MAX_ITEMS.toString()), size = 11.sp, color = t.sub)
+        }
+        ses.note?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
+        ses.audioNote?.let { Txt(it, size = 11.5.sp, color = t.sub) }
+    }
+}
+
+/** The video tab: three sections (background, recitation, natural sound with every level) and a folded «متقدم». */
+@Composable
+fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, includeTafsir: Boolean, aspect: StoryAspect) {
     val t = tt(); val ctx = LocalContext.current
     val P = StoryVideoPrefs
     val ver = TsbScenesUi.ver.intValue
     val list = remember(ver) { TsbMedia.list() }
+    var adv by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // ---- ayah navigator
-        payload.ayah?.let { g ->
-            val (s, a) = MushafData.locate(g)
-            StoryCardBox(L("الآية"), "book-open-text") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PickChip(L("سورة {0}", Mushaf.surahName(s)), 114, { Mushaf.surahName(it + 1) }, { onGo(MushafMeta.surahs[it].start) }, Modifier.weight(1f))
-                    PickChip(L("الآية {0}", Mushaf.ar(a)), MushafMeta.surahs[s - 1].ayas, { Mushaf.ar(it + 1) }, { onGo(MushafData.global(s, it + 1)) }, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton(L("الآية السابقة"), { if (g > 0) onGo(g - 1) }, Modifier.weight(1f), enabled = g > 0)
-                    PrimaryButton(L("الآية التالية"), { if (g < MushafMeta.total - 1) onGo(g + 1) }, Modifier.weight(1f), enabled = g < MushafMeta.total - 1)
-                }
-                // ---- optional several ayat
-                Row(Modifier.fillMaxWidth().clickable {
-                    ses.multi = !ses.multi; ses.saved = false
-                    if (ses.multi && ses.items.isEmpty()) ses.items.add(VideoItem(payload))
-                }, verticalAlignment = Alignment.CenterVertically) {
-                    Txt(L("عدة آيات في ستوري واحد (اختياري)"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
-                    Box(Modifier.size(24.dp).clip(CircleShape).background(if (ses.multi) t.accent else Color.Transparent).border(1.5.dp, if (ses.multi) t.accent else t.sub, CircleShape), contentAlignment = Alignment.Center) {
-                        if (ses.multi) PIcon("check", t.onAccent, 14.dp)
-                    }
-                }
-                if (ses.multi) {
-                    val count = MushafMeta.surahs[s - 1].ayas
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PickChip(L("من آية {0}", Mushaf.ar(min(ses.rangeFrom, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeFrom = it + 1 }, Modifier.weight(1f))
-                        PickChip(L("إلى آية {0}", Mushaf.ar(min(ses.rangeTo, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeTo = it + 1 }, Modifier.weight(1f))
-                    }
-                    PrimaryButton(L("إضافة إلى القائمة"), {
-                        val lo = min(ses.rangeFrom, ses.rangeTo).coerceAtMost(count); val hi = max(ses.rangeFrom, ses.rangeTo).coerceAtMost(count)
-                        var skipped = 0
-                        for (n in lo..hi) {
-                            val gg = MushafData.global(s, n)
-                            if (ses.items.any { it.payload.ayah == gg }) continue
-                            if (ses.items.size >= StoryVideoPrefs.MAX_ITEMS) { skipped++; continue }
-                            ses.items.add(VideoItem(StoryCardPayload.fromAyah(gg)))
-                        }
-                        ses.saved = false
-                        ses.note = if (skipped > 0) L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", StoryVideoPrefs.MAX_ITEMS.toString(), skipped.toString()) else null
-                    }, Modifier.fillMaxWidth(), icon = "plus")
-                    ses.note?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
-                    ses.items.forEachIndexed { i, it ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Txt("${i + 1}", Modifier.width(20.dp), size = 12.sp, weight = FontWeight.Bold, color = t.accent, align = TextAlign.Center)
-                            Txt(it.payload.reference, Modifier.weight(1f), size = 12.5.sp, maxLines = 1)
-                            var open by remember { mutableStateOf(false) }
-                            Box {
-                                Box(Modifier.clip(RoundedCornerShape(50)).background(t.accent.copy(alpha = 0.12f)).clickable { open = true }.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                    Txt(it.manualSec?.let { s2 -> L("{0} ث", s2.toString()) } ?: L("تلقائي"), size = 11.5.sp, weight = FontWeight.SemiBold, color = t.accent)
-                                }
-                                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                                    DropdownMenuItem(text = { Txt(L("تلقائي"), size = 14.sp) }, onClick = { open = false; ses.items[i] = it.copy(manualSec = null); ses.saved = false })
-                                    for (sec in listOf(4, 6, 8, 10, 15, 20, 30)) DropdownMenuItem(text = { Txt(L("{0} ثانية", sec.toString()), size = 14.sp) }, onClick = { open = false; ses.items[i] = it.copy(manualSec = sec); ses.saved = false })
-                                }
-                            }
-                            Box(Modifier.size(28.dp).clip(CircleShape).clickable(enabled = i > 0) { ses.items.add(i - 1, ses.items.removeAt(i)); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("arrow-up", if (i > 0) t.fg else t.sub, 16.dp) }
-                            Box(Modifier.size(28.dp).clip(CircleShape).clickable(enabled = i < ses.items.size - 1) { ses.items.add(i + 1, ses.items.removeAt(i)); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("arrow-down", if (i < ses.items.size - 1) t.fg else t.sub, 16.dp) }
-                            Box(Modifier.size(28.dp).clip(CircleShape).clickable { ses.items.removeAt(i); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("trash", Color(0xFFD9534F), 16.dp) }
-                        }
-                    }
-                    Txt(L("الآيات تظهر بالترتيب أعلاه. الوقت تلقائي حسب طول الآية والتلاوة، ويمكن تعديله لكل آية."), size = 11.5.sp, color = t.sub)
-                }
-            }
-        }
-        // ---- scene
-        StoryCardBox(L("الخلفية المتحركة"), "film-strip") {
+        // ---- 1. background (+ dim)
+        StoryCardBox(L("الخلفية"), "film-strip") {
             LaunchedEffect(Unit) { TsbMedia.refresh { TsbScenesUi.ver.intValue++ } }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (b in list) {
@@ -916,31 +938,45 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                 }
             }
             Txt(L("تُحمَّل الخلفية التي تختارها فقط، وتبقى على جوالك."), size = 11.sp, color = t.sub)
+            Column { Txt(L("تعتيم الخلفية"), size = 11.5.sp, color = t.sub); Slider(P.dim, { P.dim = it; ses.saved = false }, valueRange = 0.1f..0.75f, onValueChangeFinished = { P.save() }) }
         }
-        // ---- recitation
+        // ---- 2. recitation (toggle + reciter)
         if (payload.ayah != null) StoryCardBox(L("التلاوة"), "microphone") {
-            Row(Modifier.fillMaxWidth().clickable { P.withRecitation = !P.withRecitation; P.save(); ses.saved = false }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable {
+                P.withRecitation = !P.withRecitation; P.save(); ses.saved = false
+                payload.ayah?.let { g -> if (P.withRecitation) ses.prefetch(g, ses.items.lastOrNull()?.payload?.ayah?.let { MushafData.locate(it).second }) }
+            }, verticalAlignment = Alignment.CenterVertically) {
                 Txt(L("تضمين التلاوة في الفيديو"), Modifier.weight(1f), size = 13.5.sp)
                 Box(Modifier.size(24.dp).clip(CircleShape).background(if (P.withRecitation) t.accent else Color.Transparent).border(1.5.dp, if (P.withRecitation) t.accent else t.sub, CircleShape), contentAlignment = Alignment.Center) {
                     if (P.withRecitation) PIcon("check", t.onAccent, 14.dp)
                 }
             }
             if (P.withRecitation) {
-                ChipRow { for (r in Recite.allReciters) SelChip(r.shortAr, P.reciterId == r.id) { P.reciterId = r.id; P.save(); ses.saved = false } }
+                ChipRow { for (r in Recite.allReciters) SelChip(r.shortAr, P.reciterId == r.id) {
+                    P.reciterId = r.id; P.save(); ses.saved = false
+                    payload.ayah?.let { g -> ses.prefetch(g, ses.items.lastOrNull()?.payload?.ayah?.let { MushafData.locate(it).second }) }
+                } }
                 Txt(L("تُحمَّل تلاوة الآيات المختارة فقط، لا السورة كاملة."), size = 11.sp, color = t.sub)
-                Column { Txt(L("مستوى التلاوة"), size = 11.5.sp, color = t.sub); Slider(P.recVol, { P.recVol = it }, valueRange = 0.4f..1f, onValueChangeFinished = { P.save() }) }
-                if (ses.storedBytes > 0) SecondaryButton(L("حذف التلاوات المحمّلة للستوري") + " (" + Recite.sizeLabel(ses.storedBytes) + ")", { StoryAyahAudio.clearAll(); ses.storedBytes = StoryAyahAudio.bytes() }, Modifier.fillMaxWidth(), icon = "trash")
             }
         }
-        // ---- sounds
-        StoryCardBox(L("الأصوات الطبيعية"), "wind") {
+        // ---- 3. natural sound (+ every volume level together)
+        StoryCardBox(L("الصوت الطبيعي"), "wind") {
             ChipRow { for (a in StoryAmbient.entries) SelChip(L(a.titleKey), P.ambient == a) { P.ambient = a; P.save(); ses.saved = false } }
-            if (P.ambient != StoryAmbient.NONE) Column { Txt(L("مستوى الصوت الطبيعي"), size = 11.5.sp, color = t.sub); Slider(P.ambientVol, { P.ambientVol = it }, valueRange = 0.03f..0.4f, onValueChangeFinished = { P.save() }) }
+            if (P.ambient != StoryAmbient.NONE) Column { Txt(L("مستوى الصوت الطبيعي"), size = 11.5.sp, color = t.sub); Slider(P.ambientVol, { P.ambientVol = it; ses.saved = false }, valueRange = 0.03f..0.4f, onValueChangeFinished = { P.save() }) }
+            if (payload.ayah != null && P.withRecitation) Column { Txt(L("مستوى التلاوة"), size = 11.5.sp, color = t.sub); Slider(P.recVol, { P.recVol = it; ses.saved = false }, valueRange = 0.4f..1f, onValueChangeFinished = { P.save() }) }
             Txt(L("أصوات طبيعية فقط، بلا موسيقى. تنخفض تلقائياً أثناء التلاوة."), size = 11.sp, color = t.sub)
         }
-        // ---- dim
-        StoryCardBox(L("تعتيم الخلفية"), "circle-half") {
-            Slider(P.dim, { P.dim = it; ses.saved = false }, valueRange = 0.1f..0.75f, onValueChangeFinished = { P.save() })
+        // ---- folded «متقدم»
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft)) {
+            Row(Modifier.fillMaxWidth().clickable { adv = !adv }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                PIcon("sliders", t.accent, 18.dp); Spacer(Modifier.width(8.dp))
+                Txt(L("متقدم"), Modifier.weight(1f), size = 14.sp, weight = FontWeight.Bold)
+                PIcon(if (adv) "caret-up" else "caret-down", t.sub, 16.dp)
+            }
+            if (adv) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (ses.storedBytes > 0) SecondaryButton(L("حذف التلاوات المحمّلة للستوري") + " (" + Recite.sizeLabel(ses.storedBytes) + ")", { StoryAyahAudio.clearAll(); ses.storedBytes = StoryAyahAudio.bytes() }, Modifier.fillMaxWidth(), icon = "trash")
+                else Txt(L("لا توجد تلاوات محمّلة."), size = 12.sp, color = t.sub)
+            }
         }
     }
 }
