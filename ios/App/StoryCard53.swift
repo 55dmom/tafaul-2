@@ -606,6 +606,7 @@ struct StoryCardStudioSheet: View {
         let (_, na) = MushafData.shared.locate(g)
         rangeFrom.v = na; rangeTo.v = na
         if multi.v { sel.v = [StoryVideoModel.Item(payload: p)]; multiNote.v = nil }     // the list restarts from the chosen ayah
+        vm.targets = p.ayah.map { [$0] } ?? []
         vm.preview.stop()
         if selectedTheme.v == .video { vm.ensureAudio(p.ayah) }
     }
@@ -659,24 +660,6 @@ struct StoryCardStudioSheet: View {
         return [StoryVideoModel.Item(payload: payload)]
     }
 
-    /// v6.4: the chosen ayah is always the start; «إلى آية» adds the ayat after it, never before.
-    private func addRange() {
-        guard let g = payload.ayah else { return }
-        let (s, na) = MushafData.shared.locate(g)
-        let hi = min(max(rangeTo.v, na), MushafMeta.surahs[s - 1].ayas)
-        var added = 0, skipped = 0
-        for n in na...hi {
-            let gg = MushafData.shared.global(s, n)
-            if sel.v.contains(where: { $0.payload.ayah == gg }) { continue }
-            if sel.v.count >= StoryVideoModel.maxItems { skipped += 1; continue }
-            sel.v.append(StoryVideoModel.Item(payload: StoryCardPayload.fromAyah(gg)))
-            added += 1
-        }
-        saved.v = false
-        multiNote.v = skipped > 0 ? L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", String(StoryVideoModel.maxItems), String(skipped)) : nil
-        if added > 0 && tab.v == 1 { vm.ensureAudio(payload.ayah) }
-    }
-
     /// The ayat going into the image (several, stacked) — or just the current card.
     private var imageItems: [StoryVideoModel.Item] { items }
     private var imageCount: Int { payload.ayah != nil ? imageItems.count : 1 }
@@ -688,7 +671,7 @@ struct StoryCardStudioSheet: View {
                 let on = tab.v == t.0
                 Button {
                     tab.v = t.0; saved.v = false; copied.v = false
-                    if t.0 == 1 { selectedTheme.v = .video; vm.loadScenes(); vm.ensureAudio(payload.ayah) }
+                    if t.0 == 1 { selectedTheme.v = .video; syncTargets(); vm.loadScenes(); vm.ensureAudio(payload.ayah) }
                     else { selectedTheme.v = imageTheme.v; vm.preview.stop() }
                 } label: {
                     Text(verbatim: L(t.1)).font(.system(size: 14, weight: on ? .bold : .medium)).frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -734,34 +717,33 @@ struct StoryCardStudioSheet: View {
         }
     }
 
-    /// v5.4: optional list of several ayat — the chosen ayah is the start; pick the last one, reorder, remove, set the time of each.
+    /// v6.5: tick «عدة آيات», pick the LAST ayah — the chosen ayah, the last one and everything between are added automatically,
+    /// in Qur'an order. The reciter's voice sets the time of each (no manual times).
     @ViewBuilder private func multiSection(_ accent: Color) -> some View {
         if let g = payload.ayah {
             let (s, na) = MushafData.shared.locate(g)
             let count = MushafMeta.surahs[s - 1].ayas
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: Binding(get: { multi.v }, set: { on in
-                    multi.v = on; saved.v = false
-                    if on { sel.v = [StoryVideoModel.Item(payload: payload)]; rangeTo.v = na }
+                    multi.v = on; saved.v = false; multiNote.v = nil
+                    if on { sel.v = [StoryVideoModel.Item(payload: payload)]; rangeTo.v = na } else { sel.v = [] }
+                    syncTargets()
                 })) {
                     Label(L("عدة آيات في بطاقة واحدة (اختياري)"), systemImage: "list.number").font(.subheadline.weight(.semibold))
                 }
                 .tint(accent)
                 if multi.v {
-                    HStack(spacing: 8) {
+                    if na < count {
                         Menu {
-                            ForEach(na...count, id: \.self) { n in Button { rangeTo.v = n } label: { Text(verbatim: n.ar) } }
+                            ForEach((na + 1)...count, id: \.self) { n in Button { applyRange(to: n) } label: { Text(verbatim: n.ar) } }
                         } label: { chip(L("إلى آية {0}", max(na, min(rangeTo.v, count)).ar), accent) }
-                        Button { addRange() } label: {
-                            Label(L("إضافة إلى القائمة"), systemImage: "plus.circle.fill").font(.footnote.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 9)
-                        }
-                        .buttonStyle(.borderedProminent).tint(accent)
                     }
+                    Text(verbatim: sel.v.count > 1
+                         ? L("من الآية {0} إلى الآية {1} — {2} آيات", na.ar, (na + sel.v.count - 1).ar, sel.v.count.ar)
+                         : L("الآية {0} فقط. اختر «إلى آية» لإضافة ما بعدها.", na.ar))
+                        .font(.footnote.weight(.semibold)).foregroundStyle(accent)
                     if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
-                    ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in
-                        multiRow(i, it, accent)
-                    }
-                    Text(verbatim: L("الآيات تظهر بالترتيب أعلاه. في الفيديو يبقى الإطار والخلفية ثابتين ويتغير النص فقط، وفي الصورة يصغر الخط ليتسع للآيات (حتى ١٠)."))
+                    Text(verbatim: L("الوقت يتبع صوت القارئ: كل آية تظهر طوال تلاوتها وتنتقل للتالية فور انتهائها، والتلاوات تُضم في صوت واحد متصل. في الفيديو يبقى الإطار والخلفية ثابتين، وفي الصورة يصغر الخط ليتسع للآيات (حتى ١٠)."))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -770,29 +752,22 @@ struct StoryCardStudioSheet: View {
         }
     }
 
-    private func multiRow(_ i: Int, _ it: StoryVideoModel.Item, _ accent: Color) -> some View {
-        HStack(spacing: 6) {
-            Text(verbatim: "\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(accent).frame(width: 20)
-            Text(verbatim: it.payload.reference).font(.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
-            Spacer(minLength: 4)
-            Menu {
-                Button(L("تلقائي")) { sel.v[i].manualSeconds = nil; saved.v = false }
-                ForEach([4.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0], id: \.self) { sec in
-                    Button(L("{0} ثانية", String(Int(sec)))) { sel.v[i].manualSeconds = sec; saved.v = false }
-                }
-            } label: {
-                Text(verbatim: it.manualSeconds.map { L("{0} ث", String(Int($0))) } ?? L("تلقائي"))
-                    .font(.caption.weight(.semibold)).foregroundStyle(accent)
-                    .padding(.horizontal, 8).padding(.vertical, 4).background(accent.opacity(0.12), in: Capsule())
-            }
-            Button { if i > 0 { sel.v.swapAt(i, i - 1); saved.v = false } } label: { Image(systemName: "arrow.up") }.disabled(i == 0)
-            Button { if i < sel.v.count - 1 { sel.v.swapAt(i, i + 1); saved.v = false } } label: { Image(systemName: "arrow.down") }.disabled(i >= sel.v.count - 1)
-            Button(role: .destructive) { sel.v.remove(at: i); saved.v = false } label: { Image(systemName: "trash") }
-        }
-        .font(.system(size: 14))
-        .buttonStyle(.borderless)
-        .padding(.vertical, 2)
+    /// The ayat of the selection: start … `to`, at most `maxItems`.
+    private func applyRange(to n: Int) {
+        guard let g = payload.ayah else { return }
+        let (s, na) = MushafData.shared.locate(g)
+        let hi = min(max(n, na), MushafMeta.surahs[s - 1].ayas)
+        let cap = min(hi, na + StoryVideoModel.maxItems - 1)
+        rangeTo.v = hi
+        sel.v = (na...cap).map { StoryVideoModel.Item(payload: StoryCardPayload.fromAyah(MushafData.shared.global(s, $0))) }
+        multiNote.v = cap < hi ? L("الحد الأقصى {0} آيات؛ اقتُصرت القائمة على الآيات {1}–{2}.", String(StoryVideoModel.maxItems), na.ar, cap.ar) : nil
+        saved.v = false
+        syncTargets()
+        if tab.v == 1 { vm.ensureAudio(payload.ayah) }
     }
+
+    /// Tells the video model which ayat are selected, so their recitations are fetched right after the range is chosen.
+    private func syncTargets() { vm.targets = payload.ayah == nil ? [] : items.compactMap { $0.payload.ayah } }
 
     /// v5.4: save / share the finished MP4.
     @ViewBuilder private func videoActions(_ accent: Color) -> some View {

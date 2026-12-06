@@ -366,17 +366,29 @@ final class StoryVideoModel: ObservableObject {
         return Recite.file(s, a, rid: reciterID)
     }
 
-    /// Makes sure the recitation of THIS ayah is on the phone (one small file), and tells the screen how it is going.
+    /// v6.5: every ayah that will be in the video (the chosen start … end). Their recitations are downloaded as soon as the range is set,
+    /// so the video can join them into one continuous voice.
+    var targets: [Int] = []
+    private var audioTask: Task<Void, Never>?
+
+    /// Makes sure the recitation of every selected ayah is on the phone (one small file each, never the surah), and tells the screen how it is going.
     func ensureAudio(_ g: Int?) {
-        guard withRecitation, let g else { audio = .idle; return }
-        let (s, a) = MushafData.shared.locate(g)
+        let gs: [Int] = targets.isEmpty ? (g.map { [$0] } ?? []) : targets
+        guard withRecitation, !gs.isEmpty else { audio = .idle; return }
         let rid = reciterID
-        if Recite.file(s, a, rid: rid) != nil { audio = .ready; return }
+        let missing = gs.filter { let (s, a) = MushafData.shared.locate($0); return Recite.file(s, a, rid: rid) == nil }
+        if missing.isEmpty { audio = .ready; return }
         audio = .loading
-        Task {
-            let u = await StoryAyahAudio.ensure(s, a, rid: rid)
+        audioTask?.cancel()
+        audioTask = Task {
+            var ok = true
+            for m in missing {
+                if Task.isCancelled { return }
+                let (s, a) = MushafData.shared.locate(m)
+                if await StoryAyahAudio.ensure(s, a, rid: rid) == nil { ok = false; break }
+            }
             await MainActor.run {
-                if rid == self.reciterID { self.audio = u == nil ? .failed : .ready }
+                if rid == self.reciterID && !Task.isCancelled { self.audio = ok ? .ready : .failed }
                 self.storedBytes = StoryAyahAudio.bytes()
             }
         }
@@ -501,6 +513,42 @@ enum StoryVideoExporter {
 
     private static func cm(_ s: Double) -> CMTime { CMTime(seconds: s, preferredTimescale: 600) }
 
+    /// The part of a recitation file that really has the voice: the silence at its start and end is cut, so two ayat joined together
+    /// flow like one recitation. Falls back to the whole file when it cannot be analysed.
+    static func speechRange(_ a: AVURLAsset, duration d: CMTime) async -> CMTimeRange {
+        let full = CMTimeRange(start: .zero, duration: d)
+        guard let track = try? await a.loadTracks(withMediaType: .audio).first else { return full }
+        let total = CMTimeGetSeconds(d)
+        return await Task.detached(priority: .userInitiated) { () -> CMTimeRange in
+            guard let reader = try? AVAssetReader(asset: a) else { return full }
+            let rate = 16000.0
+            let settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
+                                           AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
+                                           AVNumberOfChannelsKey: 1, AVSampleRateKey: rate]
+            let out = AVAssetReaderTrackOutput(track: track, outputSettings: settings)
+            guard reader.canAdd(out) else { return full }
+            reader.add(out)
+            guard reader.startReading() else { return full }
+            var idx = 0, first = -1, last = -1
+            while let sb = out.copyNextSampleBuffer() {
+                guard let bb = CMSampleBufferGetDataBuffer(sb) else { continue }
+                let n = CMBlockBufferGetDataLength(bb) / 2
+                if n == 0 { continue }
+                var samples = [Int16](repeating: 0, count: n)
+                CMBlockBufferCopyDataBytes(bb, atOffset: 0, dataLength: n * 2, destination: &samples)
+                for v in samples {
+                    if abs(Int(v)) > 450 { if first < 0 { first = idx }; last = idx }       // ≈ −37 dBFS
+                    idx += 1
+                }
+            }
+            guard first >= 0, last > first else { return full }
+            let st = max(0, Double(first) / rate - 0.04)
+            let en = min(total, Double(last) / rate + 0.07)
+            guard en - st > 0.3 else { return full }
+            return CMTimeRange(start: CMTime(seconds: st, preferredTimescale: 600), end: CMTime(seconds: en, preferredTimescale: 600))
+        }.value
+    }
+
     static func export(_ inp: Input, progress: @escaping (Double) -> Void) async throws -> URL {
         // --- sources
         let bg = AVURLAsset(url: inp.sceneVideo)
@@ -514,22 +562,21 @@ enum StoryVideoExporter {
         // or its automatic time when there is no recitation; a manual time can only lengthen a slot below the recitation's length.
         // v6.4: ONE continuous video. The recitations are laid back to back (≈0.35 s between ayat, no dead air), and the text of the
         // next ayah takes over exactly where the previous recitation ends. A manual time can only lengthen a slot.
-        let lead = 0.8, fade = 0.45, tail = 1.8, gap = 0.15, audioLead = 0.2
-        struct Slot { var start: Double; var dur: Double; var audioAt: Double; var rec: AVURLAsset?; var recDur: CMTime }
+        let lead = 0.8, fade = 0.45, tail = 1.8
+        struct Slot { var start: Double; var dur: Double; var audioAt: Double; var rec: AVURLAsset?; var range: CMTimeRange }
         var slots: [Slot] = []
         var cursor = lead
         for (i, sg) in inp.segments.enumerated() {
             var rec: AVURLAsset? = nil
-            var rd = CMTime.zero
+            var range = CMTimeRange.zero
             if let r = sg.recitation {
                 let a = AVURLAsset(url: r)
                 let d = try await a.load(.duration)
-                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = d }
+                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; range = await speechRange(a, duration: d) }
             }
-            let off = i == 0 ? fade : audioLead
-            let natural = rec != nil ? off + CMTimeGetSeconds(rd) + gap : sg.autoSeconds
-            let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
-            slots.append(Slot(start: cursor, dur: dur, audioAt: cursor + off, rec: rec, recDur: rd))
+            let off = (i == 0 && rec != nil) ? fade : 0            // the first card fades in before the voice starts; every other ayah starts exactly where the previous voice ends
+            let dur = rec != nil ? off + CMTimeGetSeconds(range.duration) : max(2.5, sg.autoSeconds)   // the reciter alone sets the time
+            slots.append(Slot(start: cursor, dur: dur, audioAt: cursor + off, rec: rec, range: range))
             cursor += dur
         }
         let total = cursor + tail
@@ -591,7 +638,7 @@ enum StoryVideoExporter {
         if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             for sl in slots {
                 guard let ra = sl.rec, let rTrack = try await ra.loadTracks(withMediaType: .audio).first else { continue }
-                try rOut.insertTimeRange(CMTimeRange(start: CMTime.zero, duration: sl.recDur), of: rTrack, at: cm(sl.audioAt))
+                try rOut.insertTimeRange(sl.range, of: rTrack, at: cm(sl.audioAt))
             }
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)
@@ -639,8 +686,9 @@ enum StoryVideoExporter {
             card.contents = inp.segments[i].overlay.cgImage
             card.opacity = 0
             let end = sl.start + sl.dur
-            let inA = i == 0 ? sl.start : sl.start - xf / 2, inB = i == 0 ? sl.start + fade : sl.start + xf / 2
-            let outA = i == slots.count - 1 ? end - fade : end - xf / 2, outB = i == slots.count - 1 ? end : end + xf / 2
+            // the next ayah's text appears the moment the previous voice ends (a tiny overlap so it dissolves, never jumps)
+            let inA = sl.start, inB = sl.start + (i == 0 ? fade : xf * 0.8)
+            let outA = i == slots.count - 1 ? end - fade : end - 0.05, outB = i == slots.count - 1 ? end : end + xf * 0.7
             let pts: [(Double, Double)] = [(0, 0), (max(0, inA), 0), (max(inA, inB), 1), (max(inB, outA), 1), (max(outA, min(outB, total)), 0), (total, 0)]
             let a = CAKeyframeAnimation(keyPath: "opacity")
             var last = 0.0
@@ -915,9 +963,9 @@ struct StoryVideoControls: View {
     @ViewBuilder private var statusLine: some View {
         switch vm.audio {
         case .loading:
-            HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text(verbatim: L("جارٍ تحميل تلاوة هذه الآية فقط…")).font(.caption) }.foregroundStyle(.secondary)
+            HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text(verbatim: L("جارٍ تحميل تلاوات الآيات المختارة فقط…")).font(.caption) }.foregroundStyle(.secondary)
         case .ready:
-            Label(L("تلاوة الآية جاهزة على جوالك"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+            Label(L("تلاوات الآيات المختارة جاهزة على جوالك"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
         case .failed:
             Button { vm.ensureAudio(payload.ayah) } label: {
                 Label(L("تعذّر التحميل — اضغط للمحاولة مرة أخرى"), systemImage: "arrow.clockwise").font(.caption).foregroundStyle(.orange)
