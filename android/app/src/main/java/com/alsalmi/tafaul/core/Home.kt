@@ -331,7 +331,7 @@ fun VerseCard() {
             Text(if (p.kind == Kind.verse) "— " + p.sourceLine else p.sourceLine, Modifier.weight(1f), color = t.fg.copy(alpha = 0.75f),
                 fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             CardIcon("star", if (fav) IcoColors.fg("gold", t.dark) else t.fg) { PhraseStore.toggleFavorite(p.id) }
-            CardIcon("export", t.fg) { shareMenu(p) }
+            CardIcon("export", t.fg) { showStoryCardSheet(StoryCardPayload.fromPhrase(p)) }
             PhraseInfoButton(p)
             CardIcon("arrows-out-simple", t.fg) { verseFull() }
             CardIcon("arrow-right", t.fg) { PhraseStore.next() }

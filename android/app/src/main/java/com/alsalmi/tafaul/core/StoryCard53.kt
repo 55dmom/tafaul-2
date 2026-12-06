@@ -80,6 +80,13 @@ enum class StoryTheme(
         0x33F2D28B.toInt(), 0xFFF2D28B.toInt(), 0xFFFFFFFF.toInt(), 0xCCE6DDF0.toInt(),
         0x1EF2D28B.toInt(), 105,
     ),
+    /** v6.4: «ياقوت الشفق» — teal to rose dusk with a soft gold frame. */
+    TWILIGHT_RUBY(
+        "twilight_ruby", "ياقوت الشفق",
+        0xFF0B2F3A.toInt(), 0xFF3A4A5E.toInt(), 0xFFB8695F.toInt(),
+        0x33E8C77A.toInt(), 0xFFE8C77A.toInt(), 0xFFFFF6E5.toInt(), 0xCCF3E6CC.toInt(),
+        0x1FE8C77A.toInt(), 108,
+    ),
     /** v5.4: «الستوري القرآني المتحرك 🎬» — a moving scene behind a transparent card (see StoryVideo54.kt). */
     VIDEO(
         "quran_video", "الستوري القرآني المتحرك 🎬",
@@ -112,7 +119,7 @@ data class StoryCardPayload(
                 if (raw.length > 260) raw.take(257).trimEnd() + "…" else raw
             }
             return StoryCardPayload(
-                badge = L("آية كريمة"),
+                badge = L("سورة {0}", Mushaf.surahName(s)),
                 text = "﴿$txt﴾",
                 reference = L("سورة {0} · الآية {1}", Mushaf.surahName(s), Mushaf.ar(a)),
                 isQuran = true,
@@ -121,6 +128,23 @@ data class StoryCardPayload(
                 ayah = globalAyah,
             )
         }
+
+        /** v6.4: several consecutive ayat of one surah as one card (image) — the text is one ayah per line. */
+        fun combine(ps: List<StoryCardPayload>): StoryCardPayload {
+            if (ps.size < 2) return ps.first()
+            val gs = ps.mapNotNull { it.ayah }
+            var ref = ps.joinToString(" ، ") { it.reference }
+            if (gs.size == ps.size) {
+                val (s0, a0) = MushafData.locate(gs.first()); val (s1, a1) = MushafData.locate(gs.last())
+                if (s0 == s1 && gs.withIndex().all { (i, g) -> g == gs.first() + i })
+                    ref = L("سورة {0} · الآيات {1}–{2}", Mushaf.surahName(s0), Mushaf.ar(a0), Mushaf.ar(a1))
+            }
+            return StoryCardPayload(ps.first().badge, ps.joinToString("\n") { it.text }, ref, null, true, null, null, ps.first().ayah)
+        }
+
+        /** v6.4: the home-screen card (dua / dhikr / hadith / verse / phrase) in the same studio as the ayah. */
+        fun fromPhrase(p: Phrase): StoryCardPayload =
+            StoryCardPayload(badge = p.typeTitle, text = (p.prefix?.let { "$it " } ?: "") + p.text, reference = p.sourceLine)
 
         fun fromDhikr(x: Dhikr): StoryCardPayload {
             val isQuran = x.kind == "quran"
@@ -144,6 +168,9 @@ data class StoryCardPayload(
     }
 }
 
+/** v6.4: the video draws the static frame once and cross-fades only the text. */
+enum class StoryPart { ALL, CHROME, CONTENT }
+
 object StoryCardRenderer {
     fun render(
         payload: StoryCardPayload,
@@ -151,14 +178,20 @@ object StoryCardRenderer {
         aspect: StoryAspect,
         includeTafsir: Boolean,
         overlayDim: Float? = null,          // v5.4: video theme — no background, a light dim instead (the scene shows through)
+        part: StoryPart = StoryPart.ALL,
+        multiCount: Int = 1,                // v6.4: ayat stacked in one card — the font shrinks to fit
     ): Bitmap {
+        val drawChrome = part != StoryPart.CONTENT
+        val drawContent = part != StoryPart.CHROME
         val W = aspect.w
         val H = aspect.h
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        if (overlayDim == null) {
+        if (!drawChrome) {
+            // text-only layer: transparent
+        } else if (overlayDim == null) {
             // 1. Background multi-stop vertical gradient
             p.shader = LinearGradient(
                 0f, 0f, W * 0.25f, H.toFloat(),
@@ -189,6 +222,7 @@ object StoryCardRenderer {
         // 3. Double ornamental geometric frame with corner diamond accents
         val outer = 52f
         val inner = 68f
+        if (drawChrome) {
         p.style = Paint.Style.STROKE
         p.color = android.graphics.Color.argb(theme.frameAlpha, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
         p.strokeWidth = 2.4f
@@ -196,6 +230,7 @@ object StoryCardRenderer {
         p.strokeWidth = 1.2f
         p.color = android.graphics.Color.argb(theme.frameAlpha / 2, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
         c.drawRoundRect(RectF(inner, inner, W - inner, H - inner), 28f, 28f, p)
+        }
 
         // Corner stars/diamonds
         p.style = Paint.Style.FILL
@@ -206,7 +241,7 @@ object StoryCardRenderer {
             }
             c.drawPath(path, p)
         }
-        for (cx in floatArrayOf(outer + 28f, W - outer - 28f)) {
+        if (drawChrome) for (cx in floatArrayOf(outer + 28f, W - outer - 28f)) {
             for (cy in floatArrayOf(outer + 28f, H - outer - 28f)) {
                 drawDiamond(cx, cy, 6.5f)
             }
@@ -227,6 +262,9 @@ object StoryCardRenderer {
             typeface = uiTfBold
         }
         val bw = badgePaint.measureText(payload.badge) + 64f
+        val div1Y = topY + 58f + 38f
+        val footerY = H - (if (aspect == StoryAspect.STORY) 160f else 135f)
+        if (drawChrome) {
         val bh = 58f
         val bx = (W - bw) / 2f
         p.style = Paint.Style.FILL
@@ -241,11 +279,9 @@ object StoryCardRenderer {
         c.drawText(payload.badge, (W - badgePaint.measureText(payload.badge)) / 2f, topY + bh / 2f - (fmBadge.ascent + fmBadge.descent) / 2f, badgePaint)
 
         // Ornamental divider under badge
-        val div1Y = topY + bh + 38f
         drawOrnamentRule(c, W / 2f, div1Y, 260f, theme.accent)
 
         // Footer zone reserved at bottom
-        val footerY = H - (if (aspect == StoryAspect.STORY) 160f else 135f)
         drawOrnamentRule(c, W / 2f, footerY - 46f, 220f, theme.accent)
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.textSecondary
@@ -261,6 +297,8 @@ object StoryCardRenderer {
         footerPaint.textSize = 24f
         footerPaint.alpha = 205
         c.drawText(linkTxt, (W - footerPaint.measureText(linkTxt)) / 2f, footerY + 44f, footerPaint)
+        }
+        if (!drawContent) return bmp
 
         // Available vertical box for subtitle + body + optional tafsir + reference
         val boxTop = div1Y + 42f
@@ -290,7 +328,8 @@ object StoryCardRenderer {
         // Auto-size main body text to fit gracefully inside availH
         var bodySize = if (payload.isQuran) (if (aspect == StoryAspect.STORY) 62f else 54f) else (if (aspect == StoryAspect.STORY) 52f else 46f)
         if (showTafsir) bodySize -= 8f
-        val minBodySize = 26f
+        if (multiCount > 1 && !showTafsir) bodySize = (bodySize * (1f - 0.04f * multiCount)).coerceAtLeast(minBodySize)
+        val minBodySize = if (multiCount > 1) 12f else 26f
         val bodyLineMult = if (payload.isQuran) 1.55f else 1.48f
 
         var bodyLayout: StaticLayout
@@ -393,22 +432,35 @@ fun showStoryCardSheet(payload: StoryCardPayload) {
     Sheets.show { StoryCardSheetContent(payload) }
 }
 
+private enum class StudioMode(val labelKey: String) { IMAGE("صورة"), VIDEO("فيديو"), TEXT("نص") }
+
 @Composable
 fun StoryCardSheetContent(initial: StoryCardPayload) {
     val t = tt()
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    var cur by remember { mutableStateOf(initial) }          // v5.4: the ayah can be changed inside the studio
+    var cur by remember { mutableStateOf(initial) }          // the ayah can be changed inside the studio
     val payload = cur
-    var theme by remember { mutableStateOf(StoryTheme.GOLDEN_NIGHT) }
+    var mode by remember { mutableStateOf(StudioMode.IMAGE) }
+    var imgTheme by remember { mutableStateOf(StoryTheme.GOLDEN_NIGHT) }
     var aspect by remember { mutableStateOf(StoryAspect.STORY) }
     var includeTafsir by remember { mutableStateOf(payload.tafsirSnippet != null) }
     var saved by remember { mutableStateOf(false) }
     val ses = remember { StoryVideoSession() }
+    val isVideo = mode == StudioMode.VIDEO
+    val theme = if (isVideo) StoryTheme.VIDEO else imgTheme
 
-    val overlayDim: Float? = if (theme == StoryTheme.VIDEO) StoryVideoPrefs.dim else null
-    val previewBitmap = remember(payload, theme, aspect, includeTafsir, overlayDim) {
-        StoryCardRenderer.render(payload, theme, aspect, includeTafsir, overlayDim = overlayDim)
+    // several ayat: stacked in ONE image card (font shrinks automatically); the video keeps one ayah per slide
+    val multiItems = if (ses.multi && ses.items.first().payload.ayah == payload.ayah) ses.items.map { it.payload } else emptyList()
+    val imagePayload = if (multiItems.size > 1) StoryCardPayload.combine(multiItems) else payload
+    val imageCount = maxOf(1, multiItems.size)
+    val tafsirOn = includeTafsir && imageCount == 1
+
+    val overlayDim: Float? = if (isVideo) StoryVideoPrefs.dim else null
+    val previewBitmap = remember(imagePayload, theme, aspect, tafsirOn, overlayDim, imageCount) {
+        if (isVideo) StoryCardRenderer.render(payload, theme, aspect, includeTafsir, overlayDim = overlayDim)
+        else StoryCardRenderer.render(imagePayload, theme, aspect, tafsirOn, overlayDim = overlayDim, multiCount = imageCount)
     }
+    val shareText = remember(imagePayload) { imagePayload.text + "\n— " + imagePayload.reference }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -418,14 +470,13 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             PIcon("sparkle", t.accent, 22.dp)
             Spacer(Modifier.width(8.dp))
             Txt(L("بطاقة مشاركة"), size = 18.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            // Aspect ratio pill toggle
-            Row(Modifier.clip(RoundedCornerShape(12.dp)).background(t.soft).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (mode != StudioMode.TEXT) Row(Modifier.clip(RoundedCornerShape(12.dp)).background(t.soft).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 for (a in StoryAspect.entries) {
                     val sel = aspect == a
                     Box(
                         Modifier.clip(RoundedCornerShape(9.dp))
                             .background(if (sel) t.accent else Color.Transparent)
-                            .clickable { aspect = a; saved = false }
+                            .clickable { aspect = a; saved = false; ses.previewFile = null }
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
                         Txt(L(a.labelKey), size = 11.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) t.onAccent else t.fg)
@@ -434,122 +485,131 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             }
         }
 
-        // Live card preview
-        Box(
-            Modifier.fillMaxWidth().height(if (aspect == StoryAspect.STORY) 310.dp else 255.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val pf = ses.previewFile
-            if (theme == StoryTheme.VIDEO && pf != null) {
-                StoryVideoPlayer(pf, aspect) { ses.previewFile = null }
-            } else if (theme == StoryTheme.VIDEO) {
-                StoryVideoLivePreview(previewBitmap, aspect, ses.sceneShown())
-            } else Image(
-                bitmap = previewBitmap.asImageBitmap(),
-                contentDescription = payload.badge,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp))
-                    .border(1.dp, t.divider, RoundedCornerShape(18.dp)),
-            )
-        }
-
-        // 4 theme swatches
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (th in StoryTheme.entries) {
-                val sel = theme == th
-                Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                        .background(if (sel) t.accent.copy(alpha = 0.14f) else t.soft)
-                        .border(if (sel) 1.5.dp else 0.5.dp, if (sel) t.accent else t.divider, RoundedCornerShape(14.dp))
-                        .clickable { theme = th; saved = false; ses.previewFile = null }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Box(
-                        Modifier.size(26.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(th.bgTop), Color(th.bgMid), Color(th.accent))))
-                            .border(1.5.dp, Color(th.accent), CircleShape),
-                    )
-                    Txt(L(th.titleKey), size = if (th == StoryTheme.VIDEO) 9.5.sp else 11.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = if (th == StoryTheme.VIDEO) 3 else 1, align = TextAlign.Center)
-                }
+        // tabs: image | video | text
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (m in StudioMode.entries) {
+                val sel = mode == m
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (sel) t.accent else Color.Transparent)
+                        .clickable { mode = m; saved = false; ses.saved = false; ses.previewFile = null }.padding(vertical = 9.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Txt(L(m.labelKey), size = 13.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) t.onAccent else t.fg) }
             }
         }
 
-        // v5.4: the video option's own controls (ayah / several ayat, scene, reciter, natural sounds, dim)
-        if (theme == StoryTheme.VIDEO) {
-            StoryVideoControls(ses, payload, onGo = { g ->
+        if (mode == StudioMode.TEXT) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(t.soft).padding(16.dp)) {
+                Txt(shareText, Modifier.fillMaxWidth(), size = 16.sp, align = TextAlign.Center)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton(L("نسخ"), { PhraseStore.copy(shareText) }, Modifier.weight(1f), icon = "copy")
+                PrimaryButton(L("مشاركة النص"), { ShareHub.text(shareText) }, Modifier.weight(1.25f), icon = "share-network")
+            }
+        } else {
+            // Live card preview
+            Box(Modifier.fillMaxWidth().height(if (aspect == StoryAspect.STORY) 310.dp else 255.dp), contentAlignment = Alignment.Center) {
+                val pf = ses.previewFile
+                if (isVideo && pf != null) {
+                    StoryVideoPlayer(pf, aspect) { ses.previewFile = null }
+                } else if (isVideo) {
+                    StoryVideoLivePreview(previewBitmap, aspect, ses.sceneShown())
+                } else Image(
+                    bitmap = previewBitmap.asImageBitmap(),
+                    contentDescription = payload.badge,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp)).border(1.dp, t.divider, RoundedCornerShape(18.dp)),
+                )
+            }
+
+            // image themes (the video has its own animated background)
+            if (!isVideo) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (th in StoryTheme.entries.filter { it != StoryTheme.VIDEO }) {
+                    val sel = imgTheme == th
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                            .background(if (sel) t.accent.copy(alpha = 0.14f) else t.soft)
+                            .border(if (sel) 1.5.dp else 0.5.dp, if (sel) t.accent else t.divider, RoundedCornerShape(14.dp))
+                            .clickable { imgTheme = th; saved = false }
+                            .padding(vertical = 8.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Box(
+                            Modifier.size(26.dp).clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(Color(th.bgTop), Color(th.bgMid), Color(th.accent))))
+                                .border(1.5.dp, Color(th.accent), CircleShape),
+                        )
+                        Txt(L(th.titleKey), size = 10.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 2, align = TextAlign.Center)
+                    }
+                }
+            }
+
+            // ayah + «إلى آية» (image and video)
+            if (payload.ayah != null) StoryAyahPicker(ses, payload, onGo = { g ->
                 val np = StoryCardPayload.fromAyah(g)
                 cur = np; includeTafsir = np.tafsirSnippet != null; saved = false; ses.saved = false; ses.previewFile = null
-                val a = MushafData.locate(g).second
-                ses.rangeFrom = a; ses.rangeTo = a
-            }, includeTafsir = includeTafsir, aspect = aspect)
-        }
+                ses.items.clear(); ses.note = null
+                if (isVideo) ses.prefetch(g, null)
+            })
 
-        // Optional Tafsir toggle when sharing an Ayah
-        if (!payload.tafsirSnippet.isNullOrBlank()) {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft)
-                    .clickable { includeTafsir = !includeTafsir; saved = false }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PIcon("book-open-text", t.accent, 18.dp)
-                Spacer(Modifier.width(8.dp))
-                Txt(L("تضمين التفسير في البطاقة"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
-                Box(
-                    Modifier.size(24.dp).clip(CircleShape)
-                        .background(if (includeTafsir) t.accent else Color.Transparent)
-                        .border(1.5.dp, if (includeTafsir) t.accent else t.sub, CircleShape),
-                    contentAlignment = Alignment.Center,
+            if (isVideo) StoryVideoControls(ses, payload, includeTafsir = includeTafsir, aspect = aspect)
+
+            // Optional Tafsir toggle when sharing a single Ayah
+            if (!payload.tafsirSnippet.isNullOrBlank() && !(ses.multi && !isVideo)) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft)
+                        .clickable { includeTafsir = !includeTafsir; saved = false; ses.saved = false }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (includeTafsir) PIcon("check", t.onAccent, 14.dp)
+                    PIcon("book-open-text", t.accent, 18.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Txt(L("تضمين التفسير في البطاقة"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
+                    Box(
+                        Modifier.size(24.dp).clip(CircleShape)
+                            .background(if (includeTafsir) t.accent else Color.Transparent)
+                            .border(1.5.dp, if (includeTafsir) t.accent else t.sub, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { if (includeTafsir) PIcon("check", t.onAccent, 14.dp) }
                 }
             }
-        }
 
-        if (theme == StoryTheme.VIDEO) {
-            // preview the REAL video first; save / share only on a press
-            ses.progress?.let { p ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.material3.LinearProgressIndicator(progress = { p.coerceIn(0.02f, 1f) }, modifier = Modifier.fillMaxWidth(), color = t.accent)
-                    Txt(L("جارٍ تجهيز الفيديو…"), size = 12.sp, color = t.sub)
+            if (isVideo) {
+                // preview the REAL video first; save / share only on a press
+                ses.progress?.let { p ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        androidx.compose.material3.LinearProgressIndicator(progress = { p.coerceIn(0.02f, 1f) }, modifier = Modifier.fillMaxWidth(), color = t.accent)
+                        Txt(L("جارٍ تجهيز الفيديو…"), size = 12.sp, color = t.sub)
+                    }
                 }
+                ses.error?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
+                PrimaryButton(L("معاينة الفيديو النهائي"), {
+                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.previewFile = f }
+                }, Modifier.fillMaxWidth(), icon = "play", enabled = ses.progress == null)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SecondaryButton(if (ses.saved) L("تم الحفظ") else L("حفظ الفيديو"), {
+                        ses.makeVideo(ctx, payload, aspect, includeTafsir) { f ->
+                            if (ses.saveToGallery(f)) { ses.saved = true; Sheets.toast.value = L("تم حفظ الفيديو في ألبوم الصور") }
+                        }
+                    }, Modifier.weight(1f), icon = if (ses.saved) "check" else "floppy-disk", enabled = ses.progress == null)
+                    SecondaryButton(L("مشاركة الفيديو"), {
+                        ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.share(ctx, f) }
+                    }, Modifier.weight(1f), icon = "share-network", enabled = ses.progress == null)
+                }
+            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton(
+                    if (saved) L("تم الحفظ") else L("حفظ بالصور"),
+                    {
+                        if (StoryCardRenderer.saveToGallery(previewBitmap)) {
+                            saved = true
+                            Sheets.toast.value = L("تم حفظ البطاقة في ألبوم الصور")
+                        }
+                    },
+                    Modifier.weight(1f),
+                    icon = if (saved) "check" else "floppy-disk",
+                )
+                PrimaryButton(L("مشاركة البطاقة"), { ShareHub.image(previewBitmap, null) }, Modifier.weight(1.25f), icon = "share-network")
             }
-            ses.error?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
-            PrimaryButton(L("معاينة الفيديو النهائي"), {
-                ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.previewFile = f }
-            }, Modifier.fillMaxWidth(), icon = "play", enabled = ses.progress == null)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SecondaryButton(if (ses.saved) L("تم الحفظ") else L("حفظ الفيديو"), {
-                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f ->
-                        if (ses.saveToGallery(f)) { ses.saved = true; Sheets.toast.value = L("تم حفظ الفيديو في ألبوم الصور") }
-                    }
-                }, Modifier.weight(1f), icon = if (ses.saved) "check" else "floppy-disk", enabled = ses.progress == null)
-                SecondaryButton(L("مشاركة الفيديو"), {
-                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.share(ctx, f) }
-                }, Modifier.weight(1f), icon = "share-network", enabled = ses.progress == null)
-            }
-        } else
-        // Action buttons: Save to Photos + Share
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SecondaryButton(
-                if (saved) L("تم الحفظ") else L("حفظ بالصور"),
-                {
-                    if (StoryCardRenderer.saveToGallery(previewBitmap)) {
-                        saved = true
-                        Sheets.toast.value = L("تم حفظ البطاقة في ألبوم الصور")
-                    }
-                },
-                Modifier.weight(1f),
-                icon = if (saved) "check" else "floppy-disk",
-            )
-            PrimaryButton(
-                L("مشاركة البطاقة"),
-                { ShareHub.image(previewBitmap, null) },
-                Modifier.weight(1.25f),
-                icon = "share-network",
-            )
         }
         SecondaryButton(L("حمّل تطبيق تفاؤل"), { showAppPromoSheet() }, Modifier.fillMaxWidth(), icon = "telegram-logo")
     }
