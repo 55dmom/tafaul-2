@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import Photos
 
 // MARK: - v5.4 «الستوري القرآني المتحرك 🎬»
 //
@@ -365,17 +366,29 @@ final class StoryVideoModel: ObservableObject {
         return Recite.file(s, a, rid: reciterID)
     }
 
-    /// Makes sure the recitation of THIS ayah is on the phone (one small file), and tells the screen how it is going.
+    /// v6.5: every ayah that will be in the video (the chosen start … end). Their recitations are downloaded as soon as the range is set,
+    /// so the video can join them into one continuous voice.
+    var targets: [Int] = []
+    private var audioTask: Task<Void, Never>?
+
+    /// Makes sure the recitation of every selected ayah is on the phone (one small file each, never the surah), and tells the screen how it is going.
     func ensureAudio(_ g: Int?) {
-        guard withRecitation, let g else { audio = .idle; return }
-        let (s, a) = MushafData.shared.locate(g)
+        let gs: [Int] = targets.isEmpty ? (g.map { [$0] } ?? []) : targets
+        guard withRecitation, !gs.isEmpty else { audio = .idle; return }
         let rid = reciterID
-        if Recite.file(s, a, rid: rid) != nil { audio = .ready; return }
+        let missing = gs.filter { let (s, a) = MushafData.shared.locate($0); return Recite.file(s, a, rid: rid) == nil }
+        if missing.isEmpty { audio = .ready; return }
         audio = .loading
-        Task {
-            let u = await StoryAyahAudio.ensure(s, a, rid: rid)
+        audioTask?.cancel()
+        audioTask = Task {
+            var ok = true
+            for m in missing {
+                if Task.isCancelled { return }
+                let (s, a) = MushafData.shared.locate(m)
+                if await StoryAyahAudio.ensure(s, a, rid: rid) == nil { ok = false; break }
+            }
             await MainActor.run {
-                if rid == self.reciterID { self.audio = u == nil ? .failed : .ready }
+                if rid == self.reciterID && !Task.isCancelled { self.audio = ok ? .ready : .failed }
                 self.storedBytes = StoryAyahAudio.bytes()
             }
         }
@@ -412,7 +425,7 @@ final class StoryVideoModel: ObservableObject {
     struct Item { var payload: StoryCardPayload; var manualSeconds: Double? = nil }
 
     /// Longest selection we render: every card is a full-size image held in memory while the file is written.
-    static let maxItems = 20
+    static let maxItems = 10
 
     /// Builds the REAL file that will be saved / shared (the preview plays this very file). Same inputs = same file, reused.
     func makeVideo(items: [Item], aspect: StoryAspect, includeTafsir: Bool) async -> URL? {
@@ -444,10 +457,13 @@ final class StoryVideoModel: ObservableObject {
             }
             await MainActor.run { self.storedBytes = StoryAyahAudio.bytes(); self.audio = .ready }
         }
+        // the part that never changes (background dim, frame, dots, badge, dividers, footer): ONE image for the whole video
+        let chromeImg = await MainActor.run { StoryCardRenderer.renderChrome(payload: items[0].payload, aspect: aspect, dim: self.dim) }
+        guard let chromeImg else { return await fail(L("تعذّر تجهيز البطاقة.")) }
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
             let overlay = await MainActor.run {
-                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim)
+                StoryCardRenderer.renderContent(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir)
             }
             guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
             let chars = it.payload.text.count
@@ -458,6 +474,7 @@ final class StoryVideoModel: ObservableObject {
         let amb: URL? = await MainActor.run { self.ambientURL }
         let input = StoryVideoExporter.Input(
             sceneVideo: sh.video,
+            chrome: chromeImg,
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
             recitationVol: Float(recVol),
             segments: segs,
@@ -485,6 +502,7 @@ enum StoryVideoExporter {
     }
     struct Input {
         var sceneVideo: URL
+        var chrome: UIImage
         var ambient: URL?
         var ambientVol: Float
         var recitationVol: Float
@@ -494,6 +512,42 @@ enum StoryVideoExporter {
     enum Failure: Error { case noVideo, build, export(String) }
 
     private static func cm(_ s: Double) -> CMTime { CMTime(seconds: s, preferredTimescale: 600) }
+
+    /// The part of a recitation file that really has the voice: the silence at its start and end is cut, so two ayat joined together
+    /// flow like one recitation. Falls back to the whole file when it cannot be analysed.
+    static func speechRange(_ a: AVURLAsset, duration d: CMTime) async -> CMTimeRange {
+        let full = CMTimeRange(start: .zero, duration: d)
+        guard let track = try? await a.loadTracks(withMediaType: .audio).first else { return full }
+        let total = CMTimeGetSeconds(d)
+        return await Task.detached(priority: .userInitiated) { () -> CMTimeRange in
+            guard let reader = try? AVAssetReader(asset: a) else { return full }
+            let rate = 16000.0
+            let settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
+                                           AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
+                                           AVNumberOfChannelsKey: 1, AVSampleRateKey: rate]
+            let out = AVAssetReaderTrackOutput(track: track, outputSettings: settings)
+            guard reader.canAdd(out) else { return full }
+            reader.add(out)
+            guard reader.startReading() else { return full }
+            var idx = 0, first = -1, last = -1
+            while let sb = out.copyNextSampleBuffer() {
+                guard let bb = CMSampleBufferGetDataBuffer(sb) else { continue }
+                let n = CMBlockBufferGetDataLength(bb) / 2
+                if n == 0 { continue }
+                var samples = [Int16](repeating: 0, count: n)
+                CMBlockBufferCopyDataBytes(bb, atOffset: 0, dataLength: n * 2, destination: &samples)
+                for v in samples {
+                    if abs(Int(v)) > 450 { if first < 0 { first = idx }; last = idx }       // ≈ −37 dBFS
+                    idx += 1
+                }
+            }
+            guard first >= 0, last > first else { return full }
+            let st = max(0, Double(first) / rate - 0.04)
+            let en = min(total, Double(last) / rate + 0.07)
+            guard en - st > 0.3 else { return full }
+            return CMTimeRange(start: CMTime(seconds: st, preferredTimescale: 600), end: CMTime(seconds: en, preferredTimescale: 600))
+        }.value
+    }
 
     static func export(_ inp: Input, progress: @escaping (Double) -> Void) async throws -> URL {
         // --- sources
@@ -506,21 +560,23 @@ enum StoryVideoExporter {
 
         // --- timeline: every ayah gets its own slot, in the order chosen. A slot lasts as long as its recitation (+ a breath),
         // or its automatic time when there is no recitation; a manual time can only lengthen a slot below the recitation's length.
-        let lead = 1.0, fade = 0.45, tail = 1.8
-        struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime }
+        // v6.4: ONE continuous video. The recitations are laid back to back (≈0.35 s between ayat, no dead air), and the text of the
+        // next ayah takes over exactly where the previous recitation ends. A manual time can only lengthen a slot.
+        let lead = 0.8, fade = 0.45, tail = 1.8
+        struct Slot { var start: Double; var dur: Double; var audioAt: Double; var rec: AVURLAsset?; var range: CMTimeRange }
         var slots: [Slot] = []
         var cursor = lead
-        for sg in inp.segments {
+        for (i, sg) in inp.segments.enumerated() {
             var rec: AVURLAsset? = nil
-            var rd = CMTime.zero
+            var range = CMTimeRange.zero
             if let r = sg.recitation {
                 let a = AVURLAsset(url: r)
                 let d = try await a.load(.duration)
-                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = d }
+                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; range = await speechRange(a, duration: d) }
             }
-            let natural = rec != nil ? CMTimeGetSeconds(rd) + 0.9 + fade : sg.autoSeconds
-            let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
-            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd))
+            let off = (i == 0 && rec != nil) ? fade : 0            // the first card fades in before the voice starts; every other ayah starts exactly where the previous voice ends
+            let dur = rec != nil ? off + CMTimeGetSeconds(range.duration) : max(2.5, sg.autoSeconds)   // the reciter alone sets the time
+            slots.append(Slot(start: cursor, dur: dur, audioAt: cursor + off, rec: rec, range: range))
             cursor += dur
         }
         let total = cursor + tail
@@ -555,13 +611,24 @@ enum StoryVideoExporter {
                     let p = AVMutableAudioMixInputParameters(track: aOut)
                     let level = inp.ambientVol
                     let duck = level * 0.55
-                    p.setVolume(0, at: CMTime.zero)
-                    p.setVolumeRamp(fromStartVolume: 0, toEndVolume: level, timeRange: CMTimeRange(start: CMTime.zero, duration: cm(0.8)))
-                    if speaking {
-                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(max(0.8, firstRec - 0.4)), duration: cm(0.4)))
-                        p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(lastEnd), duration: cm(0.8)))
+                    // AVFoundation throws (and the app dies) when two volume ramps of one track overlap, so every ramp is
+                    // clamped to start after the previous one ended and to a positive length.
+                    var cursorT = 0.0
+                    func ramp(_ from: Float, _ to: Float, _ start: Double, _ len: Double) {
+                        let s0 = max(start, cursorT)
+                        let e0 = min(start + len, total)
+                        guard e0 - s0 > 0.05 else { return }
+                        p.setVolumeRamp(fromStartVolume: from, toEndVolume: to, timeRange: CMTimeRange(start: cm(s0), end: cm(e0)))
+                        cursorT = e0
                     }
-                    p.setVolumeRamp(fromStartVolume: level, toEndVolume: 0, timeRange: CMTimeRange(start: cm(total - 1.5), duration: cm(1.5)))
+                    ramp(0, level, 0, 0.8)
+                    var cur = level
+                    if speaking {
+                        ramp(level, duck, max(0.8, firstRec - 0.4), 0.4)
+                        let up = min(lastEnd + 0.8, total - 1.5)       // never into the final fade-out
+                        if up - lastEnd > 0.05 { ramp(duck, level, lastEnd, up - lastEnd); cur = level } else { cur = duck }
+                    }
+                    ramp(cur, 0, total - 1.5, 1.5)
                     mixParams.append(p)
                 }
             }
@@ -571,7 +638,7 @@ enum StoryVideoExporter {
         if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             for sl in slots {
                 guard let ra = sl.rec, let rTrack = try await ra.loadTracks(withMediaType: .audio).first else { continue }
-                try rOut.insertTimeRange(CMTimeRange(start: CMTime.zero, duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
+                try rOut.insertTimeRange(sl.range, of: rTrack, at: cm(sl.audioAt))
             }
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)
@@ -602,21 +669,36 @@ enum StoryVideoExporter {
         vc.frameDuration = CMTime(value: 1, timescale: 30)
         vc.instructions = [instruction]
 
-        // one layer per ayah: dissolves in at its slot, out at its end (the moving scene shows between two cards)
+        // the chrome stays for the whole video; only the text layers change, cross-fading in place
         let parent = CALayer()
         parent.frame = CGRect(x: 0, y: 0, width: W, height: H)
         let videoLayer = CALayer()
         videoLayer.frame = parent.frame
         parent.addSublayer(videoLayer)
+        let chromeLayer = CALayer()
+        chromeLayer.frame = parent.frame
+        chromeLayer.contents = inp.chrome.cgImage
+        parent.addSublayer(chromeLayer)
+        let xf = 0.5                                              // cross-fade length between two ayat
         for (i, sl) in slots.enumerated() {
             let card = CALayer()
             card.frame = parent.frame
             card.contents = inp.segments[i].overlay.cgImage
             card.opacity = 0
+            let end = sl.start + sl.dur
+            // the next ayah's text appears the moment the previous voice ends (a tiny overlap so it dissolves, never jumps)
+            let inA = sl.start, inB = sl.start + (i == 0 ? fade : xf * 0.8)
+            let outA = i == slots.count - 1 ? end - fade : end - 0.05, outB = i == slots.count - 1 ? end : end + xf * 0.7
+            let pts: [(Double, Double)] = [(0, 0), (max(0, inA), 0), (max(inA, inB), 1), (max(inB, outA), 1), (max(outA, min(outB, total)), 0), (total, 0)]
             let a = CAKeyframeAnimation(keyPath: "opacity")
-            let t0 = sl.start, t1 = sl.start + fade, t2 = sl.start + sl.dur - fade, t3 = sl.start + sl.dur
-            a.values = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
-            a.keyTimes = [0.0, t0 / total, t1 / total, max(t1, t2) / total, t3 / total, 1.0].map { NSNumber(value: $0) }
+            var last = 0.0
+            var times: [NSNumber] = [], vals: [NSNumber] = []
+            for (t, v) in pts {
+                let k = min(max(t / total, last), 1)                // key times must never go backwards
+                times.append(NSNumber(value: k)); vals.append(NSNumber(value: v)); last = k
+            }
+            a.values = vals
+            a.keyTimes = times
             a.beginTime = AVCoreAnimationBeginTimeAtZero
             a.duration = total
             a.isRemovedOnCompletion = false
@@ -785,11 +867,10 @@ struct StoryVideoControls: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            sceneBlock
-            if payload.ayah != nil { reciterBlock }
-            soundBlock
-            dimBlock
-            previewButton
+            sceneBlock                                  // 1 · الخلفية (+ تعتيمها)
+            if payload.ayah != nil { reciterBlock }     // 2 · التلاوة (التشغيل + القارئ)
+            soundBlock                                  // 3 · الصوت الطبيعي (+ كل مستويات الصوت في مكان واحد)
+            if payload.ayah != nil { advancedBlock }    // متقدم (مطوي)
         }
     }
 
@@ -812,6 +893,10 @@ struct StoryVideoControls: View {
                     ForEach(vm.list, id: \.id) { b in tile(b) }
                 }
                 .padding(.vertical, 2)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: L("تعتيم الخلفية")).font(.caption).foregroundStyle(.secondary)
+                Slider(value: $vm.dim, in: 0.1...0.75).tint(accent)
             }
             Text(verbatim: L("تُحمَّل الخلفية التي تختارها فقط، وتبقى على جوالك."))
                 .font(.caption2).foregroundStyle(.secondary)
@@ -871,13 +956,6 @@ struct StoryVideoControls: View {
                     .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 statusLine
-                volumeRow(L("مستوى التلاوة"), $vm.recVol, 0.4...1.0)
-                if vm.storedBytes > 0 {
-                    Button(role: .destructive) { vm.clearStored() } label: {
-                        Label(L("حذف التلاوات المحمّلة للستوري") + " (" + Recite.sizeLabel(vm.storedBytes) + ")", systemImage: "trash")
-                            .font(.footnote.weight(.semibold))
-                    }
-                }
             }
         }
     }
@@ -885,9 +963,9 @@ struct StoryVideoControls: View {
     @ViewBuilder private var statusLine: some View {
         switch vm.audio {
         case .loading:
-            HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text(verbatim: L("جارٍ تحميل تلاوة هذه الآية فقط…")).font(.caption) }.foregroundStyle(.secondary)
+            HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text(verbatim: L("جارٍ تحميل تلاوات الآيات المختارة فقط…")).font(.caption) }.foregroundStyle(.secondary)
         case .ready:
-            Label(L("تلاوة الآية جاهزة على جوالك"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+            Label(L("تلاوات الآيات المختارة جاهزة على جوالك"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
         case .failed:
             Button { vm.ensureAudio(payload.ayah) } label: {
                 Label(L("تعذّر التحميل — اضغط للمحاولة مرة أخرى"), systemImage: "arrow.clockwise").font(.caption).foregroundStyle(.orange)
@@ -916,10 +994,37 @@ struct StoryVideoControls: View {
                     }
                 }
             }
-            if vm.ambient != .none { volumeRow(L("مستوى الصوت الطبيعي"), $vm.ambientVol, 0.03...0.4) }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: L("مستويات الصوت")).font(.footnote.weight(.bold))
+                if payload.ayah != nil && vm.withRecitation { volumeRow(L("التلاوة"), $vm.recVol, 0.4...1.0) }
+                if vm.ambient != .none { volumeRow(L("الصوت الطبيعي"), $vm.ambientVol, 0.03...0.4) }
+            }
+            .padding(.top, 2)
             Text(verbatim: L("أصوات طبيعية فقط، بلا موسيقى. تنخفض تلقائياً أثناء التلاوة."))
                 .font(.caption2).foregroundStyle(.secondary)
+            previewButton
         }
+    }
+
+    /// «متقدم» — folded away by default.
+    private var advancedBlock: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) {
+                if vm.storedBytes > 0 {
+                    Button(role: .destructive) { vm.clearStored() } label: {
+                        Label(L("حذف التلاوات المحمّلة") + " (" + Recite.sizeLabel(vm.storedBytes) + ")", systemImage: "trash").font(.footnote.weight(.semibold))
+                    }
+                } else {
+                    Text(verbatim: L("لا توجد تلاوات محمّلة للستوري.")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+        } label: {
+            Label(L("متقدم"), systemImage: "gearshape").font(.subheadline.weight(.bold))
+        }
+        .tint(accent)
+        .padding(14)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func volumeRow(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
@@ -932,13 +1037,7 @@ struct StoryVideoControls: View {
         }
     }
 
-    // MARK: dim + preview
-
-    private var dimBlock: some View {
-        card(L("تعتيم الخلفية"), "circle.lefthalf.filled") {
-            Slider(value: $vm.dim, in: 0.1...0.75).tint(accent)
-        }
-    }
+    // MARK: preview
 
     private var previewButton: some View {
         Button { vm.togglePreview(payload.ayah) } label: {
@@ -1159,5 +1258,21 @@ struct AppLinksView: View {
         }
         .navigationTitle(L("روابط التطبيق"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Saves the exported MP4 to Photos (add-only permission). Reports the real result instead of assuming success.
+enum StoryVideoSaver {
+    static func save(_ url: URL) async -> String? {          // nil = saved, otherwise the message to show
+        let st = await withCheckedContinuation { (c: CheckedContinuation<PHAuthorizationStatus, Never>) in
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { c.resume(returning: $0) }
+        }
+        guard st == .authorized || st == .limited else { return L("لا توجد صلاحية لحفظ الصور. فعّلها من إعدادات الجوال ← تفاؤل ← الصور.") }
+        guard FileManager.default.fileExists(atPath: url.path) else { return L("ملف الفيديو لم يعد موجوداً. أنشئه من جديد.") }
+        do {
+            try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
+            return nil
+        } catch { return L("تعذّر حفظ الفيديو في الصور: {0}", error.localizedDescription) }
     }
 }
