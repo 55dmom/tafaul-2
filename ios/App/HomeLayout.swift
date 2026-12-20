@@ -15,6 +15,7 @@ struct BuiltinTile {
         BuiltinTile(id: "prayer", title: { L("مواقيت الصلاة") }, icon: "clock.fill", color: .indigo),
         BuiltinTile(id: "adhkar", title: { L("الأذكار") }, icon: "book.closed.fill", color: .green),
         BuiltinTile(id: "mushaf", title: { L("المصحف") }, icon: "book.fill", color: Color(red: 0.13, green: 0.45, blue: 0.33)),
+        BuiltinTile(id: "story", title: { L("بطاقة ستوري") }, icon: "sparkles", color: .purple),   // «الستوري القرآني» from the Mushaf options, also on Home
         BuiltinTile(id: "khatma", title: { L("ختمتي") }, icon: "book.circle.fill", color: Color(red: 0.10, green: 0.55, blue: 0.45)),   // v4.1, flag show_khatma
         BuiltinTile(id: "countries", title: { L("الدول") }, icon: "globe.europe.africa.fill", color: .blue),     // v4.5, off unless show_countries
         BuiltinTile(id: "tasbeeh", title: { L("المسبحة والاستغفار") }, icon: "circle.hexagongrid.fill", color: .orange),

@@ -47,6 +47,7 @@ object HomeLayout {
         BuiltinTile("prayer", "مواقيت الصلاة", "clock", "indigo"),
         BuiltinTile("adhkar", "الأذكار", "book.closed.fill", "green"),                    // iOS book.closed.fill
         BuiltinTile("mushaf", "المصحف", "book-open", "mushaf"),              // iOS book.fill
+        BuiltinTile("story", "بطاقة ستوري", "sparkle", "purple"),             // «الستوري القرآني» from the Mushaf options, also on Home
         BuiltinTile("khatma", "ختمتي", "book-open-text", "khatma"),
         BuiltinTile("countries", "الدول", "globe-hemisphere-east", "blue"),     // v4.5, off unless show_countries
         BuiltinTile("tasbeeh", "المسبحة والاستغفار", "dots-nine", "orange"),
@@ -145,6 +146,7 @@ object HomeLayout {
         when (id) {
             "adhkar" -> Nav.go("adhkar"); "duas" -> Nav.go("duas"); "quit" -> Nav.go("quit"); "settings" -> Nav.go("settings")
             "contact" -> LocalOnly51.openTelegram()   // v5.1: nothing stored — the Telegram channel
+            "story" -> runCatching { MushafMarks.ensure(); showStoryCardSheet(StoryCardPayload.fromAyah(MushafMarks.last.value ?: 0)) }   // same studio as the Mushaf ayah options, last-read ayah
             else -> if (builtin(id) != null) Nav.go(id) else packTiles().firstOrNull { it.id == id }?.onClick?.invoke()
         }
     }
@@ -400,6 +402,7 @@ fun tileSubtitle(id: String): String? = when (id) {
     "report" -> safe { PrayerApi.commitmentPercent()?.let { L("الالتزام {0}٪", Lang.num(it)) } }
     "prayer" -> safe { if (PrayerApi.day().isEmpty()) null else L("{0}/٥ اليوم", Lang.num(PrayerApi.prayedCount(System.currentTimeMillis()))) }
     "mushaf" -> safe { mushafHomeLine() }
+    "story" -> safe { mushafHomeLine() } ?: L("آية كريمة")
     "tasbeeh" -> Prefs.int("tsb.total").takeIf { it > 0 }?.let { Lang.num(it) }
     "wird" -> if (Wird.isSet) Lang.num(minOf(Wird.readToday(), Wird.pages)) + "/" + Lang.num(Wird.pages) else null
     "kids" -> Kids.total.takeIf { it > 0 }?.let { Lang.num(it) }

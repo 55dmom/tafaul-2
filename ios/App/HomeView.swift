@@ -383,6 +383,10 @@ struct FeatureGrid: View {
         case "adhkar": tile(id, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
         case "mushaf":
             tile(id, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
+        case "story":    // same «بطاقة ستوري» studio as in the Mushaf ayah options, for the last-read ayah
+            tile(id, L("بطاقة ستوري"), "sparkles", .purple, MushafMarks.shared.last.map { Mushaf.place($0) } ?? L("آية كريمة")) {
+                store.storyCard = StoryCardPayload.fromAyah(MushafMarks.shared.last ?? 0)
+            }
         case "tasbeeh":
             tile(id, L("المسبحة والاستغفار"), "circle.hexagongrid.fill", .orange, tasbeeh.total > 0 ? tasbeeh.total.ar : nil) { store.go(.tasbeeh) }
         case "zad": tile(id, L("زاد اليوم"), "sun.horizon.fill", .orange, nil) { store.go(.zad) }    // v5.0 b49
