@@ -457,6 +457,7 @@ struct RootView: View {
                 ForEach(barTabs, id: \.self) { id in tabView(id) }
             }
             .scrollBottomMargin16(82)   // v5.3: last rows clear the floating glass capsule bar
+            .animation(.spring(response: 0.42, dampingFraction: 0.86), value: store.tab)   // smooth tab cross-fade
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
             // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
             .sheet(item: $remote.sheet) { s in
@@ -584,6 +585,7 @@ struct SplashView: View {
 
 struct FloatingGlassTabBar: View {
     let tabs: [String]
+    @Namespace private var pillNS   // sliding selection pill glides between tabs
     @EnvironmentObject var store: Store
     @EnvironmentObject var theme: ThemeStore
     @Environment(\.colorScheme) private var scheme
@@ -613,18 +615,28 @@ struct FloatingGlassTabBar: View {
                         .background {
                             if sel {
                                 Capsule()
-                                    .fill(activePill)
+                                    .fill(LinearGradient(colors: [activePill, accent.opacity(dark ? 0.22 : 0.10)], startPoint: .top, endPoint: .bottom))
                                     .overlay(
                                         Capsule()
-                                            .strokeBorder(dark ? Color.white.opacity(0.08) : accent.opacity(0.18), lineWidth: 0.6)
+                                            .strokeBorder(dark ? Color.white.opacity(0.14) : accent.opacity(0.22), lineWidth: 0.7)
                                     )
+                                    .shadow(color: accent.opacity(0.35), radius: 8, y: 2)
+                                    .matchedGeometryEffect(id: "tabPill", in: pillNS)
                             }
+                        }
+                        .overlay(alignment: .bottom) {
+                            Circle().fill(accent).frame(width: 4, height: 4)
+                                .opacity(sel ? 1 : 0).offset(y: -1)
+                                .animation(.spring(response: 0.35, dampingFraction: 0.7), value: sel)
                         }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel(Text(verbatim: Nav481.label(id)))
+                .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
             }
         }
+        .animation(.spring(response: 0.38, dampingFraction: 0.78), value: store.tab)
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
         .frame(height: 64)
@@ -658,9 +670,11 @@ struct FloatingGlassTabBar: View {
             if id == "home" {
                 ZStack {
                     Circle()
-                        .fill(accent)
+                        .fill(LinearGradient(colors: [accent, accent.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
                         .frame(width: 34, height: 34)
-                        .shadow(color: .black.opacity(0.28), radius: 3, y: 1.5)
+                        .shadow(color: accent.opacity(sel ? 0.55 : 0.28), radius: sel ? 7 : 3, y: 1.5)
+                        .scaleEffect(sel ? 1.08 : 1)
+                        .animation(.spring(response: 0.34, dampingFraction: 0.55), value: sel)
                     if let custom = ThemeTabIcon.whiteGlyph(theme.decor?.icons["tab:home"]) {
                         Image(uiImage: custom)
                             .resizable()
@@ -679,6 +693,9 @@ struct FloatingGlassTabBar: View {
                     .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(color)
                     .frame(height: 24)
+                    .scaleEffect(sel ? 1.14 : 1)
+                    .offset(y: sel ? -1.5 : 0)
+                    .animation(.spring(response: 0.34, dampingFraction: 0.55), value: sel)
             }
             Text(verbatim: label)
                 .font(.system(size: label.count > 9 ? 9.5 : 10.5, weight: sel ? .bold : .semibold))

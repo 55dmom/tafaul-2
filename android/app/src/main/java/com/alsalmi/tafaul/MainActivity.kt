@@ -21,6 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -105,7 +110,10 @@ fun MainTabs() {
     LaunchedEffect(bar) { val cur = Nav.tab.value; if (cur !in bar && cur != "home" && stack.isEmpty()) Nav.tab.value = NavCfg.homeTab; if (cur == "home" && "home" !in bar && stack.isEmpty()) Nav.tab.value = NavCfg.homeTab }
     Box(Modifier.fillMaxSize()) {
         val top = stack.lastOrNull()
-        AnimatedContent(targetState = tab to top, transitionSpec = { fadeIn(androidx.compose.animation.core.tween(160)) togetherWith fadeOut(androidx.compose.animation.core.tween(120)) }, label = "nav") { (t, r) ->
+        AnimatedContent(targetState = tab to top, transitionSpec = {
+            (fadeIn(androidx.compose.animation.core.tween(220)) + slideInHorizontally(androidx.compose.animation.core.tween(280)) { it / 14 } + scaleIn(androidx.compose.animation.core.tween(280), initialScale = 0.985f)) togetherWith
+            (fadeOut(androidx.compose.animation.core.tween(140)) + slideOutHorizontally(androidx.compose.animation.core.tween(200)) { -it / 18 } + scaleOut(androidx.compose.animation.core.tween(200), targetScale = 0.99f))
+        }, label = "nav") { (t, r) ->
             if (r == null) TabRoot(t) else RouteScreen(r)
         }
         if (!RootState.hideTabBar.value && RootState.tabBarHiders.intValue == 0) TabBar(Modifier.align(Alignment.BottomCenter))
@@ -145,19 +153,22 @@ fun TabBar(modifier: Modifier = Modifier) {
             val sel = Nav.tab.value == id
             val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
             val pillShape = RoundedCornerShape(28.dp)
+            val pillBg by animateColorAsState(if (sel) activePillBg else Color.Transparent, spring(stiffness = Spring.StiffnessMediumLow), label = "pill")
+            val iconScale by animateFloatAsState(if (sel) 1.14f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "iconScale")
             Column(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(pillShape)
-                    .background(if (sel) activePillBg else Color.Transparent)
+                    .background(pillBg)
+                    .then(if (sel) Modifier.border(0.7.dp, t.accent.copy(alpha = 0.35f), pillShape) else Modifier)
                     .then(clickMod({ Nav.selectTab(id) })),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (id == "home") {
                     Box(
-                        Modifier.size(34.dp).shadow(5.dp, CircleShape).clip(CircleShape).background(t.accent),
+                        Modifier.size(34.dp).scale(iconScale).shadow(if (sel) 9.dp else 5.dp, CircleShape, ambientColor = t.accent.copy(alpha = 0.5f), spotColor = t.accent.copy(alpha = 0.5f)).clip(CircleShape).background(Brush.linearGradient(listOf(t.accent, t.accent.copy(alpha = 0.78f)))),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(19.dp))
@@ -174,7 +185,7 @@ fun TabBar(modifier: Modifier = Modifier) {
                         )
                     }
                 } else {
-                    Box {
+                    Box(Modifier.scale(iconScale).offset(y = if (sel) (-1).dp else 0.dp)) {
                         if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(23.dp))
                         else PIcon(themed ?: icon, if (sel) t.accent else inactiveColor, 24.dp, fill = true)
                     }
@@ -189,6 +200,7 @@ fun TabBar(modifier: Modifier = Modifier) {
                         )
                     }
                 }
+                Box(Modifier.padding(top = 1.dp).size(4.dp).clip(CircleShape).background(if (sel) t.accent else Color.Transparent))
             }
         }
     }

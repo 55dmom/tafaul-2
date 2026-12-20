@@ -358,8 +358,8 @@ struct FeatureGrid: View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         LazyVGrid(columns: cols, spacing: 10) {
             // v3.7: order, hidden tiles and server tiles come from «تخصيص الشاشة الرئيسية» + downloaded content
-            ForEach(layout.visibleTiles(remote), id: \.self) { id in
-                tileView(id)
+            ForEach(Array(layout.visibleTiles(remote).enumerated()), id: \.element) { idx, id in
+                tileView(id).riseIn(idx)
                     .contextMenu {
                         Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
                         if id != "settings" {
@@ -451,7 +451,7 @@ struct FeatureGrid: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle())
     }
 }
 
