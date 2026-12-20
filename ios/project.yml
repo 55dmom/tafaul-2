@@ -1,4 +1,4 @@
-# XcodeGen spec for Tafaul 2 (تفاؤل 2) — standalone iOS build (v5.3.0 b56)
+# XcodeGen spec for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b57
 name: Tafaul
 options:
   deploymentTarget:
@@ -28,9 +28,9 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "تفاؤل 2"
+        CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "56"
+        CFBundleVersion: "57"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
         NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
@@ -59,6 +59,7 @@ targets:
             CFBundleIconName: "AppIcon"
         CFBundleURLTypes:
           - CFBundleURLSchemes:
+              - tafaul
               - tafaul2
         UIAppFonts:
           - Amiri-Bold.ttf
@@ -80,13 +81,13 @@ targets:
           - Tajawal-Medium.ttf
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.alsalmi.tafaul2
+        PRODUCT_BUNDLE_IDENTIFIER: com.alsalmi.tafaul
         PRODUCT_NAME: Tafaul
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "56"
+        CURRENT_PROJECT_VERSION: "57"
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
@@ -103,9 +104,9 @@ targets:
     info:
       path: Widget/Info.plist
       properties:
-        CFBundleDisplayName: "تفاؤل 2"
+        CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "56"
+        CFBundleVersion: "57"
         NSWidgetWantsLocation: true
         UIAppFonts:
           - Amiri-Bold.ttf
@@ -117,10 +118,10 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.alsalmi.tafaul2.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.alsalmi.tafaul.widget
         PRODUCT_NAME: TafaulWidget
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "56"
+        CURRENT_PROJECT_VERSION: "57"

@@ -9,10 +9,10 @@ android {
     namespace = "com.alsalmi.tafaul"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.alsalmi.tafaul2"
+        applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 69
+        versionCode = 70
         versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }

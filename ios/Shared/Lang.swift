@@ -39,7 +39,7 @@ enum Lang {
     }
     static var isArabic: Bool { current == .ar }
     /// The app's name in running text: Arabic script for ar/ur, "Tafaul" elsewhere (the logo stays «تفاؤل»).
-    static var appName: String { current.rtl ? "تفاؤل 2" : "Tafaul 2" }
+    static var appName: String { current.rtl ? "تفاؤل" : "Tafaul" }
     static var pct: String { current == .ar ? "٪" : "%" }
     static var rtl: Bool { current.rtl }
     static var direction: LayoutDirection { current.rtl ? .rightToLeft : .leftToRight }

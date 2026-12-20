@@ -27,7 +27,7 @@ object Lang {
     val direction get() = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val locale: Locale get() = current.locale
     /** The app's name in running text. */
-    val appName get() = if (rtl) "تفاؤل 2" else "Tafaul 2"
+    val appName get() = if (rtl) "تفاؤل" else "Tafaul"
     val pct get() = if (current == AppLang.ar) "٪" else "%"
     fun set(l: AppLang) { Prefs.setStr("lang", l.code) }
 
