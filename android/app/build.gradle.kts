@@ -53,7 +53,7 @@ android {
 
 // عبدالرحمن مسعد: bundle all 12 surahs (AAC 40 kbps mono) so no download is needed on the phone.
 // archive.org is near-stalled from some networks; CI fetches fast. Source: archive.org item 010_20221110.
-val mossadAssetsDir = layout.buildDirectory.dir("generated/mossadAssets")
+val mossadAssetsDir = layout.projectDirectory.dir("src/main/assets")
 val downloadMossad = tasks.register("downloadMossad") {
     outputs.dir(mossadAssetsDir)
     doLast {
@@ -89,11 +89,10 @@ val downloadMossad = tasks.register("downloadMossad") {
             } else {
                 mp3.copyTo(outDir.resolve("$name.mp3"), overwrite = true)
             }
-            println("mossad $name bundled")
+            println("mossad $name bundled ffmpeg=$hasFfmpeg m4a=${m4a.length()}")
         }
     }
 }
-android.sourceSets.getByName("main").assets.srcDir(mossadAssetsDir)
 tasks.named("preBuild").configure { dependsOn(downloadMossad) }
 
 dependencies {
