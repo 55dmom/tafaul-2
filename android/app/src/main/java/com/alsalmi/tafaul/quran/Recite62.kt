@@ -77,7 +77,15 @@ object Recite {
         return j
     }
     fun surahFile(s: Int, rid: String = reciterId) = File(dirFor(rid), "surah%03d.mp3".format(s))
-    fun surahRemoteUrl(s: Int) = "https://archive.org/download/010_20221110/%03d.mp3".format(s)
+    fun surahRemoteUrl(s: Int) = surahRemoteUrls(s)[0]
+    // archive.org /download/ redirect is slow/flaky on some networks: try the item mirrors directly first.
+    fun surahRemoteUrls(s: Int) = listOf(
+        "https://ia600607.us.archive.org/12/items/010_20221110/%03d.mp3".format(s),
+        "https://ia800607.us.archive.org/12/items/010_20221110/%03d.mp3".format(s),
+        "https://dn720005.ca.archive.org/0/items/010_20221110/%03d.mp3".format(s),
+        "https://archive.org/download/010_20221110/%03d.mp3".format(s),
+    )
+    fun isMp3(b: ByteArray) = b.size > 100_000 && ((b[0] == 'I'.code.toByte() && b[1] == 'D'.code.toByte() && b[2] == '3'.code.toByte()) || (b[0] == 0xFF.toByte() && (b[1].toInt() and 0xE0) == 0xE0))
 
     const val DEFAULT_RECITER_ID = "ar.alafasy"
 
@@ -168,8 +176,8 @@ object Recite {
             progress[s] = 0f; failed.remove(s)
             pool.execute {
                 var b: ByteArray? = null
-                for (t in 0 until 3) { b = runCatching { Backend.getBytes(surahRemoteUrl(s), 40_000_000, 120_000) }.getOrNull(); if (b != null && b.size > 100_000) break; Thread.sleep(800L * (t + 1)) }
-                val ok = b != null && b.size > 100_000 && runCatching {
+                for (u in surahRemoteUrls(s)) { b = runCatching { Backend.getBytes(u, 40_000_000, 45_000) }.getOrNull(); if (b != null && isMp3(b)) break; b = null }
+                val ok = b != null && runCatching {
                     val tmp = File(dirFor(rid), "surah%03d.part".format(s)); tmp.writeBytes(b); tmp.renameTo(surahFile(s, rid))
                 }.getOrDefault(false)
                 Backend.main { progress.remove(s); if (ok) { Prefs.setBool(dlKey(s, rid), true); failed.remove(s) } else failed[s] = true; ver.intValue++; done(ok) }
@@ -630,7 +638,7 @@ fun showMossadSheet() {
                     when {
                         Recite.downloaded(s, Recite.MOSSAD_ID) -> PIcon("check-circle", Color(0xFF34C759), 22.dp, fill = true)
                         Recite.progress[s] != null -> Txt(L("جارٍ التحميل…"), size = 12.sp, color = t.sub)
-                        else -> RoundIconButton("download-simple", { Recite.reciterId = Recite.MOSSAD_ID; Recite.download(s) }, tint = t.accent, size = 34.dp)
+                        else -> SecondaryButton(if (Recite.failed[s] == true) L("إعادة التنزيل") else L("تنزيل"), { Recite.reciterId = Recite.MOSSAD_ID; Recite.download(s) }, icon = "download-simple")
                     }
                 }
             }

@@ -306,6 +306,7 @@ final class StoryVideoModel: ObservableObject {
     @Published var storedBytes: Int64 = StoryAyahAudio.bytes()
 
     let preview = StoryPreviewAudio()
+    private var pendingPreview: Int? = nil
     private var lastExport: (key: String, url: URL)? = nil
     private var posters: [String: UIImage] = [:]
 
@@ -381,17 +382,11 @@ final class StoryVideoModel: ObservableObject {
             if FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) { audio = .ready; return }
             audio = .loading
             Task {
-                var ok = false
-                for _ in 0..<3 {
-                    if let (tmp, resp) = try? await URLSession.shared.download(from: Recite.surahRemoteURL(s)),
-                       (resp as? HTTPURLResponse)?.statusCode == 200,
-                       ((try? FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? NSNumber)?.intValue ?? 0) > 100_000 {
-                        let dst = Recite.surahFile(s, rid: rid)
-                        try? FileManager.default.removeItem(at: dst)
-                        if (try? FileManager.default.moveItem(at: tmp, to: dst)) != nil { ok = true; break }
-                    }
+                let ok = await ReciteDownloads.shared.downloadMossad(s)
+                await MainActor.run {
+                    if rid == self.reciterID { self.audio = ok ? .ready : .failed }
+                    if ok, let g = self.pendingPreview { self.pendingPreview = nil; self.togglePreview(g) }
                 }
-                await MainActor.run { if rid == self.reciterID { self.audio = ok ? .ready : .failed } }
             }
             return
         }
@@ -422,6 +417,9 @@ final class StoryVideoModel: ObservableObject {
 
     func togglePreview(_ g: Int?) {
         if preview.playing { preview.stop(); return }
+        if withRecitation, recitationURL(g) == nil, Recite.isMossad(reciterID), let g {
+            pendingPreview = g; ensureAudio(g); return   // download first, then play by itself
+        }
         let ambVol: Float = ambient == .none ? 0 : Float(ambientVol)
         preview.start(ambient: ambientURL, ambientVol: ambVol, recitation: recitationURL(g), recitationVol: Float(recVol))
     }
@@ -937,17 +935,23 @@ struct StoryVideoControls: View {
     @ViewBuilder private var statusLine: some View {
         switch vm.audio {
         case .loading:
-            HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text(verbatim: L("جارٍ تحميل تلاوة هذه الآية فقط…")).font(.caption) }.foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ProgressView().scaleEffect(0.7)
+                Text(verbatim: L("جارٍ تحميل التلاوة…") + (Recite.isMossad(vm.reciterID) ? " \(Int((ReciteDownloads.shared.progress[MushafData.shared.locate(payload.ayah ?? 0).0] ?? 0) * 100))٪" : "")).font(.caption)
+            }.foregroundStyle(.secondary)
         case .ready:
             Label(L("تلاوة الآية جاهزة على جوالك"), systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
         case .failed:
             Button { vm.ensureAudio(payload.ayah) } label: {
-                Label(L("تعذّر التحميل — اضغط للمحاولة مرة أخرى"), systemImage: "arrow.clockwise").font(.caption).foregroundStyle(.orange)
-            }
+                Label(L("تعذّر التحميل — اضغط لإعادة التنزيل"), systemImage: "arrow.clockwise").font(.footnote.weight(.bold))
+            }.buttonStyle(.borderedProminent).tint(.orange)
         case .unavailable:
             Label(L("القارئ ليس لديه تلاوة لهذه الآيات"), systemImage: "exclamationmark.circle.fill").font(.caption).foregroundStyle(.orange)
         case .idle:
-            Text(verbatim: L("تُحمَّل تلاوة هذه الآية فقط، لا السورة كاملة.")).font(.caption).foregroundStyle(.secondary)
+            Button { vm.ensureAudio(payload.ayah) } label: {
+                Label(L("تنزيل التلاوة"), systemImage: "arrow.down.circle.fill").font(.footnote.weight(.bold))
+            }.buttonStyle(.borderedProminent)
+            .onAppear { vm.ensureAudio(payload.ayah) }   // auto-download the chosen surah/ayah
         }
     }
 

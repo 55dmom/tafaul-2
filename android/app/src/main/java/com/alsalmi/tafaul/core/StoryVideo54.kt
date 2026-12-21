@@ -366,13 +366,12 @@ object StoryAyahAudio {
             val sf = Recite.surahFile(s, rid)
             if (sf.exists() && sf.length() > 100_000) return sf
             if (!Backend.networkEnabled) return null
-            for (t in 0 until 3) {
-                val b = runCatching { Backend.getBytes(Recite.surahRemoteUrl(s), 40_000_000, 120_000) }.getOrNull()
-                if (b != null && b.size > 100_000) {
+            for (u in Recite.surahRemoteUrls(s)) {
+                val b = runCatching { Backend.getBytes(u, 40_000_000, 45_000) }.getOrNull()
+                if (b != null && Recite.isMp3(b)) {
                     val tmp = File(sf.parentFile, "surah%03d.part".format(s))
                     if (runCatching { tmp.writeBytes(b); tmp.renameTo(sf) }.getOrDefault(false)) return sf
                 }
-                Thread.sleep(700L * (t + 1))
             }
             return null
         }
