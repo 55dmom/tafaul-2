@@ -705,8 +705,8 @@ struct StoryCardStudioSheet: View {
             if let g = payload.ayah {
                 let (s, _) = MushafData.shared.locate(g)
                 let count = MushafMeta.surahs[s - 1].ayas
-                let lo = min(max(min(rangeFrom.v, rangeTo.v), 1), count)
-                let hi = min(max(max(rangeFrom.v, rangeTo.v), 1), count)
+                let lo = min(max(rangeFrom.v, 1), count)
+                let hi = min(max(rangeTo.v, lo < count ? lo + 1 : lo), count)
                 let want = (lo...hi).map { MushafData.shared.global(s, $0) }
                 let have = sel.v.compactMap { $0.payload.ayah }
                 if have != want { applyRange() }
@@ -722,8 +722,9 @@ struct StoryCardStudioSheet: View {
         guard let g = payload.ayah else { return }
         let (s, _) = MushafData.shared.locate(g)
         let count = MushafMeta.surahs[s - 1].ayas
-        let lo = min(max(min(rangeFrom.v, rangeTo.v), 1), count)
-        let hi = min(max(max(rangeFrom.v, rangeTo.v), 1), count)
+        let lo = min(max(rangeFrom.v, 1), count)
+        let hi = min(max(rangeTo.v, lo < count ? lo + 1 : lo), count)
+        rangeFrom.v = lo; rangeTo.v = hi   // «إلى» always after «من» (51 → 52…end)
         let manual = Dictionary(sel.v.compactMap { it in it.payload.ayah.map { ($0, it.manualSeconds) } },
                                 uniquingKeysWith: { first, _ in first })
         var items: [StoryVideoModel.Item] = []
@@ -757,11 +758,12 @@ struct StoryCardStudioSheet: View {
                 if multi.v {
                     HStack(spacing: 8) {
                         Menu {
-                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
+                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n; if rangeTo.v <= n { rangeTo.v = min(n + 1, count) }; applyRange() } label: { Text(verbatim: n.ar) } }
                         } label: { chip(L("من آية {0}", min(rangeFrom.v, count).ar), accent) }
                         Menu {
-                            ForEach(1...count, id: \.self) { n in Button { rangeTo.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
-                        } label: { chip(L("إلى آية {0}", min(rangeTo.v, count).ar), accent) }
+                            // «إلى» starts after «من»: from 51 the choices are 52…end of surah only.
+                            ForEach(Array((min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count)...count), id: \.self) { n in Button { rangeTo.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
+                        } label: { chip(L("إلى آية {0}", min(max(rangeTo.v, min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count), count).ar), accent) }
                     }
                     if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
                     if staticTooLong { Text(verbatim: L("النطاق طويل على بطاقة صورة واحدة؛ قلّل الآيات ليبقى الخط مقروءاً.")).font(.caption).foregroundStyle(.orange) }

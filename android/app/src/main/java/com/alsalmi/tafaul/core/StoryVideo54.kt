@@ -715,8 +715,8 @@ class StoryVideoSession {
             current.ayah?.let { g ->
                 val (s, _) = MushafData.locate(g)
                 val count = MushafMeta.surahs[s - 1].ayas
-                val lo = min(rangeFrom, rangeTo).coerceIn(1, count)
-                val hi = max(rangeFrom, rangeTo).coerceIn(1, count)
+                val lo = rangeFrom.coerceIn(1, count)
+                val hi = max(rangeTo, if (lo < count) lo + 1 else lo).coerceIn(1, count)
                 val want = (lo..hi).map { MushafData.global(s, it) }
                 if (items.mapNotNull { it.payload.ayah } != want) applyRange(current)
             }
@@ -730,8 +730,9 @@ class StoryVideoSession {
         val g = current.ayah ?: return
         val (s, _) = MushafData.locate(g)
         val count = MushafMeta.surahs[s - 1].ayas
-        val lo = min(rangeFrom, rangeTo).coerceIn(1, count)
-        val hi = max(rangeFrom, rangeTo).coerceIn(1, count)
+        val lo = rangeFrom.coerceIn(1, count)
+        val hi = max(rangeTo, if (lo < count) lo + 1 else lo).coerceIn(1, count)
+        rangeFrom = lo; rangeTo = hi   // «إلى» always after «من» (51 → 52…end)
         val manual = items.mapNotNull { it.payload.ayah?.let { a -> a to it.manualSec } }.toMap()
         val next = mutableListOf<VideoItem>()
         var skipped = 0
@@ -975,8 +976,10 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                 if (ses.multi) {
                     val count = MushafMeta.surahs[s - 1].ayas
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PickChip(L("من آية {0}", Mushaf.ar(min(ses.rangeFrom, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeFrom = it + 1; ses.applyRange(payload) }, Modifier.weight(1f))
-                        PickChip(L("إلى آية {0}", Mushaf.ar(min(ses.rangeTo, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeTo = it + 1; ses.applyRange(payload) }, Modifier.weight(1f))
+                        PickChip(L("من آية {0}", Mushaf.ar(min(ses.rangeFrom, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeFrom = it + 1; if (ses.rangeTo <= ses.rangeFrom) ses.rangeTo = min(ses.rangeFrom + 1, count); ses.applyRange(payload) }, Modifier.weight(1f))
+                        // «إلى» starts after «من»: from 51 the choices are 52…end of surah only.
+                        val toFirst = if (min(ses.rangeFrom, count) < count) min(ses.rangeFrom, count) + 1 else count
+                        PickChip(L("إلى آية {0}", Mushaf.ar(min(max(ses.rangeTo, toFirst), count))), count - toFirst + 1, { Mushaf.ar(toFirst + it) }, { ses.rangeTo = toFirst + it; ses.applyRange(payload) }, Modifier.weight(1f))
                     }
                     ses.note?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
                     ses.items.forEachIndexed { i, it ->

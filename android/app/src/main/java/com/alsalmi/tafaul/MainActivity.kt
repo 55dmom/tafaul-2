@@ -141,7 +141,8 @@ fun TabBar(modifier: Modifier = Modifier) {
     BoxWithConstraints(
         modifier
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)   // sits lower, closer to the screen edge
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 0.dp)
+            .offset(y = 6.dp)   // sits a little lower still (labels stay complete, above the gesture bar)
             .fillMaxWidth()
             .height(66.dp)
             .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.20f), spotColor = Color.Black.copy(alpha = 0.20f))
