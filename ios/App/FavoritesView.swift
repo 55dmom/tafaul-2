@@ -46,11 +46,11 @@ struct FavoritesView: View {
                                 }
                             }
                             .swipeActions(edge: .leading) {
-                                Button { store.shareImage(p) } label: { Label(L("صورة"), systemImage: "photo") }
+                                Button { store.storyCard = StoryCardPayload.fromPhrase(p) } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
                                     .tint(.blue)
                             }
                             .contextMenu {
-                                Button { store.shareImage(p) } label: { Label(L("مشاركة كصورة"), systemImage: "photo") }
+                                Button { store.storyCard = StoryCardPayload.fromPhrase(p) } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
                                 Button { store.shareText(p) } label: { Label(L("مشاركة كنص"), systemImage: "text.quote") }
                                 Button { UIPasteboard.general.string = p.text } label: { Label(L("نسخ"), systemImage: "doc.on.doc") }
                                 Button(role: .destructive) { store.toggleFavorite(p.id) } label: { Label(L("إزالة من المفضلة"), systemImage: "star.slash") }

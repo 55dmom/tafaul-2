@@ -80,7 +80,7 @@ fun CtTasbeehBody() {
 @Composable
 fun ColumnScope.CtPhraseMenu(p: Phrase) {
     Txt(p.typeTitle, size = 17.sp, weight = FontWeight.Bold)
-    ListRow(L("مشاركة كصورة"), "photo", "pink", onClick = { Sheets.close(); PhraseStore.shareImage(p) }, trailing = {})
+    ListRow(L("بطاقة ستوري"), "sparkle", "pink", onClick = { Sheets.close(); showStoryCardSheet(StoryCardPayload.fromPhrase(p)) }, trailing = {})
     ListRow(L("مشاركة كنص"), "text.quote", "blue", onClick = { Sheets.close(); PhraseStore.shareText(p) }, trailing = {})
     ListRow(L("نسخ"), "doc.on.doc", "teal", onClick = { Sheets.close(); ctCopy(p.text) }, trailing = {})
     val fav = PhraseStore.isFavorite(p.id)

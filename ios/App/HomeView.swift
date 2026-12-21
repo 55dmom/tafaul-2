@@ -159,7 +159,7 @@ struct VerseCard: View {
                 Spacer(minLength: 4)
                 icon(fav ? "star.fill" : "star", fav ? .yellow : fg) { withAnimation(.spring(duration: 0.3)) { store.toggleFavorite(p.id) } }
                 Menu {
-                    Button { store.shareImage(p) } label: { Label(L("مشاركة كصورة"), systemImage: "photo") }
+                    Button { store.storyCard = StoryCardPayload.fromPhrase(p) } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
                     Button { store.shareText(p) } label: { Label(L("مشاركة كنص"), systemImage: "text.quote") }
                     Button { UIPasteboard.general.string = p.text } label: { Label(L("نسخ"), systemImage: "doc.on.doc") }
                 } label: { Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .semibold)).frame(width: 34, height: 34) }
@@ -488,7 +488,7 @@ struct PoemsView: View {
                 }
                 .padding(.vertical, 4)
                 .contextMenu {
-                    Button { store.shareImage(p) } label: { Label(L("مشاركة كصورة"), systemImage: "photo") }
+                    Button { store.storyCard = StoryCardPayload.fromPhrase(p) } label: { Label(L("بطاقة ستوري"), systemImage: "sparkles") }
                     Button { store.shareText(p) } label: { Label(L("مشاركة كنص"), systemImage: "text.quote") }
                 }
             }

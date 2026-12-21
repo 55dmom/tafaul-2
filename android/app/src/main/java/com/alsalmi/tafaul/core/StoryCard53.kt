@@ -134,6 +134,14 @@ data class StoryCardPayload(
             )
         }
 
+        /** Home verse/dhikr card share: same studio as the Qur'an story (background, font, colours). */
+        fun fromPhrase(p: Phrase): StoryCardPayload = StoryCardPayload(
+            badge = p.typeTitle,
+            text = (p.prefix?.let { "$it " } ?: "") + p.text,
+            reference = p.sourceLine,
+            isQuran = false,
+        )
+
         fun fromHadith(narrator: String?, text: String, ref: String?): StoryCardPayload = StoryCardPayload(
             badge = L("حديث نبوي"),
             text = text,
@@ -150,6 +158,7 @@ object StoryCardRenderer {
         theme: StoryTheme,
         aspect: StoryAspect,
         includeTafsir: Boolean,
+        font: AppFont = AppFont.amiri,
         overlayDim: Float? = null,          // v5.4: video theme — no background, a light dim instead (the scene shows through)
     ): Bitmap {
         val W = aspect.w
@@ -215,7 +224,7 @@ object StoryCardRenderer {
         val uiTfBold = AppFont.tajawal.typeface(true)
         val uiTfReg = AppFont.tajawal.typeface(false)
         val quranTf = Fonts.quranTypeface ?: AppFont.amiri.typeface(false)
-        val bodyTf = if (payload.isQuran) quranTf else AppFont.amiri.typeface(false)
+        val bodyTf = if (payload.isQuran) quranTf else font.typeface(false)
 
         val contentW = (W - 220f).toInt()
 
@@ -400,14 +409,15 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
     var cur by remember { mutableStateOf(initial) }          // v5.4: the ayah can be changed inside the studio
     val payload = cur
     var theme by remember { mutableStateOf(StoryTheme.GOLDEN_NIGHT) }
+    var storyFont by remember { mutableStateOf(AppFont.of(Prefs.str("story.font")) ?: AppFont.amiri) }
     var aspect by remember { mutableStateOf(StoryAspect.STORY) }
     var includeTafsir by remember { mutableStateOf(payload.tafsirSnippet != null) }
     var saved by remember { mutableStateOf(false) }
     val ses = remember { StoryVideoSession() }
 
     val overlayDim: Float? = if (theme == StoryTheme.VIDEO) StoryVideoPrefs.dim else null
-    val previewBitmap = remember(payload, theme, aspect, includeTafsir, overlayDim) {
-        StoryCardRenderer.render(payload, theme, aspect, includeTafsir, overlayDim = overlayDim)
+    val previewBitmap = remember(payload, theme, aspect, includeTafsir, storyFont, overlayDim) {
+        StoryCardRenderer.render(payload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
     Column(
@@ -472,6 +482,25 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                             .border(1.5.dp, Color(th.accent), CircleShape),
                     )
                     Txt(L(th.titleKey), size = if (th == StoryTheme.VIDEO) 9.5.sp else 11.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = if (th == StoryTheme.VIDEO) 3 else 1, align = TextAlign.Center)
+                }
+            }
+        }
+
+        // Font choice (background = theme above; font applies to dhikr/hadith/poetry text)
+        Row(
+            Modifier.fillMaxWidth().androidx.compose.foundation.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (f in AppFont.entries) {
+                val sel = storyFont == f
+                Box(
+                    Modifier.clip(RoundedCornerShape(50))
+                        .background(if (sel) t.accent else t.soft)
+                        .border(1.dp, if (sel) t.accent else t.divider, RoundedCornerShape(50))
+                        .clickable { storyFont = f; saved = false; Prefs.setStr("story.font", f.name) }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                ) {
+                    Txt(f.title, size = 13.sp, weight = FontWeight.Bold, color = if (sel) t.onAccent else t.fg, font = f.family)
                 }
             }
         }

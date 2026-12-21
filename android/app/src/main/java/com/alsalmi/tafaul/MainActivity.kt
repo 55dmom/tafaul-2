@@ -120,76 +120,93 @@ fun MainTabs() {
     }
 }
 
-/** Tab bar (RTL right→left): الإقلاع • أذكاري • الرئيسية (golden circle + label) • دعائي • الإعدادات — v1 floating glass capsule. */
+/** Tab bar (RTL right→left) — original liquid glass: floating transparent capsule, glass selection lens
+ *  that slides and stretches elastically between tabs (tap or drag), thin bright rim, no coloured glow.
+ *  «تأثير الزجاج الشفاف» respected: off = solid theme-coloured capsule. */
 @Composable
 fun TabBar(modifier: Modifier = Modifier) {
     val t = tt()
     val items = NavCfg.tabs.map { Triple(it, NavCfg.label(it), NavCfg.icon(it)) }
     val shape = RoundedCornerShape(34.dp)
-    val glassBg = if (t.dark) Color(0xFF14161A).copy(alpha = 0.80f) else Color.White.copy(alpha = 0.86f)
-    val rimBrush = Brush.verticalGradient(
-        listOf(
-            Color.White.copy(alpha = if (t.dark) 0.18f else 0.55f),
-            Color.White.copy(alpha = if (t.dark) 0.05f else 0.10f),
-        )
-    )
-    val activePillBg = if (t.dark) Color.Black.copy(alpha = 0.56f) else t.accent.copy(alpha = 0.14f)
     val inactiveColor = if (t.dark) Color.White else Color(0xFF1A1D22)
+    val selIdx = items.indexOfFirst { it.first == Nav.tab.value }.coerceAtLeast(0)
+    val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    // lens position in visual cells from the left (RTL: first tab sits at the right)
+    val targetCell = if (rtl) (items.size - 1 - selIdx).toFloat() else selIdx.toFloat()
+    val lensCell by animateFloatAsState(targetCell, spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow), label = "lens")
+    val stretch = 1f + minOf(kotlin.math.abs(targetCell - lensCell), 1f) * 0.16f
 
-    Row(
+    BoxWithConstraints(
         modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .fillMaxWidth()
             .height(66.dp)
-            .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.22f))
+            .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.20f), spotColor = Color.Black.copy(alpha = 0.20f))
             .clip(shape)
-            .background(glassBg)
-            .border(0.7.dp, rimBrush, shape)
+            .background(
+                if (t.glass) Brush.verticalGradient(
+                    if (t.dark) listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.06f))
+                    else listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.38f)),
+                ) else Brush.verticalGradient(
+                    listOf(if (t.dark) Color(0xFF1B1E24) else Color.White, if (t.dark) Color(0xFF14161A) else Color(0xFFF4F4F6)),
+                )
+            )
+            .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.28f else 0.70f), Color.White.copy(alpha = 0.08f))), shape)
+            .androidx.compose.ui.input.pointer.pointerInput(items.size, rtl) {
+                androidx.compose.foundation.gestures.detectHorizontalDragGestures { change, _ ->
+                    val cellW = size.width / items.size
+                    var idx = (change.position.x / cellW).toInt()
+                    if (rtl) idx = items.size - 1 - idx
+                    idx = idx.coerceIn(0, items.size - 1)
+                    if (Nav.tab.value != items[idx].first) Nav.selectTab(items[idx].first)
+                }
+            }
             .padding(horizontal = 6.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        for ((id, label, icon) in items) {
-            val sel = Nav.tab.value == id
-            val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
-            val pillShape = RoundedCornerShape(28.dp)
-            val pillBg by animateColorAsState(if (sel) activePillBg else Color.Transparent, androidx.compose.animation.core.tween(180), label = "pill")
-            val iconScale by animateFloatAsState(if (sel) 1.05f else 1f, androidx.compose.animation.core.tween(180), label = "iconScale")
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(pillShape)
-                    .background(pillBg)
-                    .then(if (sel) Modifier.border(0.5.dp, t.accent.copy(alpha = 0.16f), pillShape) else Modifier)
-                    .then(clickMod({ Nav.selectTab(id) })),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                if (id == "home") {
-                    Box(
-                        Modifier.size(34.dp).scale(iconScale).shadow(3.dp, CircleShape).clip(CircleShape).background(t.accent),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(19.dp))
-                        else PIcon(themed ?: icon, Color.White, 19.dp, fill = true)
+        val cellW = (maxWidth - 12.dp) / items.size
+        // glass selection lens behind the cells
+        Box(
+            Modifier
+                .offset(x = cellW * lensCell)
+                .width(cellW)
+                .fillMaxHeight()
+                .scale(scaleX = stretch, scaleY = 1f)
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.verticalGradient(
+                        if (t.dark) listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.08f))
+                        else listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.45f)),
+                    )
+                )
+                .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(28.dp)),
+        )
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            for ((id, label, icon) in items) {
+                val sel = Nav.tab.value == id
+                val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
+                val iconScale by animateFloatAsState(if (sel) 1.05f else 1f, androidx.compose.animation.core.tween(180), label = "iconScale")
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp)).then(clickMod({ Nav.selectTab(id) })),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (id == "home") {
+                        Box(
+                            Modifier.size(34.dp).scale(iconScale).shadow(3.dp, CircleShape).clip(CircleShape).background(t.accent),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(19.dp))
+                            else PIcon(themed ?: icon, Color.White, 19.dp, fill = true)
+                        }
+                        Spacer(Modifier.height(2.dp))
+                    } else {
+                        Box(Modifier.scale(iconScale)) {
+                            if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(23.dp))
+                            else PIcon(themed ?: icon, if (sel) t.accent else inactiveColor, 24.dp, fill = true)
+                        }
+                        Spacer(Modifier.height(3.dp))
                     }
-                    Spacer(Modifier.height(2.dp))
-                    FixedFontScale {
-                        Txt(
-                            label, Modifier.padding(horizontal = 2.dp),
-                            size = if (label.length > 9) 9.sp else 10.sp,
-                            weight = if (sel) FontWeight.Bold else FontWeight.SemiBold,
-                            color = if (sel) t.accent else inactiveColor,
-                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, softWrap = false, align = TextAlign.Center,
-                        )
-                    }
-                } else {
-                    Box(Modifier.scale(iconScale)) {
-                        if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(23.dp))
-                        else PIcon(themed ?: icon, if (sel) t.accent else inactiveColor, 24.dp, fill = true)
-                    }
-                    Spacer(Modifier.height(3.dp))
                     FixedFontScale {
                         Txt(
                             label, Modifier.padding(horizontal = 2.dp),

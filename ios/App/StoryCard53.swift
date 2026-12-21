@@ -142,6 +142,20 @@ struct StoryCardPayload: Identifiable {
         )
     }
 
+    /// Home verse/dhikr card share: same studio as the Qur'an story (background, font, colours).
+    static func fromPhrase(_ p: Phrase) -> StoryCardPayload {
+        let body = (p.prefix.map { $0 + " " } ?? "") + p.text
+        return StoryCardPayload(
+            badge: p.typeTitle,
+            text: body,
+            reference: p.sourceLine,
+            subtitle: nil,
+            isQuran: false,
+            tafsirSnippet: nil,
+            tafsirLabel: nil
+        )
+    }
+
     static func fromHadith(narrator: String?, text: String, ref: String?) -> StoryCardPayload {
         StoryCardPayload(
             badge: L("حديث نبوي"),
@@ -160,6 +174,7 @@ struct StoryCardGraphic: View {
     let theme: StoryTheme
     let aspect: StoryAspect
     let includeTafsir: Bool
+    var font: AppFont = .amiri         // studio font choice (Qur'an text keeps the Mushaf font)
     var dim: Double = 0                // v5.4 video theme: dim over the moving scene
     var transparent = false            // v5.4 video theme: no background (the scene shows through)
 
@@ -243,7 +258,7 @@ struct StoryCardGraphic: View {
                     Text(verbatim: payload.text)
                         .font(payload.isQuran
                               ? .custom(Mushaf.font, size: bodyFontSize)
-                              : .custom("Amiri-Regular", size: bodyFontSize))
+                              : font.font(bodyFontSize, bold: false))
                         .foregroundStyle(theme.textPrimary)
                         .lineSpacing(payload.isQuran ? bodyFontSize * 0.48 : bodyFontSize * 0.36)
                         .multilineTextAlignment(.center)
@@ -328,8 +343,8 @@ struct StoryCardGraphic: View {
 
 enum StoryCardRenderer {
     @MainActor
-    static func render(payload: StoryCardPayload, theme: StoryTheme, aspect: StoryAspect, includeTafsir: Bool) -> UIImage? {
-        let view = StoryCardGraphic(payload: payload, theme: theme, aspect: aspect, includeTafsir: includeTafsir)
+    static func render(payload: StoryCardPayload, theme: StoryTheme, aspect: StoryAspect, includeTafsir: Bool, font: AppFont = .amiri) -> UIImage? {
+        let view = StoryCardGraphic(payload: payload, theme: theme, aspect: aspect, includeTafsir: includeTafsir, font: font)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 3.0
         return renderer.uiImage
@@ -353,6 +368,7 @@ struct StoryCardStudioSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @StateObject private var selectedTheme = VBox<StoryTheme>(.goldenNight)
+    @StateObject private var storyFont = VBox<AppFont>(AppFont(rawValue: UserDefaults.standard.string(forKey: "story.font") ?? "") ?? .amiri)
     @StateObject private var aspect = VBox<StoryAspect>(.story)
     @StateObject private var includeTafsir: VBox<Bool>
     @StateObject private var saved = VBox<Bool>(false)
@@ -411,7 +427,8 @@ struct StoryCardStudioSheet: View {
                         payload: payload,
                         theme: selectedTheme.v,
                         aspect: aspect.v,
-                        includeTafsir: includeTafsir.v
+                        includeTafsir: includeTafsir.v,
+                        font: storyFont.v
                     )
                     .scaleEffect(previewScale)
                     .frame(width: sz.width * previewScale, height: sz.height * previewScale)
@@ -448,6 +465,28 @@ struct StoryCardStudioSheet: View {
                         }
                     }
 
+                    // Font choice (background = theme above; font applies to dhikr/hadith/poetry text)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(AppFont.allCases) { f in
+                                let sel = storyFont.v == f
+                                Button {
+                                    storyFont.v = f; saved.v = false
+                                    UserDefaults.standard.set(f.rawValue, forKey: "story.font")
+                                } label: {
+                                    Text(verbatim: f.title)
+                                        .font(f.font(14))
+                                        .padding(.horizontal, 12).padding(.vertical, 8)
+                                        .foregroundStyle(sel ? Color.white : Color.primary)
+                                        .background(sel ? accent : Color.primary.opacity(0.06), in: Capsule())
+                                        .overlay(Capsule().strokeBorder(sel ? accent : Color.primary.opacity(0.12), lineWidth: 1))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                    }
+
                     // Optional tafsir toggle
                     if payload.tafsirSnippet != nil {
                         Toggle(isOn: Binding(get: { includeTafsir.v }, set: { includeTafsir.v = $0; saved.v = false })) {
@@ -469,7 +508,7 @@ struct StoryCardStudioSheet: View {
                     } else {
                     HStack(spacing: 10) {
                         Button {
-                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
                                 saved.v = true
                             }
@@ -482,7 +521,7 @@ struct StoryCardStudioSheet: View {
                         .buttonStyle(.bordered)
 
                         Button {
-                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v) {
+                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
                                 shareItem.v = ShareItem(items: [img])
                             }
                         } label: {

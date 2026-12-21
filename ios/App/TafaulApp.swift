@@ -594,63 +594,64 @@ struct FloatingGlassTabBar: View {
         let dark = scheme == .dark
         let accent = theme.palette.accent(dark: dark)
         let inactiveColor: Color = dark ? .white : Color(white: 0.14)
-        let activePill: Color = dark ? Color.black.opacity(0.56) : accent.opacity(0.14)
 
-        HStack(spacing: 2) {
-            ForEach(tabs, id: \.self) { id in
-                let tag = Nav481.tag(id)
-                let sel = store.tab == tag
-                Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.92)) {
-                        if store.tab == tag {
-                            store.paths[tag] = []
-                        } else {
-                            store.tab = tag
+        // Original liquid glass: a floating transparent capsule (content behind shows blurred),
+        // a glass selection lens that slides and stretches elastically between tabs, thin bright rim.
+        // «تأثير الزجاج الشفاف» is respected via glassCapsule(): off = solid theme-coloured capsule.
+        GeometryReader { geo in
+            HStack(spacing: 2) {
+                ForEach(tabs, id: \.self) { id in
+                    let tag = Nav481.tag(id)
+                    let sel = store.tab == tag
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.80)) {
+                            if store.tab == tag { store.paths[tag] = [] } else { store.tab = tag }
+                        }
+                    } label: {
+                        tabCell(id: id, sel: sel, accent: accent, inactive: inactiveColor)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background {
+                                if sel {
+                                    Capsule()
+                                        .fill(.ultraThinMaterial)
+                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.10 : 0.22)))
+                                        .overlay(Capsule().strokeBorder(
+                                            LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.12)],
+                                                           startPoint: .top, endPoint: .bottom),
+                                            lineWidth: 0.7))
+                                        .matchedGeometryEffect(id: "tabLens", in: pillNS)
+                                }
+                            }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: Nav481.label(id)))
+                    .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+            .animation(.spring(response: 0.38, dampingFraction: 0.80), value: store.tab)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 5)
+            .frame(height: 64)
+            .glassCapsule()
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 14)
+                    .onChanged { v in
+                        guard !tabs.isEmpty, geo.size.width > 0 else { return }
+                        let cell = geo.size.width / CGFloat(tabs.count)
+                        var idx = Int(v.location.x / cell)
+                        if Lang.direction == .rightToLeft { idx = tabs.count - 1 - idx }
+                        idx = min(max(idx, 0), tabs.count - 1)
+                        let tag = Nav481.tag(tabs[idx])
+                        if store.tab != tag {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            withAnimation(.spring(response: 0.38, dampingFraction: 0.80)) { store.tab = tag }
                         }
                     }
-                } label: {
-                    tabCell(id: id, sel: sel, accent: accent, inactive: inactiveColor)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background {
-                            if sel {
-                                Capsule()
-                                    .fill(activePill)
-                                    .overlay(
-                                        Capsule()
-                                            .strokeBorder(dark ? Color.white.opacity(0.08) : accent.opacity(0.14), lineWidth: 0.5)
-                                    )
-                                    .matchedGeometryEffect(id: "tabPill", in: pillNS)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: Nav481.label(id)))
-                .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
-            }
+            )
         }
-        .animation(.spring(response: 0.30, dampingFraction: 0.92), value: store.tab)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 5)
         .frame(height: 64)
-        .background {
-            ZStack {
-                Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(dark ? Color(red: 0.08, green: 0.09, blue: 0.11).opacity(0.46) : Color.white.opacity(0.54))
-                Capsule().strokeBorder(
-                    LinearGradient(
-                        colors: dark
-                            ? [Color.white.opacity(0.18), Color.white.opacity(0.05)]
-                            : [Color.white.opacity(0.55), Color.black.opacity(0.06)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.6
-                )
-            }
-            .shadow(color: Color.black.opacity(dark ? 0.34 : 0.10), radius: 12, y: 5)
-        }
         .padding(.horizontal, 16)
         .padding(.bottom, 6)
         .environment(\.layoutDirection, Lang.direction)

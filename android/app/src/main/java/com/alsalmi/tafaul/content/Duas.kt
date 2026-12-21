@@ -153,7 +153,7 @@ object CtSuggest {
     fun toggleFav(c: CtSuggestion) { val p = c.phraseID; if (p != null) PhraseStore.toggleFavorite(p) else c.dhikrID?.let { CtAdhkar.toggleFav(it) }; Haptics.tick() }
     fun share(c: CtSuggestion) {
         val p = c.phraseID?.let { Phrases.byId(it) } ?: Phrase(0, c.text, Category.adhkar, if (c.label == L("دعاء")) Kind.dua else Kind.dhikr, null)
-        PhraseStore.shareImage(p)
+        showStoryCardSheet(StoryCardPayload.fromPhrase(p))
     }
 }
 
