@@ -29,6 +29,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -153,8 +155,8 @@ fun TabBar(modifier: Modifier = Modifier) {
                 )
             )
             .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.28f else 0.70f), Color.White.copy(alpha = 0.08f))), shape)
-            .androidx.compose.ui.input.pointer.pointerInput(items.size, rtl) {
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures { change, _ ->
+            .pointerInput(items.size, rtl) {
+                detectHorizontalDragGestures { change, _ ->
                     val cellW = size.width / items.size
                     var idx = (change.position.x / cellW).toInt()
                     if (rtl) idx = items.size - 1 - idx

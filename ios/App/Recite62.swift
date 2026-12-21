@@ -530,7 +530,7 @@ struct ReciteDownloadsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Mushaf.surahName(s)).font(.body.weight(.semibold))
                 Group {
-                    if rec.partial && !Recite.mossadHas(s) { Text(verbatim: L("القارئ ليس لديه تلاوة لهذه الآيات")) }
+                    if Recite.currentReciter.partial && !Recite.mossadHas(s) { Text(verbatim: L("القارئ ليس لديه تلاوة لهذه الآيات")) }
                     else if Recite.isBundled(s) { Text(verbatim: L("مضمّنة في التطبيق")) }
                     else if let p = dl.progress[s] { Text(verbatim: L("جارٍ التحميل… {0}", "\(Int(p * 100).ar)٪")) }
                     else if Recite.downloaded(s) { Text(verbatim: L("محمّلة · {0}", Recite.sizeLabel(Recite.bytes(s)))) }
@@ -544,7 +544,7 @@ struct ReciteDownloadsView: View {
                 if Recite.downloaded(s) { Button { dl.delete(s) } label: { Image(systemName: "trash").foregroundStyle(.red) }.buttonStyle(.borderless) }
             } else if dl.progress[s] != nil {
                 Button { dl.cancel(s) } label: { Image(systemName: "stop.circle").foregroundStyle(.secondary) }.buttonStyle(.borderless)
-            } else if dl.on && !(rec.partial && !Recite.mossadHas(s)) {
+            } else if dl.on && !(Recite.currentReciter.partial && !Recite.mossadHas(s)) {
                 Button { dl.start(s) } label: { Image(systemName: "icloud.and.arrow.down").foregroundStyle(accent) }.buttonStyle(.borderless)
             }
         }
