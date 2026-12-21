@@ -248,6 +248,7 @@ object StoryCardRenderer {
             typeface = uiTfBold
         }
         val bw = badgePaint.measureText(payload.badge) + 64f
+        val div1Y = topY + bh + 38f
         if (layerMode != 2 && layerMode != 3) {
         val bh = 58f
         val bx = (W - bw) / 2f
@@ -263,7 +264,6 @@ object StoryCardRenderer {
         c.drawText(payload.badge, (W - badgePaint.measureText(payload.badge)) / 2f, topY + bh / 2f - (fmBadge.ascent + fmBadge.descent) / 2f, badgePaint)
 
         // Ornamental divider under badge
-        val div1Y = topY + bh + 38f
         drawOrnamentRule(c, W / 2f, div1Y, 260f, theme.accent)
         }
 
