@@ -820,6 +820,9 @@ enum StoryVideoExporter {
             let outStart = isLast ? sl.start + sl.dur : sl.start + sl.dur - transition / 2
             let outEnd = isLast ? min(total, sl.start + sl.dur + fade) : sl.start + sl.dur + transition / 2
             // The complete ayah, shown for exactly its recitation slot.
+            let card = CALayer()
+            card.frame = parent.frame
+            card.opacity = 0
             card.contents = inp.segments[i].overlay.cgImage
             card.add(opacityAnim([(0, 0), (inStart, 0), (inEnd, 1), (outStart, 1), (outEnd, 0), (total, 0)]), forKey: "show")
             parent.addSublayer(card)
