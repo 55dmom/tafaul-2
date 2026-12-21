@@ -360,7 +360,7 @@ enum StoryCardRenderer {
     static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri) -> UIImage? {
         let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: font, dim: dim, transparent: true)
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 3.0
+        renderer.scale = 2.0   // 720×1280: matches the export render size, half the memory of @3x
         return renderer.uiImage
     }
 }

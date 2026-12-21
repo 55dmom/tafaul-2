@@ -91,8 +91,8 @@ enum class StoryTheme(
 }
 
 enum class StoryAspect(val w: Int, val h: Int, val labelKey: String) {
-    STORY(1080, 1920, "ستوري 9:16"),
-    SQUARE(1080, 1080, "مربع 1:1"),
+    STORY(720, 1280, "ستوري 9:16"),
+    SQUARE(720, 720, "مربع 1:1"),
 }
 
 data class StoryCardPayload(

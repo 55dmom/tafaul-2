@@ -514,7 +514,7 @@ final class StoryVideoModel: ObservableObject {
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
             recitationVol: Float(recVol),
             segments: segs,
-            size: CGSize(width: 1080, height: aspect == .story ? 1920 : 1080))
+            size: CGSize(width: 720, height: aspect == .story ? 1280 : 720))   // 720p: HighestQuality 1080×1920 + 8 full-size overlays jetsammed on press
         do {
             let url = try await StoryVideoExporter.export(input) { p in
                 DispatchQueue.main.async { self.exportProgress = 0.05 + p * 0.95 }
@@ -522,7 +522,16 @@ final class StoryVideoModel: ObservableObject {
             await MainActor.run { self.lastExport = (key, url); self.exportProgress = nil }
             return url
         } catch {
-            return await fail(L("تعذّر إنشاء الفيديو. حاول مرة أخرى."))
+            // one automatic retry at a lighter size before giving up with a clear message
+            var small = input
+            small.size = CGSize(width: 540, height: aspect == .story ? 960 : 540)
+            if let url = try? await StoryVideoExporter.export(small, progress: { p in
+                DispatchQueue.main.async { self.exportProgress = 0.05 + p * 0.95 }
+            }) {
+                await MainActor.run { self.lastExport = (key, url); self.exportProgress = nil }
+                return url
+            }
+            return await fail(L("تعذّر إنشاء الفيديو. قلّل عدد الآيات أو جرّب خلفية أخرى ثم حاول مرة أخرى."))
         }
     }
 }
@@ -571,7 +580,11 @@ enum StoryVideoExporter {
             if let r = sg.recitation {
                 let a = AVURLAsset(url: r)
                 let d = try await a.load(.duration)
-                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = sg.recDur.map { cm(min($0, CMTimeGetSeconds(d) - sg.recStart)) } ?? d }
+                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 {
+                    rec = a
+                    let avail = max(0.2, CMTimeGetSeconds(d) - sg.recStart - 0.05)
+                    rd = cm(min(sg.recDur ?? avail, avail))
+                }
             }
             let natural = rec != nil ? CMTimeGetSeconds(rd) + 0.9 + fade : sg.autoSeconds
             let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
@@ -612,11 +625,25 @@ enum StoryVideoExporter {
                     let duck = level * 0.55
                     p.setVolume(0, at: CMTime.zero)
                     p.setVolumeRamp(fromStartVolume: 0, toEndVolume: level, timeRange: CMTimeRange(start: CMTime.zero, duration: cm(0.8)))
+                    // Ramps must NEVER overlap in time: overlapping setVolumeRamp ranges throw an
+                    // NSException that kills the app the moment export starts (ambient + recitation).
+                    var rampEnd = 0.8
                     if speaking {
-                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(max(0.8, firstRec - 0.4)), duration: cm(0.4)))
-                        p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(lastEnd), duration: cm(0.8)))
+                        let duckStart = max(rampEnd, firstRec - 0.4)
+                        p.setVolumeRamp(fromStartVolume: level, toEndVolume: duck, timeRange: CMTimeRange(start: cm(duckStart), duration: cm(0.4)))
+                        rampEnd = duckStart + 0.4
+                        let restoreStart = max(rampEnd, lastEnd)
+                        let restoreDur = max(0.1, min(0.8, total - 1.0 - restoreStart))
+                        if restoreStart + restoreDur < total {
+                            p.setVolumeRamp(fromStartVolume: duck, toEndVolume: level, timeRange: CMTimeRange(start: cm(restoreStart), duration: cm(restoreDur)))
+                            rampEnd = restoreStart + restoreDur
+                        }
                     }
-                    p.setVolumeRamp(fromStartVolume: level, toEndVolume: 0, timeRange: CMTimeRange(start: cm(total - 1.5), duration: cm(1.5)))
+                    let fadeStart = max(rampEnd, total - 1.5)
+                    if fadeStart < total {
+                        p.setVolumeRamp(fromStartVolume: speaking ? level : level, toEndVolume: 0,
+                                        timeRange: CMTimeRange(start: cm(fadeStart), duration: cm(total - fadeStart)))
+                    }
                     mixParams.append(p)
                 }
             }
@@ -654,7 +681,7 @@ enum StoryVideoExporter {
 
         let vc = AVMutableVideoComposition()
         vc.renderSize = inp.size
-        vc.frameDuration = CMTime(value: 1, timescale: 30)
+        vc.frameDuration = CMTime(value: 1, timescale: 24)
         vc.instructions = [instruction]
 
         // one layer per ayah: dissolves in at its slot, out at its end (the moving scene shows between two cards)
@@ -671,7 +698,9 @@ enum StoryVideoExporter {
             let a = CAKeyframeAnimation(keyPath: "opacity")
             let t0 = sl.start, t1 = sl.start + fade, t2 = sl.start + sl.dur - fade, t3 = sl.start + sl.dur
             a.values = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
-            a.keyTimes = [0.0, t0 / total, t1 / total, max(t1, t2) / total, t3 / total, 1.0].map { NSNumber(value: $0) }
+            var kt = [0.0, t0 / total, t1 / total, max(t1, t2) / total, t3 / total, 1.0]
+            for i in 1..<kt.count { kt[i] = min(1.0, max(kt[i], kt[i - 1] + 0.0001)) }
+            a.keyTimes = kt.map { NSNumber(value: $0) }
             a.beginTime = AVCoreAnimationBeginTimeAtZero
             a.duration = total
             a.isRemovedOnCompletion = false
@@ -687,7 +716,7 @@ enum StoryVideoExporter {
             for f in old where f.hasPrefix("tafaul-story-") { try? FileManager.default.removeItem(at: tmp.appendingPathComponent(f)) }
         }
         let out = tmp.appendingPathComponent("tafaul-story-\(UUID().uuidString.prefix(8)).mp4")
-        guard let ses = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality) else { throw Failure.build }
+        guard let ses = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetMediumQuality) else { throw Failure.build }
         ses.outputURL = out
         ses.outputFileType = .mp4
         ses.videoComposition = vc
