@@ -148,8 +148,8 @@ fun TabBar(modifier: Modifier = Modifier) {
             .clip(shape)
             .background(
                 if (t.glass) Brush.verticalGradient(
-                    if (t.dark) listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.06f))
-                    else listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.38f)),
+                    if (t.dark) listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f))
+                    else listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.22f)),
                 ) else Brush.verticalGradient(
                     listOf(if (t.dark) Color(0xFF1B1E24) else Color.White, if (t.dark) Color(0xFF14161A) else Color(0xFFF4F4F6)),
                 )
@@ -177,8 +177,8 @@ fun TabBar(modifier: Modifier = Modifier) {
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     Brush.verticalGradient(
-                        if (t.dark) listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.08f))
-                        else listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.45f)),
+                        if (t.dark) listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.05f))
+                        else listOf(Color.White.copy(alpha = 0.52f), Color.White.copy(alpha = 0.28f)),
                     )
                 )
                 .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(28.dp)),

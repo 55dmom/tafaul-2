@@ -615,7 +615,7 @@ struct FloatingGlassTabBar: View {
                                 if sel {
                                     Capsule()
                                         .fill(.ultraThinMaterial)
-                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.10 : 0.22)))
+                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.06 : 0.14)))
                                         .overlay(Capsule().strokeBorder(
                                             LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.12)],
                                                            startPoint: .top, endPoint: .bottom),

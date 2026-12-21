@@ -246,6 +246,7 @@ struct HifzRun: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var theme: ThemeStore
     @Environment(\.colorScheme) private var scheme
+    @State private var barHidden = false
     init(ids: [Int], title: String, page: Int?) {
         self.ids = ids; self.title = title; self.page = page
         _ses = StateObject(wrappedValue: HifzSession(ids))
@@ -299,7 +300,8 @@ struct HifzRun: View {
         }
         .navigationTitle(L("وضع الحفظ") + " · " + title)
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { sp.stop() }
+        .onAppear { if !barHidden { barHidden = true; store.pushHideTabBar() } }   // mic panel must clear the floating glass bar
+        .onDisappear { sp.stop(); if barHidden { barHidden = false; store.popHideTabBar() } }
     }
     private var speechOK: Bool { sp.on && HifzSpeech.available }
     private func words(_ accent: Color) -> AttributedString {
