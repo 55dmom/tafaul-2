@@ -46,7 +46,6 @@ enum Recite {
         Reciter(id: "ar.muhammadayyoub", nameAr: "محمد أيوب", shortAr: "محمد أيوب", bitrate: 128, hasBundled: false),
         Reciter(id: "ar.shaatree", nameAr: "أبو بكر الشاطري", shortAr: "أبو بكر الشاطري", bitrate: 64, hasBundled: false),
         Reciter(id: "ar.aymanswoaid", nameAr: "أيمن سويد", shortAr: "أيمن سويد", bitrate: 64, hasBundled: false),
-        Reciter(id: mossadID, nameAr: "عبدالرحمن مسعد", shortAr: "عبدالرحمن مسعد", bitrate: 128, hasBundled: false, partial: true),
     ]
 
     // عبدالرحمن مسعد: no complete mushaf and no per-ayah files. Verified 2026-12-21 against the

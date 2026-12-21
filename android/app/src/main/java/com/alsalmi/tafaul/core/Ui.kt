@@ -101,7 +101,7 @@ fun GCard(
     val shape = RoundedCornerShape(corner)
     val fill: Brush = when {
         tint != null -> Brush.linearGradient(listOf(tint.copy(alpha = if (t.dark) 0.30f else 0.18f), tint.copy(alpha = if (t.dark) 0.16f else 0.08f)))
-        t.glass -> Brush.linearGradient(if (t.dark) listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f)) else listOf(Color.White.copy(alpha = 0.48f), Color.White.copy(alpha = 0.24f)))
+        t.glass -> Brush.linearGradient(if (t.dark) listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.02f)) else listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.14f)))
         else -> Brush.linearGradient(listOf(if (t.dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.86f), if (t.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.78f)))
     }
     val rim = if (t.glass) Brush.linearGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.45f else 0.95f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = if (t.dark) 0.20f else 0.5f)))

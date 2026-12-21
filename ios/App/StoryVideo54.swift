@@ -280,7 +280,7 @@ final class StoryVideoModel: ObservableObject {
     @Published var sceneID: String = UserDefaults.standard.string(forKey: "story.scene") ?? "" {
         didSet { UserDefaults.standard.set(sceneID, forKey: "story.scene") }
     }
-    @Published var reciterID: String = UserDefaults.standard.string(forKey: "story.reciter") ?? Recite.reciterId {
+    @Published var reciterID: String = Recite.reciter(for: UserDefaults.standard.string(forKey: "story.reciter")).id {
         didSet { UserDefaults.standard.set(reciterID, forKey: "story.reciter") }
     }
     @Published var withRecitation: Bool = (UserDefaults.standard.object(forKey: "story.withrec") as? Bool) ?? true {

@@ -113,7 +113,7 @@ fun MainTabs() {
     Box(Modifier.fillMaxSize()) {
         val top = stack.lastOrNull()
         AnimatedContent(targetState = tab to top, transitionSpec = {
-            (fadeIn(androidx.compose.animation.core.tween(160)) + slideInHorizontally(androidx.compose.animation.core.tween(180)) { it / 24 }) togetherWith
+            (fadeIn(androidx.compose.animation.core.tween(160)) + slideInHorizontally(androidx.compose.animation.core.tween(140)) { it / 24 }) togetherWith
             (fadeOut(androidx.compose.animation.core.tween(110)) + slideOutHorizontally(androidx.compose.animation.core.tween(140)) { -it / 32 })
         }, label = "nav") { (t, r) ->
             if (r == null) TabRoot(t) else RouteScreen(r)
@@ -135,7 +135,7 @@ fun TabBar(modifier: Modifier = Modifier) {
     val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     // lens position in visual cells from the left (RTL: first tab sits at the right)
     val targetCell = if (rtl) (items.size - 1 - selIdx).toFloat() else selIdx.toFloat()
-    val lensCell by animateFloatAsState(targetCell, spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow), label = "lens")
+    val lensCell by animateFloatAsState(targetCell, spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium), label = "lens")
     val stretch = 1f + minOf(kotlin.math.abs(targetCell - lensCell), 1f) * 0.16f
 
     BoxWithConstraints(
@@ -149,7 +149,7 @@ fun TabBar(modifier: Modifier = Modifier) {
             .background(
                 if (t.glass) Brush.verticalGradient(
                     if (t.dark) listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.015f))
-                    else listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.10f)),   // clearer glass (السالمي 2026-12-21)
+                    else listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f)),   // clearer glass (السالمي 2026-12-21)
                 ) else Brush.verticalGradient(
                     listOf(if (t.dark) Color(0xFF1B1E24) else Color.White, if (t.dark) Color(0xFF14161A) else Color(0xFFF4F4F6)),
                 )
@@ -178,7 +178,7 @@ fun TabBar(modifier: Modifier = Modifier) {
                 .background(
                     Brush.verticalGradient(
                         if (t.dark) listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.025f))
-                        else listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.13f)),
+                        else listOf(Color.White.copy(alpha = 0.17f), Color.White.copy(alpha = 0.08f)),
                     )
                 )
                 .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(28.dp)),
@@ -187,7 +187,7 @@ fun TabBar(modifier: Modifier = Modifier) {
             for ((id, label, icon) in items) {
                 val sel = Nav.tab.value == id
                 val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
-                val iconScale by animateFloatAsState(if (sel) 1.05f else 1f, androidx.compose.animation.core.tween(180), label = "iconScale")
+                val iconScale by animateFloatAsState(if (sel) 1.05f else 1f, androidx.compose.animation.core.tween(140), label = "iconScale")
                 Column(
                     Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp)).then(clickMod({ Nav.selectTab(id) })),
                     horizontalAlignment = Alignment.CenterHorizontally,

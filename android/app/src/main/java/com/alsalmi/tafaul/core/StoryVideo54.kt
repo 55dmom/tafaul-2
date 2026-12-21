@@ -680,7 +680,7 @@ data class VideoItem(val payload: StoryCardPayload, val manualSec: Int? = null)
 /** Persisted choices of the video option. */
 object StoryVideoPrefs {
     var sceneId by mutableStateOf(Prefs.str("story.scene") ?: "")
-    var reciterId by mutableStateOf(Prefs.str("story.reciter") ?: Recite.reciterId)
+    var reciterId by mutableStateOf(Recite.reciterById(Prefs.str("story.reciter")).id)
     var withRecitation by mutableStateOf(Prefs.bool("story.withrec", true))
     var ambient by mutableStateOf(StoryAmbient.of(Prefs.str("story.ambient")))
     var ambientVol by mutableFloatStateOf(Prefs.int("story.ambvol", 18) / 100f)

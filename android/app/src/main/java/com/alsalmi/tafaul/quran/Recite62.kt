@@ -57,7 +57,6 @@ object Recite {
         Reciter("ar.muhammadayyoub", "محمد أيوب", "محمد أيوب", 128),
         Reciter("ar.shaatree", "أبو بكر الشاطري", "أبو بكر الشاطري", 64),
         Reciter("ar.aymanswoaid", "أيمن سويد", "أيمن سويد", 64),
-        Reciter(MOSSAD_ID, "عبدالرحمن مسعد", "عبدالرحمن مسعد", 128, partial = true),
     )
 
     // عبدالرحمن مسعد: no complete mushaf, no per-ayah files. Verified 2026-12-21 against archive.org

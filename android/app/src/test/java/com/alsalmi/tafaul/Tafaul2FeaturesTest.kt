@@ -194,7 +194,7 @@ class Tafaul2FeaturesTest {
         assertTrue("ar.muhammadayyoub" in ids)
         assertTrue("ar.shaatree" in ids)
         assertTrue("ar.aymanswoaid" in ids)
-        assertTrue("ar.mossad" in ids)
+        assertFalse("ar.mossad" in ids)
         assertEquals(12, Recite.mossadSurahs.size)
         assertTrue(Recite.mossadHas(78))
         assertFalse(Recite.mossadHas(1))

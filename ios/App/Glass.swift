@@ -201,13 +201,13 @@ struct GlassCardMod: ViewModifier {
                                     in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             } else {
                 content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .background((tint ?? .clear).opacity(0.10), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             }
             #else
             content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .background((tint ?? .clear).opacity(0.10), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             #endif
@@ -229,13 +229,13 @@ struct GlassCapsuleMod: ViewModifier {
             if #available(iOS 26.0, *) {
                 content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint), in: Capsule())
             } else {
-                content.background(.ultraThinMaterial.opacity(0.55), in: Capsule())   // clearer glass (السالمي 2026-12-21)
-                    .background((tint ?? .clear).opacity(0.06), in: Capsule())
+                content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())   // clearer glass (السالمي 2026-12-21)
+                    .background((tint ?? .clear).opacity(0.03), in: Capsule())
                     .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
             }
             #else
-            content.background(.ultraThinMaterial.opacity(0.55), in: Capsule())
-                .background((tint ?? .clear).opacity(0.06), in: Capsule())
+            content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())
+                .background((tint ?? .clear).opacity(0.03), in: Capsule())
                 .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
             #endif
         }
@@ -257,12 +257,12 @@ struct GlassCircleMod: ViewModifier {
                 content.glassEffect(Glass.clear.tint(tint).interactive(), in: Circle())
             } else {
                 content.background(.ultraThinMaterial, in: Circle())
-                    .background((tint ?? .clear).opacity(0.12), in: Circle())
+                    .background((tint ?? .clear).opacity(0.06), in: Circle())
                     .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 0.8))
             }
             #else
             content.background(.ultraThinMaterial, in: Circle())
-                .background((tint ?? .clear).opacity(0.12), in: Circle())
+                .background((tint ?? .clear).opacity(0.06), in: Circle())
                 .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 0.8))
             #endif
         }
