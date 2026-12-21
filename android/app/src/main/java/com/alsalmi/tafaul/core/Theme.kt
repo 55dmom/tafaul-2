@@ -110,7 +110,7 @@ object ThemeStore {
     val state = mutableStateOf(ThemeState())
     fun apply(s: ThemeState) { if (s != state.value) state.value = s; Prefs.version.intValue++ }
 
-    val userPalette: Palette get() = Palette.of(Prefs.str("palette")) ?: autoPalette
+    val userPalette: Palette get() = Palette.of(Prefs.str("palette")) ?: Palette.steel   // navy identity default
     val choice: String? get() = Prefs.str("theme.choice")
     val forced: ThemeOption? get() = state.value.forced
     val active: ThemeOption? get() {
@@ -123,13 +123,13 @@ object ThemeStore {
     val palette: Palette get() = active?.palette ?: userPalette
     val accentOverride: SafeColor? get() = active?.accent
     var appearance: Appearance
-        get() = Appearance.entries.firstOrNull { it.name == Prefs.str("appearance") } ?: Appearance.dark
+        get() = Appearance.entries.firstOrNull { it.name == Prefs.str("appearance") } ?: Appearance.light
         set(v) = Prefs.setStr("appearance", v.name)
     var decorOn: Boolean
         get() = !Prefs.bool("decor.off")
         set(v) = Prefs.setBool("decor.off", !v)
     val decor: DecorSet? get() = if (!decorOn) null else active?.decor?.takeIf { !it.isEmpty }
-    val autoPalette: Palette get() = when (Prefs.str("pf.gender")) { "female" -> Palette.blossom; "male" -> Palette.steel; else -> Palette.byCategory }
+    val autoPalette: Palette get() = when (Prefs.str("pf.gender")) { "female" -> Palette.blossom; "male" -> Palette.steel; else -> Palette.steel }
     val isAuto: Boolean get() = choice == null && !Prefs.bool("palette.manual") && (userPalette == autoPalette || userPalette == Palette.byCategory)
 
     fun pick(p: Palette) { Prefs.setBool("palette.manual", true); Prefs.setStr("theme.choice", null); Prefs.setStr("palette", p.name); AppHooks.widgets(App.ctx) }

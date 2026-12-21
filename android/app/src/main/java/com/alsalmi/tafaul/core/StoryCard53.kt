@@ -164,8 +164,10 @@ object StoryCardRenderer {
     ): Bitmap {
         val W = aspect.w
         val H = aspect.h
-        val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        // Render at 1080 wide (1.5x the 720 design size) so exported text is sharp, not upscaled.
+        val bmp = Bitmap.createBitmap(W * 3 / 2, H * 3 / 2, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
+        c.scale(1.5f, 1.5f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
         if (overlayDim == null) {
@@ -530,8 +532,7 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                 val np = StoryCardPayload.fromAyah(g)
                 cur = np; includeTafsir = np.tafsirSnippet != null; saved = false; ses.saved = false; ses.previewFile = null
                 val a = MushafData.locate(g).second
-                ses.rangeFrom = a; ses.rangeTo = a
-                if (ses.multi) ses.applyRange(np)
+                if (ses.multi) ses.applyRange(np) else { ses.rangeFrom = a; ses.rangeTo = a }
             }, includeTafsir = includeTafsir, aspect = aspect, video = theme == StoryTheme.VIDEO)
         }
 

@@ -15,7 +15,7 @@ final class ThemeStore: ObservableObject {
     /// v3.9: the palette on screen. The user's own choice is SharedSettings.palette ("palette", synced, read by the widget);
     /// a dashboard theme (forced / picked from the optional list) changes only what is on screen.
     @Published private(set) var palette: Palette = SharedSettings.palette
-    @Published var appearance: Appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .dark {
+    @Published var appearance: Appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .light {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: "appearance") }
     }
     /// The optional theme the user picked in «الثيم والألوان» ("theme.choice", synced), nil = their own palette.
@@ -57,7 +57,7 @@ final class ThemeStore: ObservableObject {
     private func reloadWidgets() { WidgetReload.all() }
     /// v3.8: after a settings restore from the account.
     func reloadSynced() {
-        let a = Appearance(rawValue: d.string(forKey: "appearance") ?? "") ?? .dark
+        let a = Appearance(rawValue: d.string(forKey: "appearance") ?? "") ?? .light
         if a != appearance { appearance = a }
         choice = d.string(forKey: "theme.choice")
         recompute()
@@ -82,7 +82,7 @@ final class ThemeStore: ObservableObject {
         switch d.string(forKey: "pf.gender") {
         case "female": return .blossom
         case "male": return .steel
-        default: return .byCategory
+        default: return .steel   // navy identity default for a fresh install
         }
     }
     /// «تلقائي» is in effect: nothing picked by hand (an old manual pick with no flag still counts as a pick).

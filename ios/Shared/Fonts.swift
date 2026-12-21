@@ -192,7 +192,7 @@ enum SharedBlob {
 
 extension SharedSettings {
     static var palette: Palette {
-        get { (value("palette") as? String).flatMap(Palette.init(rawValue:)) ?? .byCategory }
+        get { (value("palette") as? String).flatMap(Palette.init(rawValue:)) ?? .steel }   // identity default: navy (كحلي), not byCategory green
         set { set(newValue.rawValue, "palette") }
     }
 

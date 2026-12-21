@@ -657,7 +657,21 @@ class StoryVideoSession {
     private var lastKey: String? = null
     private var lastFile: File? = null
 
-    fun itemsFor(current: StoryCardPayload): List<VideoItem> = if (multi && items.isNotEmpty()) items.toList() else listOf(VideoItem(current))
+    fun itemsFor(current: StoryCardPayload): List<VideoItem> {
+        if (multi) {
+            // Export exactly the chosen from/to range even if the list went stale.
+            current.ayah?.let { g ->
+                val (s, _) = MushafData.locate(g)
+                val count = MushafMeta.surahs[s - 1].ayas
+                val lo = min(rangeFrom, rangeTo).coerceIn(1, count)
+                val hi = max(rangeFrom, rangeTo).coerceIn(1, count)
+                val want = (lo..hi).map { MushafData.global(s, it) }
+                if (items.mapNotNull { it.payload.ayah } != want) applyRange(current)
+            }
+            if (items.isNotEmpty()) return items.toList()
+        }
+        return listOf(VideoItem(current))
+    }
 
     /** Choosing «from / to» applies at once: list, still preview and export all show that range. */
     fun applyRange(current: StoryCardPayload) {
@@ -762,7 +776,7 @@ class StoryVideoSession {
                 val out = File(dir, "tafaul-story-${System.currentTimeMillis() % 100000}.mp4")
                 Backend.main {
                     runCatching {
-                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w, aspect.h, cards, out,
+                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w * 3 / 2, aspect.h * 3 / 2, cards, out,
                             onProgress = { p -> progress = 0.1f + p * 0.9f },
                             done = { ok, msg ->
                                 progress = null

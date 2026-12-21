@@ -497,10 +497,14 @@ final class StoryVideoModel: ObservableObject {
                 }
             }
         }
+        // Sharp export: 1080×1920 highest quality for up to 8 ayat (Marco: 720 medium was «مشوشة مرة»).
+        // Overlays render at the same scale so text is never upscaled. More ayat -> 720 to bound memory.
+        let hiRes = items.count <= 8
+        let renderW: CGFloat = hiRes ? 1080 : 720
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
             let overlay = await MainActor.run {
-                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font)
+                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360)
             }
             guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
             let chars = it.payload.text.count
@@ -514,25 +518,27 @@ final class StoryVideoModel: ObservableObject {
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
             recitationVol: Float(recVol),
             segments: segs,
-            size: CGSize(width: 720, height: aspect == .story ? 1280 : 720))   // 720p: HighestQuality 1080×1920 + 8 full-size overlays jetsammed on press
-        do {
-            let url = try await StoryVideoExporter.export(input) { p in
-                DispatchQueue.main.async { self.exportProgress = 0.05 + p * 0.95 }
-            }
-            await MainActor.run { self.lastExport = (key, url); self.exportProgress = nil }
-            return url
-        } catch {
-            // one automatic retry at a lighter size before giving up with a clear message
-            var small = input
-            small.size = CGSize(width: 540, height: aspect == .story ? 960 : 540)
-            if let url = try? await StoryVideoExporter.export(small, progress: { p in
+            size: CGSize(width: renderW, height: aspect == .story ? renderW * 16 / 9 : renderW),
+            preset: AVAssetExportPresetHighestQuality)
+        // Try sharp first, then step down only on failure (never crash, never blurry-by-default).
+        let attempts: [(CGSize, String)] = hiRes
+            ? [(input.size, AVAssetExportPresetHighestQuality),
+               (CGSize(width: 720, height: aspect == .story ? 1280 : 720), AVAssetExportPresetHighestQuality),
+               (CGSize(width: 540, height: aspect == .story ? 960 : 540), AVAssetExportPresetMediumQuality)]
+            : [(input.size, AVAssetExportPresetHighestQuality),
+               (CGSize(width: 540, height: aspect == .story ? 960 : 540), AVAssetExportPresetMediumQuality)]
+        for (sz, preset) in attempts {
+            var attempt = input
+            attempt.size = sz
+            attempt.preset = preset
+            if let url = try? await StoryVideoExporter.export(attempt, progress: { p in
                 DispatchQueue.main.async { self.exportProgress = 0.05 + p * 0.95 }
             }) {
                 await MainActor.run { self.lastExport = (key, url); self.exportProgress = nil }
                 return url
             }
-            return await fail(L("تعذّر إنشاء الفيديو. قلّل عدد الآيات أو جرّب خلفية أخرى ثم حاول مرة أخرى."))
         }
+        return await fail(L("تعذّر إنشاء الفيديو. قلّل عدد الآيات أو جرّب خلفية أخرى ثم حاول مرة أخرى."))
     }
 }
 
@@ -554,6 +560,7 @@ enum StoryVideoExporter {
         var recitationVol: Float
         var segments: [Segment]
         var size: CGSize
+        var preset: String = AVAssetExportPresetHighestQuality
     }
     enum Failure: Error { case noVideo, build, export(String) }
 
@@ -734,7 +741,7 @@ enum StoryVideoExporter {
             for f in old where f.hasPrefix("tafaul-story-") { try? FileManager.default.removeItem(at: tmp.appendingPathComponent(f)) }
         }
         let out = tmp.appendingPathComponent("tafaul-story-\(UUID().uuidString.prefix(8)).mp4")
-        guard let ses = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetMediumQuality) else { throw Failure.build }
+        guard let ses = AVAssetExportSession(asset: comp, presetName: inp.preset) else { throw Failure.build }
         ses.outputURL = out
         ses.outputFileType = .mp4
         ses.videoComposition = vc

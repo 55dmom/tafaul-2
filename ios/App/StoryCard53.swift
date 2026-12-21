@@ -359,10 +359,10 @@ enum StoryCardRenderer {
 
     /// v5.4: the card alone on a transparent background (dim included) — laid over the moving scene in the exported video.
     @MainActor
-    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri) -> UIImage? {
+    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri, scale: CGFloat = 3.0) -> UIImage? {
         let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: font, dim: dim, transparent: true)
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 2.0   // 720×1280: matches the export render size, half the memory of @3x
+        renderer.scale = scale   // match the export render size exactly (no upscale blur)
         return renderer.uiImage
     }
 }
@@ -589,8 +589,8 @@ struct StoryCardStudioSheet: View {
         includeTafsir.v = p.tafsirSnippet != nil
         saved.v = false
         let (_, na) = MushafData.shared.locate(g)
-        rangeFrom.v = na; rangeTo.v = na
-        if multi.v { applyRange() }
+        // Navigating ayat must not wipe a chosen multi range (1-7 used to collapse to one ayah).
+        if multi.v { applyRange() } else { rangeFrom.v = na; rangeTo.v = na }
         vm.preview.stop()
         if selectedTheme.v == .video { vm.ensureAudio(p.ayah) }
     }
@@ -659,7 +659,20 @@ struct StoryCardStudioSheet: View {
 
     /// What goes into the video: the picked list (multi mode) or just the current ayah / card (default).
     private var items: [StoryVideoModel.Item] {
-        if multi.v && !sel.v.isEmpty { return sel.v }
+        if multi.v {
+            // Export exactly the chosen from/to range, even if the list went stale:
+            // rebuild when the list does not match the range (the 7-ayat video used to end after one).
+            if let g = payload.ayah {
+                let (s, _) = MushafData.shared.locate(g)
+                let count = MushafMeta.surahs[s - 1].ayas
+                let lo = min(max(min(rangeFrom.v, rangeTo.v), 1), count)
+                let hi = min(max(max(rangeFrom.v, rangeTo.v), 1), count)
+                let want = (lo...hi).map { MushafData.shared.global(s, $0) }
+                let have = sel.v.compactMap { $0.payload.ayah }
+                if have != want { applyRange() }
+            }
+            if !sel.v.isEmpty { return sel.v }
+        }
         return [StoryVideoModel.Item(payload: payload)]
     }
 
