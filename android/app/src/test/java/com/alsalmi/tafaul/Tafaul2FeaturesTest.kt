@@ -180,9 +180,9 @@ class Tafaul2FeaturesTest {
     }
 
     @Test
-    fun allTenRecitersConfiguredWithVerifiedBitratesAndIsolation() {
+    fun allRecitersConfiguredWithVerifiedBitratesAndIsolation() {
         init()
-        assertEquals(10, Recite.allReciters.size)
+        assertEquals(11, Recite.allReciters.size)
         val ids = Recite.allReciters.map { it.id }.toSet()
         assertTrue("ar.alafasy" in ids)
         assertTrue("ar.husary" in ids)
@@ -194,6 +194,10 @@ class Tafaul2FeaturesTest {
         assertTrue("ar.muhammadayyoub" in ids)
         assertTrue("ar.shaatree" in ids)
         assertTrue("ar.aymanswoaid" in ids)
+        assertTrue("ar.mossad" in ids)
+        assertEquals(12, Recite.mossadSurahs.size)
+        assertTrue(Recite.mossadHas(78))
+        assertFalse(Recite.mossadHas(1))
 
         // ar.muhammadayyoub uses 128 kbps; others use 64 kbps
         assertEquals(128, Recite.reciterById("ar.muhammadayyoub").bitrate)
