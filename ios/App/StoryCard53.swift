@@ -635,7 +635,7 @@ struct StoryCardStudioSheet: View {
         guard multi.v, sel.v.count > 1, let g0 = sel.v.first?.payload.ayah else { return payload }
         let (s, _) = MushafData.shared.locate(g0)
         let nums = sel.v.compactMap { $0.payload.ayah.map { MushafData.shared.locate($0).1 } }
-        let body = sel.v.map { it.payload.text }.joined(separator: "\n")
+        let body = sel.v.map { $0.payload.text }.joined(separator: "\n")
         return StoryCardPayload(badge: payload.badge, text: body,
             reference: L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), (nums.min() ?? 1).ar, (nums.max() ?? 1).ar),
             subtitle: nil, isQuran: true, tafsirSnippet: nil, tafsirLabel: nil, ayah: g0)
