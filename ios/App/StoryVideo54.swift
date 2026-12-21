@@ -301,6 +301,7 @@ final class StoryVideoModel: ObservableObject {
     @Published var list: [TsbMedia.Bg] = TsbMedia.list()
     @Published var ver = 0
     @Published var audio: AudioState = .idle
+    @Published var font: AppFont = AppFont(rawValue: UserDefaults.standard.string(forKey: "story.font") ?? "") ?? .amiri   // studio font, must reach preview + exported video
     @Published var exportProgress: Double? = nil
     @Published var exportError: String? = nil
     @Published var storedBytes: Int64 = StoryAyahAudio.bytes()
@@ -448,7 +449,7 @@ final class StoryVideoModel: ObservableObject {
         }
         let rid = reciterID, withRec = withRecitation
         let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue):\($0.manualSeconds ?? 0)" }
-                   + [rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0"]).joined(separator: "|")
+                   + [rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
         if let l = lastExport, l.key == key, FileManager.default.fileExists(atPath: l.url.path) {
             await MainActor.run { self.exportProgress = nil }
             return l.url
@@ -488,7 +489,7 @@ final class StoryVideoModel: ObservableObject {
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
             let overlay = await MainActor.run {
-                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim)
+                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font)
             }
             guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
             let chars = it.payload.text.count
@@ -806,7 +807,7 @@ struct StoryVideoPreview: View {
                     .id(sh.video.path)
                     .frame(width: sz.width * k, height: sz.height * k)
             }
-            StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, dim: vm.dim, transparent: true)
+            StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: vm.font, dim: vm.dim, transparent: true)
                 .scaleEffect(k)
                 .frame(width: sz.width * k, height: sz.height * k)
         }

@@ -352,8 +352,8 @@ enum StoryCardRenderer {
 
     /// v5.4: the card alone on a transparent background (dim included) — laid over the moving scene in the exported video.
     @MainActor
-    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double) -> UIImage? {
-        let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, dim: dim, transparent: true)
+    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri) -> UIImage? {
+        let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: font, dim: dim, transparent: true)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 3.0
         return renderer.uiImage
@@ -471,7 +471,7 @@ struct StoryCardStudioSheet: View {
                             ForEach(AppFont.allCases) { f in
                                 let sel = storyFont.v == f
                                 Button {
-                                    storyFont.v = f; saved.v = false
+                                    storyFont.v = f; vm.font = f; saved.v = false
                                     UserDefaults.standard.set(f.rawValue, forKey: "story.font")
                                 } label: {
                                     Text(verbatim: f.title)

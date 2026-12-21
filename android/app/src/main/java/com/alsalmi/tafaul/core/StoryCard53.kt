@@ -548,16 +548,16 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             }
             ses.error?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
             PrimaryButton(L("معاينة الفيديو النهائي"), {
-                ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.previewFile = f }
+                ses.makeVideo(ctx, payload, aspect, includeTafsir, storyFont) { f -> ses.previewFile = f }
             }, Modifier.fillMaxWidth(), icon = "play", enabled = ses.progress == null)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SecondaryButton(if (ses.saved) L("تم الحفظ") else L("حفظ الفيديو"), {
-                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f ->
+                    ses.makeVideo(ctx, payload, aspect, includeTafsir, storyFont) { f ->
                         if (ses.saveToGallery(f)) { ses.saved = true; Sheets.toast.value = L("تم حفظ الفيديو في ألبوم الصور") }
                     }
                 }, Modifier.weight(1f), icon = if (ses.saved) "check" else "floppy-disk", enabled = ses.progress == null)
                 SecondaryButton(L("مشاركة الفيديو"), {
-                    ses.makeVideo(ctx, payload, aspect, includeTafsir) { f -> ses.share(ctx, f) }
+                    ses.makeVideo(ctx, payload, aspect, includeTafsir, storyFont) { f -> ses.share(ctx, f) }
                 }, Modifier.weight(1f), icon = "share-network", enabled = ses.progress == null)
             }
         } else

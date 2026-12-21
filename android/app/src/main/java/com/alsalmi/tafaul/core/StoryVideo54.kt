@@ -675,7 +675,7 @@ class StoryVideoSession {
     }
 
     /** Prepares everything off the main thread, then exports on the main thread. Same inputs → the same file is reused. */
-    fun makeVideo(ctx: Context, current: StoryCardPayload, aspect: StoryAspect, includeTafsir: Boolean, ready: (File) -> Unit) {
+    fun makeVideo(ctx: Context, current: StoryCardPayload, aspect: StoryAspect, includeTafsir: Boolean, font: AppFont = AppFont.amiri, ready: (File) -> Unit) {
         if (progress != null) return
         error = null; progress = 0f
         val its = itemsFor(current)
@@ -721,7 +721,7 @@ class StoryVideoSession {
                 Backend.main { progress = 0.08f; storedBytes = StoryAyahAudio.bytes() }
                 val cards = ArrayList<StoryVideoExporter.Card>()
                 for ((i, it) in its.withIndex()) {
-                    cards.add(StoryVideoExporter.Card(StoryCardRenderer.render(it.payload, StoryTheme.VIDEO, aspect, includeTafsir, overlayDim = dim), mixed.slots[i].startSec, mixed.slots[i].durSec))
+                    cards.add(StoryVideoExporter.Card(StoryCardRenderer.render(it.payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim), mixed.slots[i].startSec, mixed.slots[i].durSec))
                 }
                 val sceneMs = runCatching {
                     val r = MediaMetadataRetriever()
