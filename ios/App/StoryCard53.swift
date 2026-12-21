@@ -182,11 +182,16 @@ struct StoryCardGraphic: View {
         let n = payload.text.count
         let showTaf = includeTafsir && (payload.tafsirSnippet?.isEmpty == false)
         if aspect == .square {
+            if n > 900 { return 10.5 }
+            if n > 600 { return 11.5 }
             if n > 280 { return 13 }
             if n > 180 { return 15 }
             if n > 100 { return showTaf ? 15.5 : 17.5 }
             return showTaf ? 18 : 21
         } else {
+            if n > 1200 { return 12 }
+            if n > 900 { return 13.5 }
+            if n > 600 { return 14.5 }
             if n > 340 { return 15.5 }
             if n > 200 { return 18 }
             if n > 110 { return showTaf ? 19 : 21.5 }
@@ -415,7 +420,7 @@ struct StoryCardStudioSheet: View {
                     .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
 
                     ayahNavigator(accent)
-                    if selectedTheme.v == .video { multiSection(accent) }
+                    multiSection(accent)
 
                     // Live scaled preview
                     let previewScale: CGFloat = aspect.v == .story ? 0.52 : 0.72
@@ -424,7 +429,7 @@ struct StoryCardStudioSheet: View {
                         StoryVideoPreview(vm: vm, payload: payload, aspect: aspect.v, includeTafsir: includeTafsir.v)
                     } else {
                     StoryCardGraphic(
-                        payload: payload,
+                        payload: staticPayload,
                         theme: selectedTheme.v,
                         aspect: aspect.v,
                         includeTafsir: includeTafsir.v,
@@ -508,7 +513,7 @@ struct StoryCardStudioSheet: View {
                     } else {
                     HStack(spacing: 10) {
                         Button {
-                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
+                            if let img = StoryCardRenderer.render(payload: staticPayload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
                                 saved.v = true
                             }
@@ -521,7 +526,7 @@ struct StoryCardStudioSheet: View {
                         .buttonStyle(.bordered)
 
                         Button {
-                            if let img = StoryCardRenderer.render(payload: payload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
+                            if let img = StoryCardRenderer.render(payload: staticPayload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
                                 shareItem.v = ShareItem(items: [img])
                             }
                         } label: {
@@ -625,6 +630,18 @@ struct StoryCardStudioSheet: View {
 
     private func later(_ work: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: work) }
 
+    /// Static card with several ayat stacked in order (same selection as the video).
+    private var staticPayload: StoryCardPayload {
+        guard multi.v, sel.v.count > 1, let g0 = sel.v.first?.payload.ayah else { return payload }
+        let (s, _) = MushafData.shared.locate(g0)
+        let nums = sel.v.compactMap { $0.payload.ayah.map { MushafData.shared.locate($0).1 } }
+        let body = sel.v.map { it.payload.text }.joined(separator: "\n")
+        return StoryCardPayload(badge: payload.badge, text: body,
+            reference: L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), (nums.min() ?? 1).ar, (nums.max() ?? 1).ar),
+            subtitle: nil, isQuran: true, tafsirSnippet: nil, tafsirLabel: nil, ayah: g0)
+    }
+    private var staticTooLong: Bool { multi.v && sel.v.count > 1 && staticPayload.text.count > 1400 }
+
     /// What goes into the video: the picked list (multi mode) or just the current ayah / card (default).
     private var items: [StoryVideoModel.Item] {
         if multi.v && !sel.v.isEmpty { return sel.v }
@@ -675,10 +692,11 @@ struct StoryCardStudioSheet: View {
                     }
                     .buttonStyle(.borderedProminent).tint(accent)
                     if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
+                    if staticTooLong { Text(verbatim: L("النطاق طويل على بطاقة صورة واحدة؛ قلّل الآيات ليبقى الخط مقروءاً.")).font(.caption).foregroundStyle(.orange) }
                     ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in
                         multiRow(i, it, accent)
                     }
-                    Text(verbatim: L("الآيات تظهر بالترتيب أعلاه. الوقت تلقائي حسب طول الآية والتلاوة، ويمكن تعديله لكل آية."))
+                    Text(verbatim: L("في الفيديو تظهر كل آية مع تلاوتها، وفي الصورة الثابتة تترتب الآيات فوق بعضها. الوقت تلقائي حسب التلاوة، ويمكن تعديله لكل آية."))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

@@ -456,26 +456,19 @@ final class StoryVideoModel: ObservableObject {
         }
         // recitation: one small file per selected ayah, never the surah
         var recs = [URL?](repeating: nil, count: items.count)
+        var recSlices: [(start: Double, dur: Double)?] = Array(repeating: nil, count: items.count)
         if withRec {
             for (i, it) in items.enumerated() {
                 guard let g = it.payload.ayah else { continue }
                 let (s, a) = MushafData.shared.locate(g)
                 if Recite.isMossad(rid) {
                     guard Recite.mossadHas(s) else { return await fail(L("القارئ ليس لديه تلاوة لهذه الآيات")) }
-                    if i == 0 {
-                        // whole/partial surah file, downloaded alone if it is not on the phone yet
-                        if !FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) {
-                            await MainActor.run { self.ensureAudio(g) }
-                            for _ in 0..<120 {
-                                if FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) { break }
-                                try? await Task.sleep(nanoseconds: 500_000_000)
-                            }
-                        }
-                        guard FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) else {
-                            return await fail(L("تعذّر تحميل تلاوة السورة. تحقق من الاتصال وأعد المحاولة."))
-                        }
-                        recs[i] = Recite.surahFile(s, rid: rid)
+                    // whole/partial surah file, downloaded alone if it is not on the phone yet
+                    if !FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) {
+                        let okDl = await ReciteDownloads.shared.downloadMossad(s)
+                        guard okDl else { return await fail(L("تعذّر تحميل تلاوة السورة. تحقق من الاتصال وأعد المحاولة.")) }
                     }
+                    recs[i] = Recite.surahFile(s, rid: rid)
                     continue
                 }
                 guard let u = await StoryAyahAudio.ensure(s, a, rid: rid) else {
@@ -486,6 +479,24 @@ final class StoryVideoModel: ObservableObject {
             }
             await MainActor.run { self.storedBytes = StoryAyahAudio.bytes(); self.audio = .ready }
         }
+        if withRec, Recite.isMossad(rid), items.count > 1, let f = recs.compactMap({ $0 }).first,
+           let g0 = items.first?.payload.ayah {
+            // No per-ayah timings exist for Mossad (whole-surah file): slice it in proportion to each
+            // ayah's length within the whole surah, so each card appears as its ayah is being recited.
+            let (s, _) = MushafData.shared.locate(g0)
+            let totalDur = CMTimeGetSeconds(try await AVURLAsset(url: f).load(.duration))
+            let allChars = (1...Recite.ayas(s)).map { MushafData.shared.split(MushafData.shared.global(s, $0)).text.count }
+            let totalChars = max(1, allChars.reduce(0, +))
+            if totalDur.isFinite, totalDur > 1 {
+                for (i, it) in items.enumerated() {
+                    guard let g = it.payload.ayah else { continue }
+                    let a = MushafData.shared.locate(g).1
+                    let before = allChars.prefix(max(0, a - 1)).reduce(0, +)
+                    recSlices[i] = (start: totalDur * Double(before) / Double(totalChars),
+                                    dur: max(1.2, totalDur * Double(allChars[a - 1]) / Double(totalChars)))
+                }
+            }
+        }
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
             let overlay = await MainActor.run {
@@ -495,7 +506,7 @@ final class StoryVideoModel: ObservableObject {
             let chars = it.payload.text.count
             let withTaf = includeTafsir && it.payload.tafsirSnippet != nil
             let auto = Double(min(24, max(6, 4 + chars / 18))) + (withTaf ? 3 : 0)       // time on screen when there is no recitation
-            segs.append(.init(overlay: overlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds))
+            segs.append(.init(overlay: overlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds, recStart: recSlices[i]?.start ?? 0, recDur: recSlices[i]?.dur))
         }
         let amb: URL? = await MainActor.run { self.ambientURL }
         let input = StoryVideoExporter.Input(
@@ -524,6 +535,8 @@ enum StoryVideoExporter {
         var recitation: URL?
         var autoSeconds: Double
         var manualSeconds: Double?
+        var recStart: Double = 0
+        var recDur: Double? = nil
     }
     struct Input {
         var sceneVideo: URL
@@ -549,7 +562,7 @@ enum StoryVideoExporter {
         // --- timeline: every ayah gets its own slot, in the order chosen. A slot lasts as long as its recitation (+ a breath),
         // or its automatic time when there is no recitation; a manual time can only lengthen a slot below the recitation's length.
         let lead = 1.0, fade = 0.45, tail = 1.8
-        struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime }
+        struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime; var recStart: Double }
         var slots: [Slot] = []
         var cursor = lead
         for sg in inp.segments {
@@ -558,11 +571,11 @@ enum StoryVideoExporter {
             if let r = sg.recitation {
                 let a = AVURLAsset(url: r)
                 let d = try await a.load(.duration)
-                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = d }
+                if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 { rec = a; rd = sg.recDur.map { cm(min($0, CMTimeGetSeconds(d) - sg.recStart)) } ?? d }
             }
             let natural = rec != nil ? CMTimeGetSeconds(rd) + 0.9 + fade : sg.autoSeconds
             let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
-            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd))
+            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd, recStart: sg.recStart))
             cursor += dur
         }
         let total = cursor + tail
@@ -613,7 +626,7 @@ enum StoryVideoExporter {
         if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             for sl in slots {
                 guard let ra = sl.rec, let rTrack = try await ra.loadTracks(withMediaType: .audio).first else { continue }
-                try rOut.insertTimeRange(CMTimeRange(start: CMTime.zero, duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
+                try rOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
             }
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)

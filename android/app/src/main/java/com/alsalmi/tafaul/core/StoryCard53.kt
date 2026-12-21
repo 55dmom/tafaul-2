@@ -417,8 +417,19 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
     val ses = remember { StoryVideoSession() }
 
     val overlayDim: Float? = if (theme == StoryTheme.VIDEO) StoryVideoPrefs.dim else null
-    val previewBitmap = remember(payload, theme, aspect, includeTafsir, storyFont, overlayDim) {
-        StoryCardRenderer.render(payload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
+    // Static card: several ayat stacked in order (same selection as the video)
+    val staticPayload = if (theme != StoryTheme.VIDEO && ses.multi && ses.items.size > 1 && ses.items.first().payload.ayah != null) {
+        val g0 = ses.items.first().payload.ayah!!
+        val (s, _) = MushafData.locate(g0)
+        val nums = ses.items.mapNotNull { it.payload.ayah?.let { g -> MushafData.locate(g).second } }
+        payload.copy(
+            text = ses.items.joinToString("\n") { it.payload.text },
+            reference = L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), Mushaf.ar(nums.minOrNull() ?: 1), Mushaf.ar(nums.maxOrNull() ?: 1)),
+            subtitle = null, tafsirSnippet = null, tafsirLabel = null,
+        )
+    } else payload
+    val previewBitmap = remember(staticPayload, theme, aspect, includeTafsir, storyFont, overlayDim, ses.multi, ses.items.size) {
+        StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
     Column(
@@ -506,14 +517,14 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             }
         }
 
-        // v5.4: the video option's own controls (ayah / several ayat, scene, reciter, natural sounds, dim)
-        if (theme == StoryTheme.VIDEO) {
+        // ayah / several-ayat controls (static card stacks them; video syncs them) + video controls
+        if (payload.ayah != null) {
             StoryVideoControls(ses, payload, onGo = { g ->
                 val np = StoryCardPayload.fromAyah(g)
                 cur = np; includeTafsir = np.tafsirSnippet != null; saved = false; ses.saved = false; ses.previewFile = null
                 val a = MushafData.locate(g).second
                 ses.rangeFrom = a; ses.rangeTo = a
-            }, includeTafsir = includeTafsir, aspect = aspect)
+            }, includeTafsir = includeTafsir, aspect = aspect, video = theme == StoryTheme.VIDEO)
         }
 
         // Optional Tafsir toggle when sharing an Ayah
