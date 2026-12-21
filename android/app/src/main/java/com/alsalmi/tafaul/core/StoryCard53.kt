@@ -414,21 +414,28 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
     var aspect by remember { mutableStateOf(StoryAspect.STORY) }
     var includeTafsir by remember { mutableStateOf(payload.tafsirSnippet != null) }
     var saved by remember { mutableStateOf(false) }
-    val ses = remember { StoryVideoSession() }
+    val ses = remember { StoryVideoSession().also { s ->
+        initial.ayah?.let { g -> val a = MushafData.locate(g).second; s.rangeFrom = a; s.rangeTo = a }
+    } }
 
     val overlayDim: Float? = if (theme == StoryTheme.VIDEO) StoryVideoPrefs.dim else null
     // Static card: several ayat stacked in order (same selection as the video)
-    val staticPayload = if (theme != StoryTheme.VIDEO && ses.multi && ses.items.size > 1 && ses.items.first().payload.ayah != null) {
+    val staticPayload = if (theme != StoryTheme.VIDEO && ses.multi && ses.items.isNotEmpty() && ses.items.first().payload.ayah != null) {
         val g0 = ses.items.first().payload.ayah!!
         val (s, _) = MushafData.locate(g0)
         val nums = ses.items.mapNotNull { it.payload.ayah?.let { g -> MushafData.locate(g).second } }
         payload.copy(
-            text = ses.items.joinToString("\n") { it.payload.text },
-            reference = L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), Mushaf.ar(nums.minOrNull() ?: 1), Mushaf.ar(nums.maxOrNull() ?: 1)),
+            text = ses.items.joinToString("\n") { it ->
+                val n = it.payload.ayah?.let { g -> MushafData.locate(g).second } ?: 0
+                it.payload.text + " ۝" + Mushaf.ar(n)
+            },
+            reference = if (ses.items.size > 1)
+                L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), Mushaf.ar(nums.minOrNull() ?: 1), Mushaf.ar(nums.maxOrNull() ?: 1))
+            else payload.reference,
             subtitle = null, tafsirSnippet = null, tafsirLabel = null,
         )
     } else payload
-    val previewBitmap = remember(staticPayload, theme, aspect, includeTafsir, storyFont, overlayDim, ses.multi, ses.items.size) {
+    val previewBitmap = remember(staticPayload, theme, aspect, includeTafsir, storyFont, overlayDim, ses.multi, ses.items.map { it.payload.ayah }) {
         StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
@@ -524,6 +531,7 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                 cur = np; includeTafsir = np.tafsirSnippet != null; saved = false; ses.saved = false; ses.previewFile = null
                 val a = MushafData.locate(g).second
                 ses.rangeFrom = a; ses.rangeTo = a
+                if (ses.multi) ses.applyRange(np)
             }, includeTafsir = includeTafsir, aspect = aspect, video = theme == StoryTheme.VIDEO)
         }
 

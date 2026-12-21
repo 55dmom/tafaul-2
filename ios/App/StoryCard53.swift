@@ -182,6 +182,7 @@ struct StoryCardGraphic: View {
         let n = payload.text.count
         let showTaf = includeTafsir && (payload.tafsirSnippet?.isEmpty == false)
         if aspect == .square {
+            if n > 1400 { return 9 }
             if n > 900 { return 10.5 }
             if n > 600 { return 11.5 }
             if n > 280 { return 13 }
@@ -189,6 +190,7 @@ struct StoryCardGraphic: View {
             if n > 100 { return showTaf ? 15.5 : 17.5 }
             return showTaf ? 18 : 21
         } else {
+            if n > 1800 { return 10.5 }
             if n > 1200 { return 12 }
             if n > 900 { return 13.5 }
             if n > 600 { return 14.5 }
@@ -391,6 +393,11 @@ struct StoryCardStudioSheet: View {
     init(payload: StoryCardPayload) {
         _cur = StateObject(wrappedValue: VBox(payload))
         _includeTafsir = StateObject(wrappedValue: VBox(payload.tafsirSnippet != nil))
+        if let g = payload.ayah {
+            let a = MushafData.shared.locate(g).1
+            _rangeFrom = StateObject(wrappedValue: VBox(a))
+            _rangeTo = StateObject(wrappedValue: VBox(a))
+        }
     }
 
     var body: some View {
@@ -583,6 +590,7 @@ struct StoryCardStudioSheet: View {
         saved.v = false
         let (_, na) = MushafData.shared.locate(g)
         rangeFrom.v = na; rangeTo.v = na
+        if multi.v { applyRange() }
         vm.preview.stop()
         if selectedTheme.v == .video { vm.ensureAudio(p.ayah) }
     }
@@ -632,12 +640,19 @@ struct StoryCardStudioSheet: View {
 
     /// Static card with several ayat stacked in order (same selection as the video).
     private var staticPayload: StoryCardPayload {
-        guard multi.v, sel.v.count > 1, let g0 = sel.v.first?.payload.ayah else { return payload }
+        guard multi.v, !sel.v.isEmpty, let g0 = sel.v.first?.payload.ayah else { return payload }
         let (s, _) = MushafData.shared.locate(g0)
         let nums = sel.v.compactMap { $0.payload.ayah.map { MushafData.shared.locate($0).1 } }
-        let body = sel.v.map { $0.payload.text }.joined(separator: "\n")
+        // Each ayah on its own line, stacked one under another, with its number.
+        let body = sel.v.map { it -> String in
+            let n = it.payload.ayah.map { MushafData.shared.locate($0).1 } ?? 0
+            return it.payload.text + " ۝" + n.ar
+        }.joined(separator: "\n")
+        let ref = sel.v.count > 1
+            ? L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), (nums.min() ?? 1).ar, (nums.max() ?? 1).ar)
+            : payload.reference
         return StoryCardPayload(badge: payload.badge, text: body,
-            reference: L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), (nums.min() ?? 1).ar, (nums.max() ?? 1).ar),
+            reference: ref,
             subtitle: nil, isQuran: true, tafsirSnippet: nil, tafsirLabel: nil, ayah: g0)
     }
     private var staticTooLong: Bool { multi.v && sel.v.count > 1 && staticPayload.text.count > 1400 }
@@ -648,21 +663,29 @@ struct StoryCardStudioSheet: View {
         return [StoryVideoModel.Item(payload: payload)]
     }
 
-    private func addRange() {
+    /// Choosing «from / to» applies at once: the list, the still preview and the
+    /// exported image/video all show exactly that range, stacked in order.
+    private func applyRange() {
         guard let g = payload.ayah else { return }
         let (s, _) = MushafData.shared.locate(g)
-        let lo = min(rangeFrom.v, rangeTo.v), hi = max(rangeFrom.v, rangeTo.v)
-        var added = 0, skipped = 0
+        let count = MushafMeta.surahs[s - 1].ayas
+        let lo = min(max(min(rangeFrom.v, rangeTo.v), 1), count)
+        let hi = min(max(max(rangeFrom.v, rangeTo.v), 1), count)
+        let manual = Dictionary(sel.v.compactMap { it in it.payload.ayah.map { ($0, it.manualSeconds) } },
+                                uniquingKeysWith: { first, _ in first })
+        var items: [StoryVideoModel.Item] = []
+        var skipped = 0
         for n in lo...hi {
+            if items.count >= StoryVideoModel.maxItems { skipped += 1; continue }
             let gg = MushafData.shared.global(s, n)
-            if sel.v.contains(where: { $0.payload.ayah == gg }) { continue }
-            if sel.v.count >= StoryVideoModel.maxItems { skipped += 1; continue }
-            sel.v.append(StoryVideoModel.Item(payload: StoryCardPayload.fromAyah(gg)))
-            added += 1
+            var it = StoryVideoModel.Item(payload: StoryCardPayload.fromAyah(gg))
+            it.manualSeconds = manual[gg] ?? nil
+            items.append(it)
         }
+        sel.v = items
         saved.v = false
         multiNote.v = skipped > 0 ? L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", String(StoryVideoModel.maxItems), String(skipped)) : nil
-        if added > 0 { vm.ensureAudio(payload.ayah) }
+        vm.ensureAudio(payload.ayah)
     }
 
     /// v5.4: optional list of several ayat — add a range, reorder, remove, set the time of each; a single ayah stays the default.
@@ -673,7 +696,7 @@ struct StoryCardStudioSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: Binding(get: { multi.v }, set: { on in
                     multi.v = on; saved.v = false
-                    if on && sel.v.isEmpty { sel.v = [StoryVideoModel.Item(payload: payload)] }
+                    if on { applyRange() }
                 })) {
                     Label(L("عدة آيات في ستوري واحد (اختياري)"), systemImage: "list.number").font(.subheadline.weight(.semibold))
                 }
@@ -681,16 +704,12 @@ struct StoryCardStudioSheet: View {
                 if multi.v {
                     HStack(spacing: 8) {
                         Menu {
-                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n } label: { Text(verbatim: n.ar) } }
+                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
                         } label: { chip(L("من آية {0}", min(rangeFrom.v, count).ar), accent) }
                         Menu {
-                            ForEach(1...count, id: \.self) { n in Button { rangeTo.v = n } label: { Text(verbatim: n.ar) } }
+                            ForEach(1...count, id: \.self) { n in Button { rangeTo.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
                         } label: { chip(L("إلى آية {0}", min(rangeTo.v, count).ar), accent) }
                     }
-                    Button { addRange() } label: {
-                        Label(L("إضافة إلى القائمة"), systemImage: "plus.circle.fill").font(.footnote.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 9)
-                    }
-                    .buttonStyle(.borderedProminent).tint(accent)
                     if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
                     if staticTooLong { Text(verbatim: L("النطاق طويل على بطاقة صورة واحدة؛ قلّل الآيات ليبقى الخط مقروءاً.")).font(.caption).foregroundStyle(.orange) }
                     ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in

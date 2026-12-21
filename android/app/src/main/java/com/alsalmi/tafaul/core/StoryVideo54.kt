@@ -659,6 +659,26 @@ class StoryVideoSession {
 
     fun itemsFor(current: StoryCardPayload): List<VideoItem> = if (multi && items.isNotEmpty()) items.toList() else listOf(VideoItem(current))
 
+    /** Choosing «from / to» applies at once: list, still preview and export all show that range. */
+    fun applyRange(current: StoryCardPayload) {
+        val g = current.ayah ?: return
+        val (s, _) = MushafData.locate(g)
+        val count = MushafMeta.surahs[s - 1].ayas
+        val lo = min(rangeFrom, rangeTo).coerceIn(1, count)
+        val hi = max(rangeFrom, rangeTo).coerceIn(1, count)
+        val manual = items.mapNotNull { it.payload.ayah?.let { a -> a to it.manualSec } }.toMap()
+        val next = mutableListOf<VideoItem>()
+        var skipped = 0
+        for (n in lo..hi) {
+            if (next.size >= StoryVideoPrefs.MAX_ITEMS) { skipped++; continue }
+            val gg = MushafData.global(s, n)
+            next.add(VideoItem(StoryCardPayload.fromAyah(gg), manual[gg]))
+        }
+        items.clear(); items.addAll(next)
+        saved = false
+        note = if (skipped > 0) L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", StoryVideoPrefs.MAX_ITEMS.toString(), skipped.toString()) else null
+    }
+
     /** The scene file to play / export: the downloaded one, or a bundled one copied out of the app. */
     fun sceneShown(): TsbMedia.Shown {
         val list = TsbMedia.list()
@@ -868,7 +888,7 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                 // ---- optional several ayat
                 Row(Modifier.fillMaxWidth().clickable {
                     ses.multi = !ses.multi; ses.saved = false
-                    if (ses.multi && ses.items.isEmpty()) ses.items.add(VideoItem(payload))
+                    if (ses.multi) ses.applyRange(payload)
                 }, verticalAlignment = Alignment.CenterVertically) {
                     Txt(L("عدة آيات في ستوري واحد (اختياري)"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
                     Box(Modifier.size(24.dp).clip(CircleShape).background(if (ses.multi) t.accent else Color.Transparent).border(1.5.dp, if (ses.multi) t.accent else t.sub, CircleShape), contentAlignment = Alignment.Center) {
@@ -878,21 +898,9 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                 if (ses.multi) {
                     val count = MushafMeta.surahs[s - 1].ayas
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PickChip(L("من آية {0}", Mushaf.ar(min(ses.rangeFrom, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeFrom = it + 1 }, Modifier.weight(1f))
-                        PickChip(L("إلى آية {0}", Mushaf.ar(min(ses.rangeTo, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeTo = it + 1 }, Modifier.weight(1f))
+                        PickChip(L("من آية {0}", Mushaf.ar(min(ses.rangeFrom, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeFrom = it + 1; ses.applyRange(payload) }, Modifier.weight(1f))
+                        PickChip(L("إلى آية {0}", Mushaf.ar(min(ses.rangeTo, count))), count, { Mushaf.ar(it + 1) }, { ses.rangeTo = it + 1; ses.applyRange(payload) }, Modifier.weight(1f))
                     }
-                    PrimaryButton(L("إضافة إلى القائمة"), {
-                        val lo = min(ses.rangeFrom, ses.rangeTo).coerceAtMost(count); val hi = max(ses.rangeFrom, ses.rangeTo).coerceAtMost(count)
-                        var skipped = 0
-                        for (n in lo..hi) {
-                            val gg = MushafData.global(s, n)
-                            if (ses.items.any { it.payload.ayah == gg }) continue
-                            if (ses.items.size >= StoryVideoPrefs.MAX_ITEMS) { skipped++; continue }
-                            ses.items.add(VideoItem(StoryCardPayload.fromAyah(gg)))
-                        }
-                        ses.saved = false
-                        ses.note = if (skipped > 0) L("الحد الأقصى {0} آية؛ لم تُضف {1} آية.", StoryVideoPrefs.MAX_ITEMS.toString(), skipped.toString()) else null
-                    }, Modifier.fillMaxWidth(), icon = "plus")
                     ses.note?.let { Txt(it, size = 12.sp, color = Color(0xFFE08A1E)) }
                     ses.items.forEachIndexed { i, it ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
