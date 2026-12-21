@@ -57,7 +57,7 @@ val mossadAssetsDir = layout.projectDirectory.dir("src/main/assets")
 val downloadMossad = tasks.register("downloadMossad") {
     outputs.dir(mossadAssetsDir)
     doLast {
-        val outDir = mossadAssetsDir.get().asFile.resolve("recite/mossad").apply { mkdirs() }
+        val outDir = mossadAssetsDir.asFile.resolve("recite/mossad").apply { mkdirs() }
         val surahs = listOf(10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107)
         val hosts = listOf("ia800607.us.archive.org/12", "ia600607.us.archive.org/12")
         val hasFfmpeg = runCatching { ProcessBuilder("ffmpeg", "-version").start().waitFor() == 0 }.getOrDefault(false)
