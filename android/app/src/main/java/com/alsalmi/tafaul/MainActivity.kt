@@ -141,15 +141,15 @@ fun TabBar(modifier: Modifier = Modifier) {
     BoxWithConstraints(
         modifier
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)   // sits lower, closer to the screen edge
             .fillMaxWidth()
             .height(66.dp)
             .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.20f), spotColor = Color.Black.copy(alpha = 0.20f))
             .clip(shape)
             .background(
                 if (t.glass) Brush.verticalGradient(
-                    if (t.dark) listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f))
-                    else listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.22f)),
+                    if (t.dark) listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.015f))
+                    else listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.10f)),   // clearer glass (السالمي 2026-12-21)
                 ) else Brush.verticalGradient(
                     listOf(if (t.dark) Color(0xFF1B1E24) else Color.White, if (t.dark) Color(0xFF14161A) else Color(0xFFF4F4F6)),
                 )
@@ -177,8 +177,8 @@ fun TabBar(modifier: Modifier = Modifier) {
                 .clip(RoundedCornerShape(28.dp))
                 .background(
                     Brush.verticalGradient(
-                        if (t.dark) listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.05f))
-                        else listOf(Color.White.copy(alpha = 0.52f), Color.White.copy(alpha = 0.28f)),
+                        if (t.dark) listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.025f))
+                        else listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.13f)),
                     )
                 )
                 .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(28.dp)),

@@ -456,7 +456,7 @@ struct RootView: View {
                 // 4.8.1 b38: the order / set of tabs can come from the dashboard (nav.tabs, 1–6); none → the five below, unchanged.
                 ForEach(barTabs, id: \.self) { id in tabView(id) }
             }
-            .scrollBottomMargin16(82)   // v5.3: last rows clear the floating glass capsule bar
+            .scrollBottomMargin16(76)   // last rows clear the floating glass capsule bar (now lower: 64 + 2 + air)
             .animation(.easeInOut(duration: 0.18), value: store.tab)   // light tab cross-fade
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
             // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
@@ -615,7 +615,7 @@ struct FloatingGlassTabBar: View {
                                 if sel {
                                     Capsule()
                                         .fill(.ultraThinMaterial)
-                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.06 : 0.14)))
+                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.03 : 0.07)))   // clearer lens (السالمي 2026-12-21: more transparent, like the video)
                                         .overlay(Capsule().strokeBorder(
                                             LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.12)],
                                                            startPoint: .top, endPoint: .bottom),
@@ -653,7 +653,7 @@ struct FloatingGlassTabBar: View {
         }
         .frame(height: 64)
         .padding(.horizontal, 16)
-        .padding(.bottom, 6)
+        .padding(.bottom, 2)   // sits lower, closer to the screen edge (safe area still respected)
         .environment(\.layoutDirection, Lang.direction)
     }
 

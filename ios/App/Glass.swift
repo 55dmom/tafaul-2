@@ -229,14 +229,14 @@ struct GlassCapsuleMod: ViewModifier {
             if #available(iOS 26.0, *) {
                 content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint), in: Capsule())
             } else {
-                content.background(.ultraThinMaterial, in: Capsule())
-                    .background((tint ?? .clear).opacity(0.12), in: Capsule())
-                    .overlay(Capsule().stroke(.white.opacity(0.2), lineWidth: 0.8))
+                content.background(.ultraThinMaterial.opacity(0.55), in: Capsule())   // clearer glass (السالمي 2026-12-21)
+                    .background((tint ?? .clear).opacity(0.06), in: Capsule())
+                    .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
             }
             #else
-            content.background(.ultraThinMaterial, in: Capsule())
-                .background((tint ?? .clear).opacity(0.12), in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.2), lineWidth: 0.8))
+            content.background(.ultraThinMaterial.opacity(0.55), in: Capsule())
+                .background((tint ?? .clear).opacity(0.06), in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
             #endif
         }
     }

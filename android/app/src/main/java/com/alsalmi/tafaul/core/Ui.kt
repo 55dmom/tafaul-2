@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.sp
  *  v5.1.1 (vc66): + the system navigation bar. The bar sits ABOVE the 3-button / gesture bar (Huawei, Samsung…), so a fixed 104 dp
  *  left the last lines of every list under the tab bar on phones with on-screen buttons. */
 val TabBarSpace: Dp
-    @Composable get() = 100.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    @Composable get() = 94.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()   // bar sits lower now (66 + 2 + air)
 
 /** v5.1.1: full-screen screens with their own bottom controls (Mushaf reader, «وضع الحفظ», kids mode) hide the floating tab bar
  *  while they are on screen. A counter, so two screens crossing in the navigation animation never leave it in the wrong state. */
