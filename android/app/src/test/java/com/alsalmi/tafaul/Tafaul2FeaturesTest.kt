@@ -182,7 +182,7 @@ class Tafaul2FeaturesTest {
     @Test
     fun allRecitersConfiguredWithVerifiedBitratesAndIsolation() {
         init()
-        assertEquals(11, Recite.allReciters.size)
+        assertEquals(10, Recite.allReciters.size)
         val ids = Recite.allReciters.map { it.id }.toSet()
         assertTrue("ar.alafasy" in ids)
         assertTrue("ar.husary" in ids)
