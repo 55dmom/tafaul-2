@@ -31,7 +31,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "64"
+        CFBundleVersion: "65"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
         NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
@@ -58,6 +58,96 @@ targets:
               - "AppIcon76x76"
               - "AppIcon83.5x83.5"
             CFBundleIconName: "AppIcon"
+        CFBundleAlternateIcons:
+          ramadan:
+            CFBundleIconFiles:
+              - "AppIcon-ramadan60x60"
+          eid-fitr:
+            CFBundleIconFiles:
+              - "AppIcon-eid-fitr60x60"
+          eid-adha:
+            CFBundleIconFiles:
+              - "AppIcon-eid-adha60x60"
+          dhul-hijjah:
+            CFBundleIconFiles:
+              - "AppIcon-dhul-hijjah60x60"
+          arafah:
+            CFBundleIconFiles:
+              - "AppIcon-arafah60x60"
+          hijri-new-year:
+            CFBundleIconFiles:
+              - "AppIcon-hijri-new-year60x60"
+          ashura:
+            CFBundleIconFiles:
+              - "AppIcon-ashura60x60"
+          white-days:
+            CFBundleIconFiles:
+              - "AppIcon-white-days60x60"
+          yemen-unity:
+            CFBundleIconFiles:
+              - "AppIcon-yemen-unity60x60"
+          yemen-sep26:
+            CFBundleIconFiles:
+              - "AppIcon-yemen-sep2660x60"
+          saudi-national:
+            CFBundleIconFiles:
+              - "AppIcon-saudi-national60x60"
+        CFBundleAlternateIcons~ipad:
+          ramadan:
+            CFBundleIconFiles:
+              - "AppIcon-ramadan60x60"
+              - "AppIcon-ramadan76x76"
+              - "AppIcon-ramadan83.5x83.5"
+          eid-fitr:
+            CFBundleIconFiles:
+              - "AppIcon-eid-fitr60x60"
+              - "AppIcon-eid-fitr76x76"
+              - "AppIcon-eid-fitr83.5x83.5"
+          eid-adha:
+            CFBundleIconFiles:
+              - "AppIcon-eid-adha60x60"
+              - "AppIcon-eid-adha76x76"
+              - "AppIcon-eid-adha83.5x83.5"
+          dhul-hijjah:
+            CFBundleIconFiles:
+              - "AppIcon-dhul-hijjah60x60"
+              - "AppIcon-dhul-hijjah76x76"
+              - "AppIcon-dhul-hijjah83.5x83.5"
+          arafah:
+            CFBundleIconFiles:
+              - "AppIcon-arafah60x60"
+              - "AppIcon-arafah76x76"
+              - "AppIcon-arafah83.5x83.5"
+          hijri-new-year:
+            CFBundleIconFiles:
+              - "AppIcon-hijri-new-year60x60"
+              - "AppIcon-hijri-new-year76x76"
+              - "AppIcon-hijri-new-year83.5x83.5"
+          ashura:
+            CFBundleIconFiles:
+              - "AppIcon-ashura60x60"
+              - "AppIcon-ashura76x76"
+              - "AppIcon-ashura83.5x83.5"
+          white-days:
+            CFBundleIconFiles:
+              - "AppIcon-white-days60x60"
+              - "AppIcon-white-days76x76"
+              - "AppIcon-white-days83.5x83.5"
+          yemen-unity:
+            CFBundleIconFiles:
+              - "AppIcon-yemen-unity60x60"
+              - "AppIcon-yemen-unity76x76"
+              - "AppIcon-yemen-unity83.5x83.5"
+          yemen-sep26:
+            CFBundleIconFiles:
+              - "AppIcon-yemen-sep2660x60"
+              - "AppIcon-yemen-sep2676x76"
+              - "AppIcon-yemen-sep2683.5x83.5"
+          saudi-national:
+            CFBundleIconFiles:
+              - "AppIcon-saudi-national60x60"
+              - "AppIcon-saudi-national76x76"
+              - "AppIcon-saudi-national83.5x83.5"
         CFBundleURLTypes:
           - CFBundleURLSchemes:
               - tafaul
@@ -89,6 +179,20 @@ targets:
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
         CURRENT_PROJECT_VERSION: "65"
+    postBuildScripts:
+      - name: Alternate app icons
+        script: |
+          # Alternate icons were never bundled: generate them from the Android launcher art
+          # straight into the .app so CFBundleAlternateIcons and the picker previews resolve.
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          for id in ramadan eid-fitr eid-adha dhul-hijjah arafah hijri-new-year ashura white-days yemen-unity yemen-sep26 saudi-national; do
+            src="$SRCROOT/../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_$(echo $id | tr '-' '_')_bg.png"
+            test -f "$src" || { echo "error: missing alternate icon source $src"; exit 1; }
+            sips -z 120 120 "$src" --out "$DEST/AppIcon-${id}60x60@2x.png" >/dev/null
+            sips -z 180 180 "$src" --out "$DEST/AppIcon-${id}60x60@3x.png" >/dev/null
+            sips -z 152 152 "$src" --out "$DEST/AppIcon-${id}76x76@2x~ipad.png" >/dev/null
+            sips -z 167 167 "$src" --out "$DEST/AppIcon-${id}83.5x83.5@2x~ipad.png" >/dev/null
+          done
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
@@ -107,7 +211,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "64"
+        CFBundleVersion: "65"
         NSWidgetWantsLocation: true
         UIAppFonts:
           - Amiri-Bold.ttf
