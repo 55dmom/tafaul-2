@@ -248,9 +248,9 @@ object StoryCardRenderer {
             typeface = uiTfBold
         }
         val bw = badgePaint.measureText(payload.badge) + 64f
+        val bh = 58f
         val div1Y = topY + bh + 38f
         if (layerMode != 2 && layerMode != 3) {
-        val bh = 58f
         val bx = (W - bw) / 2f
         p.style = Paint.Style.FILL
         p.color = theme.cardFill
