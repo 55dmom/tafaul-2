@@ -34,8 +34,10 @@ final class DecorImages: ObservableObject {
         switch s {
         case .asset(let n):
             if let i = mem["a:" + n] { return i }
-            guard let p = Bundle.main.path(forResource: n + "@3x", ofType: "png", inDirectory: "Decor"),
-                  let d = FileManager.default.contents(atPath: p), let i = DecorImages.decode(d) else { return nil }
+            // Decor ships as a folder reference; fall back to a flat bundle copy so the moon/decor photo never silently vanishes
+            let p = Bundle.main.path(forResource: n + "@3x", ofType: "png", inDirectory: "Decor")
+                ?? Bundle.main.path(forResource: n + "@3x", ofType: "png")
+            guard let p, let d = FileManager.default.contents(atPath: p), let i = DecorImages.decode(d) else { return nil }
             mem["a:" + n] = i
             return i
         case .remote(let u, let sha):

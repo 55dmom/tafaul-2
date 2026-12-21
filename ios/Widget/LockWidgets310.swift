@@ -37,7 +37,7 @@ struct MoonDisc: View {
     static let photo: UIImage? = {
         let host = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
         for b in [host, Bundle.main.bundleURL] {
-            if let i = UIImage(contentsOfFile: b.appendingPathComponent("Decor/moon_photo@3x.png").path) {
+            if let i = UIImage(contentsOfFile: b.appendingPathComponent("Decor/moon_photo@3x.png").path) ?? UIImage(contentsOfFile: b.appendingPathComponent("moon_photo@3x.png").path) {
                 // widgets have a small memory budget: keep a 240 px copy
                 let side: CGFloat = 240
                 let r = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))

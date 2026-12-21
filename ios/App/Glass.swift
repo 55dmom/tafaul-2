@@ -356,9 +356,9 @@ extension Int {
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.965 : 1)
-            .opacity(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.982 : 1)
+            .opacity(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 
@@ -375,10 +375,9 @@ private struct RiseIn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(shown.v ? 1 : 0)
-            .offset(y: shown.v ? 0 : 14)
-            .scaleEffect(shown.v ? 1 : 0.97)
+            .offset(y: shown.v ? 0 : 6)
             .onAppear {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.82).delay(Double(min(index, 10)) * 0.045)) { shown.v = true }
+                withAnimation(.easeOut(duration: 0.26).delay(Double(min(index, 6)) * 0.02)) { shown.v = true }
             }
     }
 }

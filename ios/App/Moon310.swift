@@ -12,16 +12,18 @@ struct MoonPhotoView: View {
     let size: CGFloat
     var body: some View {
         ZStack {
+            Circle().fill(Color(red: 0.05, green: 0.06, blue: 0.09))   // night disc behind, so the lit part reads with real contrast
             if let ui = DecorImages.shared.image(.asset("moon_photo")) {
                 Image(uiImage: ui).resizable().interpolation(.high).scaledToFit()
+                    .contrast(1.14).brightness(-0.045)   // NASA disc is pale; keep its maria/craters visible on a white sheet
             } else {
-                Circle().fill(Color(white: 0.82))
+                Circle().fill(Color(white: 0.72))
             }
-            MoonShadow(phase: moon.phase).fill(Color.black.opacity(0.86)).blur(radius: max(0.6, size * 0.025))
+            MoonShadow(phase: moon.phase).fill(Color.black.opacity(0.88)).blur(radius: max(0.5, size * 0.014))
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.6))
+        .overlay(Circle().stroke(Color.black.opacity(0.14), lineWidth: 0.6))
         .shadow(color: Color.white.opacity(moon.illumination * 0.35), radius: size * 0.12)
         .accessibilityHidden(true)
     }

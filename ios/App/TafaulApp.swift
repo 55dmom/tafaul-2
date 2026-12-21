@@ -457,7 +457,7 @@ struct RootView: View {
                 ForEach(barTabs, id: \.self) { id in tabView(id) }
             }
             .scrollBottomMargin16(82)   // v5.3: last rows clear the floating glass capsule bar
-            .animation(.spring(response: 0.42, dampingFraction: 0.86), value: store.tab)   // smooth tab cross-fade
+            .animation(.easeInOut(duration: 0.18), value: store.tab)   // light tab cross-fade
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
             // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
             .sheet(item: $remote.sheet) { s in
@@ -602,7 +602,7 @@ struct FloatingGlassTabBar: View {
                 let sel = store.tab == tag
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.92)) {
                         if store.tab == tag {
                             store.paths[tag] = []
                         } else {
@@ -615,47 +615,41 @@ struct FloatingGlassTabBar: View {
                         .background {
                             if sel {
                                 Capsule()
-                                    .fill(LinearGradient(colors: [activePill, accent.opacity(dark ? 0.22 : 0.10)], startPoint: .top, endPoint: .bottom))
+                                    .fill(activePill)
                                     .overlay(
                                         Capsule()
-                                            .strokeBorder(dark ? Color.white.opacity(0.14) : accent.opacity(0.22), lineWidth: 0.7)
+                                            .strokeBorder(dark ? Color.white.opacity(0.08) : accent.opacity(0.14), lineWidth: 0.5)
                                     )
-                                    .shadow(color: accent.opacity(0.35), radius: 8, y: 2)
                                     .matchedGeometryEffect(id: "tabPill", in: pillNS)
                             }
                         }
-                        .overlay(alignment: .bottom) {
-                            Circle().fill(accent).frame(width: 4, height: 4)
-                                .opacity(sel ? 1 : 0).offset(y: -1)
-                                .animation(.spring(response: 0.35, dampingFraction: 0.7), value: sel)
-                        }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(PressableStyle())
+                .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: Nav481.label(id)))
                 .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .animation(.spring(response: 0.38, dampingFraction: 0.78), value: store.tab)
+        .animation(.spring(response: 0.30, dampingFraction: 0.92), value: store.tab)
         .padding(.horizontal, 6)
         .padding(.vertical, 5)
         .frame(height: 64)
         .background {
             ZStack {
                 Capsule().fill(.ultraThinMaterial)
-                Capsule().fill(dark ? Color(red: 0.08, green: 0.09, blue: 0.11).opacity(0.64) : Color.white.opacity(0.72))
+                Capsule().fill(dark ? Color(red: 0.08, green: 0.09, blue: 0.11).opacity(0.46) : Color.white.opacity(0.54))
                 Capsule().strokeBorder(
                     LinearGradient(
                         colors: dark
-                            ? [Color.white.opacity(0.30), Color.white.opacity(0.08)]
-                            : [Color.white.opacity(0.95), Color.black.opacity(0.10)],
+                            ? [Color.white.opacity(0.18), Color.white.opacity(0.05)]
+                            : [Color.white.opacity(0.55), Color.black.opacity(0.06)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
-                    lineWidth: 0.9
+                    lineWidth: 0.6
                 )
             }
-            .shadow(color: Color.black.opacity(dark ? 0.50 : 0.14), radius: 18, y: 8)
+            .shadow(color: Color.black.opacity(dark ? 0.34 : 0.10), radius: 12, y: 5)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 6)
@@ -670,11 +664,11 @@ struct FloatingGlassTabBar: View {
             if id == "home" {
                 ZStack {
                     Circle()
-                        .fill(LinearGradient(colors: [accent, accent.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .fill(accent)
                         .frame(width: 34, height: 34)
-                        .shadow(color: accent.opacity(sel ? 0.55 : 0.28), radius: sel ? 7 : 3, y: 1.5)
-                        .scaleEffect(sel ? 1.08 : 1)
-                        .animation(.spring(response: 0.34, dampingFraction: 0.55), value: sel)
+                        .shadow(color: Color.black.opacity(0.18), radius: 2.5, y: 1)
+                        .scaleEffect(sel ? 1.04 : 1)
+                        .animation(.easeOut(duration: 0.2), value: sel)
                     if let custom = ThemeTabIcon.whiteGlyph(theme.decor?.icons["tab:home"]) {
                         Image(uiImage: custom)
                             .resizable()
@@ -693,9 +687,8 @@ struct FloatingGlassTabBar: View {
                     .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(color)
                     .frame(height: 24)
-                    .scaleEffect(sel ? 1.14 : 1)
-                    .offset(y: sel ? -1.5 : 0)
-                    .animation(.spring(response: 0.34, dampingFraction: 0.55), value: sel)
+                    .scaleEffect(sel ? 1.05 : 1)
+                    .animation(.easeOut(duration: 0.2), value: sel)
             }
             Text(verbatim: label)
                 .font(.system(size: label.count > 9 ? 9.5 : 10.5, weight: sel ? .bold : .semibold))

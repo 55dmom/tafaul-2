@@ -111,8 +111,8 @@ fun MainTabs() {
     Box(Modifier.fillMaxSize()) {
         val top = stack.lastOrNull()
         AnimatedContent(targetState = tab to top, transitionSpec = {
-            (fadeIn(androidx.compose.animation.core.tween(220)) + slideInHorizontally(androidx.compose.animation.core.tween(280)) { it / 14 } + scaleIn(androidx.compose.animation.core.tween(280), initialScale = 0.985f)) togetherWith
-            (fadeOut(androidx.compose.animation.core.tween(140)) + slideOutHorizontally(androidx.compose.animation.core.tween(200)) { -it / 18 } + scaleOut(androidx.compose.animation.core.tween(200), targetScale = 0.99f))
+            (fadeIn(androidx.compose.animation.core.tween(160)) + slideInHorizontally(androidx.compose.animation.core.tween(180)) { it / 24 }) togetherWith
+            (fadeOut(androidx.compose.animation.core.tween(110)) + slideOutHorizontally(androidx.compose.animation.core.tween(140)) { -it / 32 })
         }, label = "nav") { (t, r) ->
             if (r == null) TabRoot(t) else RouteScreen(r)
         }
@@ -126,11 +126,11 @@ fun TabBar(modifier: Modifier = Modifier) {
     val t = tt()
     val items = NavCfg.tabs.map { Triple(it, NavCfg.label(it), NavCfg.icon(it)) }
     val shape = RoundedCornerShape(34.dp)
-    val glassBg = if (t.dark) Color(0xFF14161A).copy(alpha = 0.88f) else Color.White.copy(alpha = 0.94f)
+    val glassBg = if (t.dark) Color(0xFF14161A).copy(alpha = 0.80f) else Color.White.copy(alpha = 0.86f)
     val rimBrush = Brush.verticalGradient(
         listOf(
-            Color.White.copy(alpha = if (t.dark) 0.28f else 0.95f),
-            Color.White.copy(alpha = if (t.dark) 0.08f else 0.18f),
+            Color.White.copy(alpha = if (t.dark) 0.18f else 0.55f),
+            Color.White.copy(alpha = if (t.dark) 0.05f else 0.10f),
         )
     )
     val activePillBg = if (t.dark) Color.Black.copy(alpha = 0.56f) else t.accent.copy(alpha = 0.14f)
@@ -142,10 +142,10 @@ fun TabBar(modifier: Modifier = Modifier) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .fillMaxWidth()
             .height(66.dp)
-            .shadow(20.dp, shape, ambientColor = Color.Black.copy(alpha = 0.42f), spotColor = Color.Black.copy(alpha = 0.42f))
+            .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.22f))
             .clip(shape)
             .background(glassBg)
-            .border(1.dp, rimBrush, shape)
+            .border(0.7.dp, rimBrush, shape)
             .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -153,22 +153,22 @@ fun TabBar(modifier: Modifier = Modifier) {
             val sel = Nav.tab.value == id
             val themed = ThemeIcons.lookup(t.decor, "tab:$id", icon)
             val pillShape = RoundedCornerShape(28.dp)
-            val pillBg by animateColorAsState(if (sel) activePillBg else Color.Transparent, spring(stiffness = Spring.StiffnessMediumLow), label = "pill")
-            val iconScale by animateFloatAsState(if (sel) 1.14f else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium), label = "iconScale")
+            val pillBg by animateColorAsState(if (sel) activePillBg else Color.Transparent, androidx.compose.animation.core.tween(180), label = "pill")
+            val iconScale by animateFloatAsState(if (sel) 1.05f else 1f, androidx.compose.animation.core.tween(180), label = "iconScale")
             Column(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(pillShape)
                     .background(pillBg)
-                    .then(if (sel) Modifier.border(0.7.dp, t.accent.copy(alpha = 0.35f), pillShape) else Modifier)
+                    .then(if (sel) Modifier.border(0.5.dp, t.accent.copy(alpha = 0.16f), pillShape) else Modifier)
                     .then(clickMod({ Nav.selectTab(id) })),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (id == "home") {
                     Box(
-                        Modifier.size(34.dp).scale(iconScale).shadow(if (sel) 9.dp else 5.dp, CircleShape, ambientColor = t.accent.copy(alpha = 0.5f), spotColor = t.accent.copy(alpha = 0.5f)).clip(CircleShape).background(Brush.linearGradient(listOf(t.accent, t.accent.copy(alpha = 0.78f)))),
+                        Modifier.size(34.dp).scale(iconScale).shadow(3.dp, CircleShape).clip(CircleShape).background(t.accent),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(19.dp))
@@ -185,7 +185,7 @@ fun TabBar(modifier: Modifier = Modifier) {
                         )
                     }
                 } else {
-                    Box(Modifier.scale(iconScale).offset(y = if (sel) (-1).dp else 0.dp)) {
+                    Box(Modifier.scale(iconScale)) {
                         if (themed?.startsWith("img:") == true) DecorImage(themed.removePrefix("img:"), Modifier.size(23.dp))
                         else PIcon(themed ?: icon, if (sel) t.accent else inactiveColor, 24.dp, fill = true)
                     }
@@ -200,7 +200,6 @@ fun TabBar(modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                Box(Modifier.padding(top = 1.dp).size(4.dp).clip(CircleShape).background(if (sel) t.accent else Color.Transparent))
             }
         }
     }

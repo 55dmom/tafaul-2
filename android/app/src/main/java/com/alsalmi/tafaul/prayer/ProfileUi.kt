@@ -59,10 +59,15 @@ fun moonBitmap(moon: PMoon, px: Int): android.graphics.Bitmap {
     val c = android.graphics.Canvas(b); val r = px / 2f
     val clip = android.graphics.Path().apply { addCircle(r, r, r, android.graphics.Path.Direction.CW) }
     c.save(); c.clipPath(clip)
+    c.drawCircle(r, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0D0F17.toInt() })   // night disc behind
     val photo = DecorImages.bitmap("moon_photo")
-    if (photo != null) c.drawBitmap(photo, null, android.graphics.RectF(0f, 0f, px.toFloat(), px.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-    else c.drawCircle(r, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFD1D1D1.toInt() })
-    val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb((0.86f * 255).toInt(), 0, 0, 0); maskFilter = BlurMaskFilter(max(0.6f, px * 0.025f), BlurMaskFilter.Blur.NORMAL) }
+    if (photo != null) {
+        // NASA disc is pale: gentle contrast so maria/craters stay visible on a white sheet
+        val cm = android.graphics.ColorMatrix(floatArrayOf(1.14f,0f,0f,0f,-12f, 0f,1.14f,0f,0f,-12f, 0f,0f,1.14f,0f,-12f, 0f,0f,0f,1f,0f))
+        c.drawBitmap(photo, null, android.graphics.RectF(0f, 0f, px.toFloat(), px.toFloat()),
+            Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { colorFilter = android.graphics.ColorMatrixColorFilter(cm) })
+    } else c.drawCircle(r, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFB8B8B8.toInt() })
+    val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb((0.86f * 255).toInt(), 0, 0, 0); maskFilter = BlurMaskFilter(max(0.5f, px * 0.014f), BlurMaskFilter.Blur.NORMAL) }
     c.drawPath(moonShadowPath(moon.phase, r, r, r), shade)
     c.restore()
     c.drawCircle(r, r, r - 0.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f; color = android.graphics.Color.argb(30, 255, 255, 255) })
