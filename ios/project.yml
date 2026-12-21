@@ -1,4 +1,4 @@
-# XcodeGen spec for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b60
+# XcodeGen spec for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b62
 name: Tafaul
 options:
   deploymentTarget:
@@ -26,12 +26,33 @@ targets:
       - path: recite
         type: folder
         buildPhase: resources
+    preBuildScripts:
+      - name: Bundle Mossad recitations
+        basedOnDependencyAnalysis: false
+        script: |
+          # عبدالرحمن مسعد: bundle all 12 surahs (AAC 40 kbps mono) so no download is needed on the phone.
+          # archive.org is near-stalled from some networks; CI fetches fast. Source: archive.org item 010_20221110.
+          set -e
+          OUT="$SRCROOT/recite/mossad"
+          mkdir -p "$OUT"
+          for S in 010 019 023 029 032 049 073 078 087 088 100 107; do
+            if [ -s "$OUT/$S.m4a" ]; then continue; fi
+            TMP="$(mktemp -d)/$S.mp3"
+            ok=0
+            for H in "ia800607.us.archive.org/12" "ia600607.us.archive.org/12"; do
+              if curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 -o "$TMP" "https://$H/items/010_20221110/$S.mp3"; then ok=1; break; fi
+            done
+            if [ "$ok" != 1 ]; then curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 -o "$TMP" "https://archive.org/download/010_20221110/$S.mp3"; fi
+            afconvert "$TMP" "$OUT/$S.m4a" -f m4af -d aac -b 40000 -c 1
+            test -s "$OUT/$S.m4a"
+            echo "mossad $S bundled: $(stat -f%z "$OUT/$S.m4a") bytes"
+          done
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "61"
+        CFBundleVersion: "62"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
         NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
@@ -88,7 +109,7 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "61"
+        CURRENT_PROJECT_VERSION: "62"
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
@@ -107,7 +128,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "61"
+        CFBundleVersion: "62"
         NSWidgetWantsLocation: true
         UIAppFonts:
           - Amiri-Bold.ttf
@@ -125,4 +146,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "61"
+        CURRENT_PROJECT_VERSION: "62"

@@ -85,6 +85,25 @@ object Recite {
         "https://dn720005.ca.archive.org/0/items/010_20221110/%03d.mp3".format(s),
         "https://archive.org/download/010_20221110/%03d.mp3".format(s),
     )
+    /** Exact MP3 sizes on the archive.org item (verified 2026-12-21): real progress + resume validation. */
+    val mossadSizes = mapOf(10 to 20822027L, 19 to 9751542L, 23 to 17494236L, 29 to 14604525L, 32 to 14582106L,
+        49 to 5384301L, 73 to 8237485L, 78 to 8441867L, 87 to 2813838L, 88 to 4209404L, 100 to 2564316L, 107 to 1162481L)
+    /** All 12 Mossad surahs are bundled in the app (AAC 40 kbps mono, fetched+transcoded at build time in
+     *  build.gradle.kts): archive.org is near-stalled from some networks, so no download is needed at all.
+     *  The download path below is only a fallback. Bundled asset copied to a plain file on first use. */
+    fun mossadBundledAsset(s: Int): String? =
+        listOf("recite/mossad/%03d.m4a".format(s), "recite/mossad/%03d.mp3".format(s))
+            .firstOrNull { runCatching { App.ctx.assets.open(it).use { i -> i.read() >= 0 } }.getOrDefault(false) }
+    fun mossadLocalFile(s: Int): File? {
+        val dl = surahFile(s, MOSSAD_ID)
+        if (dl.exists() && dl.length() > 100_000) return dl
+        val asset = mossadBundledAsset(s) ?: return null
+        val out = File(dirFor(MOSSAD_ID), "surah%03d.%s".format(s, asset.substringAfterLast('.')))
+        if (!(out.exists() && out.length() > 100_000)) {
+            runCatching { App.ctx.assets.open(asset).use { i -> out.outputStream().use { o -> i.copyTo(o) } } }
+        }
+        return out.takeIf { it.exists() && it.length() > 100_000 }
+    }
     fun isMp3(b: ByteArray) = b.size > 100_000 && ((b[0] == 'I'.code.toByte() && b[1] == 'D'.code.toByte() && b[2] == '3'.code.toByte()) || (b[0] == 0xFF.toByte() && (b[1].toInt() and 0xE0) == 0xE0))
 
     const val DEFAULT_RECITER_ID = "ar.alafasy"
@@ -133,6 +152,7 @@ object Recite {
     val ver = mutableIntStateOf(0)
     /** (reciterId:surah) or surah → download progress 0…1 while it downloads. */
     val progress = mutableStateMapOf<Int, Float>()
+    val queued = mutableStateMapOf<Int, Boolean>()
     val failed = mutableStateMapOf<Int, Boolean>()
     fun isBundled(s: Int, rid: String = reciterId) = reciterById(rid).hasBundled && s in bundled
     /** v5.1.1: this phone's player could not play the bundled Opus recordings (twice, also from a plain file) → those surahs use the
@@ -143,11 +163,11 @@ object Recite {
     /** The bundled recording is used for this surah (offline from install). */
     fun useAsset(s: Int, rid: String = reciterId) = isBundled(s, rid) && !opusBad
     fun downloaded(s: Int, rid: String = reciterId): Boolean =
-        if (isMossad(rid)) mossadHas(s) && surahFile(s, rid).let { it.exists() && it.length() > 0 }
+        if (isMossad(rid)) mossadHas(s) && (mossadBundledAsset(s) != null || surahFile(s, rid).let { it.exists() && it.length() > 100_000 })
         else Prefs.bool(dlKey(s, rid)) && (1..ayas(s)).all { file(s, it, rid).let { f -> f.exists() && f.length() > 0 } }
     fun available(s: Int, rid: String = reciterId) = useAsset(s, rid) || downloaded(s, rid)
     fun bytes(s: Int, rid: String = reciterId): Long = when {
-        isMossad(rid) -> surahFile(s, rid).let { if (it.exists()) it.length() else 0L }
+        isMossad(rid) -> if (mossadBundledAsset(s) != null) 0L else surahFile(s, rid).let { if (it.exists()) it.length() else 0L }
         useAsset(s, rid) -> 0
         else -> (1..ayas(s)).sumOf { file(s, it, rid).let { f -> if (f.exists()) f.length() else 0L } }
     }
@@ -168,22 +188,144 @@ object Recite {
 
     private val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
     @Volatile private var cancel = HashSet<Int>()
+    // Mossad fallback queue: ONE download at a time; the surah just chosen jumps the queue (preempting the
+    // active one, which keeps its .part and resumes later); Range resume across mirrors; stall/slow
+    // detection switches mirror instead of hanging at 1%; progress is real bytes.
+    private val mossadQueue = ArrayDeque<Int>()
+    @Volatile private var mossadActive: Int? = null
+    @Volatile private var mossadPreempt: Int? = null
+    @Volatile private var mossadCancel = HashSet<Int>()
+
+    fun downloadMossad(s: Int, priority: Boolean = false, done: (Boolean) -> Unit = {}) {
+        if (!mossadHas(s)) { failed[s] = true; done(false); return }
+        if (downloaded(s, MOSSAD_ID)) { done(true); return }
+        synchronized(mossadQueue) {
+            mossadCancel.remove(s); failed.remove(s)
+            if (mossadActive == s) {
+                // already downloading
+            } else if (s in mossadQueue) {
+                if (priority) { mossadQueue.remove(s); mossadQueue.addFirst(s) }
+            } else {
+                if (priority) mossadQueue.addFirst(s) else mossadQueue.addLast(s)
+                Backend.main { queued[s] = true }
+            }
+            if (priority) mossadActive?.takeIf { it != s }?.let { if (mossadPreempt == null) mossadPreempt = it }
+        }
+        pumpMossad()
+    }
+
+    /** Blocking variant for the story exporter (call off the main thread). */
+    fun downloadMossadBlocking(s: Int): Boolean {
+        if (!mossadHas(s)) return false
+        mossadLocalFile(s)?.let { return true }
+        downloadMossad(s, priority = true)
+        val until = System.currentTimeMillis() + 10 * 60_000
+        while (System.currentTimeMillis() < until) {
+            if (downloaded(s, MOSSAD_ID)) return true
+            if (failed[s] == true && mossadActive != s && synchronized(mossadQueue) { s !in mossadQueue }) return false
+            Thread.sleep(300)
+        }
+        return downloaded(s, MOSSAD_ID)
+    }
+
+    private fun pumpMossad() {
+        val s: Int
+        synchronized(mossadQueue) {
+            if (mossadActive != null || mossadQueue.isEmpty()) return
+            s = mossadQueue.removeFirst(); mossadActive = s
+        }
+        Backend.main { queued.remove(s); progress[s] = partFraction(s) }
+        pool.execute {
+            var ok = false
+            outer@ for (round in 0 until 2) {
+                for (u in surahRemoteUrls(s)) {
+                    if (synchronized(mossadCancel) { s in mossadCancel } || mossadPreempt == s) break@outer
+                    if (fetchMossad(u, s)) { ok = true; break@outer }
+                }
+            }
+            synchronized(mossadQueue) {
+                mossadActive = null
+                if (!ok && mossadPreempt == s) {
+                    mossadPreempt = null
+                    if (synchronized(mossadCancel) { s !in mossadCancel } && !downloaded(s, MOSSAD_ID)) {
+                        mossadQueue.add(minOf(1, mossadQueue.size), s)
+                        Backend.main { queued[s] = true }
+                    }
+                }
+            }
+            Backend.main {
+                progress.remove(s)
+                if (ok) { Prefs.setBool(dlKey(s, MOSSAD_ID), true); failed.remove(s) }
+                else if (synchronized(mossadCancel) { s !in mossadCancel } && synchronized(mossadQueue) { s !in mossadQueue }) failed[s] = true
+                ver.intValue++
+            }
+            pumpMossad()
+        }
+    }
+
+    private fun partFile(s: Int) = File(dirFor(MOSSAD_ID), "surah%03d.part".format(s))
+    private fun partFraction(s: Int): Float {
+        val expected = mossadSizes[s] ?: return 0f
+        val have = partFile(s).let { if (it.exists()) it.length() else 0L }
+        return if (expected > 0) (have.toFloat() / expected).coerceIn(0f, 1f) else 0f
+    }
+
+    private fun fetchMossad(url: String, s: Int): Boolean {
+        val expected = mossadSizes[s] ?: return false
+        val part = partFile(s)
+        var have = if (part.exists()) part.length() else 0L
+        if (have > expected) { part.delete(); have = 0 }
+        if (have == expected) return finishMossad(s)
+        var conn: java.net.HttpURLConnection? = null
+        return try {
+            conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 15_000; readTimeout = 15_000
+                setRequestProperty("User-Agent", "Tafaul/5.3 (Android)")
+                if (have > 0) setRequestProperty("Range", "bytes=$have-")
+            }
+            val code = conn.responseCode
+            if (code != 200 && code != 206) return false
+            if (code == 200) { part.delete(); have = 0 }
+            val started = System.currentTimeMillis(); val startHave = have
+            var lastData = started
+            conn.inputStream.use { input ->
+                java.io.FileOutputStream(part, have > 0).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        if (synchronized(mossadCancel) { s in mossadCancel } || mossadPreempt == s) return false
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n); have += n; lastData = System.currentTimeMillis()
+                        val frac = (have.toFloat() / expected).coerceIn(0f, 1f)
+                        Backend.main { if (progress.containsKey(s)) progress[s] = frac }
+                        val elapsed = System.currentTimeMillis() - started
+                        if (elapsed > 25_000 && have - startHave < 262_144) return false  // too slow: next mirror, resume kept
+                        if (System.currentTimeMillis() - lastData > 15_000) return false
+                    }
+                }
+            }
+            have == expected && finishMossad(s)
+        } catch (e: Exception) {
+            false
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun finishMossad(s: Int): Boolean {
+        val part = partFile(s); val dst = surahFile(s, MOSSAD_ID)
+        val head = runCatching { part.inputStream().use { val b = ByteArray(3); val n = it.read(b); if (n == 3) b else ByteArray(0) } }.getOrNull() ?: return false
+        val mp3 = head.size == 3 && ((head[0] == 'I'.code.toByte() && head[1] == 'D'.code.toByte() && head[2] == '3'.code.toByte()) ||
+            (head[0] == 0xFF.toByte() && (head[1].toInt() and 0xE0) == 0xE0))
+        if (!mp3) return false
+        dst.delete()
+        return part.renameTo(dst) && downloaded(s, MOSSAD_ID)
+    }
+
     /** Ayat one by one (resumable: finished files are kept), then the surah is marked downloaded. */
     fun download(s: Int, done: (Boolean) -> Unit = {}) {
         val rid = reciterId
-        if (isMossad(rid)) {
-            if (!mossadHas(s) || s in progress || downloaded(s, rid)) { if (!mossadHas(s)) failed[s] = true; done(false); return }
-            progress[s] = 0f; failed.remove(s)
-            pool.execute {
-                var b: ByteArray? = null
-                for (u in surahRemoteUrls(s)) { b = runCatching { Backend.getBytes(u, 40_000_000, 45_000) }.getOrNull(); if (b != null && isMp3(b)) break; b = null }
-                val ok = b != null && runCatching {
-                    val tmp = File(dirFor(rid), "surah%03d.part".format(s)); tmp.writeBytes(b); tmp.renameTo(surahFile(s, rid))
-                }.getOrDefault(false)
-                Backend.main { progress.remove(s); if (ok) { Prefs.setBool(dlKey(s, rid), true); failed.remove(s) } else failed[s] = true; ver.intValue++; done(ok) }
-            }
-            return
-        }
+        if (isMossad(rid)) { downloadMossad(s, priority = true, done = done); return }
         if (useAsset(s, rid) || s in progress) return
         progress[s] = 0f; failed.remove(s)
         synchronized(cancel) { cancel.remove(s) }
@@ -211,7 +353,12 @@ object Recite {
             }
         }
     }
-    fun stop(s: Int) { synchronized(cancel) { cancel.add(s) } }
+    fun stop(s: Int) {
+        synchronized(cancel) { cancel.add(s) }
+        synchronized(mossadCancel) { mossadCancel.add(s) }
+        synchronized(mossadQueue) { mossadQueue.remove(s) }
+        Backend.main { queued.remove(s); if (mossadActive != s) progress.remove(s) }
+    }
     fun delete(s: Int) {
         val rid = reciterId
         if (useAsset(s, rid)) return
@@ -317,7 +464,7 @@ object RecitePlayer {
             if (Recite.useAsset(ss)) {
                 if (viaCopy) m.setDataSource(Recite.assetCopy(ss, aa).absolutePath)
                 else ctx.assets.openFd(Recite.asset(ss, aa)).use { fd -> m.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
-            } else if (Recite.isMossad(Recite.reciterId)) m.setDataSource(Recite.surahFile(ss).absolutePath)
+            } else if (Recite.isMossad(Recite.reciterId)) m.setDataSource((Recite.mossadLocalFile(ss) ?: Recite.surahFile(ss)).absolutePath)
             else m.setDataSource(Recite.file(ss, aa).absolutePath)
             m.setOnPreparedListener { p ->
                 if (my != seq || mp !== p) return@setOnPreparedListener
@@ -637,7 +784,14 @@ fun showMossadSheet() {
                     }
                     when {
                         Recite.downloaded(s, Recite.MOSSAD_ID) -> PIcon("check-circle", Color(0xFF34C759), 22.dp, fill = true)
-                        Recite.progress[s] != null -> Txt(L("جارٍ التحميل…"), size = 12.sp, color = t.sub)
+                        Recite.queued[s] == true -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            Txt(L("في الانتظار"), size = 12.sp, color = t.sub)
+                            SecondaryButton(L("إلغاء"), { Recite.stop(s) }, icon = "x")
+                        }
+                        Recite.progress[s] != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            Txt(L("جارٍ التحميل… {0}", Lang.num(((Recite.progress[s] ?: 0f) * 100).toInt()) + "٪"), size = 12.sp, color = t.sub)
+                            SecondaryButton(L("إلغاء"), { Recite.stop(s) }, icon = "x")
+                        }
                         else -> SecondaryButton(if (Recite.failed[s] == true) L("إعادة التنزيل") else L("تنزيل"), { Recite.reciterId = Recite.MOSSAD_ID; Recite.download(s) }, icon = "download-simple")
                     }
                 }

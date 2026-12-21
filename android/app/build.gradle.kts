@@ -12,7 +12,7 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 74
+        versionCode = 75
         versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
@@ -45,6 +45,52 @@ android {
     androidResources { noCompress += listOf("webm", "gz") }   // v4.9.6-adhan: openRawResourceFd needs the adhan files stored
     dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
+
+
+// عبدالرحمن مسعد: bundle all 12 surahs (AAC 40 kbps mono) so no download is needed on the phone.
+// archive.org is near-stalled from some networks; CI fetches fast. Source: archive.org item 010_20221110.
+val mossadAssetsDir = layout.buildDirectory.dir("generated/mossadAssets")
+val downloadMossad = tasks.register("downloadMossad") {
+    outputs.dir(mossadAssetsDir)
+    doLast {
+        val outDir = mossadAssetsDir.get().asFile.resolve("recite/mossad").apply { mkdirs() }
+        val surahs = listOf(10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107)
+        val hosts = listOf("ia800607.us.archive.org/12", "ia600607.us.archive.org/12")
+        val hasFfmpeg = runCatching { ProcessBuilder("ffmpeg", "-version").start().waitFor() == 0 }.getOrDefault(false)
+        for (s in surahs) {
+            val name = "%03d".format(s)
+            val m4a = outDir.resolve("$name.m4a")
+            if (m4a.exists() && m4a.length() > 100_000) continue
+            val mp3 = File.createTempFile("mossad$name", ".mp3")
+            var ok = false
+            for (h in hosts + listOf("")) {
+                val url = if (h.isEmpty()) "https://archive.org/download/010_20221110/$name.mp3"
+                          else "https://$h/items/010_20221110/$name.mp3"
+                ok = runCatching {
+                    val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15_000; readTimeout = 60_000
+                        setRequestProperty("User-Agent", "Tafaul-build")
+                    }
+                    conn.inputStream.use { input -> mp3.outputStream().use { input.copyTo(it) } }
+                    mp3.length() > 100_000
+                }.getOrDefault(false)
+                if (ok) break
+            }
+            check(ok) { "Mossad surah $name could not be fetched for bundling" }
+            if (hasFfmpeg) {
+                val rc = ProcessBuilder("ffmpeg", "-v", "error", "-y", "-i", mp3.absolutePath,
+                    "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "40k", m4a.absolutePath)
+                    .redirectErrorStream(true).start().waitFor()
+                check(rc == 0 && m4a.length() > 50_000) { "Mossad surah $name transcode failed" }
+            } else {
+                mp3.copyTo(outDir.resolve("$name.mp3"), overwrite = true)
+            }
+            println("mossad $name bundled")
+        }
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(mossadAssetsDir)
+tasks.named("preBuild").configure { dependsOn(downloadMossad) }
 
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2024.12.01")

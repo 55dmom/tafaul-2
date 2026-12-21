@@ -46,3 +46,6 @@ node_modules/
 *.log
 *.tgz
 *.zip
+
+# Mossad recitations fetched+transcoded at build time
+ios/recite/mossad/

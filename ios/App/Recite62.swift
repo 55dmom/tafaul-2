@@ -68,7 +68,20 @@ enum Recite {
         for (i, st) in MushafMeta.juz.enumerated() where MushafData.shared.global(st.s, st.a) <= g { j = i + 1 }
         return j
     }
-    static func surahFile(_ s: Int, rid: String) -> URL { dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s)) }
+    /// Exact MP3 sizes on the archive.org item (verified 2026-12-21): real progress + resume validation.
+    static let mossadSizes: [Int: Int64] = [10: 20822027, 19: 9751542, 23: 17494236, 29: 14604525, 32: 14582106,
+                                            49: 5384301, 73: 8237485, 78: 8441867, 87: 2813838, 88: 4209404,
+                                            100: 2564316, 107: 1162481]
+    /// All 12 Mossad surahs are bundled in the app (AAC 40 kbps mono, fetched+transcoded at build time in
+    /// project.yml): archive.org is near-stalled from some networks (Marco: even one surah stuck at 1% for
+    /// half an hour), so no download is needed at all. The download path below is only a fallback.
+    static func mossadBundledURL(_ s: Int) -> URL? {
+        Bundle.main.url(forResource: String(format: "%03d", s), withExtension: "m4a", subdirectory: "recite/mossad")
+    }
+    static func surahFile(_ s: Int, rid: String) -> URL {
+        if isMossad(rid), let b = mossadBundledURL(s) { return b }
+        return dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s))
+    }
     static func surahRemoteURL(_ s: Int) -> URL { surahRemoteURLs(s)[0] }
     /// archive.org redirects /download/ to a mirror; that redirect is slow/flaky on some networks
     /// (Marco: Al-Ma'un would not download at all), so try the item's mirrors directly, then /download/.
@@ -144,7 +157,7 @@ enum Recite {
     }
 
     static func downloaded(_ s: Int, rid: String = reciterId) -> Bool {
-        if isMossad(rid) { return mossadHas(s) && FileManager.default.fileExists(atPath: surahFile(s, rid: rid).path) }
+        if isMossad(rid) { return mossadHas(s) && (mossadBundledURL(s) != nil || FileManager.default.fileExists(atPath: surahFile(s, rid: rid).path)) }
         let d = dirFor(rid)
         return !isBundled(s, rid: rid) && (1...ayas(s)).allSatisfy { FileManager.default.fileExists(atPath: d.appendingPathComponent(key(s, $0) + ".mp3").path) }
     }
@@ -156,7 +169,7 @@ enum Recite {
     static func available(_ s: Int, rid: String = reciterId) -> Bool { isBundled(s, rid: rid) || downloaded(s, rid: rid) }
 
     static func bytes(_ s: Int, rid: String = reciterId) -> Int64 {
-        if isMossad(rid) { return ((try? FileManager.default.attributesOfItem(atPath: surahFile(s, rid: rid).path)[.size] as? NSNumber)?.int64Value ?? 0) }
+        if isMossad(rid) { return mossadBundledURL(s) != nil ? 0 : ((try? FileManager.default.attributesOfItem(atPath: surahFile(s, rid: rid).path)[.size] as? NSNumber)?.int64Value ?? 0) }
         if isBundled(s, rid: rid) { return 0 }
         let d = dirFor(rid)
         return (1...ayas(s)).reduce(Int64(0)) { t, a in t + ((try? FileManager.default.attributesOfItem(atPath: d.appendingPathComponent(key(s, a) + ".mp3").path)[.size] as? NSNumber)?.int64Value ?? 0) }
@@ -167,76 +180,182 @@ enum Recite {
     }
 }
 
-final class MossadProgressDelegate: NSObject, URLSessionDownloadDelegate {
+/// Streaming Mossad fallback download into a .part file: Range resume, real progress, stall/slow detection.
+final class MossadFetchDelegate: NSObject, URLSessionDataDelegate {
+    let part: URL
+    let expected: Int64
+    private(set) var written: Int64
+    private(set) var lastData = Date()
+    let started = Date()
+    private(set) var startWritten: Int64
+    var continuation: CheckedContinuation<Bool, Never>?
+    var task: URLSessionDataTask?
+    private var handle: FileHandle?
+    private var finished = false
     private let onProgress: (Double) -> Void
-    init(_ onProgress: @escaping (Double) -> Void) { self.onProgress = onProgress }
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        if totalBytesExpectedToWrite > 0 { onProgress(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)) }
+    init(part: URL, expected: Int64, written: Int64, onProgress: @escaping (Double) -> Void) {
+        self.part = part; self.expected = expected; self.written = written; self.startWritten = written
+        self.onProgress = onProgress
     }
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
+    func cancel() { task?.cancel() }
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 206 {
+            // resume: append to the .part we already have
+        } else if code == 200 {
+            written = 0; startWritten = 0
+            try? FileManager.default.removeItem(at: part)
+            FileManager.default.createFile(atPath: part.path, contents: nil)
+        } else { completionHandler(.cancel); return }
+        if !FileManager.default.fileExists(atPath: part.path) { FileManager.default.createFile(atPath: part.path, contents: nil) }
+        handle = try? FileHandle(forWritingTo: part)
+        _ = try? handle?.seekToEnd()
+        lastData = Date()
+        completionHandler(.allow)
+    }
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        try? handle?.write(contentsOf: data)
+        written += Int64(data.count)
+        lastData = Date()
+        if expected > 0 { onProgress(min(1, Double(written) / Double(expected))) }
+    }
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        try? handle?.close()
+        guard !finished else { return }
+        finished = true
+        continuation?.resume(returning: error == nil && written == expected)
+        continuation = nil
+    }
 }
 
 /// One-tap surah downloads (sequential per ayah; a failed surah can be retried; partial files are kept for the retry).
 final class ReciteDownloads: ObservableObject {
     static let shared = ReciteDownloads()
     @Published var progress: [Int: Double] = [:]
+    @Published var queued: Set<Int> = []
     @Published var failed: Set<Int> = []
     @Published var ver = 0
     private var cancelled: Set<Int> = []
+    private var mossadQueue: [Int] = []
+    private var mossadActive: Int?
+    private var mossadDelegate: MossadFetchDelegate?
+    private var mossadPreempted: Int?
     var on: Bool { V62.on("recite_download_enabled") }
 
-    /// Mossad surah download, deduped: concurrent callers (story auto-download + sheet button + retry)
-    /// share ONE download instead of racing moves/deletes on the same destination file.
-    func downloadMossad(_ s: Int) async -> Bool {
+    /// Mossad fallback download (bundled copies normally make this unnecessary): ONE at a time in a queue,
+    /// the surah the user just chose jumps the queue (preempting the active one, which keeps its .part and
+    /// resumes later), Range resume across mirrors, stall/slow detection switches mirror instead of hanging
+    /// at 1% forever, and progress is real bytes — never a fake 1%.
+    func downloadMossad(_ s: Int, priority: Bool = false) async -> Bool {
         let rid = Recite.mossadID
         guard Recite.mossadHas(s) else { await MainActor.run { self.failed.insert(s); self.ver += 1 }; return false }
         if Recite.downloaded(s, rid: rid) { return true }
-        let already = await MainActor.run { () -> Bool in
-            if self.progress[s] != nil { return true }
-            self.failed.remove(s); self.cancelled.remove(s); self.progress[s] = 0.01; self.ver += 1
-            return false
-        }
-        if already {
-            for _ in 0..<2400 {
-                if Recite.downloaded(s, rid: rid) { return true }
-                if await MainActor.run(body: { self.progress[s] == nil }) { break }
-                try? await Task.sleep(nanoseconds: 500_000_000)
-            }
-            return Recite.downloaded(s, rid: rid)
-        }
-        var ok = false
-        for url in Recite.surahRemoteURLs(s) {
-            if await Self.fetch(url, surah: s, progress: { p in
-                Task { @MainActor in if self.progress[s] != nil { self.progress[s] = max(0.01, p) } }
-            }) { ok = true; break }
-        }
         await MainActor.run {
-            self.progress[s] = nil
-            if ok { self.failed.remove(s) } else { self.failed.insert(s) }
+            self.failed.remove(s); self.cancelled.remove(s)
+            if self.mossadActive == s {
+                // already downloading
+            } else if self.mossadQueue.contains(s) {
+                if priority { self.mossadQueue.removeAll { $0 == s }; self.mossadQueue.insert(s, at: 0) }
+            } else {
+                if priority { self.mossadQueue.insert(s, at: 0) } else { self.mossadQueue.append(s) }
+                self.queued.insert(s)
+            }
+            if priority, let active = self.mossadActive, active != s, self.mossadPreempted == nil {
+                self.mossadPreempted = active
+                self.mossadDelegate?.cancel()
+            }
             self.ver += 1
+            self.pumpMossad()
         }
-        return ok && Recite.downloaded(s, rid: rid)
+        while true {
+            if Recite.downloaded(s, rid: rid) { return true }
+            let done = await MainActor.run { self.cancelled.contains(s) || (self.failed.contains(s) && self.mossadActive != s && !self.mossadQueue.contains(s)) }
+            if done { return Recite.downloaded(s, rid: rid) }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+        }
     }
 
-    private static func fetch(_ url: URL, surah s: Int, progress: @escaping (Double) -> Void) async -> Bool {
+    @MainActor private func pumpMossad() {
+        guard mossadActive == nil, let s = mossadQueue.first else { return }
+        mossadQueue.removeFirst(); queued.remove(s)
+        mossadActive = s
+        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).part")
+        let have = ((try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? NSNumber)?.int64Value ?? 0)
+        let expected = Recite.mossadSizes[s] ?? 0
+        progress[s] = expected > 0 ? min(1, Double(have) / Double(expected)) : 0
+        ver += 1
+        Task {
+            let ok = await self.performMossad(s)
+            await MainActor.run {
+                self.mossadActive = nil; self.mossadDelegate = nil; self.progress[s] = nil
+                if ok {
+                    self.failed.remove(s)
+                } else if self.mossadPreempted == s {
+                    self.mossadPreempted = nil
+                    if !self.cancelled.contains(s) && !Recite.downloaded(s, rid: Recite.mossadID) {
+                        self.mossadQueue.insert(s, at: min(1, self.mossadQueue.count)); self.queued.insert(s)
+                    }
+                } else if !self.cancelled.contains(s) {
+                    self.failed.insert(s)
+                }
+                self.ver += 1
+                self.pumpMossad()
+            }
+        }
+    }
+
+    private func performMossad(_ s: Int) async -> Bool {
+        for _ in 0..<2 {
+            for url in Recite.surahRemoteURLs(s) {
+                if await MainActor.run(body: { self.cancelled.contains(s) || self.mossadPreempted == s }) { return false }
+                if await fetch(url, surah: s) { return true }
+            }
+        }
+        return Recite.downloaded(s, rid: Recite.mossadID)
+    }
+
+    private func fetch(_ url: URL, surah s: Int) async -> Bool {
+        let dst = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).mp3")
+        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).part")
+        let expected = Recite.mossadSizes[s] ?? 0
+        var have = ((try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? NSNumber)?.int64Value ?? 0)
+        if have > expected { try? FileManager.default.removeItem(at: part); have = 0 }
+        if have == expected, expected > 0 {
+            try? FileManager.default.removeItem(at: dst)
+            return (try? FileManager.default.moveItem(at: part, to: dst)) != nil && Recite.isMP3(dst)
+        }
         let cfg = URLSessionConfiguration.default
-        cfg.timeoutIntervalForRequest = 45
-        cfg.timeoutIntervalForResource = 900
-        cfg.waitsForConnectivity = true
+        cfg.timeoutIntervalForRequest = 20
+        cfg.timeoutIntervalForResource = 600
+        cfg.waitsForConnectivity = false
         cfg.httpAdditionalHeaders = ["User-Agent": "Tafaul/5.3 (iOS)"]
-        let delegate = MossadProgressDelegate(progress)
+        let delegate = MossadFetchDelegate(part: part, expected: expected, written: have, onProgress: { p in
+            Task { @MainActor in if self.progress[s] != nil { self.progress[s] = p } }
+        })
         let session = URLSession(configuration: cfg, delegate: delegate, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         var req = URLRequest(url: url)
-        req.timeoutInterval = 45
-        guard let (tmp, resp) = try? await session.download(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
-              ((try? FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? NSNumber)?.intValue ?? 0) > 100_000,
-              Recite.isMP3(tmp) else { return false }
-        let dst = Recite.surahFile(s, rid: Recite.mossadID)
-        let part = dst.deletingLastPathComponent().appendingPathComponent("surah\(String(format: "%03d", s)).part")
-        try? FileManager.default.removeItem(at: part)
-        guard (try? FileManager.default.moveItem(at: tmp, to: part)) != nil else { return false }
+        req.timeoutInterval = 20
+        if have > 0 { req.setValue("bytes=\(have)-", forHTTPHeaderField: "Range") }
+        let task = session.dataTask(with: req)
+        delegate.task = task
+        await MainActor.run { self.mossadDelegate = delegate }
+        let watchdog = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if Task.isCancelled { break }
+                let stalled = Date().timeIntervalSince(delegate.lastData) > 15
+                let tooSlow = Date().timeIntervalSince(delegate.started) > 25 && delegate.written - delegate.startWritten < 262_144
+                if stalled || tooSlow { delegate.cancel(); break }
+            }
+        }
+        let ok = await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
+            delegate.continuation = c
+            task.resume()
+        }
+        watchdog.cancel()
+        guard ok, Recite.isMP3(part) else { return false }
         try? FileManager.default.removeItem(at: dst)
         guard (try? FileManager.default.moveItem(at: part, to: dst)) != nil else { return false }
         return Recite.downloaded(s, rid: Recite.mossadID)
@@ -245,7 +364,7 @@ final class ReciteDownloads: ObservableObject {
     func start(_ s: Int) {
         let rid = Recite.reciterId
         if Recite.isMossad(rid) {
-            Task { _ = await self.downloadMossad(s) }
+            Task { _ = await self.downloadMossad(s, priority: true) }
             return
         }
         guard progress[s] == nil, !Recite.available(s, rid: rid) else { return }
@@ -291,13 +410,18 @@ final class ReciteDownloads: ObservableObject {
             }
         }
     }
-    func cancel(_ s: Int) { cancelled.insert(s) }
+    func cancel(_ s: Int) {
+        cancelled.insert(s)
+        mossadQueue.removeAll { $0 == s }; queued.remove(s)
+        if mossadActive == s { mossadDelegate?.cancel() } else { progress[s] = nil }
+        ver += 1
+    }
     func delete(_ s: Int) {
         let rid = Recite.reciterId
         guard !Recite.isBundled(s, rid: rid) else { return }
         if RecitePlayer.shared.cur.map({ MushafData.shared.locate($0).0 }) == s { RecitePlayer.shared.stop() }
         let d = Recite.dirFor(rid)
-        if Recite.isMossad(rid) { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
+        if Recite.isMossad(rid), Recite.mossadBundledURL(s) == nil { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
         for a in 1...Recite.ayas(s) { try? FileManager.default.removeItem(at: d.appendingPathComponent(Recite.key(s, a) + ".mp3")) }
         ver += 1
     }
@@ -631,8 +755,17 @@ struct MossadAvailabilitySheet: View {
                             Spacer()
                             if Recite.downloaded(it.s, rid: Recite.mossadID) {
                                 Label(L("محمّلة"), systemImage: "checkmark.circle.fill").font(.footnote.weight(.bold)).foregroundStyle(.green)
+                            } else if dl.queued.contains(it.s) {
+                                HStack(spacing: 6) {
+                                    Text(verbatim: L("في الانتظار")).font(.caption).foregroundStyle(.secondary)
+                                    Button { dl.cancel(it.s) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.borderless)
+                                }
                             } else if let p = dl.progress[it.s] {
-                                HStack(spacing: 6) { ProgressView(value: max(p, 0.02)).frame(width: 44); Text(verbatim: "\(Int(p * 100))٪").font(.caption.weight(.bold)) }
+                                HStack(spacing: 6) {
+                                    ProgressView(value: max(p, 0.02)).frame(width: 44)
+                                    Text(verbatim: "\(Int(p * 100))٪").font(.caption.weight(.bold))
+                                    Button { dl.cancel(it.s) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.borderless)
+                                }
                             } else {
                                 Button { Recite.reciterId = Recite.mossadID; dl.start(it.s) } label: {
                                     Label(dl.failed.contains(it.s) ? L("إعادة التنزيل") : L("تنزيل"), systemImage: "arrow.down.circle.fill")

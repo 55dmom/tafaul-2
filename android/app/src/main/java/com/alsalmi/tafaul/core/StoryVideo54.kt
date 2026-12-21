@@ -361,19 +361,11 @@ object StoryAyahAudio {
     /** Blocking (call off the main thread). The recitation file of this one ayah; downloads that ayah only if it is not on the phone. */
     fun ensure(s: Int, a: Int, rid: String, preferDownload: Boolean = false): File? {
         if (Recite.isMossad(rid)) {
-            // Mossad: whole/partial surah file only, downloaded alone; null when he has no recitation here.
+            // Mossad: whole/partial surah file, bundled in the app; fallback download only if missing.
             if (!Recite.mossadHas(s)) return null
-            val sf = Recite.surahFile(s, rid)
-            if (sf.exists() && sf.length() > 100_000) return sf
+            Recite.mossadLocalFile(s)?.let { return it }
             if (!Backend.networkEnabled) return null
-            for (u in Recite.surahRemoteUrls(s)) {
-                val b = runCatching { Backend.getBytes(u, 40_000_000, 45_000) }.getOrNull()
-                if (b != null && Recite.isMp3(b)) {
-                    val tmp = File(sf.parentFile, "surah%03d.part".format(s))
-                    if (runCatching { tmp.writeBytes(b); tmp.renameTo(sf) }.getOrDefault(false)) return sf
-                }
-            }
-            return null
+            return if (Recite.downloadMossadBlocking(s)) Recite.mossadLocalFile(s) else null
         }
         val f = Recite.file(s, a, rid)
         if (f.exists() && f.length() > 256) return f

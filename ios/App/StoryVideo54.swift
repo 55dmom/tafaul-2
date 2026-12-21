@@ -383,7 +383,7 @@ final class StoryVideoModel: ObservableObject {
             if FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) { audio = .ready; return }
             audio = .loading
             Task {
-                let ok = await ReciteDownloads.shared.downloadMossad(s)
+                let ok = await ReciteDownloads.shared.downloadMossad(s, priority: true)
                 await MainActor.run {
                     if rid == self.reciterID { self.audio = ok ? .ready : .failed }
                     if ok, let g = self.pendingPreview { self.pendingPreview = nil; self.togglePreview(g) }
@@ -465,7 +465,7 @@ final class StoryVideoModel: ObservableObject {
                     guard Recite.mossadHas(s) else { return await fail(L("القارئ ليس لديه تلاوة لهذه الآيات")) }
                     // whole/partial surah file, downloaded alone if it is not on the phone yet
                     if !FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) {
-                        let okDl = await ReciteDownloads.shared.downloadMossad(s)
+                        let okDl = await ReciteDownloads.shared.downloadMossad(s, priority: true)
                         guard okDl else { return await fail(L("تعذّر تحميل تلاوة السورة. تحقق من الاتصال وأعد المحاولة.")) }
                     }
                     recs[i] = Recite.surahFile(s, rid: rid)
