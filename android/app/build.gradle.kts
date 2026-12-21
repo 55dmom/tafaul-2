@@ -1,3 +1,7 @@
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -67,7 +71,7 @@ val downloadMossad = tasks.register("downloadMossad") {
                 val url = if (h.isEmpty()) "https://archive.org/download/010_20221110/$name.mp3"
                           else "https://$h/items/010_20221110/$name.mp3"
                 ok = runCatching {
-                    val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                    val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                         connectTimeout = 15_000; readTimeout = 60_000
                         setRequestProperty("User-Agent", "Tafaul-build")
                     }
