@@ -60,7 +60,29 @@ val downloadMossad = tasks.register("downloadMossad") {
         val outDir = mossadAssetsDir.asFile.resolve("recite/mossad").apply { mkdirs() }
         val surahs = listOf(10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107)
         val hosts = listOf("ia800607.us.archive.org/12", "ia600607.us.archive.org/12")
-        val hasFfmpeg = runCatching { ProcessBuilder("ffmpeg", "-version").start().waitFor() == 0 }.getOrDefault(false)
+        var ffmpeg = "ffmpeg"
+        var hasFfmpeg = runCatching { ProcessBuilder(ffmpeg, "-version").redirectErrorStream(true).start().waitFor() == 0 }.getOrDefault(false)
+        if (!hasFfmpeg) {
+            // CI runner has no ffmpeg: fetch a static build so the APK carries AAC (~31 MB), not MP3 (~91 MB).
+            val ffDir = layout.buildDirectory.dir("ffmpeg-static").get().asFile.apply { mkdirs() }
+            val tar = ffDir.resolve("ffmpeg.tar.xz")
+            val fetched = runCatching {
+                val conn = (URL("https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000; readTimeout = 120_000
+                }
+                conn.inputStream.use { input -> tar.outputStream().use { input.copyTo(it) } }
+                tar.length() > 10_000_000 &&
+                    ProcessBuilder("tar", "-xJf", tar.absolutePath, "-C", ffDir.absolutePath, "--strip-components=1")
+                        .redirectErrorStream(true).start().waitFor() == 0
+            }.getOrDefault(false)
+            val local = ffDir.resolve("ffmpeg")
+            if (fetched && local.exists()) {
+                local.setExecutable(true)
+                ffmpeg = local.absolutePath
+                hasFfmpeg = runCatching { ProcessBuilder(ffmpeg, "-version").redirectErrorStream(true).start().waitFor() == 0 }.getOrDefault(false)
+            }
+            println("mossad ffmpeg static fetched=$fetched hasFfmpeg=$hasFfmpeg")
+        }
         for (s in surahs) {
             val name = "%03d".format(s)
             val m4a = outDir.resolve("$name.m4a")
@@ -82,7 +104,7 @@ val downloadMossad = tasks.register("downloadMossad") {
             }
             check(ok) { "Mossad surah $name could not be fetched for bundling" }
             if (hasFfmpeg) {
-                val rc = ProcessBuilder("ffmpeg", "-v", "error", "-y", "-i", mp3.absolutePath,
+                val rc = ProcessBuilder(ffmpeg, "-v", "error", "-y", "-i", mp3.absolutePath,
                     "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "40k", m4a.absolutePath)
                     .redirectErrorStream(true).start().waitFor()
                 check(rc == 0 && m4a.length() > 50_000) { "Mossad surah $name transcode failed" }
