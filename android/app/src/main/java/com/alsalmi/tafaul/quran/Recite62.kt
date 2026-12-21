@@ -42,6 +42,7 @@ data class Reciter(
     val shortAr: String,
     val bitrate: Int,
     val hasBundled: Boolean = false,
+    val partial: Boolean = false,        // only some surahs, as whole-surah files (Abdulrahman Mossad)
 )
 
 object Recite {
@@ -56,7 +57,27 @@ object Recite {
         Reciter("ar.muhammadayyoub", "محمد أيوب", "محمد أيوب", 128),
         Reciter("ar.shaatree", "أبو بكر الشاطري", "أبو بكر الشاطري", 64),
         Reciter("ar.aymanswoaid", "أيمن سويد", "أيمن سويد", 64),
+        Reciter(MOSSAD_ID, "عبدالرحمن مسعد", "عبدالرحمن مسعد", 128, partial = true),
     )
+
+    // عبدالرحمن مسعد: no complete mushaf, no per-ayah files. Verified 2026-12-21 against archive.org
+    // item 010_20221110 (same files surahquran.com lists): exactly these 12 whole/partial surah MP3s.
+    const val MOSSAD_ID = "ar.mossad"
+    val mossadSurahs: List<Triple<Int, String, Boolean>> = listOf(
+        Triple(10, "من سورة يونس", false), Triple(19, "أواخر سورة مريم", false), Triple(23, "من سورة المؤمنون", false),
+        Triple(29, "سورة العنكبوت", true), Triple(32, "سورة السجدة", true), Triple(49, "سورة الحجرات", true),
+        Triple(73, "سورة المزمل", true), Triple(78, "سورة النبأ", true), Triple(87, "سورة الأعلى", true),
+        Triple(88, "سورة الغاشية", true), Triple(100, "سورة العاديات", true), Triple(107, "سورة الماعون", true),
+    )
+    fun isMossad(rid: String) = rid == MOSSAD_ID
+    fun mossadHas(s: Int) = mossadSurahs.any { it.first == s }
+    fun juzOf(s: Int): Int {
+        val g = MushafData.global(s, 1); var j = 1
+        MushafMeta.juz.forEachIndexed { i, st -> if (MushafData.global(st.first, st.second) <= g) j = i + 1 }
+        return j
+    }
+    fun surahFile(s: Int, rid: String = reciterId) = File(dirFor(rid), "surah%03d.mp3".format(s))
+    fun surahRemoteUrl(s: Int) = "https://archive.org/download/010_20221110/%03d.mp3".format(s)
 
     const val DEFAULT_RECITER_ID = "ar.alafasy"
 
@@ -113,9 +134,15 @@ object Recite {
         set(v) = Prefs.setBool("recite.opusBad", v)
     /** The bundled recording is used for this surah (offline from install). */
     fun useAsset(s: Int, rid: String = reciterId) = isBundled(s, rid) && !opusBad
-    fun downloaded(s: Int, rid: String = reciterId): Boolean = Prefs.bool(dlKey(s, rid)) && (1..ayas(s)).all { file(s, it, rid).let { f -> f.exists() && f.length() > 0 } }
+    fun downloaded(s: Int, rid: String = reciterId): Boolean =
+        if (isMossad(rid)) mossadHas(s) && surahFile(s, rid).let { it.exists() && it.length() > 0 }
+        else Prefs.bool(dlKey(s, rid)) && (1..ayas(s)).all { file(s, it, rid).let { f -> f.exists() && f.length() > 0 } }
     fun available(s: Int, rid: String = reciterId) = useAsset(s, rid) || downloaded(s, rid)
-    fun bytes(s: Int, rid: String = reciterId): Long = if (useAsset(s, rid)) 0 else (1..ayas(s)).sumOf { file(s, it, rid).let { f -> if (f.exists()) f.length() else 0L } }
+    fun bytes(s: Int, rid: String = reciterId): Long = when {
+        isMossad(rid) -> surahFile(s, rid).let { if (it.exists()) it.length() else 0L }
+        useAsset(s, rid) -> 0
+        else -> (1..ayas(s)).sumOf { file(s, it, rid).let { f -> if (f.exists()) f.length() else 0L } }
+    }
     fun downloadedList(rid: String = reciterId): List<Int> = (1..114).filter { !useAsset(it, rid) && Prefs.bool(dlKey(it, rid)) }
     /** v5.1.1: size of each surah's MP3 download in KB (64 kbps, measured on the CDN Nov 2 2026; the whole Qur'an ≈ 860 MB). */
     private val KB = intArrayOf(381, 58527, 38624, 38408, 30231, 34941, 38641, 14677, 29184, 21669, 22345, 20288, 9765, 9807, 7779, 20426, 16062, 16127, 10322, 13211, 12717, 14243, 12063, 15758, 9527, 16064, 13510, 16391, 10959, 9367, 5268, 3856, 12871, 8393, 7789, 8571, 11964, 8599, 13131, 12655, 9265, 9392, 9935, 4671, 5157, 7659, 5913, 5777, 3993, 4535, 4490, 3996, 3824, 3990, 5638, 5980, 6612, 4872, 5014, 3591, 2314, 1683, 2031, 2580, 2869, 2843, 3597, 3690, 3284, 2577, 2260, 2685, 1941, 2657, 1722, 2538, 2337, 2218, 1966, 1681, 1052, 921, 2352, 1199, 1475, 729, 793, 1010, 1606, 879, 606, 829, 456, 285, 486, 697, 294, 918, 411, 497, 442, 434, 165, 394, 323, 270, 395, 128, 365, 206, 261, 113, 198, 336)
@@ -128,7 +155,7 @@ object Recite {
         return f
     }
     /** Every surah that is not on the phone yet, one after the other (resumable). */
-    fun downloadAll() { for (s in 1..114) if (!available(s)) download(s) }
+    fun downloadAll() { for (s in 1..114) if (!available(s) && (!isMossad(reciterId) || mossadHas(s))) download(s) }
     fun stopAll() { for (s in progress.keys.toList()) stop(s) }
 
     private val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -136,6 +163,19 @@ object Recite {
     /** Ayat one by one (resumable: finished files are kept), then the surah is marked downloaded. */
     fun download(s: Int, done: (Boolean) -> Unit = {}) {
         val rid = reciterId
+        if (isMossad(rid)) {
+            if (!mossadHas(s) || s in progress || downloaded(s, rid)) { if (!mossadHas(s)) failed[s] = true; done(false); return }
+            progress[s] = 0f; failed.remove(s)
+            pool.execute {
+                var b: ByteArray? = null
+                for (t in 0 until 3) { b = runCatching { Backend.getBytes(surahRemoteUrl(s), 40_000_000, 120_000) }.getOrNull(); if (b != null && b.size > 100_000) break; Thread.sleep(800L * (t + 1)) }
+                val ok = b != null && b.size > 100_000 && runCatching {
+                    val tmp = File(dirFor(rid), "surah%03d.part".format(s)); tmp.writeBytes(b); tmp.renameTo(surahFile(s, rid))
+                }.getOrDefault(false)
+                Backend.main { progress.remove(s); if (ok) { Prefs.setBool(dlKey(s, rid), true); failed.remove(s) } else failed[s] = true; ver.intValue++; done(ok) }
+            }
+            return
+        }
         if (useAsset(s, rid) || s in progress) return
         progress[s] = 0f; failed.remove(s)
         synchronized(cancel) { cancel.remove(s) }
@@ -168,7 +208,7 @@ object Recite {
         val rid = reciterId
         if (useAsset(s, rid)) return
         if (RecitePlayer.surah.intValue == s) RecitePlayer.stop()
-        Prefs.remove(dlKey(s, rid)); (1..ayas(s)).forEach { file(s, it, rid).delete() }; ver.intValue++
+        Prefs.remove(dlKey(s, rid)); if (isMossad(rid)) surahFile(s, rid).delete(); (1..ayas(s)).forEach { file(s, it, rid).delete() }; ver.intValue++
     }
     fun sizeLabel(b: Long): String = if (b >= 1_000_000) L("{0} م.ب", Lang.num((b / 100_000) / 10.0)) else L("{0} ك.ب", Lang.num(b / 1000))
 }
@@ -200,6 +240,7 @@ object RecitePlayer {
     private val h = Handler(Looper.getMainLooper())
     private var focus: AudioFocusRequest? = null
     var testNoAudio = false
+    var surahMode = false        // Mossad: one whole-surah file, no per-ayah tracking
 
     val active get() = cur.value != null
     /** Tests: finish the current ayah (or the basmala) as if its recording ended after durMs. */
@@ -212,6 +253,8 @@ object RecitePlayer {
         if (!Recite.available(s)) { needs.value = s; stop(keepNeeds = true); return }
         needs.value = null
         surah.intValue = s
+        if (Recite.isMossad(Recite.reciterId)) { surahMode = true; start(s, 1, basmala = false); return }
+        surahMode = false
         start(s, a, basmala = a == 1 && s != 1 && s != 9)
     }
     fun toggle() {
@@ -266,7 +309,8 @@ object RecitePlayer {
             if (Recite.useAsset(ss)) {
                 if (viaCopy) m.setDataSource(Recite.assetCopy(ss, aa).absolutePath)
                 else ctx.assets.openFd(Recite.asset(ss, aa)).use { fd -> m.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
-            } else m.setDataSource(Recite.file(ss, aa).absolutePath)
+            } else if (Recite.isMossad(Recite.reciterId)) m.setDataSource(Recite.surahFile(ss).absolutePath)
+            else m.setDataSource(Recite.file(ss, aa).absolutePath)
             m.setOnPreparedListener { p ->
                 if (my != seq || mp !== p) return@setOnPreparedListener
                 preparedSeq = my
@@ -306,6 +350,7 @@ object RecitePlayer {
     }
 
     private fun done(s: Int, a: Int, basmala: Boolean, durMs: Long) {
+        if (surahMode) { surahMode = false; stop(); onFinished?.invoke(); return }
         if (basmala) { start(s, a, false); return }
         val g = MushafData.global(s, a)
         onAyahDone?.invoke(g)
@@ -419,6 +464,7 @@ private fun ReciteNoticeBody() {
         PIcon(if (needs != null) "cloud-arrow-down" else "warning-circle", if (needs != null) accent else Color(0xFFE5484D), 20.dp); Spacer(Modifier.width(8.dp))
         Txt(when {
             needs != null && p != null -> L("جارٍ تحميل سورة {0}… {1}", Mushaf.surahName(needs), Lang.num((p * 100).toInt()) + Lang.pct)
+            needs != null && Recite.currentReciter.partial && !Recite.mossadHas(needs) -> L("القارئ ليس لديه تلاوة لهذه الآيات")
             needs != null && Recite.failed[needs] == true -> L("تعذّر التحميل، تأكد من الإنترنت")
             err != null -> err
             needs != null -> L("سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت", Mushaf.surahName(needs))
@@ -430,7 +476,7 @@ private fun ReciteNoticeBody() {
         if (p != null) ProgressBar(p, height = 5.dp)
         else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton(Recite.currentReciter.shortAr, { showReciterSheet() }, Modifier.weight(1f), icon = "users")
-            if (ReciteFeatures.downloads) PrimaryButton(L("تحميل السورة"), { RecitePlayer.error.value = null; Recite.download(needs) { ok -> if (ok && RecitePlayer.needs.value == needs) RecitePlayer.play(MushafData.global(needs, 1)) } }, Modifier.weight(1.2f), icon = "download-simple")
+            if (ReciteFeatures.downloads && !(Recite.currentReciter.partial && !Recite.mossadHas(needs))) PrimaryButton(L("تحميل السورة"), { RecitePlayer.error.value = null; Recite.download(needs) { ok -> if (ok && RecitePlayer.needs.value == needs) RecitePlayer.play(MushafData.global(needs, 1)) } }, Modifier.weight(1.2f), icon = "download-simple")
         }
     }
 }
@@ -490,6 +536,7 @@ fun ReciteDownloadsScreen() {
                     Column(Modifier.weight(1f)) {
                         Txt(Mushaf.surahName(s), size = 15.sp, weight = FontWeight.SemiBold)
                         Txt(when {
+                            rec.partial && !Recite.mossadHas(s) -> L("القارئ ليس لديه تلاوة لهذه الآيات")
                             Recite.useAsset(s) -> L("مضمّنة في التطبيق")
                             p != null -> L("جارٍ التحميل… {0}", Lang.num((p * 100).toInt()) + Lang.pct)
                             Recite.downloaded(s) -> L("محمّلة · {0}", Recite.sizeLabel(Recite.bytes(s)))
@@ -502,7 +549,7 @@ fun ReciteDownloadsScreen() {
                         Recite.useAsset(s) -> PIcon("check-circle", Color(0xFF34C759), 22.dp, fill = true)
                         p != null -> RoundIconButton("x", { Recite.stop(s) }, size = 34.dp)
                         Recite.downloaded(s) -> RoundIconButton("trash", { Recite.delete(s) }, tint = Color(0xFFE5484D), size = 34.dp)
-                        ReciteFeatures.downloads -> RoundIconButton("download-simple", { Recite.download(s) }, tint = t.accent, size = 34.dp)
+                        ReciteFeatures.downloads && !(rec.partial && !Recite.mossadHas(s)) -> RoundIconButton("download-simple", { Recite.download(s) }, tint = t.accent, size = 34.dp)
                     }
                     Spacer(Modifier.width(4.dp))
                     if (Recite.available(s)) RoundIconButton("play", { Nav.push("mushaf", "sura=$s"); RecitePlayer.play(MushafData.global(s, 1)) }, size = 34.dp)
@@ -534,6 +581,7 @@ fun ReciterSheetContent() {
             val sel = rec.id == curId
             val dlCount = Recite.downloadedList(rec.id).size
             val statusTxt = buildString {
+                if (rec.partial) append(L("{0} سورة فقط — زر «المتوفر» بجانب الاسم", Lang.num(Recite.mossadSurahs.size)))
                 if (rec.hasBundled) append(L("مضمّن 41 سورة"))
                 if (dlCount > 0) {
                     if (isNotEmpty()) append(" · ")
@@ -552,7 +600,39 @@ fun ReciterSheetContent() {
                     Txt(rec.nameAr, size = 15.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) t.accent else t.fg)
                     Txt(statusTxt, size = 12.sp, color = t.sub)
                 }
+                if (rec.partial) SecondaryButton(L("المتوفر"), { showMossadSheet() }, icon = "list")
                 if (sel) PIcon("check-circle", t.accent, 22.dp, fill = true)
+            }
+        }
+    }
+}
+
+/** «المتوفر بصوت عبدالرحمن مسعد»: exact surahs/ajza he recorded (side button beside his name). */
+fun showMossadSheet() {
+    Sheets.show {
+        val t = tt()
+        Prefs.watch(); Recite.ver.intValue
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PIcon("list", t.accent, 22.dp); Spacer(Modifier.width(8.dp))
+            Txt(L("المتوفر بصوت عبدالرحمن مسعد"), size = 18.sp, weight = FontWeight.Bold)
+        }
+        Txt(L("هذه السور والأجزاء فقط متوفرة بصوت عبدالرحمن مسعد، وما عداها: القارئ ليس لديه تلاوة لهذه الآيات."), size = 12.5.sp, color = t.sub)
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(Recite.mossadSurahs, key = { it.first }) { (s, label, complete) ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Txt(label, size = 15.sp, weight = FontWeight.SemiBold)
+                        Txt(L("الجزء {0}", Lang.num(Recite.juzOf(s))) + " · " + if (complete) L("سورة كاملة") else L("مقطع من السورة"), size = 12.sp, color = t.sub)
+                    }
+                    when {
+                        Recite.downloaded(s, Recite.MOSSAD_ID) -> PIcon("check-circle", Color(0xFF34C759), 22.dp, fill = true)
+                        Recite.progress[s] != null -> Txt(L("جارٍ التحميل…"), size = 12.sp, color = t.sub)
+                        else -> RoundIconButton("download-simple", { Recite.reciterId = Recite.MOSSAD_ID; Recite.download(s) }, tint = t.accent, size = 34.dp)
+                    }
+                }
             }
         }
     }

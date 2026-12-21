@@ -1,4 +1,4 @@
-# XcodeGen spec for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b59
+# XcodeGen spec for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b60
 name: Tafaul
 options:
   deploymentTarget:
@@ -31,7 +31,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "59"
+        CFBundleVersion: "60"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
         NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
@@ -88,7 +88,7 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "59"
+        CURRENT_PROJECT_VERSION: "60"
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
@@ -107,7 +107,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "59"
+        CFBundleVersion: "60"
         NSWidgetWantsLocation: true
         UIAppFonts:
           - Amiri-Bold.ttf
@@ -125,4 +125,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "59"
+        CURRENT_PROJECT_VERSION: "60"

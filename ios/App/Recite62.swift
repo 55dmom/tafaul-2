@@ -29,6 +29,7 @@ struct Reciter: Identifiable, Equatable {
     let shortAr: String
     let bitrate: Int
     let hasBundled: Bool
+    var partial: Bool = false        // only some surahs, as whole-surah files (Abdulrahman Mossad)
 }
 
 enum Recite {
@@ -45,7 +46,30 @@ enum Recite {
         Reciter(id: "ar.muhammadayyoub", nameAr: "محمد أيوب", shortAr: "محمد أيوب", bitrate: 128, hasBundled: false),
         Reciter(id: "ar.shaatree", nameAr: "أبو بكر الشاطري", shortAr: "أبو بكر الشاطري", bitrate: 64, hasBundled: false),
         Reciter(id: "ar.aymanswoaid", nameAr: "أيمن سويد", shortAr: "أيمن سويد", bitrate: 64, hasBundled: false),
+        Reciter(id: mossadID, nameAr: "عبدالرحمن مسعد", shortAr: "عبدالرحمن مسعد", bitrate: 128, hasBundled: false, partial: true),
     ]
+
+    // عبدالرحمن مسعد: no complete mushaf and no per-ayah files. Verified 2026-12-21 against the
+    // archive.org item 010_20221110 (the same files surahquran.com lists for him): exactly these 12
+    // whole-surah / partial-surah MP3s. Anything else is honestly «القارئ ليس لديه تلاوة لهذه الآيات».
+    static let mossadID = "ar.mossad"
+    static let mossadSurahs: [(s: Int, label: String, complete: Bool)] = [
+        (10, "من سورة يونس", false), (19, "أواخر سورة مريم", false), (23, "من سورة المؤمنون", false),
+        (29, "سورة العنكبوت", true), (32, "سورة السجدة", true), (49, "سورة الحجرات", true),
+        (73, "سورة المزمل", true), (78, "سورة النبأ", true), (87, "سورة الأعلى", true),
+        (88, "سورة الغاشية", true), (100, "سورة العاديات", true), (107, "سورة الماعون", true),
+    ]
+    static func isMossad(_ rid: String) -> Bool { rid == mossadID }
+    static func mossadHas(_ s: Int) -> Bool { mossadSurahs.contains { $0.s == s } }
+    static func mossadLabel(_ s: Int) -> String? { mossadSurahs.first { $0.s == s }?.label }
+    static func juzOf(_ s: Int) -> Int {
+        let g = MushafData.shared.global(s, 1)
+        var j = 1
+        for (i, st) in MushafMeta.juz.enumerated() where MushafData.shared.global(st.s, st.a) <= g { j = i + 1 }
+        return j
+    }
+    static func surahFile(_ s: Int, rid: String) -> URL { dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s)) }
+    static func surahRemoteURL(_ s: Int) -> URL { URL(string: String(format: "https://archive.org/download/010_20221110/%03d.mp3", s))! }
 
     static func reciter(for id: String?) -> Reciter {
         allReciters.first(where: { $0.id == id }) ?? allReciters[0]
@@ -106,6 +130,7 @@ enum Recite {
     }
 
     static func downloaded(_ s: Int, rid: String = reciterId) -> Bool {
+        if isMossad(rid) { return mossadHas(s) && FileManager.default.fileExists(atPath: surahFile(s, rid: rid).path) }
         let d = dirFor(rid)
         return !isBundled(s, rid: rid) && (1...ayas(s)).allSatisfy { FileManager.default.fileExists(atPath: d.appendingPathComponent(key(s, $0) + ".mp3").path) }
     }
@@ -117,6 +142,7 @@ enum Recite {
     static func available(_ s: Int, rid: String = reciterId) -> Bool { isBundled(s, rid: rid) || downloaded(s, rid: rid) }
 
     static func bytes(_ s: Int, rid: String = reciterId) -> Int64 {
+        if isMossad(rid) { return ((try? FileManager.default.attributesOfItem(atPath: surahFile(s, rid: rid).path)[.size] as? NSNumber)?.int64Value ?? 0) }
         if isBundled(s, rid: rid) { return 0 }
         let d = dirFor(rid)
         return (1...ayas(s)).reduce(Int64(0)) { t, a in t + ((try? FileManager.default.attributesOfItem(atPath: d.appendingPathComponent(key(s, a) + ".mp3").path)[.size] as? NSNumber)?.int64Value ?? 0) }
@@ -138,6 +164,31 @@ final class ReciteDownloads: ObservableObject {
 
     func start(_ s: Int) {
         let rid = Recite.reciterId
+        if Recite.isMossad(rid) {
+            guard Recite.mossadHas(s), progress[s] == nil, !Recite.available(s, rid: rid) else {
+                if !Recite.mossadHas(s) { failed.insert(s) }
+                return
+            }
+            failed.remove(s); cancelled.remove(s); progress[s] = 0
+            Task.detached(priority: .utility) { [weak self] in
+                var ok = false
+                for _ in 0..<3 {
+                    if let (tmp, resp) = try? await URLSession.shared.download(from: Recite.surahRemoteURL(s)),
+                       (resp as? HTTPURLResponse)?.statusCode == 200,
+                       ((try? FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? NSNumber)?.intValue ?? 0) > 100_000 {
+                        let dst = Recite.surahFile(s, rid: rid)
+                        try? FileManager.default.removeItem(at: dst)
+                        if (try? FileManager.default.moveItem(at: tmp, to: dst)) != nil { ok = true; break }
+                    }
+                }
+                await MainActor.run {
+                    self?.progress[s] = nil
+                    if !ok { self?.failed.insert(s) }
+                    self?.ver += 1
+                }
+            }
+            return
+        }
         guard progress[s] == nil, !Recite.available(s, rid: rid) else { return }
         failed.remove(s); cancelled.remove(s); progress[s] = 0
         Task.detached(priority: .utility) { [weak self] in
@@ -187,6 +238,7 @@ final class ReciteDownloads: ObservableObject {
         guard !Recite.isBundled(s, rid: rid) else { return }
         if RecitePlayer.shared.cur.map({ MushafData.shared.locate($0).0 }) == s { RecitePlayer.shared.stop() }
         let d = Recite.dirFor(rid)
+        if Recite.isMossad(rid) { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
         for a in 1...Recite.ayas(s) { try? FileManager.default.removeItem(at: d.appendingPathComponent(Recite.key(s, a) + ".mp3")) }
         ver += 1
     }
@@ -213,6 +265,7 @@ final class RecitePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     var onAyahDone: ((Int) -> Void)? = nil
     var onFinished: (() -> Void)? = nil
     private var player: AVAudioPlayer?
+    private var surahMode = false        // Mossad: one whole-surah file, no per-ayah tracking
     private var gapWork: DispatchWorkItem?
 
     func play(_ g: Int, teachMode: Bool = false, onlySurah: Bool = false) {
@@ -221,6 +274,15 @@ final class RecitePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
         let (s, a) = MushafData.shared.locate(g)
         guard Recite.available(s) else { needs = s; cur = nil; playing = false; return }
         needs = nil
+        if Recite.isMossad(Recite.reciterId) {
+            surahMode = true
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+            try? AVAudioSession.sharedInstance().setActive(true)
+            cur = MushafData.shared.global(s, 1); inBasmala = false
+            start(Recite.surahFile(s, rid: Recite.reciterId))
+            return
+        }
+        surahMode = false
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try? AVAudioSession.sharedInstance().setActive(true)
         cur = g
@@ -248,6 +310,7 @@ final class RecitePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
         DispatchQueue.main.async { self.done(p.duration) }
     }
     private func done(_ dur: TimeInterval) {
+        if surahMode { surahMode = false; let f = onFinished; stop(); f?(); return }
         guard let g = cur else { return }
         let (s, a) = MushafData.shared.locate(g)
         if inBasmala { inBasmala = false; start(Recite.file(s, a)); return }
@@ -273,6 +336,7 @@ final class RecitePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
 /// v5.3.0: Reciter selector sheet (all 10 verified reciters).
 struct ReciterPickerSheet: View {
     @ObservedObject var dl = ReciteDownloads.shared
+    @StateObject private var showMossad = VBox<Bool>(false)
     @EnvironmentObject var theme: ThemeStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -300,6 +364,13 @@ struct ReciterPickerSheet: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
+                                if rec.partial {
+                                    Button { showMossad.v = true } label: {
+                                        Label(L("المتوفر"), systemImage: "list.bullet")
+                                            .font(.caption.weight(.bold))
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
                                 if sel {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.title3)
@@ -316,6 +387,7 @@ struct ReciterPickerSheet: View {
                         .textCase(nil)
                 }
             }
+            .sheet(isPresented: Binding(get: { showMossad.v }, set: { showMossad.v = $0 })) { MossadAvailabilitySheet() }
             .navigationTitle(L("اختيار القارئ"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -329,6 +401,7 @@ struct ReciterPickerSheet: View {
 
     private func statusText(_ rec: Reciter, _ dlCount: Int) -> String {
         var parts: [String] = []
+        if rec.partial { parts.append(L("{0} سورة فقط — زر «المتوفر» بجانب الاسم", Recite.mossadSurahs.count.ar)) }
         if rec.hasBundled { parts.append(L("مضمّن 41 سورة")) }
         if dlCount > 0 { parts.append(L("{0} سورة محمّلة", dlCount.ar)) }
         if parts.isEmpty { parts.append(L("تحميل عند الطلب")) }
@@ -353,14 +426,16 @@ struct RecitePlayerBar: View {
                         } else {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: Recite.currentReciter.shortAr).font(.caption2.weight(.bold)).foregroundStyle(accent)
-                                Text(verbatim: dl.failed.contains(s) ? L("تعذّر التحميل، تأكد من الإنترنت") : L("سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت", Mushaf.surahName(s)))
+                                Text(verbatim: (Recite.currentReciter.partial && !Recite.mossadHas(s))
+                                     ? L("القارئ ليس لديه تلاوة لهذه الآيات")
+                                     : dl.failed.contains(s) ? L("تعذّر التحميل، تأكد من الإنترنت") : L("سورة {0} غير محمّلة. حمّلها مرة وحدة وتشتغل بدون نت", Mushaf.surahName(s)))
                                     .font(.footnote.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
                             Button { showReciters.v = true } label: {
                                 Image(systemName: "person.wave.2").foregroundStyle(accent)
                             }.buttonStyle(.bordered)
-                            if dl.on { Button(L("تحميل السورة")) { dl.start(s) }.buttonStyle(.borderedProminent).tint(accent).font(.footnote.weight(.bold)) }
+                            if dl.on && !(Recite.currentReciter.partial && !Recite.mossadHas(s)) { Button(L("تحميل السورة")) { dl.start(s) }.buttonStyle(.borderedProminent).tint(accent).font(.footnote.weight(.bold)) }
                         }
                         Button { p.needs = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                     }
@@ -455,7 +530,8 @@ struct ReciteDownloadsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Mushaf.surahName(s)).font(.body.weight(.semibold))
                 Group {
-                    if Recite.isBundled(s) { Text(verbatim: L("مضمّنة في التطبيق")) }
+                    if rec.partial && !Recite.mossadHas(s) { Text(verbatim: L("القارئ ليس لديه تلاوة لهذه الآيات")) }
+                    else if Recite.isBundled(s) { Text(verbatim: L("مضمّنة في التطبيق")) }
                     else if let p = dl.progress[s] { Text(verbatim: L("جارٍ التحميل… {0}", "\(Int(p * 100).ar)٪")) }
                     else if Recite.downloaded(s) { Text(verbatim: L("محمّلة · {0}", Recite.sizeLabel(Recite.bytes(s)))) }
                     else if dl.failed.contains(s) { Text(verbatim: L("تعذّر التحميل، تأكد من الإنترنت")) }
@@ -468,9 +544,53 @@ struct ReciteDownloadsView: View {
                 if Recite.downloaded(s) { Button { dl.delete(s) } label: { Image(systemName: "trash").foregroundStyle(.red) }.buttonStyle(.borderless) }
             } else if dl.progress[s] != nil {
                 Button { dl.cancel(s) } label: { Image(systemName: "stop.circle").foregroundStyle(.secondary) }.buttonStyle(.borderless)
-            } else if dl.on {
+            } else if dl.on && !(rec.partial && !Recite.mossadHas(s)) {
                 Button { dl.start(s) } label: { Image(systemName: "icloud.and.arrow.down").foregroundStyle(accent) }.buttonStyle(.borderless)
             }
         }
+    }
+}
+
+/// «المتوفر بصوت عبدالرحمن مسعد»: the exact surahs/ajza he recorded (side button beside his name).
+struct MossadAvailabilitySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var dl = ReciteDownloads.shared
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Recite.mossadSurahs, id: \.s) { it in
+                        HStack(spacing: 12) {
+                            Text(verbatim: it.s.ar).font(.caption.weight(.bold))
+                                .frame(width: 34, height: 34)
+                                .background(Color.accentColor.opacity(0.12), in: Circle())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: it.label).font(.body.weight(.semibold))
+                                Text(verbatim: L("الجزء {0}", Recite.juzOf(it.s).ar) + " · " + (it.complete ? L("سورة كاملة") : L("مقطع من السورة")))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if Recite.downloaded(it.s, rid: Recite.mossadID) {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            } else if dl.progress[it.s] != nil {
+                                ProgressView().scaleEffect(0.8)
+                            } else {
+                                Button { Recite.reciterId = Recite.mossadID; dl.start(it.s) } label: {
+                                    Image(systemName: "icloud.and.arrow.down")
+                                }.buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(verbatim: L("هذه السور والأجزاء فقط متوفرة بصوت عبدالرحمن مسعد، وما عداها: القارئ ليس لديه تلاوة لهذه الآيات."))
+                        .font(.caption).textCase(nil)
+                }
+            }
+            .navigationTitle(L("المتوفر بصوت عبدالرحمن مسعد"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { dismiss() } } }
+        }
+        .environment(\.layoutDirection, Lang.direction)
+        .id(dl.ver)
     }
 }

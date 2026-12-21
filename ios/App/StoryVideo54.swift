@@ -275,7 +275,7 @@ final class StoryPreviewAudio: ObservableObject {
 // MARK: - Model
 
 final class StoryVideoModel: ObservableObject {
-    enum AudioState { case idle, loading, ready, failed }
+    enum AudioState { case idle, loading, ready, failed, unavailable }
 
     @Published var sceneID: String = UserDefaults.standard.string(forKey: "story.scene") ?? "" {
         didSet { UserDefaults.standard.set(sceneID, forKey: "story.scene") }
@@ -362,6 +362,10 @@ final class StoryVideoModel: ObservableObject {
     func recitationURL(_ g: Int?) -> URL? {
         guard withRecitation, let g else { return nil }
         let (s, a) = MushafData.shared.locate(g)
+        if Recite.isMossad(reciterID) {
+            let f = Recite.surahFile(s, rid: reciterID)
+            return FileManager.default.fileExists(atPath: f.path) ? f : nil
+        }
         return Recite.file(s, a, rid: reciterID)
     }
 
@@ -370,6 +374,27 @@ final class StoryVideoModel: ObservableObject {
         guard withRecitation, let g else { audio = .idle; return }
         let (s, a) = MushafData.shared.locate(g)
         let rid = reciterID
+        if Recite.isMossad(rid) {
+            // Mossad recorded whole/partial surahs only: download the chosen surah file alone,
+            // and say plainly when he has no recitation for these ayat.
+            guard Recite.mossadHas(s) else { audio = .unavailable; return }
+            if FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) { audio = .ready; return }
+            audio = .loading
+            Task {
+                var ok = false
+                for _ in 0..<3 {
+                    if let (tmp, resp) = try? await URLSession.shared.download(from: Recite.surahRemoteURL(s)),
+                       (resp as? HTTPURLResponse)?.statusCode == 200,
+                       ((try? FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? NSNumber)?.intValue ?? 0) > 100_000 {
+                        let dst = Recite.surahFile(s, rid: rid)
+                        try? FileManager.default.removeItem(at: dst)
+                        if (try? FileManager.default.moveItem(at: tmp, to: dst)) != nil { ok = true; break }
+                    }
+                }
+                await MainActor.run { if rid == self.reciterID { self.audio = ok ? .ready : .failed } }
+            }
+            return
+        }
         if Recite.file(s, a, rid: rid) != nil { audio = .ready; return }
         audio = .loading
         Task {
@@ -436,6 +461,24 @@ final class StoryVideoModel: ObservableObject {
             for (i, it) in items.enumerated() {
                 guard let g = it.payload.ayah else { continue }
                 let (s, a) = MushafData.shared.locate(g)
+                if Recite.isMossad(rid) {
+                    guard Recite.mossadHas(s) else { return await fail(L("القارئ ليس لديه تلاوة لهذه الآيات")) }
+                    if i == 0 {
+                        // whole/partial surah file, downloaded alone if it is not on the phone yet
+                        if !FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) {
+                            await MainActor.run { self.ensureAudio(g) }
+                            for _ in 0..<120 {
+                                if FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) { break }
+                                try? await Task.sleep(nanoseconds: 500_000_000)
+                            }
+                        }
+                        guard FileManager.default.fileExists(atPath: Recite.surahFile(s, rid: rid).path) else {
+                            return await fail(L("تعذّر تحميل تلاوة السورة. تحقق من الاتصال وأعد المحاولة."))
+                        }
+                        recs[i] = Recite.surahFile(s, rid: rid)
+                    }
+                    continue
+                }
                 guard let u = await StoryAyahAudio.ensure(s, a, rid: rid) else {
                     return await fail(L("تعذّر تحميل تلاوة الآية {0}. تحقق من الاتصال وأعد المحاولة.", a.ar))
                 }
@@ -779,6 +822,7 @@ struct StoryVideoPreview: View {
 /// Everything the fifth option lets the person control.
 struct StoryVideoControls: View {
     @ObservedObject var vm: StoryVideoModel
+    @StateObject private var showMossad = VBox<Bool>(false)
     @ObservedObject private var scenes = TsbScenes.shared
     let payload: StoryCardPayload
     let accent: Color
@@ -870,6 +914,14 @@ struct StoryVideoControls: View {
                     .padding(.horizontal, 12).padding(.vertical, 10)
                     .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
+                if Recite.isMossad(vm.reciterID) {
+                    Button { showMossad.v = true } label: {
+                        Label(L("السور والأجزاء المتوفرة بصوته"), systemImage: "list.bullet")
+                            .font(.footnote.weight(.bold))
+                    }
+                    .buttonStyle(.bordered)
+                    .sheet(isPresented: Binding(get: { showMossad.v }, set: { showMossad.v = $0 })) { MossadAvailabilitySheet() }
+                }
                 statusLine
                 volumeRow(L("مستوى التلاوة"), $vm.recVol, 0.4...1.0)
                 if vm.storedBytes > 0 {
@@ -892,6 +944,8 @@ struct StoryVideoControls: View {
             Button { vm.ensureAudio(payload.ayah) } label: {
                 Label(L("تعذّر التحميل — اضغط للمحاولة مرة أخرى"), systemImage: "arrow.clockwise").font(.caption).foregroundStyle(.orange)
             }
+        case .unavailable:
+            Label(L("القارئ ليس لديه تلاوة لهذه الآيات"), systemImage: "exclamationmark.circle.fill").font(.caption).foregroundStyle(.orange)
         case .idle:
             Text(verbatim: L("تُحمَّل تلاوة هذه الآية فقط، لا السورة كاملة.")).font(.caption).foregroundStyle(.secondary)
         }

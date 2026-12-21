@@ -360,6 +360,22 @@ object StoryAyahAudio {
 
     /** Blocking (call off the main thread). The recitation file of this one ayah; downloads that ayah only if it is not on the phone. */
     fun ensure(s: Int, a: Int, rid: String, preferDownload: Boolean = false): File? {
+        if (Recite.isMossad(rid)) {
+            // Mossad: whole/partial surah file only, downloaded alone; null when he has no recitation here.
+            if (!Recite.mossadHas(s)) return null
+            val sf = Recite.surahFile(s, rid)
+            if (sf.exists() && sf.length() > 100_000) return sf
+            if (!Backend.networkEnabled) return null
+            for (t in 0 until 3) {
+                val b = runCatching { Backend.getBytes(Recite.surahRemoteUrl(s), 40_000_000, 120_000) }.getOrNull()
+                if (b != null && b.size > 100_000) {
+                    val tmp = File(sf.parentFile, "surah%03d.part".format(s))
+                    if (runCatching { tmp.writeBytes(b); tmp.renameTo(sf) }.getOrDefault(false)) return sf
+                }
+                Thread.sleep(700L * (t + 1))
+            }
+            return null
+        }
         val f = Recite.file(s, a, rid)
         if (f.exists() && f.length() > 256) return f
         if (!preferDownload && Recite.useAsset(s, rid)) runCatching { return Recite.assetCopy(s, a) }
@@ -687,7 +703,9 @@ class StoryVideoSession {
                     val g = it.payload.ayah
                     if (withRec && g != null) {
                         val (s, a) = MushafData.locate(g)
-                        f = StoryAyahAudio.ensure(s, a, rid) ?: return@io fail(L("تعذّر تحميل تلاوة الآية {0}. تحقق من الاتصال وأعد المحاولة.", Mushaf.ar(a)))
+                        if (Recite.isMossad(rid) && !Recite.mossadHas(s)) return@io fail(L("القارئ ليس لديه تلاوة لهذه الآيات"))
+                        if (Recite.isMossad(rid) && i > 0) f = null   // surah file plays once, on the first card
+                        else f = StoryAyahAudio.ensure(s, a, rid) ?: return@io fail(L("تعذّر تحميل تلاوة الآية {0}. تحقق من الاتصال وأعد المحاولة.", Mushaf.ar(a)))
                     }
                     val withTaf = includeTafsir && it.payload.tafsirSnippet != null
                     val auto = min(24, max(6, 4 + it.payload.text.length / 18)).toDouble() + (if (withTaf) 3 else 0)
@@ -927,7 +945,12 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
             }
             if (P.withRecitation) {
                 ChipRow { for (r in Recite.allReciters) SelChip(r.shortAr, P.reciterId == r.id) { P.reciterId = r.id; P.save(); ses.saved = false } }
-                Txt(L("تُحمَّل تلاوة الآيات المختارة فقط، لا السورة كاملة."), size = 11.sp, color = t.sub)
+                if (Recite.isMossad(P.reciterId)) {
+                    SecondaryButton(L("السور والأجزاء المتوفرة بصوته"), { showMossadSheet() }, Modifier.fillMaxWidth(), icon = "list")
+                    val sNow = payload.ayah?.let { MushafData.locate(it).first }
+                    if (sNow != null && !Recite.mossadHas(sNow)) Txt(L("القارئ ليس لديه تلاوة لهذه الآيات"), size = 12.sp, weight = FontWeight.Bold, color = Color(0xFFE08A1E))
+                    else Txt(L("عبدالرحمن مسعد سجّل سوراً مختارة فقط؛ تُحمَّل السورة المختارة وحدها إن لم تكن على جوالك."), size = 11.sp, color = t.sub)
+                } else Txt(L("تُحمَّل تلاوة الآيات المختارة فقط، لا السورة كاملة."), size = 11.sp, color = t.sub)
                 Column { Txt(L("مستوى التلاوة"), size = 11.5.sp, color = t.sub); Slider(P.recVol, { P.recVol = it }, valueRange = 0.4f..1f, onValueChangeFinished = { P.save() }) }
                 if (ses.storedBytes > 0) SecondaryButton(L("حذف التلاوات المحمّلة للستوري") + " (" + Recite.sizeLabel(ses.storedBytes) + ")", { StoryAyahAudio.clearAll(); ses.storedBytes = StoryAyahAudio.bytes() }, Modifier.fillMaxWidth(), icon = "trash")
             }
