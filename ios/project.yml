@@ -178,7 +178,7 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "66"
+        CURRENT_PROJECT_VERSION: "67"
     postBuildScripts:
       - name: Alternate app icons
         script: |
@@ -229,4 +229,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "66"
+        CURRENT_PROJECT_VERSION: "67"

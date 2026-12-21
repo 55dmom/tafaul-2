@@ -448,8 +448,8 @@ final class StoryVideoModel: ObservableObject {
             return await fail(L("الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها."))
         }
         let rid = reciterID, withRec = withRecitation
-        let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue):\($0.manualSeconds ?? 0)" }
-                   + ["continuous-words-v3", rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
+        let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue)" }
+                   + ["continuous-ayah-v4", rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
         if let l = lastExport, l.key == key, FileManager.default.fileExists(atPath: l.url.path) {
             await MainActor.run { self.exportProgress = nil }
             return l.url
@@ -516,40 +516,18 @@ final class StoryVideoModel: ObservableObject {
         }) else { return await fail(L("تعذّر تجهيز البطاقة.")) }
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
-            // Word-by-word reveal steps (cumulative text-only overlays).
-            let words = it.payload.text.split(whereSeparator: { $0 == " " || $0 == "\n" })
-            let weights = words.map { Double(max(2, $0.count)) }
-            let totalW = max(1, weights.reduce(0, +))
-            var fracs: [Double] = []
-            var acc = 0.0
-            for w in weights { fracs.append(acc / totalW); acc += w }
-            // Cap rendered steps for very long ayat by grouping words (memory bound).
-            let group = max(1, Int(ceil(Double(words.count) / 60.0)))
-            var steps: [StoryVideoExporter.WordStep] = []
-            var k = 0
-            while k < words.count {
-                let visible = min(words.count, k + group)
-                let img = await MainActor.run {
-                    StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 2, visibleWords: visible)
-                }
-                guard let img else { return await fail(L("تعذّر تجهيز البطاقة.")) }
-                steps.append(.init(image: img, fraction: fracs[k]))
-                k += group
-            }
-            if steps.isEmpty {
-                let img = await MainActor.run {
-                    StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 2)
-                }
-                guard let img else { return await fail(L("تعذّر تجهيز البطاقة.")) }
-                steps.append(.init(image: img, fraction: 0))
-            }
+            // The whole ayah at once (Marco cancelled word-by-word): one full text overlay
+            // that fades in with its recitation and out at its end, inside the static frame.
+            guard let overlay = await MainActor.run(body: {
+                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 2)
+            }) else { return await fail(L("تعذّر تجهيز البطاقة.")) }
             let tafOverlay: UIImage? = (includeTafsir && it.payload.tafsirSnippet != nil) ? await MainActor.run {
                 StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 3)
             } : nil
             let chars = it.payload.text.count
             let withTaf = includeTafsir && it.payload.tafsirSnippet != nil
             let auto = Double(min(24, max(6, 4 + chars / 18))) + (withTaf ? 3 : 0)       // time on screen when there is no recitation
-            segs.append(.init(steps: steps, tafsirOverlay: tafOverlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds, recStart: recSlices[i]?.start ?? 0, recDur: recSlices[i]?.dur, trimSilence: recSlices[i] == nil))
+            segs.append(.init(overlay: overlay, tafsirOverlay: tafOverlay, recitation: recs[i], autoSeconds: auto, manualSeconds: nil, recStart: recSlices[i]?.start ?? 0, recDur: recSlices[i]?.dur, trimSilence: recSlices[i] == nil))
         }
         let amb: URL? = await MainActor.run { self.ambientURL }
         let input = StoryVideoExporter.Input(
@@ -584,9 +562,8 @@ final class StoryVideoModel: ObservableObject {
 // MARK: - Exporter
 
 enum StoryVideoExporter {
-    struct WordStep { var image: UIImage; var fraction: Double }
     struct Segment {
-        var steps: [WordStep]
+        var overlay: UIImage
         var tafsirOverlay: UIImage? = nil
         var recitation: URL?
         var autoSeconds: Double
@@ -810,7 +787,7 @@ enum StoryVideoExporter {
         vc.instructions = [instruction]
 
         // Static frame/background dim layer: present for the WHOLE video, never fades between ayat.
-        // Only the ayah words (and then its tafsir) change, crossfading at the exact audio boundary.
+        // Only the ayah text (and then its tafsir) changes, crossfading quickly at the exact audio boundary.
         let parent = CALayer()
         parent.frame = CGRect(x: 0, y: 0, width: W, height: H)
         let videoLayer = CALayer()
@@ -835,35 +812,15 @@ enum StoryVideoExporter {
             a.fillMode = .both
             return a
         }
-        let transition = 0.35
+        let transition = 0.25   // quick, light fade centred on the audio boundary; the frame never moves
         for (i, sl) in slots.enumerated() {
             let isFirst = i == 0, isLast = i == slots.count - 1
             let inStart = isFirst ? max(0, sl.start - fade) : sl.start - transition / 2
             let inEnd = isFirst ? sl.start : sl.start + transition / 2
             let outStart = isLast ? sl.start + sl.dur : sl.start + sl.dur - transition / 2
             let outEnd = isLast ? min(total, sl.start + sl.dur + fade) : sl.start + sl.dur + transition / 2
-            // word-by-word: one text layer whose contents step through cumulative word images,
-            // each word appearing at its estimated moment in the recitation.
-            let card = CALayer()
-            card.frame = parent.frame
-            card.opacity = 0
-            let steps = inp.segments[i].steps
-            if steps.count > 1 {
-                let ca = CAKeyframeAnimation(keyPath: "contents")
-                ca.values = steps.map { $0.image.cgImage as Any }
-                var kt = steps.map { min(1.0, max(0.0, (sl.start + $0.fraction * sl.dur) / total)) }
-                kt[0] = 0
-                for j in 1..<kt.count { kt[j] = min(1.0, max(kt[j], kt[j - 1] + 0.0001)) }
-                ca.keyTimes = kt.map { NSNumber(value: $0) }
-                ca.calculationMode = .discrete
-                ca.beginTime = AVCoreAnimationBeginTimeAtZero
-                ca.duration = total
-                ca.isRemovedOnCompletion = false
-                ca.fillMode = .both
-                card.add(ca, forKey: "words")
-            } else {
-                card.contents = steps.first?.image.cgImage
-            }
+            // The complete ayah, shown for exactly its recitation slot.
+            card.contents = inp.segments[i].overlay.cgImage
             card.add(opacityAnim([(0, 0), (inStart, 0), (inEnd, 1), (outStart, 1), (outEnd, 0), (total, 0)]), forKey: "show")
             parent.addSublayer(card)
             // tafsir appears once the ayah is complete, stays with it, leaves with it

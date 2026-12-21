@@ -574,8 +574,6 @@ object StoryMixer {
 @androidx.annotation.OptIn(UnstableApi::class)
 object StoryVideoExporter {
     class Card(val bitmap: Bitmap, val startSec: Double, val durSec: Double,
-               val wordFractions: List<Double> = emptyList(),
-               val renderStep: ((Int) -> Bitmap)? = null,
                val tafsirBitmap: Bitmap? = null)
 
     /** Static frame/background dim: on screen for the whole video, never fades between ayat. */
@@ -585,24 +583,13 @@ object StoryVideoExporter {
             OverlaySettings.Builder().setAlphaScale(1f).build()
     }
 
-    /** Ayah text only: crossfades at the exact audio boundary; words appear one by one. */
+    /** The complete ayah only: quick light crossfade centred on the exact audio boundary. */
     private class CardOverlay(val card: Card, val startUs: Long, val endUs: Long, val fadeUs: Long,
                               val isFirst: Boolean, val isLast: Boolean, val totalUs: Long) : BitmapOverlay() {
-        private var step = -1
-        private var bmp: Bitmap = card.bitmap
-        override fun getBitmap(presentationTimeUs: Long): Bitmap {
-            val render = card.renderStep
-            if (render != null && card.wordFractions.isNotEmpty()) {
-                val frac = if (endUs > startUs) (presentationTimeUs - startUs).toDouble() / (endUs - startUs) else 1.0
-                var k = 0
-                for ((i, f) in card.wordFractions.withIndex()) if (frac >= f) k = i
-                if (k != step) { step = k; bmp = render(k) }
-            }
-            return bmp
-        }
+        override fun getBitmap(presentationTimeUs: Long): Bitmap = card.bitmap
         override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
             val t = presentationTimeUs
-            val trans = 350_000L
+            val trans = 250_000L   // quick, light fade; the frame never moves
             val inStart = if (isFirst) max(0L, startUs - fadeUs) else startUs - trans / 2
             val inEnd = if (isFirst) startUs else startUs + trans / 2
             val outStart = if (isLast) endUs else endUs - trans / 2
@@ -624,8 +611,8 @@ object StoryVideoExporter {
         override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
             val t = presentationTimeUs
             val inStart = startUs + (endUs - startUs) * 4 / 5
-            val outStart = if (isLast) endUs else endUs - 175_000L
-            val outEnd = if (isLast) min(totalUs, endUs + 450_000L) else endUs + 175_000L
+            val outStart = if (isLast) endUs else endUs - 125_000L
+            val outEnd = if (isLast) min(totalUs, endUs + 450_000L) else endUs + 125_000L
             val a = when {
                 t < inStart || t > outEnd -> 0f
                 t < endUs -> (t - inStart).toFloat() / max(1L, endUs - inStart)
@@ -781,7 +768,7 @@ class StoryVideoSession {
         val rid = StoryVideoPrefs.reciterId; val withRec = StoryVideoPrefs.withRecitation
         val amb = StoryVideoPrefs.ambient; val ambVol = if (amb == StoryAmbient.NONE) 0f else StoryVideoPrefs.ambientVol
         val recVol = StoryVideoPrefs.recVol; val dim = StoryVideoPrefs.dim
-        val key = (its.map { "continuous-words-v3:${it.payload.ayah}:${it.payload.text.hashCode()}:${it.manualSec}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name)).joinToString("|")
+        val key = (its.map { "continuous-ayah-v4:${it.payload.ayah}:${it.payload.text.hashCode()}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name)).joinToString("|")
         lastFile?.let { f -> if (key == lastKey && f.exists()) { progress = null; ready(f); return } }
         Backend.io {
             fun fail(m: String) { Backend.main { progress = null; error = m } }
@@ -819,7 +806,7 @@ class StoryVideoSession {
                             sliceDur = max(0.4, durMs / 1000.0 * endFrac - sliceStart)
                         }
                     }
-                    parts.add(StoryMixer.Part(f, auto, it.manualSec?.toDouble(), sliceStart, sliceDur))
+                    parts.add(StoryMixer.Part(f, auto, null, sliceStart, sliceDur))   // timing is automatic, synced to the recitation
                     Backend.main { progress = 0.05f * (i + 1) / its.size }
                 }
                 val wav = File(ctx.cacheDir, "story_mix.wav")
@@ -833,21 +820,13 @@ class StoryVideoSession {
                 val frameBitmap = StoryCardRenderer.render(its[0].payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 1)
                 val cards = ArrayList<StoryVideoExporter.Card>()
                 for ((i, it) in its.withIndex()) {
-                    val words = it.payload.text.split(' ', '\n').filter { w -> w.isNotEmpty() }
-                    val weights = words.map { w -> max(2, w.length).toDouble() }
-                    val totalW = max(1.0, weights.sum())
-                    val fracs = ArrayList<Double>(); var acc = 0.0
-                    for (w in weights) { fracs.add(acc / totalW); acc += w }
-                    val group = max(1, kotlin.math.ceil(words.size / 60.0).toInt())
-                    val stepFracs = fracs.filterIndexed { idx, _ -> idx % group == 0 }
                     val payload = it.payload
                     val tafBmp = if (includeTafsir && payload.tafsirSnippet != null)
                         StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 3) else null
+                    // The whole ayah at once (word-by-word cancelled), inside the static frame.
                     cards.add(StoryVideoExporter.Card(
-                        StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 2, visibleWords = min(words.size, group)),
+                        StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 2),
                         mixed.slots[i].startSec, mixed.slots[i].durSec,
-                        wordFractions = stepFracs,
-                        renderStep = { k -> StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 2, visibleWords = min(words.size, (k + 1) * group)) },
                         tafsirBitmap = tafBmp))
                 }
                 val sceneMs = runCatching {
@@ -1004,22 +983,12 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Txt("${i + 1}", Modifier.width(20.dp), size = 12.sp, weight = FontWeight.Bold, color = t.accent, align = TextAlign.Center)
                             Txt(it.payload.reference, Modifier.weight(1f), size = 12.5.sp, maxLines = 1)
-                            var open by remember { mutableStateOf(false) }
-                            Box {
-                                Box(Modifier.clip(RoundedCornerShape(50)).background(t.accent.copy(alpha = 0.12f)).clickable { open = true }.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                    Txt(it.manualSec?.let { s2 -> L("{0} ث", s2.toString()) } ?: L("تلقائي"), size = 11.5.sp, weight = FontWeight.SemiBold, color = t.accent)
-                                }
-                                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                                    DropdownMenuItem(text = { Txt(L("تلقائي"), size = 14.sp) }, onClick = { open = false; ses.items[i] = it.copy(manualSec = null); ses.saved = false })
-                                    for (sec in listOf(4, 6, 8, 10, 15, 20, 30)) DropdownMenuItem(text = { Txt(L("{0} ثانية", sec.toString()), size = 14.sp) }, onClick = { open = false; ses.items[i] = it.copy(manualSec = sec); ses.saved = false })
-                                }
-                            }
                             Box(Modifier.size(28.dp).clip(CircleShape).clickable(enabled = i > 0) { ses.items.add(i - 1, ses.items.removeAt(i)); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("arrow-up", if (i > 0) t.fg else t.sub, 16.dp) }
                             Box(Modifier.size(28.dp).clip(CircleShape).clickable(enabled = i < ses.items.size - 1) { ses.items.add(i + 1, ses.items.removeAt(i)); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("arrow-down", if (i < ses.items.size - 1) t.fg else t.sub, 16.dp) }
                             Box(Modifier.size(28.dp).clip(CircleShape).clickable { ses.items.removeAt(i); ses.saved = false }, contentAlignment = Alignment.Center) { PIcon("trash", Color(0xFFD9534F), 16.dp) }
                         }
                     }
-                    Txt(L("في الفيديو تظهر كل آية مع تلاوتها، وفي الصورة الثابتة تترتب الآيات فوق بعضها. الوقت تلقائي حسب التلاوة."), size = 11.5.sp, color = t.sub)
+                    Txt(L("في الفيديو تظهر كل آية كاملة مع تلاوتها وتختفي عند انتهائها، وفي الصورة الثابتة تترتب الآيات فوق بعضها. التوقيت تلقائي متزامن مع نطق القارئ."), size = 11.5.sp, color = t.sub)
                 }
             }
         }

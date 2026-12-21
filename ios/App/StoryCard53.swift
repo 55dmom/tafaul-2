@@ -768,7 +768,7 @@ struct StoryCardStudioSheet: View {
                     ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in
                         multiRow(i, it, accent)
                     }
-                    Text(verbatim: L("في الفيديو تظهر كل آية مع تلاوتها، وفي الصورة الثابتة تترتب الآيات فوق بعضها. الوقت تلقائي حسب التلاوة، ويمكن تعديله لكل آية."))
+                    Text(verbatim: L("في الفيديو تظهر كل آية كاملة مع تلاوتها وتختفي عند انتهائها، وفي الصورة الثابتة تترتب الآيات فوق بعضها. التوقيت تلقائي متزامن مع نطق القارئ."))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -782,16 +782,6 @@ struct StoryCardStudioSheet: View {
             Text(verbatim: "\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(accent).frame(width: 20)
             Text(verbatim: it.payload.reference).font(.system(size: 12.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 4)
-            Menu {
-                Button(L("تلقائي")) { sel.v[i].manualSeconds = nil; saved.v = false }
-                ForEach([4.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0], id: \.self) { sec in
-                    Button(L("{0} ثانية", String(Int(sec)))) { sel.v[i].manualSeconds = sec; saved.v = false }
-                }
-            } label: {
-                Text(verbatim: it.manualSeconds.map { L("{0} ث", String(Int($0))) } ?? L("تلقائي"))
-                    .font(.caption.weight(.semibold)).foregroundStyle(accent)
-                    .padding(.horizontal, 8).padding(.vertical, 4).background(accent.opacity(0.12), in: Capsule())
-            }
             Button { if i > 0 { sel.v.swapAt(i, i - 1); saved.v = false } } label: { Image(systemName: "arrow.up") }.disabled(i == 0)
             Button { if i < sel.v.count - 1 { sel.v.swapAt(i, i + 1); saved.v = false } } label: { Image(systemName: "arrow.down") }.disabled(i >= sel.v.count - 1)
             Button(role: .destructive) { sel.v.remove(at: i); saved.v = false } label: { Image(systemName: "trash") }
