@@ -253,10 +253,7 @@ struct AsmaView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(hideBar ? .hidden : .automatic, for: .tabBar)
-            .onChange16(of: hideBar) { old, now in
-                if now && !old { Store.shared.pushHideTabBar() }
-                else if !now && old { Store.shared.popHideTabBar() }
-            }
+            .onAppear { if hideBar { Store.shared.pushHideTabBar() } }   // onChange never fires for the initial true: the floating bar covered the bottom stats
             .onDisappear { if hideBar { Store.shared.popHideTabBar() } }
         .toolbar {
             ToolbarItem(placement: .principal) {

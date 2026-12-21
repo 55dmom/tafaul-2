@@ -30,6 +30,13 @@ struct NewTileInfo: Equatable {
 
 final class NewBadges: ObservableObject {
     static let shared = NewBadges()
+    /// 5.3.0 (السالمي 2026-12-21): «جديد» only for THIS update — بطاقة ستوري on Home and
+    /// عبدالرحمن مسعد in the reciter list. Every older badge (المسبحة، وضع الحفظ، زاد اليوم،
+    /// الورد اليومي، هدف اليوم…) is cancelled here in the app, whatever the dashboard still lists.
+    static let currentUpdate: [NewTileInfo] = [
+        NewTileInfo(id: "story", since: "5.3.0-2026-12-21", until: nil),
+        NewTileInfo(id: "reciter:mossad", since: "5.3.0-2026-12-21", until: nil),
+    ]
     private let d = UserDefaults.standard
     /// tile id → the `since` stamp it was opened under
     @Published private(set) var seen: [String: String]
@@ -42,21 +49,25 @@ final class NewBadges: ObservableObject {
     }
 
     func shows(_ id: String, in list: [NewTileInfo], days: Int, now: Date = Date()) -> Bool {
-        guard let t = list.first(where: { $0.id == id }) else { return false }
+        // Only this update's badges may show; the remote list may still carry older ones.
+        guard let t = Self.currentUpdate.first(where: { $0.id == id }) else { return false }
         if let u = t.until, u <= now { return false }
         if seen[id] == t.since { return false }
         let k = id + "|" + t.since, n = now.timeIntervalSince1970
         if let f = first[k] { return n < f + Double(max(1, days)) * 86400 }
         first[k] = n
-        if first.count > 200 { first = first.filter { k, _ in list.contains(where: { k.hasPrefix($0.id + "|") }) } }
+        if first.count > 200 { first = first.filter { k, _ in Self.currentUpdate.contains(where: { k.hasPrefix($0.id + "|") }) } }
         d.set(first, forKey: "nb.first")
         return true
     }
 
+    func showsCurrent(_ id: String) -> Bool { shows(id, in: Self.currentUpdate, days: 14) }
+    func openedCurrent(_ id: String) { opened(id, in: Self.currentUpdate) }
+
     func opened(_ id: String, in list: [NewTileInfo]) {
-        guard let t = list.first(where: { $0.id == id }), seen[id] != t.since else { return }
+        guard let t = Self.currentUpdate.first(where: { $0.id == id }), seen[id] != t.since else { return }
         var s = seen; s[id] = t.since
-        if s.count > 200 { s = s.filter { k, _ in list.contains(where: { $0.id == k }) } }   // stays tiny
+        if s.count > 200 { s = s.filter { k, _ in Self.currentUpdate.contains(where: { $0.id == k }) } }   // stays tiny
         seen = s
         d.set(s, forKey: "nb.seen")
     }

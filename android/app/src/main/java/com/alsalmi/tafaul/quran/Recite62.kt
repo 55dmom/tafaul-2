@@ -749,12 +749,15 @@ fun ReciterSheetContent() {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(if (sel) t.accent.copy(alpha = 0.16f) else t.soft)
-                    .clickable { Recite.selectReciter(rec.id); Sheets.close() }
+                    .clickable { if (Recite.isMossad(rec.id)) NewBadges.openedCurrent("reciter:mossad"); Recite.selectReciter(rec.id); Sheets.close() }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Txt(rec.nameAr, size = 15.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) t.accent else t.fg)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Txt(rec.nameAr, size = 15.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.SemiBold, color = if (sel) t.accent else t.fg)
+                        if (Recite.isMossad(rec.id) && NewBadges.showsCurrent("reciter:mossad")) NewPill(t.accent)
+                    }
                     Txt(statusTxt, size = 12.sp, color = t.sub)
                 }
                 if (rec.partial) SecondaryButton(L("المتوفر"), { showMossadSheet() }, icon = "list")

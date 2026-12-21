@@ -42,6 +42,13 @@ class NewTile(val id: String, val since: String, val until: Long?) {
 }
 
 object NewBadges {
+    /** 5.3.0 (السالمي 2026-12-21): «جديد» only for THIS update — بطاقة ستوري on Home and
+     *  عبدالرحمن مسعد in the reciter list. Every older badge is cancelled here in the app,
+     *  whatever the dashboard still lists. */
+    val currentUpdate: List<NewTile> = listOf(
+        NewTile("story", "5.3.0-2026-12-21", null),
+        NewTile("reciter:mossad", "5.3.0-2026-12-21", null),
+    )
     private const val KEY = "nb.seen"
     private val sp by lazy { App.ctx.getSharedPreferences("nb", android.content.Context.MODE_PRIVATE) }
     /** tile id → the `since` stamp it was opened under (state, so the grid recomposes when a pill goes away). */
@@ -57,22 +64,26 @@ object NewBadges {
     }.getOrDefault(mutableMapOf())
 
     fun shows(id: String, list: List<NewTile>, days: Int, now: Long = System.currentTimeMillis()): Boolean {
-        val t = list.firstOrNull { it.id == id } ?: return false
+        // Only this update's badges may show; the remote list may still carry older ones.
+        val t = currentUpdate.firstOrNull { it.id == id } ?: return false
         if (t.until != null && t.until <= now) return false
         if (seen.value[id] == t.since) return false
         val k = id + "|" + t.since
         first[k]?.let { return now < it + days.coerceIn(1, 120) * 86_400_000L }
         first[k] = now
-        if (first.size > 200) first.keys.retainAll { key -> list.any { key.startsWith(it.id + "|") } }
+        if (first.size > 200) first.keys.retainAll { key -> currentUpdate.any { key.startsWith(it.id + "|") } }
         sp.edit().putString("nb.first", JSONObject(first as Map<*, *>).toString()).apply()
         return true
     }
 
+    fun showsCurrent(id: String): Boolean = shows(id, currentUpdate, 14)
+    fun openedCurrent(id: String) = opened(id, currentUpdate)
+
     fun opened(id: String, list: List<NewTile>) {
-        val t = list.firstOrNull { it.id == id } ?: return
+        val t = currentUpdate.firstOrNull { it.id == id } ?: return
         if (seen.value[id] == t.since) return
         var m = seen.value + (id to t.since)
-        if (m.size > 200) m = m.filterKeys { k -> list.any { it.id == k } }
+        if (m.size > 200) m = m.filterKeys { k -> currentUpdate.any { it.id == k } }
         seen.value = m
         sp.edit().putString(KEY, JSONObject(m as Map<*, *>).toString()).apply()
     }

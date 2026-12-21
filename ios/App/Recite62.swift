@@ -557,14 +557,20 @@ struct ReciterPickerSheet: View {
                         let sel = rec.id == curId
                         let cnt = Recite.downloadedCount(rid: rec.id)
                         Button {
+                            if Recite.isMossad(rec.id) { NewBadges.shared.openedCurrent("reciter:mossad") }
                             Recite.selectReciter(rec.id)
                             dismiss()
                         } label: {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(verbatim: rec.nameAr)
-                                        .font(.body.weight(sel ? .bold : .semibold))
-                                        .foregroundStyle(sel ? accent : Color.primary)
+                                    HStack(spacing: 6) {
+                                        Text(verbatim: rec.nameAr)
+                                            .font(.body.weight(sel ? .bold : .semibold))
+                                            .foregroundStyle(sel ? accent : Color.primary)
+                                        if Recite.isMossad(rec.id), NewBadges.shared.showsCurrent("reciter:mossad") {
+                                            NewPill(color: accent)
+                                        }
+                                    }
                                     Text(verbatim: statusText(rec, cnt))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)

@@ -142,7 +142,8 @@ struct TasbeehView: View {
             let ty = regTop + max(region - th * tsc, 0) * 0.3
             // totals: lifted clear of the home indicator, never into the counter
             let counterBottom = cy + W * 0.052 + 80 + 43 + 8 + 18
-            let statsY = min(max(H - bottom - 92, counterBottom + 42), H - bottom - 34)   // v5.3: two-line capsule (goal line on top)
+            let barReserve: CGFloat = hideBar ? 0 : 86   // floating glass bar height when it stays visible (tab version)
+            let statsY = min(max(H - bottom - barReserve - 92, counterBottom + 42), H - bottom - barReserve - 34)   // v5.3: two-line capsule, fully above the floating bar
             ZStack(alignment: .top) {
                 Color(red: 0.01, green: 0.015, blue: 0.03)
                 if let s = m.shown { TsbBackground(shown: s).id(s.video).transition(.opacity) }
@@ -210,10 +211,7 @@ struct TasbeehView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(hideBar ? .hidden : .automatic, for: .tabBar)
-            .onChange16(of: hideBar) { old, now in
-                if now && !old { Store.shared.pushHideTabBar() }
-                else if !now && old { Store.shared.popHideTabBar() }
-            }
+            .onAppear { if hideBar { Store.shared.pushHideTabBar() } }   // onChange never fires for the initial true: the floating bar covered the bottom stats
             .onDisappear { if hideBar { Store.shared.popHideTabBar() } }
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {

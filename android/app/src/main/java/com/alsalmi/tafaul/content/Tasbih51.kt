@@ -353,7 +353,8 @@ fun CtTasbeehBody51() {
             // v5.2: higher (clear of the gesture bar, ~90dp above where b40/vc51 sat), a little larger and brighter; never into the counter
             val counterBottom = hPx * cyR + wPx * 0.052f + with(dens) { (80 + 43 + 8 + 18).dp.toPx() }
             // v5.3: the capsule is two lines now (goal + streak over the totals), so its centre sits a little higher; never into the counter
-            val statsY = min(max(hPx - navBottom - with(dens) { 88.dp.toPx() }, counterBottom + with(dens) { 42.dp.toPx() }), hPx - navBottom - with(dens) { 34.dp.toPx() })
+            val barReserve = if (pushed) 0f else with(dens) { 86.dp.toPx() }   // floating glass bar visible (tab version): stats capsule sits fully above it
+            val statsY = min(max(hPx - navBottom - barReserve - with(dens) { 88.dp.toPx() }, counterBottom + with(dens) { 42.dp.toPx() }), hPx - navBottom - barReserve - with(dens) { 34.dp.toPx() })
             var statsH by remember { mutableIntStateOf(0) }
             Column(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, (statsY - statsH / 2f).roundToInt()) }.onSizeChanged { statsH = it.height }.testTag("tsb_pill")
                 .clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = 0.26f))
