@@ -16,7 +16,7 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 75
+        versionCode = 76
         versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
@@ -51,19 +51,28 @@ android {
 }
 
 
-// عبدالرحمن مسعد: bundle all 12 surahs (AAC 40 kbps mono) so no download is needed on the phone.
-// archive.org is near-stalled from some networks; CI fetches fast. Source: archive.org item 010_20221110.
-val mossadAssetsDir = layout.projectDirectory.dir("src/main/assets")
-val downloadMossad = tasks.register("downloadMossad") {
-    outputs.dir(mossadAssetsDir)
+// عبدالرحمن مسعد: NOT bundled (Marco wants a small app). The 12 surahs are hosted as AAC 40 kbps mono
+// on the repo's mossad-audio branch and downloaded on demand from GitHub's CDN (fast), because
+// archive.org is near-stalled from some networks. This CI-only task publishes that branch once
+// (fetch MP3 from archive.org in CI where the network is fast, transcode, push orphan branch).
+val publishMossadAudio = tasks.register("publishMossadAudio") {
     doLast {
-        val outDir = mossadAssetsDir.asFile.resolve("recite/mossad").apply { mkdirs() }
+        if (System.getenv("CI") != "true") return@doLast
+        val root = layout.projectDirectory.dir("../..").asFile.canonicalFile
+        fun git(vararg args: String, env: Map<String, String> = emptyMap()): Pair<Int, String> {
+            val pb = ProcessBuilder(listOf("git", "-C", root.absolutePath) + args).redirectErrorStream(true)
+            pb.environment().putAll(env)
+            val pr = pb.start(); val out = pr.inputStream.readBytes().decodeToString().trim()
+            return pr.waitFor() to out
+        }
+        val (lsRc, lsOut) = git("ls-remote", "origin", "refs/heads/mossad-audio")
+        if (lsRc == 0 && lsOut.isNotBlank()) { println("mossad-audio branch already published"); return@doLast }
+        val outDir = layout.buildDirectory.dir("mossad-audio").get().asFile.apply { mkdirs() }
         val surahs = listOf(10, 19, 23, 29, 32, 49, 73, 78, 87, 88, 100, 107)
         val hosts = listOf("ia800607.us.archive.org/12", "ia600607.us.archive.org/12")
         var ffmpeg = "ffmpeg"
         var hasFfmpeg = runCatching { ProcessBuilder(ffmpeg, "-version").redirectErrorStream(true).start().waitFor() == 0 }.getOrDefault(false)
         if (!hasFfmpeg) {
-            // CI runner has no ffmpeg: fetch a static build so the APK carries AAC (~31 MB), not MP3 (~91 MB).
             val ffDir = layout.buildDirectory.dir("ffmpeg-static").get().asFile.apply { mkdirs() }
             val tar = ffDir.resolve("ffmpeg.tar.xz")
             val fetched = runCatching {
@@ -77,16 +86,16 @@ val downloadMossad = tasks.register("downloadMossad") {
             }.getOrDefault(false)
             val local = ffDir.resolve("ffmpeg")
             if (fetched && local.exists()) {
-                local.setExecutable(true)
-                ffmpeg = local.absolutePath
+                local.setExecutable(true); ffmpeg = local.absolutePath
                 hasFfmpeg = runCatching { ProcessBuilder(ffmpeg, "-version").redirectErrorStream(true).start().waitFor() == 0 }.getOrDefault(false)
             }
             println("mossad ffmpeg static fetched=$fetched hasFfmpeg=$hasFfmpeg")
         }
+        check(hasFfmpeg) { "ffmpeg required to publish Mossad AAC" }
         for (s in surahs) {
             val name = "%03d".format(s)
             val m4a = outDir.resolve("$name.m4a")
-            if (m4a.exists() && m4a.length() > 100_000) continue
+            if (m4a.exists() && m4a.length() > 50_000) continue
             val mp3 = File.createTempFile("mossad$name", ".mp3")
             var ok = false
             for (h in hosts + listOf("")) {
@@ -102,20 +111,35 @@ val downloadMossad = tasks.register("downloadMossad") {
                 }.getOrDefault(false)
                 if (ok) break
             }
-            check(ok) { "Mossad surah $name could not be fetched for bundling" }
-            if (hasFfmpeg) {
-                val rc = ProcessBuilder(ffmpeg, "-v", "error", "-y", "-i", mp3.absolutePath,
-                    "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "40k", m4a.absolutePath)
-                    .redirectErrorStream(true).start().waitFor()
-                check(rc == 0 && m4a.length() > 50_000) { "Mossad surah $name transcode failed" }
-            } else {
-                mp3.copyTo(outDir.resolve("$name.mp3"), overwrite = true)
-            }
-            println("mossad $name bundled ffmpeg=$hasFfmpeg m4a=${m4a.length()}")
+            check(ok) { "Mossad surah $name could not be fetched for publishing" }
+            val rc = ProcessBuilder(ffmpeg, "-v", "error", "-y", "-i", mp3.absolutePath,
+                "-vn", "-ac", "1", "-c:a", "aac", "-b:a", "40k", m4a.absolutePath)
+                .redirectErrorStream(true).start().waitFor()
+            check(rc == 0 && m4a.length() > 50_000) { "Mossad surah $name transcode failed" }
+            println("mossad $name AAC ${m4a.length()} bytes")
         }
+        val indexFile = layout.buildDirectory.file("mossad-index").get().asFile
+        indexFile.delete()
+        val env = mapOf("GIT_INDEX_FILE" to indexFile.absolutePath,
+            "GIT_AUTHOR_NAME" to "tafaul-ci", "GIT_AUTHOR_EMAIL" to "ci@example.com",
+            "GIT_COMMITTER_NAME" to "tafaul-ci", "GIT_COMMITTER_EMAIL" to "ci@example.com")
+        for (s in surahs) {
+            val name = "%03d".format(s)
+            val (rc1, sha) = git("hash-object", "-w", "--", outDir.resolve("$name.m4a").absolutePath, env = env)
+            check(rc1 == 0 && sha.length == 40) { "hash-object $name failed: $sha" }
+            val (rc2, out2) = git("update-index", "--add", "--cacheinfo", "100644,$sha,$name.m4a", env = env)
+            check(rc2 == 0) { "update-index $name failed: $out2" }
+        }
+        val (rc3, tree) = git("write-tree", env = env)
+        check(rc3 == 0 && tree.length == 40) { "write-tree failed: $tree" }
+        val (rc4, commit) = git("commit-tree", tree, "-m", "Mossad recitations AAC (download on demand)", env = env)
+        check(rc4 == 0 && commit.length == 40) { "commit-tree failed: $commit" }
+        val (rc5, out5) = git("push", "origin", "$commit:refs/heads/mossad-audio", env = env)
+        check(rc5 == 0) { "push mossad-audio failed: $out5" }
+        println("mossad-audio branch published at $commit")
     }
 }
-tasks.named("preBuild").configure { dependsOn(downloadMossad) }
+tasks.named("preBuild").configure { dependsOn(publishMossadAudio) }
 
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2024.12.01")

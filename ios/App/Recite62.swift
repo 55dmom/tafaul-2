@@ -72,29 +72,26 @@ enum Recite {
     static let mossadSizes: [Int: Int64] = [10: 20822027, 19: 9751542, 23: 17494236, 29: 14604525, 32: 14582106,
                                             49: 5384301, 73: 8237485, 78: 8441867, 87: 2813838, 88: 4209404,
                                             100: 2564316, 107: 1162481]
-    /// All 12 Mossad surahs are bundled in the app (AAC 40 kbps mono, fetched+transcoded at build time in
-    /// project.yml): archive.org is near-stalled from some networks (Marco: even one surah stuck at 1% for
-    /// half an hour), so no download is needed at all. The download path below is only a fallback.
-    static func mossadBundledURL(_ s: Int) -> URL? {
-        Bundle.main.url(forResource: String(format: "%03d", s), withExtension: "m4a", subdirectory: "recite/mossad")
-    }
+    /// Mossad surahs are NOT bundled (Marco wants a small app): AAC 40 kbps mono hosted on the repo's
+    /// mossad-audio branch, downloaded on demand from GitHub's CDN; archive.org mirrors are fallback only
+    /// (near-stalled from some networks: even one surah stuck at 1% for half an hour).
     static func surahFile(_ s: Int, rid: String) -> URL {
-        if isMossad(rid), let b = mossadBundledURL(s) { return b }
-        return dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s))
+        dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s))
     }
     static func surahRemoteURL(_ s: Int) -> URL { surahRemoteURLs(s)[0] }
-    /// archive.org redirects /download/ to a mirror; that redirect is slow/flaky on some networks
-    /// (Marco: Al-Ma'un would not download at all), so try the item's mirrors directly, then /download/.
+    /// GitHub CDN first (fast), then archive.org mirrors as fallback.
     static func surahRemoteURLs(_ s: Int) -> [URL] {
-        [String(format: "https://ia600607.us.archive.org/12/items/010_20221110/%03d.mp3", s),
+        [String(format: "https://raw.githubusercontent.com/55dmom/tafaul-2/mossad-audio/%03d.m4a", s),
+         String(format: "https://ia600607.us.archive.org/12/items/010_20221110/%03d.mp3", s),
          String(format: "https://ia800607.us.archive.org/12/items/010_20221110/%03d.mp3", s),
          String(format: "https://dn720005.ca.archive.org/0/items/010_20221110/%03d.mp3", s),
          String(format: "https://archive.org/download/010_20221110/%03d.mp3", s)].compactMap { URL(string: $0) }
     }
     static func isMP3(_ f: URL) -> Bool {
-        guard let h = try? FileHandle(forReadingFrom: f), let d = try? h.read(upToCount: 3), d.count == 3 else { return false }
+        guard let h = try? FileHandle(forReadingFrom: f), let d = try? h.read(upToCount: 8), d.count >= 3 else { return false }
         try? h.close()
         let b = [UInt8](d)
+        if b.count >= 8 && b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70 { return true }  // M4A ftyp
         return (b[0] == 0x49 && b[1] == 0x44 && b[2] == 0x33) || (b[0] == 0xFF && (b[1] & 0xE0) == 0xE0)  // ID3 or MPEG frame sync
     }
 
@@ -157,7 +154,7 @@ enum Recite {
     }
 
     static func downloaded(_ s: Int, rid: String = reciterId) -> Bool {
-        if isMossad(rid) { return mossadHas(s) && (mossadBundledURL(s) != nil || FileManager.default.fileExists(atPath: surahFile(s, rid: rid).path)) }
+        if isMossad(rid) { return mossadHas(s) && FileManager.default.fileExists(atPath: surahFile(s, rid: rid).path) }
         let d = dirFor(rid)
         return !isBundled(s, rid: rid) && (1...ayas(s)).allSatisfy { FileManager.default.fileExists(atPath: d.appendingPathComponent(key(s, $0) + ".mp3").path) }
     }
@@ -169,7 +166,7 @@ enum Recite {
     static func available(_ s: Int, rid: String = reciterId) -> Bool { isBundled(s, rid: rid) || downloaded(s, rid: rid) }
 
     static func bytes(_ s: Int, rid: String = reciterId) -> Int64 {
-        if isMossad(rid) { return mossadBundledURL(s) != nil ? 0 : ((try? FileManager.default.attributesOfItem(atPath: surahFile(s, rid: rid).path)[.size] as? NSNumber)?.int64Value ?? 0) }
+        if isMossad(rid) { return (try? FileManager.default.attributesOfItem(atPath: surahFile(s, rid: rid).path)[.size] as? NSNumber)?.int64Value ?? 0 }
         if isBundled(s, rid: rid) { return 0 }
         let d = dirFor(rid)
         return (1...ayas(s)).reduce(Int64(0)) { t, a in t + ((try? FileManager.default.attributesOfItem(atPath: d.appendingPathComponent(key(s, a) + ".mp3").path)[.size] as? NSNumber)?.int64Value ?? 0) }
@@ -183,7 +180,7 @@ enum Recite {
 /// Streaming Mossad fallback download into a .part file: Range resume, real progress, stall/slow detection.
 final class MossadFetchDelegate: NSObject, URLSessionDataDelegate {
     let part: URL
-    let expected: Int64
+    var expected: Int64
     private(set) var written: Int64
     private(set) var lastData = Date()
     let started = Date()
@@ -201,6 +198,11 @@ final class MossadFetchDelegate: NSObject, URLSessionDataDelegate {
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if let http = response as? HTTPURLResponse {
+            if code == 206, let cr = http.value(forHTTPHeaderField: "Content-Range"),
+               let total = cr.split(separator: "/").last, let n = Int64(total) { expected = n }
+            else if code == 200, http.expectedContentLength > 0 { expected = http.expectedContentLength }
+        }
         if code == 206 {
             // resume: append to the .part we already have
         } else if code == 200 {
@@ -224,7 +226,7 @@ final class MossadFetchDelegate: NSObject, URLSessionDataDelegate {
         try? handle?.close()
         guard !finished else { return }
         finished = true
-        continuation?.resume(returning: error == nil && written == expected)
+        continuation?.resume(returning: error == nil && written > 100_000 && (expected <= 0 || written == expected))
         continuation = nil
     }
 }
@@ -243,7 +245,7 @@ final class ReciteDownloads: ObservableObject {
     private var mossadPreempted: Int?
     var on: Bool { V62.on("recite_download_enabled") }
 
-    /// Mossad fallback download (bundled copies normally make this unnecessary): ONE at a time in a queue,
+    /// Mossad on-demand download from GitHub CDN: ONE at a time in a queue,
     /// the surah the user just chose jumps the queue (preempting the active one, which keeps its .part and
     /// resumes later), Range resume across mirrors, stall/slow detection switches mirror instead of hanging
     /// at 1% forever, and progress is real bytes — never a fake 1%.
@@ -280,10 +282,9 @@ final class ReciteDownloads: ObservableObject {
         guard mossadActive == nil, let s = mossadQueue.first else { return }
         mossadQueue.removeFirst(); queued.remove(s)
         mossadActive = s
-        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).part")
+        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).m4a.part")
         let have = ((try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? NSNumber)?.int64Value ?? 0)
-        let expected = Recite.mossadSizes[s] ?? 0
-        progress[s] = expected > 0 ? min(1, Double(have) / Double(expected)) : 0
+        progress[s] = 0
         ver += 1
         Task {
             let ok = await self.performMossad(s)
@@ -317,10 +318,11 @@ final class ReciteDownloads: ObservableObject {
 
     private func fetch(_ url: URL, surah s: Int) async -> Bool {
         let dst = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).mp3")
-        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).part")
-        let expected = Recite.mossadSizes[s] ?? 0
+        let isAAC = url.pathExtension == "m4a"
+        let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).\(isAAC ? "m4a" : "mp3").part")
+        let expected: Int64 = isAAC ? 0 : (Recite.mossadSizes[s] ?? 0)
         var have = ((try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? NSNumber)?.int64Value ?? 0)
-        if have > expected { try? FileManager.default.removeItem(at: part); have = 0 }
+        if expected > 0 && have > expected { try? FileManager.default.removeItem(at: part); have = 0 }
         if have == expected, expected > 0 {
             try? FileManager.default.removeItem(at: dst)
             return (try? FileManager.default.moveItem(at: part, to: dst)) != nil && Recite.isMP3(dst)
@@ -421,7 +423,7 @@ final class ReciteDownloads: ObservableObject {
         guard !Recite.isBundled(s, rid: rid) else { return }
         if RecitePlayer.shared.cur.map({ MushafData.shared.locate($0).0 }) == s { RecitePlayer.shared.stop() }
         let d = Recite.dirFor(rid)
-        if Recite.isMossad(rid), Recite.mossadBundledURL(s) == nil { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
+        if Recite.isMossad(rid) { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
         for a in 1...Recite.ayas(s) { try? FileManager.default.removeItem(at: d.appendingPathComponent(Recite.key(s, a) + ".mp3")) }
         ver += 1
     }

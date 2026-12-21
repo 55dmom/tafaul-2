@@ -78,8 +78,9 @@ object Recite {
     }
     fun surahFile(s: Int, rid: String = reciterId) = File(dirFor(rid), "surah%03d.mp3".format(s))
     fun surahRemoteUrl(s: Int) = surahRemoteUrls(s)[0]
-    // archive.org /download/ redirect is slow/flaky on some networks: try the item mirrors directly first.
+    // GitHub CDN first (fast, AAC hosted on the repo mossad-audio branch), archive.org mirrors fallback.
     fun surahRemoteUrls(s: Int) = listOf(
+        "https://raw.githubusercontent.com/55dmom/tafaul-2/mossad-audio/%03d.m4a".format(s),
         "https://ia600607.us.archive.org/12/items/010_20221110/%03d.mp3".format(s),
         "https://ia800607.us.archive.org/12/items/010_20221110/%03d.mp3".format(s),
         "https://dn720005.ca.archive.org/0/items/010_20221110/%03d.mp3".format(s),
@@ -88,22 +89,8 @@ object Recite {
     /** Exact MP3 sizes on the archive.org item (verified 2026-12-21): real progress + resume validation. */
     val mossadSizes = mapOf(10 to 20822027L, 19 to 9751542L, 23 to 17494236L, 29 to 14604525L, 32 to 14582106L,
         49 to 5384301L, 73 to 8237485L, 78 to 8441867L, 87 to 2813838L, 88 to 4209404L, 100 to 2564316L, 107 to 1162481L)
-    /** All 12 Mossad surahs are bundled in the app (AAC 40 kbps mono, fetched+transcoded at build time in
-     *  build.gradle.kts): archive.org is near-stalled from some networks, so no download is needed at all.
-     *  The download path below is only a fallback. Bundled asset copied to a plain file on first use. */
-    fun mossadBundledAsset(s: Int): String? =
-        listOf("recite/mossad/%03d.m4a".format(s), "recite/mossad/%03d.mp3".format(s))
-            .firstOrNull { runCatching { App.ctx.assets.open(it).use { i -> i.read() >= 0 } }.getOrDefault(false) }
-    fun mossadLocalFile(s: Int): File? {
-        val dl = surahFile(s, MOSSAD_ID)
-        if (dl.exists() && dl.length() > 100_000) return dl
-        val asset = mossadBundledAsset(s) ?: return null
-        val out = File(dirFor(MOSSAD_ID), "surah%03d.%s".format(s, asset.substringAfterLast('.')))
-        if (!(out.exists() && out.length() > 100_000)) {
-            runCatching { App.ctx.assets.open(asset).use { i -> out.outputStream().use { o -> i.copyTo(o) } } }
-        }
-        return out.takeIf { it.exists() && it.length() > 100_000 }
-    }
+    /** NOT bundled (small app): downloaded on demand, then kept locally. */
+    fun mossadLocalFile(s: Int): File? = surahFile(s, MOSSAD_ID).takeIf { it.exists() && it.length() > 50_000 }
     fun isMp3(b: ByteArray) = b.size > 100_000 && ((b[0] == 'I'.code.toByte() && b[1] == 'D'.code.toByte() && b[2] == '3'.code.toByte()) || (b[0] == 0xFF.toByte() && (b[1].toInt() and 0xE0) == 0xE0))
 
     const val DEFAULT_RECITER_ID = "ar.alafasy"
@@ -163,11 +150,11 @@ object Recite {
     /** The bundled recording is used for this surah (offline from install). */
     fun useAsset(s: Int, rid: String = reciterId) = isBundled(s, rid) && !opusBad
     fun downloaded(s: Int, rid: String = reciterId): Boolean =
-        if (isMossad(rid)) mossadHas(s) && (mossadBundledAsset(s) != null || surahFile(s, rid).let { it.exists() && it.length() > 100_000 })
+        if (isMossad(rid)) mossadHas(s) && surahFile(s, rid).let { it.exists() && it.length() > 50_000 }
         else Prefs.bool(dlKey(s, rid)) && (1..ayas(s)).all { file(s, it, rid).let { f -> f.exists() && f.length() > 0 } }
     fun available(s: Int, rid: String = reciterId) = useAsset(s, rid) || downloaded(s, rid)
     fun bytes(s: Int, rid: String = reciterId): Long = when {
-        isMossad(rid) -> if (mossadBundledAsset(s) != null) 0L else surahFile(s, rid).let { if (it.exists()) it.length() else 0L }
+        isMossad(rid) -> surahFile(s, rid).let { if (it.exists()) it.length() else 0L }
         useAsset(s, rid) -> 0
         else -> (1..ayas(s)).sumOf { file(s, it, rid).let { f -> if (f.exists()) f.length() else 0L } }
     }
@@ -263,19 +250,16 @@ object Recite {
         }
     }
 
-    private fun partFile(s: Int) = File(dirFor(MOSSAD_ID), "surah%03d.part".format(s))
-    private fun partFraction(s: Int): Float {
-        val expected = mossadSizes[s] ?: return 0f
-        val have = partFile(s).let { if (it.exists()) it.length() else 0L }
-        return if (expected > 0) (have.toFloat() / expected).coerceIn(0f, 1f) else 0f
-    }
+    private fun partFile(s: Int, aac: Boolean = true) = File(dirFor(MOSSAD_ID), "surah%03d.%s.part".format(s, if (aac) "m4a" else "mp3"))
+    private fun partFraction(s: Int): Float = 0f
 
     private fun fetchMossad(url: String, s: Int): Boolean {
-        val expected = mossadSizes[s] ?: return false
-        val part = partFile(s)
+        val aac = url.endsWith(".m4a")
+        var expected = if (aac) 0L else (mossadSizes[s] ?: return false)
+        val part = partFile(s, aac)
         var have = if (part.exists()) part.length() else 0L
-        if (have > expected) { part.delete(); have = 0 }
-        if (have == expected) return finishMossad(s)
+        if (expected > 0 && have > expected) { part.delete(); have = 0 }
+        if (expected > 0 && have == expected) return finishMossad(s, aac)
         var conn: java.net.HttpURLConnection? = null
         return try {
             conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
@@ -285,6 +269,8 @@ object Recite {
             }
             val code = conn.responseCode
             if (code != 200 && code != 206) return false
+            if (code == 206) conn.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull()?.let { expected = it }
+            else if (conn.contentLengthLong > 0) expected = conn.contentLengthLong
             if (code == 200) { part.delete(); have = 0 }
             val started = System.currentTimeMillis(); val startHave = have
             var lastData = started
@@ -296,7 +282,7 @@ object Recite {
                         val n = input.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n); have += n; lastData = System.currentTimeMillis()
-                        val frac = (have.toFloat() / expected).coerceIn(0f, 1f)
+                        val frac = if (expected > 0) (have.toFloat() / expected).coerceIn(0f, 1f) else 0f
                         Backend.main { if (progress.containsKey(s)) progress[s] = frac }
                         val elapsed = System.currentTimeMillis() - started
                         if (elapsed > 25_000 && have - startHave < 262_144) return false  // too slow: next mirror, resume kept
@@ -304,7 +290,7 @@ object Recite {
                     }
                 }
             }
-            have == expected && finishMossad(s)
+            have > 50_000 && (expected <= 0 || have == expected) && finishMossad(s, aac)
         } catch (e: Exception) {
             false
         } finally {
@@ -312,12 +298,13 @@ object Recite {
         }
     }
 
-    private fun finishMossad(s: Int): Boolean {
-        val part = partFile(s); val dst = surahFile(s, MOSSAD_ID)
-        val head = runCatching { part.inputStream().use { val b = ByteArray(3); val n = it.read(b); if (n == 3) b else ByteArray(0) } }.getOrNull() ?: return false
-        val mp3 = head.size == 3 && ((head[0] == 'I'.code.toByte() && head[1] == 'D'.code.toByte() && head[2] == '3'.code.toByte()) ||
-            (head[0] == 0xFF.toByte() && (head[1].toInt() and 0xE0) == 0xE0))
-        if (!mp3) return false
+    private fun finishMossad(s: Int, aac: Boolean = true): Boolean {
+        val part = partFile(s, aac); val dst = surahFile(s, MOSSAD_ID)
+        val head = runCatching { part.inputStream().use { val b = ByteArray(8); val n = it.read(b); if (n == 8) b else ByteArray(0) } }.getOrNull() ?: return false
+        val okHead = head.size == 8 && ((head[0] == 'I'.code.toByte() && head[1] == 'D'.code.toByte() && head[2] == '3'.code.toByte()) ||
+            (head[0] == 0xFF.toByte() && (head[1].toInt() and 0xE0) == 0xE0) ||
+            (head[4] == 'f'.code.toByte() && head[5] == 't'.code.toByte() && head[6] == 'y'.code.toByte() && head[7] == 'p'.code.toByte()))
+        if (!okHead) return false
         dst.delete()
         return part.renameTo(dst) && downloaded(s, MOSSAD_ID)
     }
