@@ -485,9 +485,9 @@ object StoryMixer {
     class Slot(val startSec: Double, val durSec: Double)
     class Result(val wav: File, val slots: List<Slot>, val totalSec: Double)
 
-    const val LEAD = 1.0
+    const val LEAD = 0.45
     const val FADE = 0.45
-    const val TAIL = 1.8
+    const val TAIL = 1.4
 
     /** One entry per card: its recitation file (or null) and the time it stays when there is no recitation / a manual time. */
     class Part(val recitation: File?, val autoSec: Double, val manualSec: Double?, val sliceStartSec: Double = 0.0, val sliceDurSec: Double? = null)
@@ -501,6 +501,19 @@ object StoryMixer {
             if (d == null) { val again = redownload(i); if (again != null) d = decode(again) }
             if (d == null) return null
             var pcm = resample(d)
+            if (p.sliceDurSec == null) {
+                // Trim head/tail silence so consecutive ayat join as ONE continuous recording.
+                var peak = 0f
+                for (v in pcm) { val a = kotlin.math.abs(v); if (a > peak) peak = a }
+                if (peak > 0.001f) {
+                    val th = max(0.004f, peak * 0.02f)
+                    var first = 0; while (first < pcm.size && kotlin.math.abs(pcm[first]) <= th) first++
+                    var last = pcm.size - 1; while (last > first && kotlin.math.abs(pcm[last]) <= th) last--
+                    val pad = (0.03 * RATE).toInt()
+                    val from = max(0, first - pad); val to = min(pcm.size, last + 1 + pad)
+                    if (to - from > RATE / 5) pcm = pcm.copyOfRange(from, to)
+                }
+            }
             if (p.sliceDurSec != null) {
                 val from = (p.sliceStartSec * RATE).toInt().coerceIn(0, pcm.size)
                 val to = (from + (p.sliceDurSec * RATE).toInt()).coerceIn(from, pcm.size)
@@ -512,8 +525,9 @@ object StoryMixer {
         var cursor = LEAD
         for ((i, p) in parts.withIndex()) {
             val r = recs[i]
-            val natural = if (r != null) r.size.toDouble() / RATE + 0.9 + FADE else p.autoSec
-            val dur = max(2.5, p.manualSec?.let { max(it, if (r != null) natural else 0.0) } ?: natural)
+            // Recited ayat: slot = exactly the recitation; next ayah starts the instant it ends.
+            val dur = if (r != null) max(0.4, r.size.toDouble() / RATE)
+                      else max(2.5, p.manualSec ?: p.autoSec)
             slots.add(Slot(cursor, dur)); cursor += dur
         }
         val total = cursor + TAIL
@@ -546,7 +560,7 @@ object StoryMixer {
         }
         for ((i, r) in recs.withIndex()) {
             if (r == null) continue
-            val off = ((slots[i].startSec + FADE) * RATE).toInt()
+            val off = (slots[i].startSec * RATE).toInt()
             for (k in r.indices) { val j = off + k; if (j >= n) break; mix[j] += r[k] * recVol }
         }
         val pcm = ShortArray(n) { (mix[it].coerceIn(-1f, 1f) * 32767f).toInt().toShort() }
@@ -559,17 +573,63 @@ object StoryMixer {
 
 @androidx.annotation.OptIn(UnstableApi::class)
 object StoryVideoExporter {
-    class Card(val bitmap: Bitmap, val startSec: Double, val durSec: Double)
+    class Card(val bitmap: Bitmap, val startSec: Double, val durSec: Double,
+               val wordFractions: List<Double> = emptyList(),
+               val renderStep: ((Int) -> Bitmap)? = null,
+               val tafsirBitmap: Bitmap? = null)
 
-    /** One card's overlay: its picture, dissolving in at its slot and out at its end. */
-    private class CardOverlay(val bmp: Bitmap, val startUs: Long, val endUs: Long, val fadeUs: Long) : BitmapOverlay() {
+    /** Static frame/background dim: on screen for the whole video, never fades between ayat. */
+    private class FrameOverlay(val bmp: Bitmap) : BitmapOverlay() {
+        override fun getBitmap(presentationTimeUs: Long): Bitmap = bmp
+        override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings =
+            OverlaySettings.Builder().setAlphaScale(1f).build()
+    }
+
+    /** Ayah text only: crossfades at the exact audio boundary; words appear one by one. */
+    private class CardOverlay(val card: Card, val startUs: Long, val endUs: Long, val fadeUs: Long,
+                              val isFirst: Boolean, val isLast: Boolean, val totalUs: Long) : BitmapOverlay() {
+        private var step = -1
+        private var bmp: Bitmap = card.bitmap
+        override fun getBitmap(presentationTimeUs: Long): Bitmap {
+            val render = card.renderStep
+            if (render != null && card.wordFractions.isNotEmpty()) {
+                val frac = if (endUs > startUs) (presentationTimeUs - startUs).toDouble() / (endUs - startUs) else 1.0
+                var k = 0
+                for ((i, f) in card.wordFractions.withIndex()) if (frac >= f) k = i
+                if (k != step) { step = k; bmp = render(k) }
+            }
+            return bmp
+        }
+        override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+            val t = presentationTimeUs
+            val trans = 350_000L
+            val inStart = if (isFirst) max(0L, startUs - fadeUs) else startUs - trans / 2
+            val inEnd = if (isFirst) startUs else startUs + trans / 2
+            val outStart = if (isLast) endUs else endUs - trans / 2
+            val outEnd = if (isLast) min(totalUs, endUs + fadeUs) else endUs + trans / 2
+            val a = when {
+                t < inStart || t > outEnd -> 0f
+                t < inEnd -> (t - inStart).toFloat() / max(1L, inEnd - inStart)
+                t > outStart -> (outEnd - t).toFloat() / max(1L, outEnd - outStart)
+                else -> 1f
+            }
+            return OverlaySettings.Builder().setAlphaScale(a.coerceIn(0f, 1f)).build()
+        }
+    }
+
+    /** Tafsir: fades in over the last fifth of the ayah, leaves with it. */
+    private class TafsirOverlay(val bmp: Bitmap, val startUs: Long, val endUs: Long,
+                                val isLast: Boolean, val totalUs: Long) : BitmapOverlay() {
         override fun getBitmap(presentationTimeUs: Long): Bitmap = bmp
         override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
             val t = presentationTimeUs
+            val inStart = startUs + (endUs - startUs) * 4 / 5
+            val outStart = if (isLast) endUs else endUs - 175_000L
+            val outEnd = if (isLast) min(totalUs, endUs + 450_000L) else endUs + 175_000L
             val a = when {
-                t < startUs || t > endUs -> 0f
-                t < startUs + fadeUs -> (t - startUs).toFloat() / fadeUs
-                t > endUs - fadeUs -> (endUs - t).toFloat() / fadeUs
+                t < inStart || t > outEnd -> 0f
+                t < endUs -> (t - inStart).toFloat() / max(1L, endUs - inStart)
+                t > outStart -> (outEnd - t).toFloat() / max(1L, outEnd - outStart)
                 else -> 1f
             }
             return OverlaySettings.Builder().setAlphaScale(a.coerceIn(0f, 1f)).build()
@@ -577,7 +637,7 @@ object StoryVideoExporter {
     }
 
     /** Runs on the main thread; [onProgress] 0…1; [done] gets success and an error text. */
-    fun export(ctx: Context, scene: File, sceneMs: Long, audio: File, totalSec: Double, w: Int, h: Int, cards: List<Card>, out: File,
+    fun export(ctx: Context, scene: File, sceneMs: Long, audio: File, totalSec: Double, w: Int, h: Int, cards: List<Card>, out: File, frameBitmap: Bitmap? = null,
                onProgress: (Float) -> Unit, done: (Boolean, String?) -> Unit) {
         val totalMs = (totalSec * 1000).toLong()
         val effects = Effects(emptyList(), listOf(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)))
@@ -594,7 +654,12 @@ object StoryVideoExporter {
         val videoSeq = EditedMediaItemSequence(items)
         val audioSeq = EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(audio))).build()))
         val overlays = ArrayList<TextureOverlay>()
-        for (c in cards) overlays.add(CardOverlay(c.bitmap, (c.startSec * 1_000_000).toLong(), ((c.startSec + c.durSec) * 1_000_000).toLong(), (StoryMixer.FADE * 1_000_000).toLong()))
+        if (frameBitmap != null) overlays.add(FrameOverlay(frameBitmap))
+        for ((idx, c) in cards.withIndex()) {
+            val st = (c.startSec * 1_000_000).toLong(); val en = ((c.startSec + c.durSec) * 1_000_000).toLong()
+            overlays.add(CardOverlay(c, st, en, (StoryMixer.FADE * 1_000_000).toLong(), idx == 0, idx == cards.size - 1, totalMs * 1000))
+            c.tafsirBitmap?.let { overlays.add(TafsirOverlay(it, st, en, idx == cards.size - 1, totalMs * 1000)) }
+        }
         val comp = Composition.Builder(listOf(videoSeq, audioSeq))
             .setEffects(Effects(emptyList(), listOf(OverlayEffect(ImmutableList.copyOf<TextureOverlay>(overlays)))))
             .build()
@@ -716,7 +781,7 @@ class StoryVideoSession {
         val rid = StoryVideoPrefs.reciterId; val withRec = StoryVideoPrefs.withRecitation
         val amb = StoryVideoPrefs.ambient; val ambVol = if (amb == StoryAmbient.NONE) 0f else StoryVideoPrefs.ambientVol
         val recVol = StoryVideoPrefs.recVol; val dim = StoryVideoPrefs.dim
-        val key = (its.map { "${it.payload.ayah}:${it.payload.text.hashCode()}:${it.manualSec}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name)).joinToString("|")
+        val key = (its.map { "continuous-words-v3:${it.payload.ayah}:${it.payload.text.hashCode()}:${it.manualSec}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name)).joinToString("|")
         lastFile?.let { f -> if (key == lastKey && f.exists()) { progress = null; ready(f); return } }
         Backend.io {
             fun fail(m: String) { Backend.main { progress = null; error = m } }
@@ -748,7 +813,10 @@ class StoryVideoSession {
                         val totalChars = max(1, allChars.sum())
                         if (durMs > 1000) {
                             sliceStart = durMs / 1000.0 * allChars.take(a - 1).sum() / totalChars
-                            sliceDur = max(1.2, durMs / 1000.0 * allChars[a - 1] / totalChars)
+                            val nextAyah = its.getOrNull(i + 1)?.payload?.ayah?.let { MushafData.locate(it).second }
+                            val endFrac = if (nextAyah != null && nextAyah > a) allChars.take(nextAyah - 1).sum().toDouble() / totalChars
+                                          else allChars.take(a).sum().toDouble() / totalChars
+                            sliceDur = max(0.4, durMs / 1000.0 * endFrac - sliceStart)
                         }
                     }
                     parts.add(StoryMixer.Part(f, auto, it.manualSec?.toDouble(), sliceStart, sliceDur))
@@ -762,9 +830,25 @@ class StoryVideoSession {
                     StoryAyahAudio.ensure(s, a, rid, preferDownload = true)
                 } ?: return@io fail(L("تعذّر قراءة التلاوة على هذا الجهاز."))
                 Backend.main { progress = 0.08f; storedBytes = StoryAyahAudio.bytes() }
+                val frameBitmap = StoryCardRenderer.render(its[0].payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 1)
                 val cards = ArrayList<StoryVideoExporter.Card>()
                 for ((i, it) in its.withIndex()) {
-                    cards.add(StoryVideoExporter.Card(StoryCardRenderer.render(it.payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim), mixed.slots[i].startSec, mixed.slots[i].durSec))
+                    val words = it.payload.text.split(' ', '\n').filter { w -> w.isNotEmpty() }
+                    val weights = words.map { w -> max(2, w.length).toDouble() }
+                    val totalW = max(1.0, weights.sum())
+                    val fracs = ArrayList<Double>(); var acc = 0.0
+                    for (w in weights) { fracs.add(acc / totalW); acc += w }
+                    val group = max(1, kotlin.math.ceil(words.size / 60.0).toInt())
+                    val stepFracs = fracs.filterIndexed { idx, _ -> idx % group == 0 }
+                    val payload = it.payload
+                    val tafBmp = if (includeTafsir && payload.tafsirSnippet != null)
+                        StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 3) else null
+                    cards.add(StoryVideoExporter.Card(
+                        StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 2, visibleWords = min(words.size, group)),
+                        mixed.slots[i].startSec, mixed.slots[i].durSec,
+                        wordFractions = stepFracs,
+                        renderStep = { k -> StoryCardRenderer.render(payload, StoryTheme.VIDEO, aspect, includeTafsir, font = font, overlayDim = dim, layerMode = 2, visibleWords = min(words.size, (k + 1) * group)) },
+                        tafsirBitmap = tafBmp))
                 }
                 val sceneMs = runCatching {
                     val r = MediaMetadataRetriever()
@@ -776,7 +860,7 @@ class StoryVideoSession {
                 val out = File(dir, "tafaul-story-${System.currentTimeMillis() % 100000}.mp4")
                 Backend.main {
                     runCatching {
-                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w * 3 / 2, aspect.h * 3 / 2, cards, out,
+                        StoryVideoExporter.export(ctx, sceneFile, sceneMs, wav, mixed.totalSec, aspect.w * 3 / 2, aspect.h * 3 / 2, cards, out, frameBitmap = frameBitmap,
                             onProgress = { p -> progress = 0.1f + p * 0.9f },
                             done = { ok, msg ->
                                 progress = null

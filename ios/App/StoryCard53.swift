@@ -177,6 +177,34 @@ struct StoryCardGraphic: View {
     var font: AppFont = .amiri         // studio font choice (Qur'an text keeps the Mushaf font)
     var dim: Double = 0                // v5.4 video theme: dim over the moving scene
     var transparent = false            // v5.4 video theme: no background (the scene shows through)
+    /// Video layers: 0 = full card, 1 = static frame/background only, 2 = ayah text only, 3 = tafsir only.
+    /// The frame stays on screen for the whole video; only the ayah words change between ayat.
+    var layerMode: Int = 0
+    /// Word-by-word reveal: only the first N words of the body are visible (nil = all).
+    var visibleWords: Int? = nil
+
+    private var bodyAttributed: AttributedString {
+        var out = AttributedString(payload.text)
+        guard let n = visibleWords else { return out }
+        // Colour unrevealed words clear while keeping the exact same layout.
+        var word = 0
+        var idx = out.startIndex
+        while idx < out.endIndex {
+            var end = idx
+            while end < out.endIndex, out.characters[end] != " ", out.characters[end] != "\n" {
+                end = out.characters.index(after: end)
+            }
+            if end > idx {
+                if word >= n { out[idx..<end].foregroundColor = Color.clear }
+                word += 1
+            }
+            idx = end
+            while idx < out.endIndex, out.characters[idx] == " " || out.characters[idx] == "\n" {
+                idx = out.characters.index(after: idx)
+            }
+        }
+        return out
+    }
 
     private var bodyFontSize: CGFloat {
         let n = payload.text.count
@@ -205,8 +233,10 @@ struct StoryCardGraphic: View {
         let sz = aspect.size
         let showTaf = includeTafsir && (payload.tafsirSnippet?.isEmpty == false)
         ZStack {
-            // 1. Multi-stop gradient background
-            if transparent {
+            // 1. Multi-stop gradient background (static frame layer only)
+            if layerMode == 2 || layerMode == 3 {
+                Color.clear
+            } else if transparent {
                 // light dim + a soft vignette so the ayah stays clear over the moving scene
                 Color.black.opacity(dim)
                 LinearGradient(colors: [Color.black.opacity(0.28), .clear, Color.black.opacity(0.34)], startPoint: .top, endPoint: .bottom)
@@ -221,14 +251,17 @@ struct StoryCardGraphic: View {
                 startRadius: 10,
                 endRadius: sz.width * 0.72
             )
+            .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
             // 3. Double ornamental geometric frame
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(theme.accent.opacity(0.42), lineWidth: 1.0)
                 .padding(16)
+                .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(theme.accent.opacity(0.20), lineWidth: 0.6)
                 .padding(21)
+                .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
             // Corner diamond accents
             VStack {
@@ -237,6 +270,7 @@ struct StoryCardGraphic: View {
                 HStack { diamond; Spacer(); diamond }
             }
             .padding(25)
+            .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
             // 4. Main content column
             VStack(spacing: aspect == .story ? 14 : 8) {
@@ -248,8 +282,9 @@ struct StoryCardGraphic: View {
                     .padding(.vertical, 5)
                     .background(theme.cardFill, in: Capsule())
                     .overlay(Capsule().strokeBorder(theme.accent.opacity(0.4), lineWidth: 0.7))
+                    .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
-                ornamentDivider
+                ornamentDivider.opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
                 Spacer(minLength: 4)
 
@@ -260,9 +295,10 @@ struct StoryCardGraphic: View {
                             .foregroundStyle(theme.accent)
                             .multilineTextAlignment(.center)
                             .environment(\.layoutDirection, .rightToLeft)
+                            .opacity(layerMode == 1 || layerMode == 3 ? 0 : 1)
                     }
 
-                    Text(verbatim: payload.text)
+                    Text(bodyAttributed)
                         .font(payload.isQuran
                               ? .custom(Mushaf.font, size: bodyFontSize)
                               : font.font(bodyFontSize, bold: false))
@@ -271,12 +307,14 @@ struct StoryCardGraphic: View {
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.65)
                         .environment(\.layoutDirection, .rightToLeft)
+                        .opacity(layerMode == 1 || layerMode == 3 ? 0 : 1)
 
                     Text(verbatim: payload.reference)
                         .font(.custom("Tajawal-Bold", size: 11))
                         .foregroundStyle(theme.accent)
                         .multilineTextAlignment(.center)
                         .padding(.top, 2)
+                        .opacity(layerMode == 1 || layerMode == 3 ? 0 : 1)
 
                     if showTaf, let taf = payload.tafsirSnippet {
                         VStack(spacing: 4) {
@@ -297,13 +335,14 @@ struct StoryCardGraphic: View {
                         .background(theme.cardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(theme.accent.opacity(0.28), lineWidth: 0.6))
                         .padding(.top, 4)
+                        .opacity(layerMode == 1 || layerMode == 2 ? 0 : 1)
                     }
                 }
                 .padding(.horizontal, 30)
 
                 Spacer(minLength: 4)
 
-                ornamentDivider
+                ornamentDivider.opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
 
                 // v5.4: Telegram download line (same wording as the adhkar share card) + the channel link
                 VStack(spacing: 2) {
@@ -323,6 +362,7 @@ struct StoryCardGraphic: View {
                 }
                 .foregroundStyle(theme.textSecondary)
                 .frame(maxWidth: 304)
+                .opacity(layerMode == 2 || layerMode == 3 ? 0 : 1)
             }
             .padding(.vertical, aspect == .story ? 42 : 30)
         }
@@ -359,8 +399,8 @@ enum StoryCardRenderer {
 
     /// v5.4: the card alone on a transparent background (dim included) — laid over the moving scene in the exported video.
     @MainActor
-    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri, scale: CGFloat = 3.0) -> UIImage? {
-        let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: font, dim: dim, transparent: true)
+    static func renderOverlay(payload: StoryCardPayload, aspect: StoryAspect, includeTafsir: Bool, dim: Double, font: AppFont = .amiri, scale: CGFloat = 3.0, layerMode: Int = 0, visibleWords: Int? = nil) -> UIImage? {
+        let view = StoryCardGraphic(payload: payload, theme: .video, aspect: aspect, includeTafsir: includeTafsir, font: font, dim: dim, transparent: true, layerMode: layerMode, visibleWords: visibleWords)
         let renderer = ImageRenderer(content: view)
         renderer.scale = scale   // match the export render size exactly (no upscale blur)
         return renderer.uiImage

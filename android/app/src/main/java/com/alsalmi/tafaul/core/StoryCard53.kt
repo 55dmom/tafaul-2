@@ -14,6 +14,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
@@ -161,6 +164,8 @@ object StoryCardRenderer {
         includeTafsir: Boolean,
         font: AppFont = AppFont.amiri,
         overlayDim: Float? = null,          // v5.4: video theme — no background, a light dim instead (the scene shows through)
+        layerMode: Int = 0,                 // video layers: 0 full, 1 static frame only, 2 ayah text only, 3 tafsir only
+        visibleWords: Int? = null,          // word-by-word reveal: only first N body words visible
     ): Bitmap {
         val W = aspect.w
         val H = aspect.h
@@ -170,7 +175,9 @@ object StoryCardRenderer {
         c.scale(1.5f, 1.5f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        if (overlayDim == null) {
+        if (layerMode == 2 || layerMode == 3) {
+            // text/tafsir layer: fully transparent, frame layer underneath stays put
+        } else if (overlayDim == null) {
             // 1. Background multi-stop vertical gradient
             p.shader = LinearGradient(
                 0f, 0f, W * 0.25f, H.toFloat(),
@@ -198,8 +205,9 @@ object StoryCardRenderer {
             p.shader = null
         }
 
-        // 3. Double ornamental geometric frame with corner diamond accents
+        // 3. Double ornamental geometric frame with corner diamond accents (static frame layer)
         val outer = 52f
+        if (layerMode != 2 && layerMode != 3) {
         val inner = 68f
         p.style = Paint.Style.STROKE
         p.color = android.graphics.Color.argb(theme.frameAlpha, android.graphics.Color.red(theme.accent), android.graphics.Color.green(theme.accent), android.graphics.Color.blue(theme.accent))
@@ -223,6 +231,7 @@ object StoryCardRenderer {
                 drawDiamond(cx, cy, 6.5f)
             }
         }
+        }
 
         val uiTfBold = AppFont.tajawal.typeface(true)
         val uiTfReg = AppFont.tajawal.typeface(false)
@@ -239,6 +248,7 @@ object StoryCardRenderer {
             typeface = uiTfBold
         }
         val bw = badgePaint.measureText(payload.badge) + 64f
+        if (layerMode != 2 && layerMode != 3) {
         val bh = 58f
         val bx = (W - bw) / 2f
         p.style = Paint.Style.FILL
@@ -255,10 +265,11 @@ object StoryCardRenderer {
         // Ornamental divider under badge
         val div1Y = topY + bh + 38f
         drawOrnamentRule(c, W / 2f, div1Y, 260f, theme.accent)
+        }
 
         // Footer zone reserved at bottom
         val footerY = H - (if (aspect == StoryAspect.STORY) 160f else 135f)
-        drawOrnamentRule(c, W / 2f, footerY - 46f, 220f, theme.accent)
+        if (layerMode != 2 && layerMode != 3) drawOrnamentRule(c, W / 2f, footerY - 46f, 220f, theme.accent)
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.textSecondary
             textSize = 28f
@@ -268,11 +279,11 @@ object StoryCardRenderer {
         val footTxt = L("لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}", "\u2066" + AppPromo.handle + "\u2069")
         footerPaint.textSize = 26f
         while (footerPaint.measureText(footTxt) > W - 200f && footerPaint.textSize > 15f) footerPaint.textSize -= 1f
-        c.drawText(footTxt, (W - footerPaint.measureText(footTxt)) / 2f, footerY + 6f, footerPaint)
+        if (layerMode != 2 && layerMode != 3) c.drawText(footTxt, (W - footerPaint.measureText(footTxt)) / 2f, footerY + 6f, footerPaint)
         val linkTxt = AppPromo.short(AppPromo.channel)
         footerPaint.textSize = 24f
         footerPaint.alpha = 205
-        c.drawText(linkTxt, (W - footerPaint.measureText(linkTxt)) / 2f, footerY + 44f, footerPaint)
+        if (layerMode != 2 && layerMode != 3) c.drawText(linkTxt, (W - footerPaint.measureText(linkTxt)) / 2f, footerY + 44f, footerPaint)
 
         // Available vertical box for subtitle + body + optional tafsir + reference
         val boxTop = div1Y + 42f
@@ -281,7 +292,7 @@ object StoryCardRenderer {
 
         val showTafsir = includeTafsir && !payload.tafsirSnippet.isNullOrBlank()
 
-        fun makeLayout(txt: String, size: Float, tf: Typeface, col: Int, lineMult: Float): StaticLayout {
+        fun makeLayout(txt: CharSequence, size: Float, tf: Typeface, col: Int, lineMult: Float): StaticLayout {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = col
                 textSize = size
@@ -309,7 +320,20 @@ object StoryCardRenderer {
         var tafsirLayout: StaticLayout? = null
         var tafsirHeadLayout: StaticLayout? = null
         while (true) {
-            bodyLayout = makeLayout(payload.text, bodySize, bodyTf, theme.textPrimary, bodyLineMult)
+            val bodyText: CharSequence = if (visibleWords == null) payload.text else {
+                val sp = SpannableString(payload.text)
+                var word = 0; var i = 0
+                while (i < payload.text.length) {
+                    while (i < payload.text.length && (payload.text[i] == ' ' || payload.text[i] == '\n')) i++
+                    if (i >= payload.text.length) break
+                    var j = i
+                    while (j < payload.text.length && payload.text[j] != ' ' && payload.text[j] != '\n') j++
+                    if (word >= visibleWords) sp.setSpan(ForegroundColorSpan(0x00000000), i, j, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    word++; i = j
+                }
+                sp
+            }
+            bodyLayout = makeLayout(bodyText, bodySize, bodyTf, theme.textPrimary, bodyLineMult)
             var totalH = bodyLayout.height + refLayout.height + 42f
             if (subLayout != null) totalH += subLayout.height + 24f
             if (showTafsir) {
@@ -330,17 +354,17 @@ object StoryCardRenderer {
         val leftX = (W - contentW) / 2f
 
         if (subLayout != null) {
-            c.save(); c.translate(leftX, y); subLayout.draw(c); c.restore()
+            if (layerMode == 0 || layerMode == 2) { c.save(); c.translate(leftX, y); subLayout.draw(c); c.restore() }
             y += subLayout.height + 24f
         }
 
-        c.save(); c.translate(leftX, y); bodyLayout.draw(c); c.restore()
+        if (layerMode == 0 || layerMode == 2) { c.save(); c.translate(leftX, y); bodyLayout.draw(c); c.restore() }
         y += bodyLayout.height + 28f
 
-        c.save(); c.translate(leftX, y); refLayout.draw(c); c.restore()
+        if (layerMode == 0 || layerMode == 2) { c.save(); c.translate(leftX, y); refLayout.draw(c); c.restore() }
         y += refLayout.height + 26f
 
-        if (tafsirLayout != null && tafsirHeadLayout != null) {
+        if ((layerMode == 0 || layerMode == 3) && tafsirLayout != null && tafsirHeadLayout != null) {
             val boxH = tafsirHeadLayout.height + tafsirLayout.height + 44f
             val rect = RectF(leftX - 24f, y, leftX + contentW + 24f, y + boxH)
             p.style = Paint.Style.FILL

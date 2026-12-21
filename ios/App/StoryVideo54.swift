@@ -449,7 +449,7 @@ final class StoryVideoModel: ObservableObject {
         }
         let rid = reciterID, withRec = withRecitation
         let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue):\($0.manualSeconds ?? 0)" }
-                   + [rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
+                   + ["continuous-words-v3", rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
         if let l = lastExport, l.key == key, FileManager.default.fileExists(atPath: l.url.path) {
             await MainActor.run { self.exportProgress = nil }
             return l.url
@@ -488,12 +488,21 @@ final class StoryVideoModel: ObservableObject {
             let allChars = (1...Recite.ayas(s)).map { MushafData.shared.split(MushafData.shared.global(s, $0)).text.count }
             let totalChars = max(1, allChars.reduce(0, +))
             if totalDur.isFinite, totalDur > 1 {
+                // Contiguous slices of the one recording: each slice ends exactly where the next begins.
+                var starts: [Double] = []
+                for it in items {
+                    guard let g = it.payload.ayah else { starts.append(0); continue }
+                    let a = MushafData.shared.locate(g).1
+                    let before = allChars.prefix(max(0, a - 1)).reduce(0, +)
+                    starts.append(totalDur * Double(before) / Double(totalChars))
+                }
                 for (i, it) in items.enumerated() {
                     guard let g = it.payload.ayah else { continue }
                     let a = MushafData.shared.locate(g).1
-                    let before = allChars.prefix(max(0, a - 1)).reduce(0, +)
-                    recSlices[i] = (start: totalDur * Double(before) / Double(totalChars),
-                                    dur: max(1.2, totalDur * Double(allChars[a - 1]) / Double(totalChars)))
+                    let end = i + 1 < starts.count && starts[i + 1] > starts[i]
+                        ? starts[i + 1]
+                        : totalDur * Double(allChars.prefix(a).reduce(0, +)) / Double(totalChars)
+                    recSlices[i] = (start: starts[i], dur: max(0.4, end - starts[i]))
                 }
             }
         }
@@ -501,23 +510,53 @@ final class StoryVideoModel: ObservableObject {
         // Overlays render at the same scale so text is never upscaled. More ayat -> 720 to bound memory.
         let hiRes = items.count <= 8
         let renderW: CGFloat = hiRes ? 1080 : 720
+        // Static frame/background layer: rendered once, stays for the whole video.
+        guard let frameOverlay = await MainActor.run(body: {
+            StoryCardRenderer.renderOverlay(payload: items[0].payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 1)
+        }) else { return await fail(L("تعذّر تجهيز البطاقة.")) }
         var segs: [StoryVideoExporter.Segment] = []
         for (i, it) in items.enumerated() {
-            let overlay = await MainActor.run {
-                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360)
+            // Word-by-word reveal steps (cumulative text-only overlays).
+            let words = it.payload.text.split(whereSeparator: { $0 == " " || $0 == "\n" })
+            let weights = words.map { Double(max(2, $0.count)) }
+            let totalW = max(1, weights.reduce(0, +))
+            var fracs: [Double] = []
+            var acc = 0.0
+            for w in weights { fracs.append(acc / totalW); acc += w }
+            // Cap rendered steps for very long ayat by grouping words (memory bound).
+            let group = max(1, Int(ceil(Double(words.count) / 60.0)))
+            var steps: [StoryVideoExporter.WordStep] = []
+            var k = 0
+            while k < words.count {
+                let visible = min(words.count, k + group)
+                let img = await MainActor.run {
+                    StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 2, visibleWords: visible)
+                }
+                guard let img else { return await fail(L("تعذّر تجهيز البطاقة.")) }
+                steps.append(.init(image: img, fraction: fracs[k]))
+                k += group
             }
-            guard let overlay else { return await fail(L("تعذّر تجهيز البطاقة.")) }
+            if steps.isEmpty {
+                let img = await MainActor.run {
+                    StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 2)
+                }
+                guard let img else { return await fail(L("تعذّر تجهيز البطاقة.")) }
+                steps.append(.init(image: img, fraction: 0))
+            }
+            let tafOverlay: UIImage? = (includeTafsir && it.payload.tafsirSnippet != nil) ? await MainActor.run {
+                StoryCardRenderer.renderOverlay(payload: it.payload, aspect: aspect, includeTafsir: includeTafsir, dim: self.dim, font: self.font, scale: renderW / 360, layerMode: 3)
+            } : nil
             let chars = it.payload.text.count
             let withTaf = includeTafsir && it.payload.tafsirSnippet != nil
             let auto = Double(min(24, max(6, 4 + chars / 18))) + (withTaf ? 3 : 0)       // time on screen when there is no recitation
-            segs.append(.init(overlay: overlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds, recStart: recSlices[i]?.start ?? 0, recDur: recSlices[i]?.dur))
+            segs.append(.init(steps: steps, tafsirOverlay: tafOverlay, recitation: recs[i], autoSeconds: auto, manualSeconds: it.manualSeconds, recStart: recSlices[i]?.start ?? 0, recDur: recSlices[i]?.dur, trimSilence: recSlices[i] == nil))
         }
         let amb: URL? = await MainActor.run { self.ambientURL }
         let input = StoryVideoExporter.Input(
             sceneVideo: sh.video,
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
             recitationVol: Float(recVol),
-            segments: segs,
+            segments: segs, frameOverlay: frameOverlay,
             size: CGSize(width: renderW, height: aspect == .story ? renderW * 16 / 9 : renderW),
             preset: AVAssetExportPresetHighestQuality)
         // Try sharp first, then step down only on failure (never crash, never blurry-by-default).
@@ -545,13 +584,16 @@ final class StoryVideoModel: ObservableObject {
 // MARK: - Exporter
 
 enum StoryVideoExporter {
+    struct WordStep { var image: UIImage; var fraction: Double }
     struct Segment {
-        var overlay: UIImage
+        var steps: [WordStep]
+        var tafsirOverlay: UIImage? = nil
         var recitation: URL?
         var autoSeconds: Double
         var manualSeconds: Double?
         var recStart: Double = 0
         var recDur: Double? = nil
+        var trimSilence: Bool = true
     }
     struct Input {
         var sceneVideo: URL
@@ -559,6 +601,7 @@ enum StoryVideoExporter {
         var ambientVol: Float
         var recitationVol: Float
         var segments: [Segment]
+        var frameOverlay: UIImage? = nil
         var size: CGSize
         var preset: String = AVAssetExportPresetHighestQuality
     }
@@ -581,6 +624,54 @@ enum StoryVideoExporter {
         return dst
     }
 
+    /// Head/tail silence of a per-ayah file (seconds to keep), so consecutive ayat join as one
+    /// continuous recording with no artificial gap. Keeps a 30 ms pad; internal pauses untouched.
+    private static func trimmedRange(_ asset: AVURLAsset, fullDur: Double) async -> (start: Double, dur: Double) {
+        guard let track = (try? await asset.loadTracks(withMediaType: .audio))?.first,
+              let reader = try? AVAssetReader(asset: asset) else { return (0, fullDur) }
+        let settings: [String: Any] = [
+            AVFormatIDKey: kAudioFormatLinearPCM,
+            AVSampleRateKey: 22050,
+            AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 16,
+            AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsNonInterleaved: false,
+        ]
+        let out = AVAssetReaderTrackOutput(track: track, outputSettings: settings)
+        guard reader.canAdd(out) else { return (0, fullDur) }
+        reader.add(out)
+        guard reader.startReading() else { return (0, fullDur) }
+        let win = 220  // ~10 ms
+        var peaks: [Float] = []
+        var cur: Float = 0, cnt = 0
+        while let sb = out.copyNextSampleBuffer() {
+            guard let bb = CMSampleBufferGetDataBuffer(sb) else { continue }
+            var len = 0
+            var ptr: UnsafeMutablePointer<Int8>? = nil
+            guard CMBlockBufferGetDataPointer(bb, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &len, dataPointerOut: &ptr) == kCMBlockBufferNoErr, let ptr else { continue }
+            let n = len / 2
+            ptr.withMemoryRebound(to: Int16.self, capacity: n) { p in
+                for i in 0..<n {
+                    let v = abs(Float(p[i]) / 32768)
+                    if v > cur { cur = v }
+                    cnt += 1
+                    if cnt >= win { peaks.append(cur); cur = 0; cnt = 0 }
+                }
+            }
+        }
+        if cnt > 0 { peaks.append(cur) }
+        guard let peak = peaks.max(), peak > 0.001 else { return (0, fullDur) }
+        let threshold = max(Float(0.004), peak * 0.02)
+        guard let first = peaks.firstIndex(where: { $0 > threshold }),
+              let last = peaks.lastIndex(where: { $0 > threshold }) else { return (0, fullDur) }
+        let winSec = Double(win) / 22050.0
+        let start = max(0, Double(first) * winSec - 0.03)
+        let end = min(fullDur, Double(last + 1) * winSec + 0.03)
+        guard end - start > 0.2 else { return (0, fullDur) }
+        return (start, end - start)
+    }
+
     static func export(_ inp: Input, progress: @escaping (Double) -> Void) async throws -> URL {
         // --- sources
         let bg = AVURLAsset(url: inp.sceneVideo)
@@ -590,15 +681,17 @@ enum StoryVideoExporter {
         let pt = try await bgTrack.load(.preferredTransform)
         guard bgDur.isFinite, bgDur > 0.2, nat.width > 0, nat.height > 0, !inp.segments.isEmpty else { throw Failure.noVideo }
 
-        // --- timeline: every ayah gets its own slot, in the order chosen. A slot lasts as long as its recitation (+ a breath),
-        // or its automatic time when there is no recitation; a manual time can only lengthen a slot below the recitation's length.
-        let lead = 1.0, fade = 0.45, tail = 1.8
+        // --- timeline: recited ayat are ONE continuous recording — a slot lasts exactly its
+        // (silence-trimmed) recitation, the next ayah starts the instant the previous ends.
+        // No breath, no gap, not even a fraction of a second. Manual times apply only without recitation.
+        let fade = 0.45, lead = fade, tail = 1.4
         struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime; var recStart: Double }
         var slots: [Slot] = []
         var cursor = lead
         for sg in inp.segments {
             var rec: AVURLAsset? = nil
             var rd = CMTime.zero
+            var slotsTrimStart = sg.recStart
             if let r = sg.recitation {
                 // AVFoundation trusts the file extension: a misnamed recitation (AAC saved as .mp3)
                 // throws on load and used to fail the whole export. Normalize by content first,
@@ -607,13 +700,20 @@ enum StoryVideoExporter {
                 let d = (try? await a.load(.duration)) ?? .zero
                 if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 {
                     rec = a
-                    let avail = max(0.2, CMTimeGetSeconds(d) - sg.recStart - 0.05)
-                    rd = cm(min(sg.recDur ?? avail, avail))
+                    if sg.trimSilence, sg.recDur == nil {
+                        let tr = await Self.trimmedRange(a, fullDur: CMTimeGetSeconds(d))
+                        rd = cm(tr.dur)
+                        slotsTrimStart = tr.start
+                    } else {
+                        let avail = max(0.2, CMTimeGetSeconds(d) - sg.recStart - 0.05)
+                        rd = cm(min(sg.recDur ?? avail, avail))
+                        slotsTrimStart = sg.recStart
+                    }
                 }
             }
-            let natural = rec != nil ? CMTimeGetSeconds(rd) + 0.9 + fade : sg.autoSeconds
-            let dur = max(2.5, sg.manualSeconds.map { max($0, rec != nil ? natural : 0) } ?? natural)
-            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd, recStart: sg.recStart))
+            let dur = rec != nil ? max(0.4, CMTimeGetSeconds(rd))
+                                 : max(2.5, sg.manualSeconds ?? sg.autoSeconds)
+            slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd, recStart: slotsTrimStart))
             cursor += dur
         }
         let total = cursor + tail
@@ -674,11 +774,11 @@ enum StoryVideoExporter {
             }
         }
 
-        // recitations: each starts after its card has faded in
+        // recitations: back-to-back, each starts exactly where the previous ended
         if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             for sl in slots {
                 guard let ra = sl.rec, let rTrack = (try? await ra.loadTracks(withMediaType: .audio))?.first else { continue }
-                try rOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
+                try rOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start))
             }
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)
@@ -709,29 +809,73 @@ enum StoryVideoExporter {
         vc.frameDuration = CMTime(value: 1, timescale: 24)
         vc.instructions = [instruction]
 
-        // one layer per ayah: dissolves in at its slot, out at its end (the moving scene shows between two cards)
+        // Static frame/background dim layer: present for the WHOLE video, never fades between ayat.
+        // Only the ayah words (and then its tafsir) change, crossfading at the exact audio boundary.
         let parent = CALayer()
         parent.frame = CGRect(x: 0, y: 0, width: W, height: H)
         let videoLayer = CALayer()
         videoLayer.frame = parent.frame
         parent.addSublayer(videoLayer)
-        for (i, sl) in slots.enumerated() {
-            let card = CALayer()
-            card.frame = parent.frame
-            card.contents = inp.segments[i].overlay.cgImage
-            card.opacity = 0
+        if let frameImg = inp.frameOverlay {
+            let fl = CALayer()
+            fl.frame = parent.frame
+            fl.contents = frameImg.cgImage
+            fl.opacity = 1
+            parent.addSublayer(fl)
+        }
+        func opacityAnim(_ points: [(Double, Double)]) -> CAKeyframeAnimation {
             let a = CAKeyframeAnimation(keyPath: "opacity")
-            let t0 = sl.start, t1 = sl.start + fade, t2 = sl.start + sl.dur - fade, t3 = sl.start + sl.dur
-            a.values = [0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
-            var kt = [0.0, t0 / total, t1 / total, max(t1, t2) / total, t3 / total, 1.0]
+            a.values = points.map { $0.1 }
+            var kt = points.map { min(1.0, max(0.0, $0.0 / total)) }
             for i in 1..<kt.count { kt[i] = min(1.0, max(kt[i], kt[i - 1] + 0.0001)) }
             a.keyTimes = kt.map { NSNumber(value: $0) }
             a.beginTime = AVCoreAnimationBeginTimeAtZero
             a.duration = total
             a.isRemovedOnCompletion = false
             a.fillMode = .both
-            card.add(a, forKey: "show")
+            return a
+        }
+        let transition = 0.35
+        for (i, sl) in slots.enumerated() {
+            let isFirst = i == 0, isLast = i == slots.count - 1
+            let inStart = isFirst ? max(0, sl.start - fade) : sl.start - transition / 2
+            let inEnd = isFirst ? sl.start : sl.start + transition / 2
+            let outStart = isLast ? sl.start + sl.dur : sl.start + sl.dur - transition / 2
+            let outEnd = isLast ? min(total, sl.start + sl.dur + fade) : sl.start + sl.dur + transition / 2
+            // word-by-word: one text layer whose contents step through cumulative word images,
+            // each word appearing at its estimated moment in the recitation.
+            let card = CALayer()
+            card.frame = parent.frame
+            card.opacity = 0
+            let steps = inp.segments[i].steps
+            if steps.count > 1 {
+                let ca = CAKeyframeAnimation(keyPath: "contents")
+                ca.values = steps.map { $0.image.cgImage as Any }
+                var kt = steps.map { min(1.0, max(0.0, (sl.start + $0.fraction * sl.dur) / total)) }
+                kt[0] = 0
+                for j in 1..<kt.count { kt[j] = min(1.0, max(kt[j], kt[j - 1] + 0.0001)) }
+                ca.keyTimes = kt.map { NSNumber(value: $0) }
+                ca.calculationMode = .discrete
+                ca.beginTime = AVCoreAnimationBeginTimeAtZero
+                ca.duration = total
+                ca.isRemovedOnCompletion = false
+                ca.fillMode = .both
+                card.add(ca, forKey: "words")
+            } else {
+                card.contents = steps.first?.image.cgImage
+            }
+            card.add(opacityAnim([(0, 0), (inStart, 0), (inEnd, 1), (outStart, 1), (outEnd, 0), (total, 0)]), forKey: "show")
             parent.addSublayer(card)
+            // tafsir appears once the ayah is complete, stays with it, leaves with it
+            if let taf = inp.segments[i].tafsirOverlay {
+                let tl = CALayer()
+                tl.frame = parent.frame
+                tl.contents = taf.cgImage
+                tl.opacity = 0
+                let tafIn = sl.start + sl.dur * 0.8
+                tl.add(opacityAnim([(0, 0), (tafIn, 0), (sl.start + sl.dur, 1), (max(sl.start + sl.dur, outStart), 1), (outEnd, 0), (total, 0)]), forKey: "tafsir")
+                parent.addSublayer(tl)
+            }
         }
         vc.animationTool = AVVideoCompositionCoreAnimationTool(postProcessingAsVideoLayer: videoLayer, in: parent)
 
