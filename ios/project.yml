@@ -1,4 +1,4 @@
-# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b63
+# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b64
 name: Tafaul
 options:
   deploymentTarget:
@@ -23,12 +23,15 @@ targets:
       - path: Licenses
         type: folder
         buildPhase: resources
+      - path: recite
+        type: folder
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "63"
+        CFBundleVersion: "64"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
         NSMicrophoneUsageDescription: "لسماع تلاوتك في وضع الحفظ والتحقق من التسميع."
@@ -104,7 +107,7 @@ targets:
       properties:
         CFBundleDisplayName: "تفاؤل"
         CFBundleShortVersionString: "5.3.0"
-        CFBundleVersion: "63"
+        CFBundleVersion: "64"
         NSWidgetWantsLocation: true
         UIAppFonts:
           - Amiri-Bold.ttf
