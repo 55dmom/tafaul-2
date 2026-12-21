@@ -484,7 +484,7 @@ final class StoryVideoModel: ObservableObject {
             // No per-ayah timings exist for Mossad (whole-surah file): slice it in proportion to each
             // ayah's length within the whole surah, so each card appears as its ayah is being recited.
             let (s, _) = MushafData.shared.locate(g0)
-            let totalDur = CMTimeGetSeconds(try await AVURLAsset(url: f).load(.duration))
+            let totalDur = CMTimeGetSeconds((try? await AVURLAsset(url: f).load(.duration)) ?? .zero)
             let allChars = (1...Recite.ayas(s)).map { MushafData.shared.split(MushafData.shared.global(s, $0)).text.count }
             let totalChars = max(1, allChars.reduce(0, +))
             if totalDur.isFinite, totalDur > 1 {
