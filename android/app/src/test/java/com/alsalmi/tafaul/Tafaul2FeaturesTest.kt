@@ -241,7 +241,7 @@ class Tafaul2FeaturesTest {
         for (th in StoryTheme.entries) {
             for (ar in StoryAspect.entries) {
                 val bmp = StoryCardRenderer.render(payload, th, ar, includeTafsir = true)
-                assertEquals(ar.w, bmp.width)
+                assertEquals(ar.w * 3 / 2, bmp.width)   // 1080-wide sharp render
                 assertEquals(ar.h, bmp.height)
                 bmp.recycle()
             }
