@@ -76,7 +76,20 @@ object Recite {
         MushafMeta.juz.forEachIndexed { i, st -> if (MushafData.global(st.first, st.second) <= g) j = i + 1 }
         return j
     }
-    fun surahFile(s: Int, rid: String = reciterId) = File(dirFor(rid), "surah%03d.mp3".format(s))
+    /** True extension (AAC from GitHub is .m4a; it used to be saved as .mp3, which broke iOS export
+     *  and is wrong everywhere). Existing misnamed files are renamed in place. */
+    fun surahFile(s: Int, rid: String = reciterId): File {
+        val m4a = File(dirFor(rid), "surah%03d.m4a".format(s))
+        val mp3 = File(dirFor(rid), "surah%03d.mp3".format(s))
+        if (m4a.exists()) return m4a
+        if (mp3.exists()) {
+            val head = runCatching { mp3.inputStream().use { val b = ByteArray(8); if (it.read(b) == 8) b else ByteArray(0) } }.getOrNull()
+            val isM4a = head != null && head.size == 8 && head[4] == 'f'.code.toByte() && head[5] == 't'.code.toByte() && head[6] == 'y'.code.toByte() && head[7] == 'p'.code.toByte()
+            if (isM4a && mp3.renameTo(m4a)) return m4a
+            return mp3
+        }
+        return m4a
+    }
     fun surahRemoteUrl(s: Int) = surahRemoteUrls(s)[0]
     // GitHub CDN first (fast, AAC hosted on the repo mossad-audio branch), archive.org mirrors fallback.
     fun surahRemoteUrls(s: Int) = listOf(
@@ -299,13 +312,15 @@ object Recite {
     }
 
     private fun finishMossad(s: Int, aac: Boolean = true): Boolean {
-        val part = partFile(s, aac); val dst = surahFile(s, MOSSAD_ID)
+        val part = partFile(s, aac)
+        val dst = File(dirFor(MOSSAD_ID), "surah%03d.%s".format(s, if (aac) "m4a" else "mp3"))
         val head = runCatching { part.inputStream().use { val b = ByteArray(8); val n = it.read(b); if (n == 8) b else ByteArray(0) } }.getOrNull() ?: return false
         val okHead = head.size == 8 && ((head[0] == 'I'.code.toByte() && head[1] == 'D'.code.toByte() && head[2] == '3'.code.toByte()) ||
             (head[0] == 0xFF.toByte() && (head[1].toInt() and 0xE0) == 0xE0) ||
             (head[4] == 'f'.code.toByte() && head[5] == 't'.code.toByte() && head[6] == 'y'.code.toByte() && head[7] == 'p'.code.toByte()))
         if (!okHead) return false
         dst.delete()
+        File(dirFor(MOSSAD_ID), "surah%03d.%s".format(s, if (aac) "mp3" else "m4a")).delete()
         return part.renameTo(dst) && downloaded(s, MOSSAD_ID)
     }
 
@@ -350,7 +365,7 @@ object Recite {
         val rid = reciterId
         if (useAsset(s, rid)) return
         if (RecitePlayer.surah.intValue == s) RecitePlayer.stop()
-        Prefs.remove(dlKey(s, rid)); if (isMossad(rid)) surahFile(s, rid).delete(); (1..ayas(s)).forEach { file(s, it, rid).delete() }; ver.intValue++
+        Prefs.remove(dlKey(s, rid)); if (isMossad(rid)) { File(dirFor(rid), "surah%03d.m4a".format(s)).delete(); File(dirFor(rid), "surah%03d.mp3".format(s)).delete() }; (1..ayas(s)).forEach { file(s, it, rid).delete() }; ver.intValue++
     }
     fun sizeLabel(b: Long): String = if (b >= 1_000_000) L("{0} م.ب", Lang.num((b / 100_000) / 10.0)) else L("{0} ك.ب", Lang.num(b / 1000))
 }

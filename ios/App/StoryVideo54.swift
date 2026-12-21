@@ -559,6 +559,21 @@ enum StoryVideoExporter {
 
     private static func cm(_ s: Double) -> CMTime { CMTime(seconds: s, preferredTimescale: 600) }
 
+    /// Copy with the extension matching the actual container (ftyp -> .m4a, ID3/frame-sync -> .mp3).
+    private static func normalizedAudio(_ url: URL) -> URL {
+        guard let h = try? FileHandle(forReadingFrom: url), let d = try? h.read(upToCount: 8), d.count >= 3 else { return url }
+        try? h.close()
+        let b = [UInt8](d)
+        let isM4A = b.count >= 8 && b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70
+        let want = isM4A ? "m4a" : "mp3"
+        if url.pathExtension.lowercased() == want { return url }
+        let dst = FileManager.default.temporaryDirectory.appendingPathComponent("tafaul-rec-\(url.deletingPathExtension().lastPathComponent).\(want)")
+        if !FileManager.default.fileExists(atPath: dst.path) {
+            guard (try? FileManager.default.copyItem(at: url, to: dst)) != nil else { return url }
+        }
+        return dst
+    }
+
     static func export(_ inp: Input, progress: @escaping (Double) -> Void) async throws -> URL {
         // --- sources
         let bg = AVURLAsset(url: inp.sceneVideo)
@@ -578,8 +593,11 @@ enum StoryVideoExporter {
             var rec: AVURLAsset? = nil
             var rd = CMTime.zero
             if let r = sg.recitation {
-                let a = AVURLAsset(url: r)
-                let d = try await a.load(.duration)
+                // AVFoundation trusts the file extension: a misnamed recitation (AAC saved as .mp3)
+                // throws on load and used to fail the whole export. Normalize by content first,
+                // and never let one unreadable recitation file throw out of the exporter.
+                let a = AVURLAsset(url: Self.normalizedAudio(r))
+                let d = (try? await a.load(.duration)) ?? .zero
                 if CMTimeGetSeconds(d).isFinite, CMTimeGetSeconds(d) > 0.2 {
                     rec = a
                     let avail = max(0.2, CMTimeGetSeconds(d) - sg.recStart - 0.05)
@@ -652,7 +670,7 @@ enum StoryVideoExporter {
         // recitations: each starts after its card has faded in
         if speaking, let rOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             for sl in slots {
-                guard let ra = sl.rec, let rTrack = try await ra.loadTracks(withMediaType: .audio).first else { continue }
+                guard let ra = sl.rec, let rTrack = (try? await ra.loadTracks(withMediaType: .audio))?.first else { continue }
                 try rOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start + fade))
             }
             let p = AVMutableAudioMixInputParameters(track: rOut)

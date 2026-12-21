@@ -75,8 +75,26 @@ enum Recite {
     /// Mossad surahs are NOT bundled (Marco wants a small app): AAC 40 kbps mono hosted on the repo's
     /// mossad-audio branch, downloaded on demand from GitHub's CDN; archive.org mirrors are fallback only
     /// (near-stalled from some networks: even one surah stuck at 1% for half an hour).
+    /// The downloaded Mossad file with its TRUE extension. The GitHub copy is AAC/M4A and used to be
+    /// saved as surah107.mp3: AVAudioPlayer sniffed the content and played it, but AVURLAsset /
+    /// AVAssetExportSession trust the extension, so story-video creation failed for Mossad only.
+    /// Existing misnamed files are renamed in place (no re-download).
     static func surahFile(_ s: Int, rid: String) -> URL {
-        dirFor(rid).appendingPathComponent(String(format: "surah%03d.mp3", s))
+        let d = dirFor(rid)
+        let m4a = d.appendingPathComponent(String(format: "surah%03d.m4a", s))
+        let mp3 = d.appendingPathComponent(String(format: "surah%03d.mp3", s))
+        if FileManager.default.fileExists(atPath: m4a.path) { return m4a }
+        if FileManager.default.fileExists(atPath: mp3.path) {
+            if isM4A(mp3), (try? FileManager.default.moveItem(at: mp3, to: m4a)) != nil { return m4a }
+            return mp3
+        }
+        return m4a
+    }
+    static func isM4A(_ f: URL) -> Bool {
+        guard let h = try? FileHandle(forReadingFrom: f), let d = try? h.read(upToCount: 8), d.count >= 8 else { return false }
+        try? h.close()
+        let b = [UInt8](d)
+        return b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70   // ftyp
     }
     static func surahRemoteURL(_ s: Int) -> URL { surahRemoteURLs(s)[0] }
     /// GitHub CDN first (fast), then archive.org mirrors as fallback.
@@ -317,8 +335,8 @@ final class ReciteDownloads: ObservableObject {
     }
 
     private func fetch(_ url: URL, surah s: Int) async -> Bool {
-        let dst = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).mp3")
         let isAAC = url.pathExtension == "m4a"
+        let dst = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).\(isAAC ? "m4a" : "mp3")")
         let part = Recite.dirFor(Recite.mossadID).appendingPathComponent("surah\(String(format: "%03d", s)).\(isAAC ? "m4a" : "mp3").part")
         let expected: Int64 = isAAC ? 0 : (Recite.mossadSizes[s] ?? 0)
         var have = ((try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? NSNumber)?.int64Value ?? 0)
@@ -359,6 +377,7 @@ final class ReciteDownloads: ObservableObject {
         watchdog.cancel()
         guard ok, Recite.isMP3(part) else { return false }
         try? FileManager.default.removeItem(at: dst)
+        try? FileManager.default.removeItem(at: dst.deletingPathExtension().appendingPathExtension(isAAC ? "mp3" : "m4a"))
         guard (try? FileManager.default.moveItem(at: part, to: dst)) != nil else { return false }
         return Recite.downloaded(s, rid: Recite.mossadID)
     }
@@ -423,7 +442,9 @@ final class ReciteDownloads: ObservableObject {
         guard !Recite.isBundled(s, rid: rid) else { return }
         if RecitePlayer.shared.cur.map({ MushafData.shared.locate($0).0 }) == s { RecitePlayer.shared.stop() }
         let d = Recite.dirFor(rid)
-        if Recite.isMossad(rid) { try? FileManager.default.removeItem(at: Recite.surahFile(s, rid: rid)) }
+        if Recite.isMossad(rid) {
+            for ext in ["m4a", "mp3"] { try? FileManager.default.removeItem(at: d.appendingPathComponent(String(format: "surah%03d.\(ext)", s))) }
+        }
         for a in 1...Recite.ayas(s) { try? FileManager.default.removeItem(at: d.appendingPathComponent(Recite.key(s, a) + ".mp3")) }
         ver += 1
     }
