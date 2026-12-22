@@ -522,12 +522,12 @@ struct ThemePickerView: View {
                         Text(L("فوانيس وزخارف وأيقونات تتغيّر مع ثيم المناسبة.")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                // Liquid Glass switch for the whole app (Marco 2026-12-22): ON by default, choice saved in "glass.mode"
+                // v3.10 b18: the see-through glass look is optional (off by default; the dashboard can change the default)
                 Toggle(isOn: Binding(get: { GlassPref.on(mode: glassMode, def: glassDefault) },
                                      set: { v in withAnimation { glassMode = v ? "on" : "off" } })) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L("تأثير الزجاج الشفاف")).font(.subheadline.weight(.bold))
-                        Text(L("زجاج شفاف على البطاقات والشريط والأزرار في التطبيق كامل. عند إيقافه تصير بلون الثيم وأوضح للقراءة.")).font(.footnote).foregroundStyle(.secondary)
+                        Text(L("البطاقات شفافة كالزجاج. عند إيقافه تصير بلون الثيم وأوضح للقراءة.")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
