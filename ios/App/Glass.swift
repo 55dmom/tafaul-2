@@ -157,7 +157,7 @@ struct ThemedBackground: View {
     }
 }
 
-// MARK: - Liquid Glass with a material fallback for iOS 18–25
+// MARK: - Liquid Glass (whole app) with a material fallback for iOS 16–25
 // (ViewModifiers, so each call site carries one small type instead of both branches)
 
 /// «تأثير الزجاج الشفاف»: Liquid Glass across the whole app (Marco 2026-12-22), ON unless the user
