@@ -1,4 +1,4 @@
-# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b64
+# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b64 — b71 revert to b69 (rebuild after runner queue cancellation)
 name: Tafaul
 options:
   deploymentTarget:
