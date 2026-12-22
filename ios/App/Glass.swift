@@ -160,11 +160,11 @@ struct ThemedBackground: View {
 // MARK: - Liquid Glass with a material fallback for iOS 18–25
 // (ViewModifiers, so each call site carries one small type instead of both branches)
 
-/// v3.10 b18: «تأثير الزجاج الشفاف» is optional and OFF by default. "glass.mode" (String, synced): "on" / "off" / absent =
-/// follow "glass.default" (Bool, written from the dashboard flag glass_default, false unless the dashboard turns it on).
-/// Off = solid theme-coloured cards with the same corner radius and shadow.
+/// «تأثير الزجاج الشفاف»: Liquid Glass across the whole app (Marco 2026-12-22), ON unless the user
+/// explicitly switched it off in «الثيم والألوان» ("glass.mode" == "off"). The old dashboard default
+/// ("glass.default") no longer decides. Off = solid theme-coloured cards, same radius and shadow.
 enum GlassPref {
-    static func on(mode: String, def: Bool) -> Bool { mode == "on" || (mode != "off" && def) }
+    static func on(mode: String, def: Bool) -> Bool { mode != "off" }
     /// solid card colour for the palette on screen
     static func fill(dark: Bool) -> Color {
         let c = ThemeStore.shared.palette.colors(dark: dark)
@@ -185,6 +185,24 @@ private struct SolidBack<S: InsettableShape>: View {
     }
 }
 
+/// Specular liquid rim: bright top edge fading down the sides, like light bending over real glass.
+/// Drawn over every glass surface (cards, capsules, circles, buttons) in the whole app.
+private struct LiquidRim<S: InsettableShape>: View {
+    let shape: S; let dark: Bool
+    var body: some View {
+        ZStack {
+            shape.strokeBorder(
+                LinearGradient(colors: [Color.white.opacity(dark ? 0.55 : 0.80),
+                                        Color.white.opacity(0.12),
+                                        Color.white.opacity(dark ? 0.28 : 0.40)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                lineWidth: 0.9)
+            shape.inset(by: 1.2).strokeBorder(Color.white.opacity(dark ? 0.05 : 0.16), lineWidth: 0.6)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
 struct GlassCardMod: ViewModifier {
     let radius: CGFloat; let tint: Color?; let interactive: Bool
     @AppStorage("glass.mode") private var mode = ""
@@ -199,16 +217,17 @@ struct GlassCardMod: ViewModifier {
             if #available(iOS 26.0, *) {
                 content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint),
                                     in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .overlay(LiquidRim(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), dark: scheme == .dark))
             } else {
-                content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
+                content.background(.ultraThinMaterial.opacity(0.55), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .background((tint ?? .clear).opacity(0.04), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .overlay(LiquidRim(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), dark: scheme == .dark))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             }
             #else
-            content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
+            content.background(.ultraThinMaterial.opacity(0.55), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .background((tint ?? .clear).opacity(0.04), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .overlay(LiquidRim(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), dark: scheme == .dark))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             #endif
         }
@@ -228,15 +247,16 @@ struct GlassCapsuleMod: ViewModifier {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint), in: Capsule())
+                    .overlay(LiquidRim(shape: Capsule(), dark: scheme == .dark))
             } else {
                 content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())   // clearer glass (السالمي 2026-12-21)
                     .background((tint ?? .clear).opacity(0.03), in: Capsule())
-                    .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
+                    .overlay(LiquidRim(shape: Capsule(), dark: scheme == .dark))
             }
             #else
             content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())
                 .background((tint ?? .clear).opacity(0.03), in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
+                .overlay(LiquidRim(shape: Capsule(), dark: scheme == .dark))
             #endif
         }
     }
@@ -255,15 +275,16 @@ struct GlassCircleMod: ViewModifier {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 content.glassEffect(Glass.clear.tint(tint).interactive(), in: Circle())
+                    .overlay(LiquidRim(shape: Circle(), dark: scheme == .dark))
             } else {
-                content.background(.ultraThinMaterial, in: Circle())
-                    .background((tint ?? .clear).opacity(0.06), in: Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 0.8))
+                content.background(.ultraThinMaterial.opacity(0.5), in: Circle())
+                    .background((tint ?? .clear).opacity(0.05), in: Circle())
+                    .overlay(LiquidRim(shape: Circle(), dark: scheme == .dark))
             }
             #else
-            content.background(.ultraThinMaterial, in: Circle())
-                .background((tint ?? .clear).opacity(0.06), in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 0.8))
+            content.background(.ultraThinMaterial.opacity(0.5), in: Circle())
+                .background((tint ?? .clear).opacity(0.05), in: Circle())
+                .overlay(LiquidRim(shape: Circle(), dark: scheme == .dark))
             #endif
         }
     }
@@ -273,6 +294,7 @@ struct GlassButtonMod: ViewModifier {
     let prominent: Bool
     @AppStorage("glass.mode") private var mode = ""
     @AppStorage("glass.default") private var def = false
+    @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
         if !GlassPref.on(mode: mode, def: def) {
             if prominent { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
@@ -281,12 +303,32 @@ struct GlassButtonMod: ViewModifier {
             if #available(iOS 26.0, *) {
                 if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
             } else {
-                content.buttonStyle(.bordered)
+                glassFallback(content)
             }
             #else
-            content.buttonStyle(.bordered)
+            glassFallback(content)
             #endif
         }
+    }
+    /// Pre-iOS 26: a clear glass capsule button with the same liquid rim as the cards.
+    @ViewBuilder private func glassFallback(_ content: Content) -> some View {
+        let dark = scheme == .dark
+        let accent = ThemeStore.shared.palette.accent(dark: dark)
+        content
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16).padding(.vertical, 9)
+            .foregroundStyle(prominent ? Color.white : Palette.fg(dark: dark))
+            .background {
+                if prominent {
+                    Capsule().fill(accent.opacity(0.88))
+                        .overlay(Capsule().fill(.ultraThinMaterial.opacity(0.25)))
+                } else {
+                    Capsule().fill(.ultraThinMaterial.opacity(0.5))
+                }
+            }
+            .overlay(LiquidRim(shape: Capsule(), dark: dark))
+            .contentShape(Capsule())
+            .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
     }
 }
 
