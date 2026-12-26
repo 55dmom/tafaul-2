@@ -431,24 +431,37 @@ struct FeatureGrid: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) { openCat.v = nil; then?() }
     }
 
-    /// b75: category popup — a complete, calm card inside safe margins (nothing clipped),
-    /// expanding smoothly out of the tapped category tile itself; light shadow only, no glass.
-    /// Swipe down, tap outside, or ✕ closes; a tile opens directly.
+    /// b75: category popup in the style Marco chose — tapping a category tile (icon + name)
+    /// grows its buttons as an elegant vertical list out of the tile itself, the home behind
+    /// blurs quietly, and tapping anywhere outside closes it back to Home. Complete inside
+    /// safe margins (nothing clipped), light shadow only, no crystal glass.
     private func categoryPopup(_ c: HomeCategory) -> some View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         let ids = layout.visibleCategoryTiles(c, remote)
-        let rows = max(1, (ids.count + 1) / 2)
         return GeometryReader { geo in
-            let cardW = min(geo.size.width - 32, 520)
-            let cellW = (cardW - 36 - 10) / 2
-            let gridH = CGFloat(rows) * 64 + CGFloat(rows - 1) * 10
-            let cardH = min(geo.size.height - 48, 38 + 14 + gridH + 36)
+            let cardW = min(geo.size.width - 32, 360)
+            let rowH: CGFloat = 56
+            let listH = CGFloat(ids.count) * rowH + CGFloat(max(0, ids.count - 1)) * 8
+            let cardH = min(geo.size.height - 64, 38 + 14 + listH + 36)
             let anchor = catAnchor.v
-            let dx = anchor == .zero ? 0 : anchor.midX - geo.size.width / 2
-            let dy = anchor == .zero ? 0 : anchor.midY - geo.size.height / 2
+            // Grow from the tile: card sits just below it when there is room, else above it,
+            // always clamped inside safe margins.
+            let belowY = anchor.maxY + 10 + cardH / 2
+            let aboveY = anchor.minY - 10 - cardH / 2
+            let fitsBelow = anchor.maxY + 10 + cardH <= geo.size.height - 24
+            let cy = anchor == .zero ? geo.size.height / 2
+                : min(max(fitsBelow ? belowY : aboveY, cardH / 2 + 24), geo.size.height - cardH / 2 - 24)
+            let cx = anchor == .zero ? geo.size.width / 2
+                : min(max(anchor.midX, cardW / 2 + 16), geo.size.width - cardW / 2 - 16)
+            let dx = anchor == .zero ? 0 : anchor.midX - cx
+            let dy = anchor == .zero ? 0 : anchor.midY - cy
             ZStack {
-                Color.black.opacity(catShown.v ? 0.32 : 0)
+                Rectangle().fill(.ultraThinMaterial)
+                    .opacity(catShown.v ? 1 : 0)
+                    .ignoresSafeArea()
+                    .onTapGesture { closeCategory() }
+                Color.black.opacity(catShown.v ? 0.18 : 0)
                     .ignoresSafeArea()
                     .onTapGesture { closeCategory() }
                 VStack(spacing: 14) {
@@ -472,15 +485,14 @@ struct FeatureGrid: View {
                         .accessibilityLabel(L("إغلاق"))
                     }
                     ScrollView(showsIndicators: false) {
-                        LazyVGrid(columns: [GridItem(.fixed(cellW), spacing: 10),
-                                            GridItem(.fixed(cellW), spacing: 10)], spacing: 10) {
+                        VStack(spacing: 8) {
                             ForEach(ids, id: \.self) { id in
                                 tileView(id, plain: true) { act in closeCategory(act) }
-                                    .frame(width: cellW, height: 64)
+                                    .frame(width: cardW - 36, height: rowH)
                             }
                         }
                     }
-                    .frame(height: min(gridH, max(64, cardH - 88)))
+                    .frame(height: min(listH, max(rowH, cardH - 88)))
                 }
                 .foregroundStyle(fg)
                 .padding(18)
@@ -490,9 +502,11 @@ struct FeatureGrid: View {
                 .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.07), lineWidth: 1))
                 .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
-                .scaleEffect(catShown.v ? 1 : max(0.30, anchor.width / max(cardW, 1)))
+                .scaleEffect(catShown.v ? 1 : max(0.30, anchor.width / max(cardW, 1)),
+                             anchor: UnitPoint(x: 0.5 + dx / max(cardW, 1), y: 0.5 + dy / max(cardH, 1)))
                 .offset(x: catShown.v ? 0 : dx, y: (catShown.v ? 0 : dy) + catDrag.v)
                 .opacity(catShown.v ? 1 : 0)
+                .position(x: cx, y: cy + catDrag.v * 0)
                 .gesture(DragGesture(minimumDistance: 12)
                     .onChanged { v in if v.translation.height > 0 { catDrag.v = v.translation.height } }
                     .onEnded { v in
@@ -584,7 +598,7 @@ struct FeatureGrid: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(fg)
-            .padding(.horizontal, 12).frame(height: 64)
+            .padding(.horizontal, 12).frame(height: plain ? 56 : 64)
             .modifier(TileSurface75(plain: plain, dark: scheme == .dark))
             .overlay(alignment: .topTrailing) {                           // v5.2 b53: RTL → top-left corner (the icon is on the right)
                 if newB.shows(id, in: nt, days: remote.config.newTilesDays) {

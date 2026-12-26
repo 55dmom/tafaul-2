@@ -485,7 +485,7 @@ private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.show {
     }
     Spacer(Modifier.height(14.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (row in ids.chunked(2)) {
+        for (row in ids.chunked(1)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (id in row) {
                     val b = HomeLayout.builtin(id)
