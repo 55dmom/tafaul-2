@@ -3381,5 +3381,7 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔥 {0} ڕۆژ</string>
 	<key>🔴 رد جديد</key>
 	<string>🔴 وەڵامێکی نوێ</string>
+	<key>من الآية {0} إلى الآية {1}</key>
+	<string>لە ئایەتی {0} تا {1}</string>
 </dict>
 </plist>

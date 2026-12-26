@@ -118,7 +118,7 @@ data class StoryCardPayload(
             return StoryCardPayload(
                 badge = L("سورة {0}", Mushaf.surahName(s)),
                 text = "﴿$txt﴾",
-                reference = L("سورة {0} · الآية {1}", Mushaf.surahName(s), Mushaf.ar(a)),
+                reference = L("الآية {0}", Mushaf.ar(a)),
                 isQuran = true,
                 tafsirSnippet = taf,
                 tafsirLabel = L(kind.titleKey),
@@ -448,7 +448,6 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
     // Static card: several ayat stacked in order (same selection as the video)
     val staticPayload = if (theme != StoryTheme.VIDEO && ses.multi && ses.items.isNotEmpty() && ses.items.first().payload.ayah != null) {
         val g0 = ses.items.first().payload.ayah!!
-        val (s, _) = MushafData.locate(g0)
         val nums = ses.items.mapNotNull { it.payload.ayah?.let { g -> MushafData.locate(g).second } }
         payload.copy(
             text = ses.items.joinToString("\n") { it ->
@@ -456,7 +455,7 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                 it.payload.text + " ۝" + Mushaf.ar(n)
             },
             reference = if (ses.items.size > 1)
-                L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), Mushaf.ar(nums.minOrNull() ?: 1), Mushaf.ar(nums.maxOrNull() ?: 1))
+                L("من الآية {0} إلى الآية {1}", Mushaf.ar(nums.minOrNull() ?: 1), Mushaf.ar(nums.maxOrNull() ?: 1))
             else payload.reference,
             subtitle = null, tafsirSnippet = null, tafsirLabel = null,
         )

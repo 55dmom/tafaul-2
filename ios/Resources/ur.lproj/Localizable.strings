@@ -3141,5 +3141,7 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔥 {0} دن</string>
 	<key>🔴 رد جديد</key>
 	<string>🔴 نیا جواب</string>
+	<key>من الآية {0} إلى الآية {1}</key>
+	<string>آیت {0} سے {1} تک</string>
 </dict>
 </plist>

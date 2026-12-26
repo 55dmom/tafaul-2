@@ -161,7 +161,7 @@ struct StoryCardPayload: Identifiable {
         return StoryCardPayload(
             badge: L("سورة {0}", Mushaf.surahName(s)),
             text: "﴿\(txt)﴾",
-            reference: L("سورة {0} · الآية {1}", Mushaf.surahName(s), a.ar),
+            reference: L("الآية {0}", a.ar),
             subtitle: nil,
             isQuran: true,
             tafsirSnippet: snippet,
@@ -753,7 +753,6 @@ struct StoryCardStudioSheet: View {
     /// Static card with several ayat stacked in order (same selection as the video).
     private var staticPayload: StoryCardPayload {
         guard multi.v, !sel.v.isEmpty, let g0 = sel.v.first?.payload.ayah else { return payload }
-        let (s, _) = MushafData.shared.locate(g0)
         let nums = sel.v.compactMap { $0.payload.ayah.map { MushafData.shared.locate($0).1 } }
         // Each ayah on its own line, stacked one under another, with its number.
         let body = sel.v.map { it -> String in
@@ -761,7 +760,7 @@ struct StoryCardStudioSheet: View {
             return it.payload.text + " ۝" + n.ar
         }.joined(separator: "\n")
         let ref = sel.v.count > 1
-            ? L("سورة {0} · من الآية {1} إلى الآية {2}", Mushaf.surahName(s), (nums.min() ?? 1).ar, (nums.max() ?? 1).ar)
+            ? L("من الآية {0} إلى الآية {1}", (nums.min() ?? 1).ar, (nums.max() ?? 1).ar)
             : payload.reference
         return StoryCardPayload(badge: payload.badge, text: body,
             reference: ref,

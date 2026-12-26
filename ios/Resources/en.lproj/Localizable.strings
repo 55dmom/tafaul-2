@@ -3381,5 +3381,7 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔥 {0} day</string>
 	<key>🔴 رد جديد</key>
 	<string>🔴 New reply</string>
+	<key>من الآية {0} إلى الآية {1}</key>
+	<string>From ayah {0} to ayah {1}</string>
 </dict>
 </plist>
