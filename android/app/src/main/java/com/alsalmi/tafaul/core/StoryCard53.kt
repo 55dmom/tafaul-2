@@ -116,7 +116,7 @@ data class StoryCardPayload(
                 if (raw.length > 260) raw.take(257).trimEnd() + "…" else raw
             }
             return StoryCardPayload(
-                badge = L("آية كريمة"),
+                badge = L("سورة {0}", Mushaf.surahName(s)),
                 text = "﴿$txt﴾",
                 reference = L("سورة {0} · الآية {1}", Mushaf.surahName(s), Mushaf.ar(a)),
                 isQuran = true,
@@ -465,12 +465,29 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
         StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
+    // Distinct identity for the Qur'an-story studio only: deep emerald + gold.
+    val studio = Color(0xFF0A6B57)
+    val studioGold = Color(0xFFD9A647)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF063F34), Color(0xFF0D7A63))))
+                .border(1.dp, studioGold.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PIcon("sparkle", studioGold, 24.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Txt(L("الستوري القرآني"), size = 17.sp, weight = FontWeight.Bold, color = Color.White)
+                Txt(L("بطاقة مشاركة مرتبة للآية والتلاوة"), size = 11.5.sp, color = Color.White.copy(alpha = 0.85f))
+            }
+        }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PIcon("sparkle", t.accent, 22.dp)
+            PIcon("sparkle", studio, 22.dp)
             Spacer(Modifier.width(8.dp))
             Txt(L("بطاقة مشاركة"), size = 18.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
             // Aspect ratio pill toggle
@@ -479,13 +496,56 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                     val sel = aspect == a
                     Box(
                         Modifier.clip(RoundedCornerShape(9.dp))
-                            .background(if (sel) t.accent else Color.Transparent)
+                            .background(if (sel) studio else Color.Transparent)
                             .clickable { aspect = a; saved = false }
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
-                        Txt(L(a.labelKey), size = 11.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) t.onAccent else t.fg)
+                        Txt(L(a.labelKey), size = 11.5.sp, weight = if (sel) FontWeight.Bold else FontWeight.Medium, color = if (sel) Color.White else t.fg)
                     }
                 }
+            }
+        }
+
+        // Tafsir + echo directly under the ستوري/مربع row (Marco's order)
+        if (!payload.tafsirSnippet.isNullOrBlank()) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(studio.copy(alpha = 0.08f))
+                    .border(1.dp, studio.copy(alpha = 0.28f), RoundedCornerShape(14.dp))
+                    .clickable { includeTafsir = !includeTafsir; saved = false }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PIcon("book-open-text", studio, 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Txt(L("تضمين التفسير في البطاقة"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
+                Box(
+                    Modifier.size(24.dp).clip(CircleShape)
+                        .background(if (includeTafsir) studio else Color.Transparent)
+                        .border(1.5.dp, if (includeTafsir) studio else t.sub, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { if (includeTafsir) PIcon("check", Color.White, 14.dp) }
+            }
+        }
+        if (payload.ayah != null) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(studio.copy(alpha = 0.08f))
+                    .border(1.dp, studio.copy(alpha = 0.28f), RoundedCornerShape(14.dp))
+                    .clickable { StoryVideoPrefs.echo = !StoryVideoPrefs.echo; StoryVideoPrefs.save(); saved = false }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PIcon("waveform", studio, 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt(L("صدى صوت القارئ"), size = 13.5.sp, weight = FontWeight.SemiBold)
+                    Txt(L("صدى خفيف على التلاوة في فيديو الستوري"), size = 11.sp, color = t.sub)
+                }
+                Box(
+                    Modifier.size(24.dp).clip(CircleShape)
+                        .background(if (StoryVideoPrefs.echo) studio else Color.Transparent)
+                        .border(1.5.dp, if (StoryVideoPrefs.echo) studio else t.sub, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { if (StoryVideoPrefs.echo) PIcon("check", Color.White, 14.dp) }
             }
         }
 
@@ -558,28 +618,6 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
                 val a = MushafData.locate(g).second
                 if (ses.multi) ses.applyRange(np) else { ses.rangeFrom = a; ses.rangeTo = a }
             }, includeTafsir = includeTafsir, aspect = aspect, video = theme == StoryTheme.VIDEO)
-        }
-
-        // Optional Tafsir toggle when sharing an Ayah
-        if (!payload.tafsirSnippet.isNullOrBlank()) {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft)
-                    .clickable { includeTafsir = !includeTafsir; saved = false }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PIcon("book-open-text", t.accent, 18.dp)
-                Spacer(Modifier.width(8.dp))
-                Txt(L("تضمين التفسير في البطاقة"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
-                Box(
-                    Modifier.size(24.dp).clip(CircleShape)
-                        .background(if (includeTafsir) t.accent else Color.Transparent)
-                        .border(1.5.dp, if (includeTafsir) t.accent else t.sub, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (includeTafsir) PIcon("check", t.onAccent, 14.dp)
-                }
-            }
         }
 
         if (theme == StoryTheme.VIDEO) {

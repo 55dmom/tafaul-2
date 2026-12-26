@@ -493,7 +493,7 @@ object StoryMixer {
     class Part(val recitation: File?, val autoSec: Double, val manualSec: Double?, val sliceStartSec: Double = 0.0, val sliceDurSec: Double? = null)
 
     /** Lays the cards one after the other, mixes the recitations and the ducked ambient bed into one mono WAV. null = could not decode a recitation. */
-    fun build(parts: List<Part>, ambient: File?, ambientVol: Float, recVol: Float, out: File, redownload: (Int) -> File?): Result? {
+    fun build(parts: List<Part>, ambient: File?, ambientVol: Float, recVol: Float, out: File, echo: Boolean = false, redownload: (Int) -> File?): Result? {
         val recs = ArrayList<FloatArray?>()
         for ((i, p) in parts.withIndex()) {
             if (p.recitation == null) { recs.add(null); continue }
@@ -530,7 +530,7 @@ object StoryMixer {
                       else max(2.5, p.manualSec ?: p.autoSec)
             slots.add(Slot(cursor, dur)); cursor += dur
         }
-        val total = cursor + TAIL
+        val total = cursor + if (echo) TAIL + 0.8 else TAIL
         val n = ceil(total * RATE).toInt()
         val mix = FloatArray(n)
         val speaking = recs.any { it != null }
@@ -562,6 +562,14 @@ object StoryMixer {
             if (r == null) continue
             val off = (slots[i].startSec * RATE).toInt()
             for (k in r.indices) { val j = off + k; if (j >= n) break; mix[j] += r[k] * recVol }
+            // «صدى صوت القارئ»: light echo taps, softer repeats at short delays;
+            // the dry recitation and ayah timing are untouched.
+            if (echo) {
+                for ((delaySec, gain) in listOf(0.18 to 0.22f, 0.36 to 0.12f, 0.54 to 0.06f)) {
+                    val doff = off + (delaySec * RATE).toInt()
+                    for (k in r.indices) { val j = doff + k; if (j >= n) break; mix[j] += r[k] * recVol * gain }
+                }
+            }
         }
         val pcm = ShortArray(n) { (mix[it].coerceIn(-1f, 1f) * 32767f).toInt().toShort() }
         out.writeBytes(wavBytes(pcm, RATE))
@@ -686,10 +694,11 @@ object StoryVideoPrefs {
     var ambientVol by mutableFloatStateOf(Prefs.int("story.ambvol", 18) / 100f)
     var recVol by mutableFloatStateOf(Prefs.int("story.recvol", 100) / 100f)
     var dim by mutableFloatStateOf(Prefs.int("story.dim", 38) / 100f)
+    var echo by mutableStateOf(Prefs.bool("story.echo", false))
     fun save() {
         Prefs.setStr("story.scene", sceneId); Prefs.setStr("story.reciter", reciterId); Prefs.setBool("story.withrec", withRecitation)
         Prefs.setStr("story.ambient", ambient.id); Prefs.setInt("story.ambvol", (ambientVol * 100).toInt())
-        Prefs.setInt("story.recvol", (recVol * 100).toInt()); Prefs.setInt("story.dim", (dim * 100).toInt())
+        Prefs.setInt("story.recvol", (recVol * 100).toInt()); Prefs.setInt("story.dim", (dim * 100).toInt()); Prefs.setBool("story.echo", echo)
     }
     const val MAX_ITEMS = 10      // every card is a full-size picture held in memory while the file is written
 }
@@ -769,7 +778,7 @@ class StoryVideoSession {
         val rid = StoryVideoPrefs.reciterId; val withRec = StoryVideoPrefs.withRecitation
         val amb = StoryVideoPrefs.ambient; val ambVol = if (amb == StoryAmbient.NONE) 0f else StoryVideoPrefs.ambientVol
         val recVol = StoryVideoPrefs.recVol; val dim = StoryVideoPrefs.dim
-        val key = (its.map { "continuous-ayah-v4:${it.payload.ayah}:${it.payload.text.hashCode()}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name)).joinToString("|")
+        val key = (its.map { "continuous-ayah-v4:${it.payload.ayah}:${it.payload.text.hashCode()}" } + listOf(rid, withRec, sh.id, amb.id, ambVol, recVol, dim, aspect.name, includeTafsir, font.name, StoryVideoPrefs.echo)).joinToString("|")
         lastFile?.let { f -> if (key == lastKey && f.exists()) { progress = null; ready(f); return } }
         Backend.io {
             fun fail(m: String) { Backend.main { progress = null; error = m } }
@@ -811,7 +820,7 @@ class StoryVideoSession {
                     Backend.main { progress = 0.05f * (i + 1) / its.size }
                 }
                 val wav = File(ctx.cacheDir, "story_mix.wav")
-                val mixed = StoryMixer.build(parts, ambFile, ambVol, recVol, wav) { idx ->
+                val mixed = StoryMixer.build(parts, ambFile, ambVol, recVol, wav, echo = StoryVideoPrefs.echo) { idx ->
                     val g = its[idx].payload.ayah ?: return@build null
                     val (s, a) = MushafData.locate(g)
                     runCatching { Recite.file(s, a, rid).delete() }
@@ -959,19 +968,25 @@ fun StoryVideoControls(ses: StoryVideoSession, payload: StoryCardPayload, onGo: 
                     PickChip(L("سورة {0}", Mushaf.surahName(s)), 114, { Mushaf.surahName(it + 1) }, { onGo(MushafMeta.surahs[it].start) }, Modifier.weight(1f))
                     PickChip(L("الآية {0}", Mushaf.ar(a)), MushafMeta.surahs[s - 1].ayas, { Mushaf.ar(it + 1) }, { onGo(MushafData.global(s, it + 1)) }, Modifier.weight(1f))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton(L("الآية السابقة"), { if (g > 0) onGo(g - 1) }, Modifier.weight(1f), enabled = g > 0)
-                    PrimaryButton(L("الآية التالية"), { if (g < MushafMeta.total - 1) onGo(g + 1) }, Modifier.weight(1f), enabled = g < MushafMeta.total - 1)
+                // ---- several ayat: always-present button (not an optional toggle);
+                // pressing it lists the ayat remaining in this surah, picking one applies at once.
+                val surahCount = MushafMeta.surahs[s - 1].ayas
+                if (a < surahCount) {
+                    PickChip(
+                        if (ses.multi) L("عدة آيات في ستوري واحد") + " · " + L("من {0} إلى {1}", Mushaf.ar(ses.rangeFrom), Mushaf.ar(ses.rangeTo))
+                        else L("عدة آيات في ستوري واحد"),
+                        surahCount - a,
+                        { L("إلى آية {0}", Mushaf.ar(a + 1 + it)) },
+                        { ses.rangeFrom = a; ses.rangeTo = a + 1 + it; ses.multi = true; ses.applyRange(payload) },
+                        Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    Txt(L("هذه آخر آية في السورة."), size = 12.sp, color = t.sub)
                 }
-                // ---- optional several ayat
-                Row(Modifier.fillMaxWidth().clickable {
-                    ses.multi = !ses.multi; ses.saved = false
-                    if (ses.multi) ses.applyRange(payload)
-                }, verticalAlignment = Alignment.CenterVertically) {
-                    Txt(L("عدة آيات في ستوري واحد (اختياري)"), Modifier.weight(1f), size = 13.5.sp, weight = FontWeight.SemiBold)
-                    Box(Modifier.size(24.dp).clip(CircleShape).background(if (ses.multi) t.accent else Color.Transparent).border(1.5.dp, if (ses.multi) t.accent else t.sub, CircleShape), contentAlignment = Alignment.Center) {
-                        if (ses.multi) PIcon("check", t.onAccent, 14.dp)
-                    }
+                if (ses.multi) {
+                    SecondaryButton(L("آية واحدة فقط"), {
+                        ses.multi = false; ses.items.clear(); ses.saved = false; ses.rangeFrom = a; ses.rangeTo = a
+                    }, Modifier.fillMaxWidth(), icon = "x-circle")
                 }
                 if (ses.multi) {
                     val count = MushafMeta.surahs[s - 1].ayas

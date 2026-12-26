@@ -1,4 +1,4 @@
-# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b64 — b71 revert to b69 (rebuild after runner queue cancellation)
+# XcodeGen spec (Mossad bundled) for Tafaul (تفاؤل) — official update over v5.1 (com.alsalmi.tafaul), v5.3.0 b64 — b72 story studio: no prev/next, multi-ayah button, surah badge, tafsir up, reciter echo, emerald identity
 name: Tafaul
 options:
   deploymentTarget:
@@ -178,7 +178,7 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
     postBuildScripts:
       - name: Alternate app icons
         script: |
@@ -229,4 +229,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"

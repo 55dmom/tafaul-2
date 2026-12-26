@@ -295,6 +295,10 @@ final class StoryVideoModel: ObservableObject {
     @Published var recVol: Double = (UserDefaults.standard.object(forKey: "story.recvol") as? Double) ?? 1.0 {
         didSet { UserDefaults.standard.set(recVol, forKey: "story.recvol") }
     }
+    /// «صدى صوت القارئ»: light echo taps on the recitation in the exported story video.
+    @Published var echo: Bool = (UserDefaults.standard.object(forKey: "story.echo") as? Bool) ?? false {
+        didSet { UserDefaults.standard.set(echo, forKey: "story.echo") }
+    }
     @Published var dim: Double = (UserDefaults.standard.object(forKey: "story.dim") as? Double) ?? 0.38 {
         didSet { UserDefaults.standard.set(dim, forKey: "story.dim") }
     }
@@ -449,7 +453,7 @@ final class StoryVideoModel: ObservableObject {
         }
         let rid = reciterID, withRec = withRecitation
         let key = (items.map { "\($0.payload.ayah ?? -1):\($0.payload.text.hashValue)" }
-                   + ["continuous-ayah-v4", rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue]).joined(separator: "|")
+                   + ["continuous-ayah-v4", rid, withRec ? "1" : "0", sh.id, ambient.rawValue, String(ambientVol), String(recVol), String(dim), aspect.rawValue, includeTafsir ? "1" : "0", font.rawValue, echo ? "echo1" : "echo0"]).joined(separator: "|")
         if let l = lastExport, l.key == key, FileManager.default.fileExists(atPath: l.url.path) {
             await MainActor.run { self.exportProgress = nil }
             return l.url
@@ -533,7 +537,7 @@ final class StoryVideoModel: ObservableObject {
         let input = StoryVideoExporter.Input(
             sceneVideo: sh.video,
             ambient: amb, ambientVol: ambient == .none ? 0 : Float(ambientVol),
-            recitationVol: Float(recVol),
+            recitationVol: Float(recVol), echo: echo,
             segments: segs, frameOverlay: frameOverlay,
             size: CGSize(width: renderW, height: aspect == .story ? renderW * 16 / 9 : renderW),
             preset: AVAssetExportPresetHighestQuality)
@@ -577,6 +581,7 @@ enum StoryVideoExporter {
         var ambient: URL?
         var ambientVol: Float
         var recitationVol: Float
+        var echo: Bool = false
         var segments: [Segment]
         var frameOverlay: UIImage? = nil
         var size: CGSize
@@ -661,7 +666,7 @@ enum StoryVideoExporter {
         // --- timeline: recited ayat are ONE continuous recording — a slot lasts exactly its
         // (silence-trimmed) recitation, the next ayah starts the instant the previous ends.
         // No breath, no gap, not even a fraction of a second. Manual times apply only without recitation.
-        let fade = 0.45, lead = fade, tail = 1.4
+        let fade = 0.45, lead = fade, tail = inp.echo ? 2.2 : 1.4
         struct Slot { var start: Double; var dur: Double; var rec: AVURLAsset?; var recDur: CMTime; var recStart: Double }
         var slots: [Slot] = []
         var cursor = lead
@@ -760,6 +765,21 @@ enum StoryVideoExporter {
             let p = AVMutableAudioMixInputParameters(track: rOut)
             p.setVolume(inp.recitationVol, at: CMTime.zero)
             mixParams.append(p)
+            // Light echo: the same continuous recitation repeated softer at short delays,
+            // one track per tap so inserts never overlap on a single track. Ayah timing
+            // and the dry recitation are untouched.
+            if inp.echo {
+                for (delay, gain) in [(0.18, Float(0.22)), (0.36, Float(0.12)), (0.54, Float(0.06))] {
+                    guard let eOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { continue }
+                    for sl in slots {
+                        guard let ra = sl.rec, let rTrack = (try? await ra.loadTracks(withMediaType: .audio))?.first else { continue }
+                        try eOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start + delay))
+                    }
+                    let ep = AVMutableAudioMixInputParameters(track: eOut)
+                    ep.setVolume(inp.recitationVol * gain, at: CMTime.zero)
+                    mixParams.append(ep)
+                }
+            }
         }
         let mix = AVMutableAudioMix()
         mix.inputParameters = mixParams

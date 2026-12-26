@@ -116,7 +116,7 @@ struct StoryCardPayload: Identifiable {
             snippet = raw.count > 260 ? String(raw.prefix(257)).trimmingCharacters(in: .whitespacesAndNewlines) + "…" : raw
         }
         return StoryCardPayload(
-            badge: L("آية كريمة"),
+            badge: L("سورة {0}", Mushaf.surahName(s)),
             text: "﴿\(txt)﴾",
             reference: L("سورة {0} · الآية {1}", Mushaf.surahName(s), a.ar),
             subtitle: nil,
@@ -442,10 +442,31 @@ struct StoryCardStudioSheet: View {
 
     var body: some View {
         let dark = scheme == .dark
-        let accent = themeStore.palette.accent(dark: dark)
+        // Distinct identity for the Qur'an-story studio only: deep emerald + gold,
+        // whatever the app theme is, so this screen reads as its own place.
+        let accent = dark ? Color(red: 0.18, green: 0.72, blue: 0.58) : Color(red: 0.03, green: 0.42, blue: 0.33)
+        let studioGold = Color(red: 0.85, green: 0.65, blue: 0.28)
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
+                    // Studio header: emerald/gold banner, this screen's own identity
+                    HStack(spacing: 10) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(studioGold)
+                            .frame(width: 42, height: 42)
+                            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: L("الستوري القرآني")).font(.headline.weight(.bold)).foregroundStyle(.white)
+                            Text(verbatim: L("بطاقة مشاركة مرتبة للآية والتلاوة")).font(.caption).foregroundStyle(.white.opacity(0.85))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(LinearGradient(colors: [Color(red: 0.02, green: 0.32, blue: 0.26), Color(red: 0.05, green: 0.48, blue: 0.38)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(studioGold.opacity(0.55), lineWidth: 1))
+
                     // Aspect ratio picker
                     HStack(spacing: 4) {
                         ForEach(StoryAspect.allCases) { a in
@@ -465,6 +486,32 @@ struct StoryCardStudioSheet: View {
                     }
                     .padding(4)
                     .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+                    // Tafsir + echo sit directly under the ستوري/مربع row (Marco's order)
+                    if payload.tafsirSnippet != nil {
+                        Toggle(isOn: Binding(get: { includeTafsir.v }, set: { includeTafsir.v = $0; saved.v = false })) {
+                            Label(L("تضمين التفسير في البطاقة"), systemImage: "text.book.closed")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .tint(accent)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+                    }
+                    if payload.ayah != nil {
+                        Toggle(isOn: Binding(get: { vm.echo }, set: { vm.echo = $0; saved.v = false })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(L("صدى صوت القارئ"), systemImage: "waveform")
+                                    .font(.subheadline.weight(.semibold))
+                                Text(verbatim: L("صدى خفيف على التلاوة في فيديو الستوري"))
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                        .tint(accent)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+                    }
 
                     ayahNavigator(accent)
                     multiSection(accent)
@@ -539,17 +586,6 @@ struct StoryCardStudioSheet: View {
                         .padding(.horizontal, 2)
                     }
 
-                    // Optional tafsir toggle
-                    if payload.tafsirSnippet != nil {
-                        Toggle(isOn: Binding(get: { includeTafsir.v }, set: { includeTafsir.v = $0; saved.v = false })) {
-                            Label(L("تضمين التفسير في البطاقة"), systemImage: "text.book.closed")
-                                .font(.subheadline.weight(.semibold))
-                        }
-                        .tint(accent)
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-
                     if selectedTheme.v == .video {
                         StoryVideoControls(vm: vm, payload: payload, accent: accent)
                     }
@@ -595,6 +631,7 @@ struct StoryCardStudioSheet: View {
                 }
                 .padding(16)
             }
+            .background(LinearGradient(colors: [accent.opacity(dark ? 0.16 : 0.07), Color.clear], startPoint: .top, endPoint: .center))
             .navigationTitle(L("بطاقة مشاركة"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -661,16 +698,6 @@ struct StoryCardStudioSheet: View {
                             Button { go(MushafData.shared.global(s, n)) } label: { Text(verbatim: n.ar) }
                         }
                     } label: { chip(L("الآية {0}", a.ar), accent) }
-                }
-                HStack(spacing: 8) {
-                    Button { go(g - 1) } label: {
-                        Label(L("الآية السابقة"), systemImage: "chevron.right").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 9)
-                    }
-                    .buttonStyle(.bordered).tint(accent).disabled(g <= 0)
-                    Button { go(g + 1) } label: {
-                        Label(L("الآية التالية"), systemImage: "chevron.left").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 9)
-                    }
-                    .buttonStyle(.borderedProminent).tint(accent).disabled(g >= MushafMeta.total - 1)
                 }
             }
         }
@@ -748,13 +775,38 @@ struct StoryCardStudioSheet: View {
             let (s, _) = MushafData.shared.locate(g)
             let count = MushafMeta.surahs[s - 1].ayas
             VStack(alignment: .leading, spacing: 10) {
-                Toggle(isOn: Binding(get: { multi.v }, set: { on in
-                    multi.v = on; saved.v = false
-                    if on { applyRange() }
-                })) {
-                    Label(L("عدة آيات في ستوري واحد (اختياري)"), systemImage: "list.number").font(.subheadline.weight(.semibold))
+                // Always-present button (not an optional toggle): pressing it lists the
+                // ayat remaining in this surah; picking one applies the range at once.
+                let curA = MushafData.shared.locate(g).1
+                Menu {
+                    if curA < count {
+                        ForEach(Array((curA + 1)...count), id: \.self) { n in
+                            Button {
+                                rangeFrom.v = curA; rangeTo.v = n; multi.v = true; applyRange()
+                            } label: { Text(verbatim: L("إلى آية {0}", n.ar)) }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Label(L("عدة آيات في ستوري واحد"), systemImage: "list.number")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 4)
+                        if multi.v {
+                            Text(verbatim: L("من {0} إلى {1}", rangeFrom.v.ar, rangeTo.v.ar))
+                                .font(.caption.weight(.bold))
+                        }
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundStyle(curA < count ? Color.white : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .background(curA < count ? accent : Color.primary.opacity(0.08),
+                                in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 }
-                .tint(accent)
+                .disabled(curA >= count)
+                if curA >= count {
+                    Text(verbatim: L("هذه آخر آية في السورة.")).font(.caption2).foregroundStyle(.secondary)
+                }
                 if multi.v {
                     HStack(spacing: 8) {
                         Menu {
@@ -765,6 +817,13 @@ struct StoryCardStudioSheet: View {
                             ForEach(Array((min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count)...count), id: \.self) { n in Button { rangeTo.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
                         } label: { chip(L("إلى آية {0}", min(max(rangeTo.v, min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count), count).ar), accent) }
                     }
+                    Button {
+                        multi.v = false; sel.v = []; saved.v = false
+                        rangeFrom.v = curA; rangeTo.v = curA
+                    } label: {
+                        Label(L("آية واحدة فقط"), systemImage: "xmark.circle").font(.footnote.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered).tint(accent)
                     if let n = multiNote.v { Text(verbatim: n).font(.caption).foregroundStyle(.orange) }
                     if staticTooLong { Text(verbatim: L("النطاق طويل على بطاقة صورة واحدة؛ قلّل الآيات ليبقى الخط مقروءاً.")).font(.caption).foregroundStyle(.orange) }
                     ForEach(Array(sel.v.enumerated()), id: \.element.payload.id) { i, it in
@@ -775,7 +834,8 @@ struct StoryCardStudioSheet: View {
                 }
             }
             .padding(14)
-            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(accent.opacity(0.28), lineWidth: 1))
         }
     }
 
