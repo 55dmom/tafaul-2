@@ -419,7 +419,6 @@ struct FeatureGrid: View {
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.08), lineWidth: 1))
-        }
           }
           .buttonStyle(PressableStyle())
           .accessibilityLabel(Text(verbatim: c.title))
