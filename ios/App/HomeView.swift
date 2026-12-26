@@ -355,6 +355,9 @@ struct FeatureGrid: View {
     @ObservedObject private var newB = NewBadges.shared              // v5.2 b53: «جديد» pills
 
     @StateObject private var openCat = Box<HomeCategory?>(nil)
+    @StateObject private var catAnchor = Box<CGRect>(.zero)   // b75: the tapped category tile's frame (global)
+    @StateObject private var catShown = Box(false)            // b75: popup expansion state
+    @StateObject private var catDrag = Box<CGFloat>(0)
 
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -381,7 +384,7 @@ struct FeatureGrid: View {
                 }
             }
         }
-        .sheet(item: $openCat.v) { c in categorySheet(c) }
+        .fullScreenCover(item: $openCat.v) { c in categoryPopup(c) }
     }
 
     @ViewBuilder private func tileMenu(_ id: String) -> some View {
@@ -396,7 +399,8 @@ struct FeatureGrid: View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         let n = layout.visibleCategoryTiles(c, remote).count
-        return Button { openCat.v = c } label: {
+        return GeometryReader { geo in
+          Button { catAnchor.v = geo.frame(in: .global); catShown.v = false; catDrag.v = 0; openCat.v = c } label: {
             HStack(spacing: 10) {
                 SafeSymbol56(name: c.icon, size: 17)
                     .frame(width: 34, height: 34)
@@ -415,113 +419,157 @@ struct FeatureGrid: View {
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.08), lineWidth: 1))
         }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel(Text(verbatim: c.title))
+          }
+          .buttonStyle(PressableStyle())
+          .accessibilityLabel(Text(verbatim: c.title))
+        }
+        .frame(height: 64)
     }
 
-    /// b74: the category's bottom sheet — swipe down (or ✕) closes, a tile opens directly.
-    private func categorySheet(_ c: HomeCategory) -> some View {
+    private func closeCategory(_ then: (() -> Void)? = nil) {
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.86)) { catShown.v = false; catDrag.v = 0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) { openCat.v = nil; then?() }
+    }
+
+    /// b75: category popup — a complete, calm card inside safe margins (nothing clipped),
+    /// expanding smoothly out of the tapped category tile itself; light shadow only, no glass.
+    /// Swipe down, tap outside, or ✕ closes; a tile opens directly.
+    private func categoryPopup(_ c: HomeCategory) -> some View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         let ids = layout.visibleCategoryTiles(c, remote)
-        return VStack(spacing: 14) {
-            HStack(spacing: 10) {
-                SafeSymbol56(name: c.icon, size: 18)
-                    .frame(width: 38, height: 38)
-                    .tileStyle56(c.color, radius: 11)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: c.title).font(.system(size: 18, weight: .heavy))
-                    Text(verbatim: L("{0} أزرار", ids.count.ar)).font(.system(size: 12, weight: .semibold)).opacity(0.65)
-                }
-                Spacer(minLength: 0)
-                Button { openCat.v = nil } label: {
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
-                        .frame(width: 32, height: 32)
-                        .background(Color.primary.opacity(0.07), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("إغلاق"))
-            }
-            ScrollView(showsIndicators: false) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    ForEach(ids, id: \.self) { id in
-                        tileView(id) { act in
-                            openCat.v = nil
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) { act() }
+        let rows = max(1, (ids.count + 1) / 2)
+        return GeometryReader { geo in
+            let cardW = min(geo.size.width - 32, 520)
+            let cellW = (cardW - 36 - 10) / 2
+            let gridH = CGFloat(rows) * 64 + CGFloat(rows - 1) * 10
+            let cardH = min(geo.size.height - 48, 38 + 14 + gridH + 36)
+            let anchor = catAnchor.v
+            let dx = anchor == .zero ? 0 : anchor.midX - geo.size.width / 2
+            let dy = anchor == .zero ? 0 : anchor.midY - geo.size.height / 2
+            ZStack {
+                Color.black.opacity(catShown.v ? 0.32 : 0)
+                    .ignoresSafeArea()
+                    .onTapGesture { closeCategory() }
+                VStack(spacing: 14) {
+                    HStack(spacing: 10) {
+                        SafeSymbol56(name: c.icon, size: 18)
+                            .frame(width: 38, height: 38)
+                            .tileStyle56(c.color, radius: 11)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: c.title).font(.system(size: 18, weight: .heavy))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(verbatim: L("{0} أزرار", ids.count.ar))
+                                .font(.system(size: 12, weight: .semibold)).opacity(0.65).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Button { closeCategory() } label: {
+                            Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
+                                .frame(width: 32, height: 32)
+                                .background(Color.primary.opacity(0.07), in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L("إغلاق"))
+                    }
+                    ScrollView(showsIndicators: false) {
+                        LazyVGrid(columns: [GridItem(.fixed(cellW), spacing: 10),
+                                            GridItem(.fixed(cellW), spacing: 10)], spacing: 10) {
+                            ForEach(ids, id: \.self) { id in
+                                tileView(id, plain: true) { act in closeCategory(act) }
+                                    .frame(width: cellW, height: 64)
+                            }
                         }
                     }
+                    .frame(height: min(gridH, max(64, cardH - 88)))
                 }
-                .padding(.bottom, 8)
+                .foregroundStyle(fg)
+                .padding(18)
+                .frame(width: cardW, height: cardH)
+                .background(dark ? Color(red: 0.11, green: 0.12, blue: 0.15) : Color.white,
+                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.07), lineWidth: 1))
+                .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
+                .scaleEffect(catShown.v ? 1 : max(0.30, anchor.width / max(cardW, 1)))
+                .offset(x: catShown.v ? 0 : dx, y: (catShown.v ? 0 : dy) + catDrag.v)
+                .opacity(catShown.v ? 1 : 0)
+                .gesture(DragGesture(minimumDistance: 12)
+                    .onChanged { v in if v.translation.height > 0 { catDrag.v = v.translation.height } }
+                    .onEnded { v in
+                        if v.translation.height > 90 { closeCategory() }
+                        else { withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { catDrag.v = 0 } }
+                    })
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .background(ClearPopupBackground())
+        .environment(\.layoutDirection, Lang.direction)
+        .onAppear {
+            DispatchQueue.main.async {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) { catShown.v = true }
             }
         }
-        .foregroundStyle(fg)
-        .padding(.horizontal, 18).padding(.top, 18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(dark ? Color(red: 0.09, green: 0.10, blue: 0.13) : Color.white)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .environment(\.layoutDirection, Lang.direction)
     }
 
-    @ViewBuilder private func tileView(_ id: String, wrap: @escaping (@escaping () -> Void) -> Void = { $0() }) -> some View {
+    @ViewBuilder private func tileView(_ id: String, plain: Bool = false, wrap: @escaping (@escaping () -> Void) -> Void = { $0() }) -> some View {
         let dark = scheme == .dark
         let accent = theme.palette.accent(dark: dark)
         switch id {
         case "contact":    // v5.1 b52: opens the «تفاؤل» Telegram channel (nothing is stored)
-            tile(id, wrap, Nav481.contactTitle, "paperplane.fill", .blue, L("قناة تفاؤل في تيليجرام")) { LocalOnly51.openTelegram() }
+            tile(id, plain, wrap, Nav481.contactTitle, "paperplane.fill", .blue, L("قناة تفاؤل في تيليجرام")) { LocalOnly51.openTelegram() }
         case "report":
-            tile(id, wrap, L("التقرير الشهري"), "chart.bar.fill", .teal, Commitment.month(Date()).map { L("الالتزام {0}٪", $0.percent.ar) }) { store.go(.report) }
+            tile(id, plain, wrap, L("التقرير الشهري"), "chart.bar.fill", .teal, Commitment.month(Date()).map { L("الالتزام {0}٪", $0.percent.ar) }) { store.go(.report) }
         case "prayer":
-            tile(id, wrap, L("مواقيت الصلاة"), "clock.fill", .indigo, L("{0}/٥ اليوم", ps.prayedCount(on: Date()).ar)) { store.go(.prayer) }
-        case "adhkar": tile(id, wrap, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
+            tile(id, plain, wrap, L("مواقيت الصلاة"), "clock.fill", .indigo, L("{0}/٥ اليوم", ps.prayedCount(on: Date()).ar)) { store.go(.prayer) }
+        case "adhkar": tile(id, plain, wrap, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
         case "mushaf":
-            tile(id, wrap, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
+            tile(id, plain, wrap, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
         case "story":    // same «بطاقة ستوري» studio as in the Mushaf ayah options, for the last-read ayah
-            tile(id, wrap, L("بطاقة ستوري"), "sparkles", .purple, MushafMarks.shared.last.map { Mushaf.place($0) } ?? L("آية كريمة")) {
+            tile(id, plain, wrap, L("بطاقة ستوري"), "sparkles", .purple, MushafMarks.shared.last.map { Mushaf.place($0) } ?? L("آية كريمة")) {
                 store.storyCard = StoryCardPayload.fromAyah(MushafMarks.shared.last ?? 0)
             }
         case "tasbeeh":
-            tile(id, wrap, L("المسبحة والاستغفار"), "circle.hexagongrid.fill", .orange, tasbeeh.total > 0 ? tasbeeh.total.ar : nil) { store.go(.tasbeeh) }
-        case "zad": tile(id, wrap, L("زاد اليوم"), "sun.horizon.fill", .orange, nil) { store.go(.zad) }    // v5.0 b49
+            tile(id, plain, wrap, L("المسبحة والاستغفار"), "circle.hexagongrid.fill", .orange, tasbeeh.total > 0 ? tasbeeh.total.ar : nil) { store.go(.tasbeeh) }
+        case "zad": tile(id, plain, wrap, L("زاد اليوم"), "sun.horizon.fill", .orange, nil) { store.go(.zad) }    // v5.0 b49
         case "asma":       // v4.9.7 b46
-            tile(id, wrap, L("أسماء الله الحسنى"), StarSafe56.asmaGlyph, .red, UserDefaults.standard.bool(forKey: "asma.done") ? "\(99.ar) / \(99.ar)" : (UserDefaults.standard.integer(forKey: "asma.idx") > 0 ? "\((UserDefaults.standard.integer(forKey: "asma.idx") + 1).ar) / \(99.ar)" : nil)) { store.go(.asma) }
+            tile(id, plain, wrap, L("أسماء الله الحسنى"), StarSafe56.asmaGlyph, .red, UserDefaults.standard.bool(forKey: "asma.done") ? "\(99.ar) / \(99.ar)" : (UserDefaults.standard.integer(forKey: "asma.idx") > 0 ? "\((UserDefaults.standard.integer(forKey: "asma.idx") + 1).ar) / \(99.ar)" : nil)) { store.go(.asma) }
         case "wird":       // v5.0 b49
-            tile(id, wrap, L("الورد اليومي"), "text.book.closed.fill", Color(red: 0.18, green: 0.62, blue: 0.40), WirdStore.shared.isSet ? (WirdStore.shared.metToday() ? L("أتممت وردك اليوم ✅") : L("باقي {0} صفحات", max(0, WirdStore.shared.pages - WirdStore.shared.readToday()).ar)) : nil) { store.go(.wird) }
-        case "hifz": tile(id, wrap, L("وضع الحفظ"), "brain", .teal, nil) { store.go(.hifz(0)) }
-        case "kids": tile(id, wrap, L("وضع الأطفال"), "balloon.fill", .pink, Kids.total > 0 ? Kids.total.ar : nil) { store.go(.kids) }
-        case "dal": tile(id, wrap, L("الدال على الخير"), "link.circle.fill", .blue, DalStore.shared.code.map { _ in L("{0} فتحوا رابطك", DalStore.shared.opens.ar) }) { store.go(.dal(nil)) }
-        case "qibla": tile(id, wrap, L("القبلة"), "location.north.line.fill", .brown, nil) { store.go(.qibla) }
-        case "quit": tile(id, wrap, L("الإقلاع"), "leaf.fill", .mint, nil) { store.go(.quit) }
-        case "duas": tile(id, wrap, L("دعائي"), "hands.and.sparkles.fill", .cyan, nil) { store.go(.duas) }
+            tile(id, plain, wrap, L("الورد اليومي"), "text.book.closed.fill", Color(red: 0.18, green: 0.62, blue: 0.40), WirdStore.shared.isSet ? (WirdStore.shared.metToday() ? L("أتممت وردك اليوم ✅") : L("باقي {0} صفحات", max(0, WirdStore.shared.pages - WirdStore.shared.readToday()).ar)) : nil) { store.go(.wird) }
+        case "hifz": tile(id, plain, wrap, L("وضع الحفظ"), "brain", .teal, nil) { store.go(.hifz(0)) }
+        case "kids": tile(id, plain, wrap, L("وضع الأطفال"), "balloon.fill", .pink, Kids.total > 0 ? Kids.total.ar : nil) { store.go(.kids) }
+        case "dal": tile(id, plain, wrap, L("الدال على الخير"), "link.circle.fill", .blue, DalStore.shared.code.map { _ in L("{0} فتحوا رابطك", DalStore.shared.opens.ar) }) { store.go(.dal(nil)) }
+        case "qibla": tile(id, plain, wrap, L("القبلة"), "location.north.line.fill", .brown, nil) { store.go(.qibla) }
+        case "quit": tile(id, plain, wrap, L("الإقلاع"), "leaf.fill", .mint, nil) { store.go(.quit) }
+        case "duas": tile(id, plain, wrap, L("دعائي"), "hands.and.sparkles.fill", .cyan, nil) { store.go(.duas) }
         case "habits":
-            tile(id, wrap, L("عاداتي"), "checklist", .pink, habits.habits.isEmpty ? nil : "\(habits.doneToday.ar)/\(habits.habits.count.ar)") { store.go(.habits) }
+            tile(id, plain, wrap, L("عاداتي"), "checklist", .pink, habits.habits.isEmpty ? nil : "\(habits.doneToday.ar)/\(habits.habits.count.ar)") { store.go(.habits) }
         // v3.10 b20 (his ask: «خليهم بنفس شكل الخيارات الباقيه»): one-cell tiles like the others; the full cards live inside
-        case "calendar": tile(id, wrap, L("التقويم"), "calendar", Color(red: 0.03, green: 0.42, blue: 0.33), CalendarInfo.today().himyariteLine) { store.go(.calendar) }
-        case "occasions": tile(id, wrap, L("المناسبات"), "calendar.badge.clock", .orange, HomeView.occasionLine()) { store.go(.occasions) }
-        case "challenge": tile(id, wrap, L("تحدي الأسبوع"), "flag.checkered", .red, ChallengeStore.shared.def.title) { store.go(.challenge) }
-        case "fasting": tile(id, wrap, L("الصيام التطوعي"), "calendar", .purple, nil) { store.go(.fasting) }
-        case "progress": tile(id, wrap, L("تقدّمي"), "gauge.with.dots.needle.67percent", .blue, nil) { store.go(.progress) }
-        case "poems": tile(id, wrap, L("أبيات الشعر"), "text.quote", .yellow, nil) { store.go(.poems) }
-        case "favorites": tile(id, wrap, L("المفضلة"), "star.fill", .yellow, store.favorites.isEmpty ? nil : store.favorites.count.ar) { store.go(.favorites) }
-        case "widget_design": tile(id, wrap, L("تصميم الويدجت"), "square.on.square.squareshape.controlhandles", .purple, nil) { store.go(.widgetDesign) }
-        case "settings": tile(id, wrap, L("الإعدادات"), "gearshape.fill", .gray, nil) { store.go(.settings) }
+        case "calendar": tile(id, plain, wrap, L("التقويم"), "calendar", Color(red: 0.03, green: 0.42, blue: 0.33), CalendarInfo.today().himyariteLine) { store.go(.calendar) }
+        case "occasions": tile(id, plain, wrap, L("المناسبات"), "calendar.badge.clock", .orange, HomeView.occasionLine()) { store.go(.occasions) }
+        case "challenge": tile(id, plain, wrap, L("تحدي الأسبوع"), "flag.checkered", .red, ChallengeStore.shared.def.title) { store.go(.challenge) }
+        case "fasting": tile(id, plain, wrap, L("الصيام التطوعي"), "calendar", .purple, nil) { store.go(.fasting) }
+        case "progress": tile(id, plain, wrap, L("تقدّمي"), "gauge.with.dots.needle.67percent", .blue, nil) { store.go(.progress) }
+        case "poems": tile(id, plain, wrap, L("أبيات الشعر"), "text.quote", .yellow, nil) { store.go(.poems) }
+        case "favorites": tile(id, plain, wrap, L("المفضلة"), "star.fill", .yellow, store.favorites.isEmpty ? nil : store.favorites.count.ar) { store.go(.favorites) }
+        case "widget_design": tile(id, plain, wrap, L("تصميم الويدجت"), "square.on.square.squareshape.controlhandles", .purple, nil) { store.go(.widgetDesign) }
+        case "settings": tile(id, plain, wrap, L("الإعدادات"), "gearshape.fill", .gray, nil) { store.go(.settings) }
         case "khatma":
-            tile(id, wrap, L("ختمتي"), "book.circle.fill", Color(red: 0.10, green: 0.55, blue: 0.45), HomeView.khatmaLine()) { store.go(.khatma) }
+            tile(id, plain, wrap, L("ختمتي"), "book.circle.fill", Color(red: 0.10, green: 0.55, blue: 0.45), HomeView.khatmaLine()) { store.go(.khatma) }
         case "gratitude":
-            tile(id, wrap, L("نِعم اليوم"), "gift.fill", .orange, GratitudeStore.shared.streak > 0 ? L("🔥 {0} يوم", GratitudeStore.shared.streak.ar) : nil) { store.go(.gratitude) }
+            tile(id, plain, wrap, L("نِعم اليوم"), "gift.fill", .orange, GratitudeStore.shared.streak > 0 ? L("🔥 {0} يوم", GratitudeStore.shared.streak.ar) : nil) { store.go(.gratitude) }
         case "daily_goals":
-            tile(id, wrap, L("هدف اليوم"), "target", .green, DailyGoalsStore.shared.chosen.isEmpty ? nil : "\(DailyGoalsStore.shared.doneToday.ar)/\(DailyGoalsStore.shared.chosen.count.ar)") { store.go(.dailyGoals) }
-        case "notes": tile(id, wrap, L("ملاحظاتي"), "note.text", .orange, NotesStore.shared.notes.isEmpty ? nil : NotesStore.shared.notes.count.ar) { store.go(.notes) }
+            tile(id, plain, wrap, L("هدف اليوم"), "target", .green, DailyGoalsStore.shared.chosen.isEmpty ? nil : "\(DailyGoalsStore.shared.doneToday.ar)/\(DailyGoalsStore.shared.chosen.count.ar)") { store.go(.dailyGoals) }
+        case "notes": tile(id, plain, wrap, L("ملاحظاتي"), "note.text", .orange, NotesStore.shared.notes.isEmpty ? nil : NotesStore.shared.notes.count.ar) { store.go(.notes) }
         case "countries":      // v4.5: off unless the dashboard switches show_countries ON
-            tile(id, wrap, L("الدول"), "globe.europe.africa.fill", .blue, CountriesModel.shared.list.first.map { CountriesModel.flag($0.code) + " " + CountriesModel.percent($0.pct) }) { store.go(.countries) }
+            tile(id, plain, wrap, L("الدول"), "globe.europe.africa.fill", .blue, CountriesModel.shared.list.first.map { CountriesModel.flag($0.code) + " " + CountriesModel.percent($0.pct) }) { store.go(.countries) }
         default:
             if let s = remote.ui.tiles.first(where: { "s:" + $0.id == id }) {
-                tile(id, wrap, s.title.text, s.icon, s.color.base, s.subtitle?.text) { HomeView.run(s.action, store: store, openURL: openURL) }
+                tile(id, plain, wrap, s.title.text, s.icon, s.color.base, s.subtitle?.text) { HomeView.run(s.action, store: store, openURL: openURL) }
             }
         }
     }
 
-    private func tile(_ id: String, _ wrap: @escaping (@escaping () -> Void) -> Void, _ title: String, _ icon: String, _ color: Color, _ sub: String?, _ action: @escaping () -> Void) -> some View {
+    private func tile(_ id: String, _ plain: Bool, _ wrap: @escaping (@escaping () -> Void) -> Void, _ title: String, _ icon: String, _ color: Color, _ sub: String?, _ action: @escaping () -> Void) -> some View {
         let fg = Palette.fg(dark: scheme == .dark)
         let nt = remote.config.newTiles                                   // v5.2 b53
         return Button(action: { newB.opened(id, in: nt); wrap(action) }) {
@@ -537,7 +585,7 @@ struct FeatureGrid: View {
             }
             .foregroundStyle(fg)
             .padding(.horizontal, 12).frame(height: 64)
-            .glassCard(18, interactive: true)
+            .modifier(TileSurface75(plain: plain, dark: scheme == .dark))
             .overlay(alignment: .topTrailing) {                           // v5.2 b53: RTL → top-left corner (the icon is on the right)
                 if newB.shows(id, in: nt, days: remote.config.newTilesDays) {
                     NewPill(color: theme.palette.accent(dark: scheme == .dark)).padding(.trailing, 10).offset(y: -8)   // sits on the top edge, clear of the title
@@ -682,4 +730,35 @@ extension HomeView {
         if s.todayDone && !s.notStarted { return L("أتممت ورد اليوم ✅") }
         return "\(Int((s.progress * 100).rounded(.down)).ar)\(Lang.pct) · " + KhatmaStore.pagesText(s.todayPortion)
     }
+}
+
+// MARK: - b75 category popup helpers (plain surface, very light shadow; transparent cover)
+
+private struct TileSurface75: ViewModifier {
+    let plain: Bool; let dark: Bool
+    func body(content: Content) -> some View {
+        if plain {
+            content
+                .background(dark ? Color.white.opacity(0.07) : Color(red: 0.97, green: 0.97, blue: 0.98),
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(dark ? 0.12 : 0.07), lineWidth: 1))
+                .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
+        } else {
+            content.glassCard(18, interactive: true)
+        }
+    }
+}
+
+private struct ClearPopupBackground: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView()
+        DispatchQueue.main.async {
+            v.superview?.superview?.backgroundColor = .clear
+            var p = v.superview
+            while let cur = p { cur.backgroundColor = .clear; p = cur.superview }
+        }
+        return v
+    }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

@@ -3163,5 +3163,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Kategori</string>
 	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
 	<string>Mushaf dan Kartu Story selalu menonjol; sisanya di dalam kategorinya.</string>
+	<key>مرت {0} سنة كاملة</key>
+	<string>{0} tahun penuh telah berlalu</string>
+	<key>{0} {1} {2}</key>
+	<string>{0} {1} {2}</string>
 </dict>
 </plist>

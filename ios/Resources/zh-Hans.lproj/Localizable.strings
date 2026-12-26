@@ -3163,5 +3163,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>分类</string>
 	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
 	<string>古兰经和故事卡始终突出显示，其余按钮在各自分类中。</string>
+	<key>مرت {0} سنة كاملة</key>
+	<string>已过去 {0} 个整年</string>
+	<key>{0} {1} {2}</key>
+	<string>{0} {1} {2}</string>
 </dict>
 </plist>

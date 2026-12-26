@@ -3163,5 +3163,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>زمرے</string>
 	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
 	<string>مصحف اور اسٹوری کارڈ ہمیشہ نمایاں رہتے ہیں؛ باقی اپنے زمروں میں ہیں۔</string>
+	<key>مرت {0} سنة كاملة</key>
+	<string>{0} مکمل سال گزر چکے ہیں</string>
+	<key>{0} {1} {2}</key>
+	<string>{0} {1} {2}</string>
 </dict>
 </plist>

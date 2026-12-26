@@ -3177,5 +3177,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Catégories</string>
 	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
 	<string>Le Mushaf et la carte Story restent en avant ; le reste est dans ses catégories.</string>
+	<key>مرت {0} سنة كاملة</key>
+	<string>{0} années complètes se sont écoulées</string>
+	<key>{0} {1} {2}</key>
+	<string>{0} {1} {2}</string>
 </dict>
 </plist>

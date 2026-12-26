@@ -3,8 +3,7 @@ import UIKit
 import AVFoundation
 
 // MARK: - v5.3.0 b72 «التقويم»: hadith of the day, Hijri + Gregorian dates, the Himyarite
-// (ancient Yemeni solar/agricultural) calendar, seasons and the moon — with a crystal-glass
-// share card (image or video, 9:16 / 1:1) over the app's own backgrounds.
+// (ancient Yemeni solar/agricultural) calendar, seasons and the moon — with a calm editorial share card (image or video, 9:16 / 1:1) over the app's own backgrounds.
 // Himyarite months/seasons follow the documented agricultural tradition (months begin on the
 // 14th of the Gregorian month; year begins 14 April with ذو الثابة; seasons دثا/خرف/سعسع/عليم),
 // as listed by Beeston's Himyaritic calendar study and Yemeni agricultural references
@@ -46,6 +45,8 @@ enum Himyarite {
         let seasonRemaining: Int     // days until next season
         let daysToSummer: Int
         let daysToWinter: Int
+        let year: Int                // Himyarite era year (epoch 110 BCE; year begins 14 April)
+        let completedYears: Int      // full years elapsed since the epoch
     }
 
     static func now(_ date: Date = Date()) -> Now {
@@ -76,9 +77,14 @@ enum Himyarite {
             if t <= today { t = d(y + 1, month) }
             return cal.dateComponents([.day], from: today, to: t).day!
         }
+        // Era epoch 110 BCE (Beeston/Jamme/Robin; 633 Himyarite = 523 CE), so the year
+        // that began 14 April of Gregorian year Y is Y + 110. 26 Dec 2026 → 2136, 2135 full years.
+        let baseYear = today >= d(y, 4) ? y : y - 1
+        let eraYear = baseYear + 110
         return Now(monthIndex: cur.idx, dayInMonth: dayInMonth, seasonIndex: seasonIndex,
                    seasonElapsed: elapsed, seasonRemaining: remaining,
-                   daysToSummer: daysUntil(month: 4), daysToWinter: daysUntil(month: 10))
+                   daysToSummer: daysUntil(month: 4), daysToWinter: daysUntil(month: 10),
+                   year: eraYear, completedYears: eraYear - 1)
     }
 }
 
@@ -111,161 +117,114 @@ struct CalendarInfo {
 
     var himyariteLine: String {
         let m = Himyarite.months[himyarite.monthIndex]
-        return L("{0} {1}", himyarite.dayInMonth.ar, L(m.nameKey))
+        return L("{0} {1} {2}", himyarite.dayInMonth.ar, L(m.nameKey), himyarite.year.ar)
     }
+    var himyariteYearsLine: String { L("مرت {0} سنة كاملة", himyarite.completedYears.ar) }
     var seasonLine: String {
         let s = Himyarite.seasons[himyarite.seasonIndex]
         return L(s.1) + " · " + L(s.0)
     }
 }
 
-// MARK: - Crystal glass helpers (this screen/card only)
 
-struct CrystalGlass: ViewModifier {
-    var radius: CGFloat = 20
-    func body(content: Content) -> some View {
-        content
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.34), Color.white.opacity(0.12), Color.white.opacity(0.20)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.35), Color.clear],
-                                             startPoint: .top, endPoint: .center))
-                }
-            )
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0.25)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
-            .shadow(color: .black.opacity(0.25), radius: 14, y: 7)
-    }
-}
-extension View { func crystalGlass(_ r: CGFloat = 20) -> some View { modifier(CrystalGlass(radius: r)) } }
-
-// MARK: - Calendar screen
+// MARK: - Calendar screen (b75: calm editorial, no glass, no blur, no repeated boxes)
 
 struct CalendarView: View {
+    @Environment(\.colorScheme) private var scheme
     @StateObject private var showShare = VBox<Bool>(false)
     private var info: CalendarInfo { CalendarInfo.today() }
 
     var body: some View {
         let i = info
+        let dark = scheme == .dark
+        let fg = Palette.fg(dark: dark)
+        let accent = Color(red: 0.03, green: 0.42, blue: 0.33)
         ScrollView {
-            VStack(spacing: 14) {
-                header(i)
-                if let h = i.hadith { hadithCard(h) }
-                datesCard(i)
-                seasonCard(i)
-                moonCard(i)
+            VStack(alignment: .leading, spacing: 22) {
+                // Date once, clear hierarchy
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: i.weekday)
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(accent)
+                    Text(verbatim: i.hijri)
+                        .font(.system(size: 34, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(verbatim: i.gregorian)
+                        .font(.system(size: 16, weight: .medium)).opacity(0.75)
+                    Text(verbatim: L("التقويم اليمني القديم") + ": " + i.himyariteLine)
+                        .font(.system(size: 16, weight: .bold)).padding(.top, 4)
+                    Text(verbatim: i.himyariteYearsLine)
+                        .font(.system(size: 13.5, weight: .semibold)).opacity(0.7)
+                    Text(verbatim: L(Himyarite.months[i.himyarite.monthIndex].meaningKey))
+                        .font(.system(size: 13)).opacity(0.65)
+                }
+                Divider()
+                if let h = i.hadith {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(verbatim: L("حديث اليوم"))
+                            .font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+                        Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
+                            .font(.custom("Amiri-Regular", size: 20)).lineSpacing(7)
+                            .environment(\.layoutDirection, .rightToLeft)
+                        if let t = Tr.text("p\(h.id)") {
+                            ApproxNote()
+                            Text(verbatim: t).font(.system(size: 14)).opacity(0.85)
+                        }
+                        if let s = h.source {
+                            Text(verbatim: L("المصدر") + ": " + s)
+                                .font(.caption.weight(.semibold)).opacity(0.7)
+                        }
+                    }
+                    Divider()
+                }
+                // Season: one thin progress line, plain rows
+                VStack(alignment: .leading, spacing: 10) {
+                    row(L("الموسم الحالي"), i.seasonLine)
+                    ProgressView(value: Double(i.himyarite.seasonElapsed),
+                                 total: Double(max(1, i.himyarite.seasonElapsed + i.himyarite.seasonRemaining)))
+                        .tint(accent)
+                    row(L("مضى من الفصل"), L("{0} يوم", i.himyarite.seasonElapsed.ar))
+                    row(L("باقي للفصل التالي"), L("{0} يوم", i.himyarite.seasonRemaining.ar))
+                    row(L("باقي للصيف"), L("{0} يوم", i.himyarite.daysToSummer.ar))
+                    row(L("باقي للشتاء"), L("{0} يوم", i.himyarite.daysToWinter.ar))
+                }
+                Divider()
+                HStack(spacing: 16) {
+                    MoonPhotoView(moon: i.moon, size: 64)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: L("طور القمر")).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+                        Text(verbatim: i.moon.name).font(.headline)
+                        Text(verbatim: L("الإضاءة {0}٪", i.moon.percent.ar))
+                            .font(.subheadline).opacity(0.75)
+                    }
+                    Spacer(minLength: 0)
+                }
                 Button { showShare.v = true } label: {
                     Label(L("مشاركة التقويم"), systemImage: "square.and.arrow.up")
                         .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 13)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+                .tint(accent)
             }
-            .padding(16)
+            .foregroundStyle(fg)
+            .padding(.horizontal, 22).padding(.vertical, 20)
         }
-        .background(LinearGradient(colors: [Color(red: 0.03, green: 0.20, blue: 0.24),
-                                            Color(red: 0.05, green: 0.36, blue: 0.32),
-                                            Color(red: 0.10, green: 0.16, blue: 0.30)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
-        .foregroundStyle(.white)
+        .background((dark ? Color(red: 0.08, green: 0.09, blue: 0.11)
+                          : Color(red: 0.985, green: 0.98, blue: 0.965)).ignoresSafeArea())
         .navigationTitle(L("التقويم"))
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.layoutDirection, Lang.direction)
         .sheet(isPresented: $showShare.v) { CalendarShareSheet(info: i) }
     }
 
-    private func header(_ i: CalendarInfo) -> some View {
-        VStack(spacing: 6) {
-            Text(verbatim: i.weekday).font(.title2.weight(.bold))
-            Text(verbatim: i.hijri).font(.headline)
-            Text(verbatim: i.gregorian).font(.subheadline).opacity(0.85)
-            Text(verbatim: L("التقويم اليمني القديم") + ": " + i.himyariteLine)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .crystalGlass(14)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(18)
-        .crystalGlass(24)
-    }
-
-    private func hadithCard(_ h: Phrase) -> some View {
-        VStack(spacing: 8) {
-            Label(L("حديث اليوم"), systemImage: "text.book.closed").font(.subheadline.weight(.bold))
-            Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
-                .font(.custom("Amiri-Regular", size: 19)).lineSpacing(6)
-                .multilineTextAlignment(.center)
-                .environment(\.layoutDirection, .rightToLeft)
-            if let t = Tr.text("p\(h.id)") {
-                ApproxNote()
-                Text(verbatim: t).font(.system(size: 14)).multilineTextAlignment(.center)
-            }
-            if let s = h.source {
-                Text(verbatim: L("المصدر") + ": " + s).font(.caption.weight(.semibold)).opacity(0.85)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(16)
-        .crystalGlass(22)
-    }
-
-    private func row(_ icon: String, _ title: String, _ value: String) -> some View {
+    private func row(_ title: String, _ value: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).frame(width: 24)
-            Text(verbatim: title).font(.subheadline)
+            Text(verbatim: title).font(.subheadline).opacity(0.8)
             Spacer(minLength: 6)
-            Text(verbatim: value).font(.subheadline.weight(.bold)).multilineTextAlignment(.trailing)
+            Text(verbatim: value).font(.subheadline.weight(.bold))
         }
-    }
-
-    private func datesCard(_ i: CalendarInfo) -> some View {
-        let m = Himyarite.months[i.himyarite.monthIndex]
-        return VStack(spacing: 10) {
-            row("moon.stars", L("التاريخ الهجري"), i.hijri)
-            row("calendar", L("التاريخ الميلادي"), i.gregorian)
-            row("leaf", L("الشهر الزراعي الحميري"), L(m.nameKey) + " · " + L("{0} يوم", i.himyarite.dayInMonth.ar))
-            Text(verbatim: L(m.meaningKey)).font(.caption).opacity(0.85)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(16)
-        .crystalGlass(22)
-    }
-
-    private func seasonCard(_ i: CalendarInfo) -> some View {
-        let h = i.himyarite
-        let total = max(1, h.seasonElapsed + h.seasonRemaining)
-        return VStack(spacing: 10) {
-            row("sun.max", L("الموسم الحالي"), i.seasonLine)
-            ProgressView(value: Double(h.seasonElapsed), total: Double(total)).tint(.white)
-            row("hourglass", L("مضى من الفصل"), L("{0} يوم", h.seasonElapsed.ar))
-            row("hourglass.bottomhalf.filled", L("باقي للفصل التالي"), L("{0} يوم", h.seasonRemaining.ar))
-            row("sun.horizon", L("باقي للصيف"), L("{0} يوم", h.daysToSummer.ar))
-            row("snowflake", L("باقي للشتاء"), L("{0} يوم", h.daysToWinter.ar))
-        }
-        .padding(16)
-        .crystalGlass(22)
-    }
-
-    private func moonCard(_ i: CalendarInfo) -> some View {
-        HStack(spacing: 14) {
-            MoonPhotoView(moon: i.moon, size: 72)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(verbatim: L("طور القمر")).font(.subheadline.weight(.bold))
-                Text(verbatim: i.moon.name).font(.headline)
-                Text(verbatim: L("الإضاءة {0}٪", i.moon.percent.ar)).font(.subheadline).opacity(0.9)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .crystalGlass(22)
     }
 }
 
-// MARK: - «مشاركة التقويم»: crystal-glass card, image or video, 9:16 / 1:1
+// MARK: - «مشاركة التقويم»: calm editorial card, image or video, 9:16 / 1:1
 
 enum CalendarExtraKind: String, CaseIterable, Identifiable {
     case none, ayah, dhikr, hikma, poetry
@@ -294,16 +253,16 @@ struct CalendarCardGraphic: View {
     var scenePoster: UIImage? = nil     // moving-background poster (image) / nil = theme gradient
     var theme: StoryTheme = .emerald
     var extra: CalendarExtra? = nil
-    var transparent = false             // video: the moving scene shows behind the glass
+    var transparent = false             // video: the moving scene shows behind the text
 
     var body: some View {
         let sz = aspect.size
         ZStack {
             if transparent {
-                Color.black.opacity(0.18)
+                Color.black.opacity(0.38)
             } else if let p = scenePoster {
                 Image(uiImage: p).resizable().scaledToFill()
-                Color.black.opacity(0.22)
+                Color.black.opacity(0.38)
             } else {
                 LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
@@ -311,10 +270,12 @@ struct CalendarCardGraphic: View {
                 VStack(spacing: 5) {
                     Text(verbatim: L("التقويم")).font(.system(size: 13, weight: .bold)).opacity(0.9)
                     Text(verbatim: info.weekday).font(.system(size: aspect == .story ? 27 : 23, weight: .heavy))
-                    Text(verbatim: info.hijri).font(.system(size: 16, weight: .bold))
+                    Text(verbatim: info.hijri).font(.system(size: aspect == .story ? 21 : 18, weight: .heavy))
                     Text(verbatim: info.gregorian).font(.system(size: 13.5, weight: .semibold)).opacity(0.9)
                     Text(verbatim: L("التقويم اليمني القديم") + ": " + info.himyariteLine)
                         .font(.system(size: 13.5, weight: .bold))
+                    Text(verbatim: info.himyariteYearsLine)
+                        .font(.system(size: 11.5, weight: .semibold)).opacity(0.9)
                     Text(verbatim: info.seasonLine + " · " + L("باقي للصيف {0} يوم", info.himyarite.daysToSummer.ar)
                          + " · " + L("باقي للشتاء {0} يوم", info.himyarite.daysToWinter.ar))
                         .font(.system(size: 11.5, weight: .semibold)).opacity(0.92)
@@ -327,8 +288,8 @@ struct CalendarCardGraphic: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16).padding(.vertical, 14)
-                .crystalGlass(22)
 
+                Rectangle().fill(Color.white.opacity(0.35)).frame(height: 1).padding(.horizontal, 30)
                 if let h = info.hadith {
                     VStack(spacing: 6) {
                         Text(verbatim: L("حديث اليوم")).font(.system(size: 11.5, weight: .bold)).opacity(0.9)
@@ -348,9 +309,9 @@ struct CalendarCardGraphic: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 16).padding(.vertical, 12)
-                    .crystalGlass(22)
                 }
 
+                if extra != nil { Rectangle().fill(Color.white.opacity(0.35)).frame(height: 1).padding(.horizontal, 30) }
                 if let e = extra {
                     VStack(spacing: 6) {
                         Text(verbatim: e.text)
@@ -369,7 +330,6 @@ struct CalendarCardGraphic: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 16).padding(.vertical, 12)
-                    .crystalGlass(22)
                 }
 
                 Spacer(minLength: 2)
@@ -382,7 +342,6 @@ struct CalendarCardGraphic: View {
                         .environment(\.layoutDirection, .leftToRight)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
-                .crystalGlass(16)
             }
             .padding(.horizontal, 22)
             .padding(.vertical, aspect == .story ? 34 : 22)
@@ -464,7 +423,7 @@ struct CalendarShareSheet: View {
                         .scaleEffect(k)
                         .frame(width: aspect.v.size.width * k, height: aspect.v.size.height * k)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                        .shadow(color: .black.opacity(0.10), radius: 8, y: 3)
 
                     // Backgrounds: the app's normal themes + its moving-background library
                     Text(verbatim: L("الخلفية")).font(.subheadline.weight(.bold))
