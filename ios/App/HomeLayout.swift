@@ -61,7 +61,7 @@ struct HomeCategory: Identifiable {
     var title: String { L(titleKey) }
 
     /// Always prominent on Home, outside the categories.
-    static let pinned = ["mushaf", "story"]
+    static let pinned = ["mushaf", "story", "tasbeeh", "asma"]   // b81 (Marco): tasbeeh + Asma prominent too
     static let all: [HomeCategory] = [
         HomeCategory(id: "quran", titleKey: "القرآن والتلاوة", icon: "book.fill",
                      color: Color(red: 0.13, green: 0.45, blue: 0.33),
@@ -69,7 +69,7 @@ struct HomeCategory: Identifiable {
         HomeCategory(id: "prayer_time", titleKey: "الصلاة والوقت", icon: "clock.fill", color: .indigo,
                      tiles: ["prayer", "qibla", "calendar", "occasions", "fasting", "countries"]),
         HomeCategory(id: "adhkar_dua", titleKey: "الأذكار والدعاء", icon: "hands.and.sparkles.fill", color: .green,
-                     tiles: ["adhkar", "tasbeeh", "asma", "duas", "zad"]),
+                     tiles: ["adhkar", "duas", "zad"]),   // b81: tasbeeh/asma moved out to the pinned tiles
         HomeCategory(id: "habits_progress", titleKey: "عاداتي وتقدّمي", icon: "target", color: .orange,
                      tiles: ["daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes"]),
         HomeCategory(id: "content", titleKey: "محتوى وفائدة", icon: "lightbulb.fill", color: .teal,
@@ -233,8 +233,8 @@ final class HomeLayout: ObservableObject {
         orderedCategories().filter { (SafeMode.active || !hiddenCats.contains($0.id)) && !visibleCategoryTiles($0, r).isEmpty }
     }
     func pinnedTiles(_ r: Remote) -> [String] {
+        // User order (customization) controls pinned order; hidden tiles stay hidden.
         visibleTiles(r).filter { HomeCategory.pinned.contains($0) }
-            .sorted { HomeCategory.pinned.firstIndex(of: $0)! < HomeCategory.pinned.firstIndex(of: $1)! }
     }
     /// Tiles in no category (downloaded/server tiles) stay on Home after the categories.
     func uncategorizedTiles(_ r: Remote) -> [String] {

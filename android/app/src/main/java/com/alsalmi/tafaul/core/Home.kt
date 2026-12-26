@@ -93,11 +93,11 @@ object HomeLayout {
     // b74 «تصنيف أزرار الرئيسية» (approved by Marco): two pinned tiles + six categories,
     // each category one tile on Home opening a calm bottom sheet with its tiles.
     data class HomeCategory(val id: String, val titleKey: String, val icon: String, val color: String, val tiles: List<String>)
-    val pinned = listOf("mushaf", "story")
+    val pinned = listOf("mushaf", "story", "tasbeeh", "asma")   // b81 (Marco): tasbeeh + Asma prominent too
     val categories = listOf(
         HomeCategory("quran", "القرآن والتلاوة", "book-open", "mushaf", listOf("khatma", "wird", "hifz", "favorites")),
         HomeCategory("prayer_time", "الصلاة والوقت", "clock", "indigo", listOf("prayer", "qibla", "calendar", "occasions", "fasting", "countries")),
-        HomeCategory("adhkar_dua", "الأذكار والدعاء", "hands-praying", "green", listOf("adhkar", "tasbeeh", "asma", "duas", "zad")),
+        HomeCategory("adhkar_dua", "الأذكار والدعاء", "hands-praying", "green", listOf("adhkar", "duas", "zad")),
         HomeCategory("habits_progress", "عاداتي وتقدّمي", "target", "orange", listOf("daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes")),
         HomeCategory("content", "محتوى وفائدة", "lightbulb", "teal", listOf("kids", "poems", "dal")),
         HomeCategory("more", "الإعدادات والمزيد", "gear-six", "gray", listOf("settings", "widget_design", "contact")),
@@ -113,7 +113,7 @@ object HomeLayout {
     fun categoryTiles(c: HomeCategory): List<String> = ordered().filter { it in c.tiles }
     fun visibleCategoryTiles(c: HomeCategory): List<String> = categoryTiles(c).filter { it !in hidden }
     fun visibleCategories(): List<HomeCategory> = orderedCategories().filter { it.id !in hiddenCats && visibleCategoryTiles(it).isNotEmpty() }
-    fun pinnedTiles(): List<String> = visibleTiles().filter { it in pinned }.sortedBy { pinned.indexOf(it) }
+    fun pinnedTiles(): List<String> = visibleTiles().filter { it in pinned }   // user order controls pinned order
     fun uncategorizedTiles(): List<String> = visibleTiles().filter { it !in categorized }
     fun moveCategory(id: String, delta: Int) {
         val l = orderedCategories().map { it.id }.toMutableList(); val i = l.indexOf(id); val j = i + delta
