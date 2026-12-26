@@ -303,6 +303,8 @@ struct TafaulApp: App {
                 .environment(\.layoutDirection, Lang.direction)
                 .environment(\.locale, Lang.locale)
                 .preferredColorScheme(theme.appearance.scheme)
+                // b76: light <-> dark flows smoothly with the liquid-glass lens, no blur, no cut
+                .animation(.easeInOut(duration: 0.55), value: theme.appearance)
                 .onOpenURL { store.open($0) }
                 .onAppear {
                     remote.appBecameActive()

@@ -483,18 +483,14 @@ struct ThemePickerView: View {
     @AppStorage("glass.mode") private var glassMode = ""          // v3.10 b18
     @AppStorage("glass.default") private var glassDefault = false
     @AppStorage("cat.blur") private var catBlur = 22.0   // b75: category backdrop blur %
-    @StateObject private var modeBlur = Box(false)        // b75: full-screen blur while switching appearance
     @Namespace private var modeLens
 
+    // b76 (Marco): NO full-screen blur while switching appearance. The liquid-glass
+    // lens slides and stretches between the options, the sun morphs to a crescent,
+    // and the app colours flow light <-> dark in one smooth animation.
     private func switchAppearance(_ a: Appearance) {
         guard a != theme.appearance else { return }
-        withAnimation(.spring(response: 0.38, dampingFraction: 0.74)) { modeBlur.v = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) {
-            withAnimation(.easeInOut(duration: 0.50)) { theme.appearance = a }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                withAnimation(.easeOut(duration: 0.35)) { modeBlur.v = false }
-            }
-        }
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.68)) { theme.appearance = a }
     }
 
     var body: some View {
@@ -523,15 +519,14 @@ struct ThemePickerView: View {
                 .opacity(theme.forced != nil ? 0.5 : 1)
             }
             Section(L("الوضع")) {
-                // b75: sliding lens between تلقائي/فاتح/داكن; the whole screen blurs
-                // (same cat.blur setting) and the mode control stands out while the
-                // app flows smoothly from dark to light and back — no abrupt cut.
+                // b76: liquid-glass lens slides and stretches between تلقائي/فاتح/داكن;
+                // no screen blur at all, colours flow smoothly — no abrupt cut.
                 HStack(spacing: 4) {
                     ForEach(Appearance.allCases, id: \.rawValue) { a in
                         let sel = theme.appearance == a
                         Button { switchAppearance(a) } label: {
                             HStack(spacing: 6) {
-                                // b75 sun/moon capsule (retry): the icon morphs sun → eclipse → crescent
+                                // b75 sun/moon capsule: the icon morphs sun → eclipse → crescent
                                 // as the lens slides; auto keeps its half-circle mark.
                                 ZStack {
                                     Image(systemName: a == .dark ? "moon.fill" : (a == .light ? "sun.max.fill" : "circle.lefthalf.filled"))
@@ -552,9 +547,18 @@ struct ThemePickerView: View {
                                 .foregroundStyle(sel ? Color.white : Color.primary)
                                 .background {
                                     if sel {
-                                        Capsule().fill(Color.accentColor)
+                                        // b76 liquid-glass lens: translucent accent with a
+                                        // bright top sheen and a hairline rim; matchedGeometry
+                                        // under the spring makes it stretch as it slides.
+                                        Capsule()
+                                            .fill(LinearGradient(colors: [Color.accentColor.opacity(0.92),
+                                                                          Color.accentColor.opacity(0.72)],
+                                                                 startPoint: .top, endPoint: .bottom))
+                                            .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(0.38), .white.opacity(0.04)],
+                                                                                   startPoint: .top, endPoint: .center)))
+                                            .overlay(Capsule().stroke(.white.opacity(0.45), lineWidth: 0.8))
                                             .matchedGeometryEffect(id: "modeLens", in: modeLens)
-                                            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+                                            .shadow(color: Color.accentColor.opacity(0.28), radius: 7, y: 2)
                                     }
                                 }
                                 .contentShape(Capsule())
@@ -564,8 +568,7 @@ struct ThemePickerView: View {
                 }
                 .padding(4)
                 .background(Color.primary.opacity(0.08), in: Capsule())
-                .scaleEffect(modeBlur.v ? 1.04 : 1)
-                .animation(.spring(response: 0.38, dampingFraction: 0.74), value: modeBlur.v)
+                .animation(.spring(response: 0.55, dampingFraction: 0.68), value: theme.appearance)
             }
             IconStyleSection56()         // v4.9.6: «شكل الأيقونات»
             // v3.10: occasion decorations (lanterns, sheep, flags, patterns, tile icons)
@@ -655,15 +658,6 @@ struct ThemePickerView: View {
                 .opacity(theme.forced != nil ? 0.5 : 1)
             } header: { Text(L("الخلفية")) } footer: {
                 Text(L("«حسب العبارة» يغيّر اللون مع نوع النص. الثيم الرجالي والنسائي يُقترحان حسب اختيارك في البداية، وتقدر تغيّر متى شئت."))
-            }
-        }
-        .overlay {
-            if modeBlur.v {
-                Rectangle().fill(.ultraThinMaterial)
-                    .opacity(min(max(catBlur, 0), 60) / 100 + 0.35)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
             }
         }
         .navigationTitle(L("الثيم والألوان"))

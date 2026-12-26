@@ -2,6 +2,10 @@ package com.alsalmi.tafaul
 
 import android.app.TimePickerDialog
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.scale
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -279,8 +283,11 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, mod
     val t = tt()
     Row(modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.soft).padding(3.dp)) {
         options.forEachIndexed { i, o ->
+            // b76: liquid lens — colour flows and the pill springs, no screen blur
+            val lens by animateColorAsState(if (i == selected) (if (t.dark) Color.White.copy(alpha = 0.18f) else Color.White) else Color.Transparent, spring(dampingRatio = 0.68f, stiffness = 220f), label = "lens")
+            val pop by animateFloatAsState(if (i == selected) 1f else 0.96f, spring(dampingRatio = 0.68f, stiffness = 220f), label = "lensPop")
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (i == selected) (if (t.dark) Color.White.copy(alpha = 0.18f) else Color.White) else Color.Transparent)
+                Modifier.weight(1f).scale(pop).clip(RoundedCornerShape(11.dp)).background(lens)
                     .then(clickMod({ onSelect(i) })).padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(o, size = 14.sp, weight = if (i == selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, color = if (i == selected) t.fg else t.sub) }
