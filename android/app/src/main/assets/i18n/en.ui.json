@@ -1677,5 +1677,15 @@
  "🔥 {0} يوم": "🔥 {0} days",
  "🔥 {0} يوم|one": "🔥 {0} day",
  "🔴 رد جديد": "🔴 New reply",
- "من الآية {0} إلى الآية {1}": "From ayah {0} to ayah {1}"
+ "من الآية {0} إلى الآية {1}": "From ayah {0} to ayah {1}",
+ "القرآن والتلاوة": "Quran & Recitation",
+ "الصلاة والوقت": "Prayer & Time",
+ "الأذكار والدعاء": "Adhkar & Dua",
+ "عاداتي وتقدّمي": "My Habits & Progress",
+ "محتوى وفائدة": "Content & Benefit",
+ "الإعدادات والمزيد": "Settings & More",
+ "{0} أزرار": "{0} buttons",
+ "عرض كل الأزرار بدون تصنيفات": "Show all buttons without categories",
+ "التصنيفات": "Categories",
+ "المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.": "The Mushaf and Story Card stay prominent; the rest sit inside their categories."
 }

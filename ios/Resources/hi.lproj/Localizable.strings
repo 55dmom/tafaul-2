@@ -3143,5 +3143,25 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔴 नया जवाब</string>
 	<key>من الآية {0} إلى الآية {1}</key>
 	<string>आयत {0} से {1} तक</string>
+	<key>القرآن والتلاوة</key>
+	<string>क़ुरआन और तिलावत</string>
+	<key>الصلاة والوقت</key>
+	<string>नमाज़ और समय</string>
+	<key>الأذكار والدعاء</key>
+	<string>अज़कार और दुआ</string>
+	<key>عاداتي وتقدّمي</key>
+	<string>मेरी आदतें और प्रगति</string>
+	<key>محتوى وفائدة</key>
+	<string>सामग्री और लाभ</string>
+	<key>الإعدادات والمزيد</key>
+	<string>सेटिंग्स और अधिक</string>
+	<key>{0} أزرار</key>
+	<string>{0} बटन</string>
+	<key>عرض كل الأزرار بدون تصنيفات</key>
+	<string>बिना श्रेणियों के सभी बटन दिखाएँ</string>
+	<key>التصنيفات</key>
+	<string>श्रेणियाँ</string>
+	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
+	<string>मुसहफ़ और स्टोरी कार्ड हमेशा आगे रहते हैं; बाकी अपनी श्रेणियों में रहते हैं।</string>
 </dict>
 </plist>

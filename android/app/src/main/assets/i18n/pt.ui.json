@@ -1564,5 +1564,15 @@
  "🔥 {0} يوم": "🔥 {0} dias",
  "🔥 {0} يوم|one": "🔥 {0} dia",
  "🔴 رد جديد": "🔴 Nova resposta",
- "من الآية {0} إلى الآية {1}": "Do versículo {0} ao {1}"
+ "من الآية {0} إلى الآية {1}": "Do versículo {0} ao {1}",
+ "القرآن والتلاوة": "Alcorão e recitação",
+ "الصلاة والوقت": "Oração e tempo",
+ "الأذكار والدعاء": "Adhkar e súplica",
+ "عاداتي وتقدّمي": "Meus hábitos e progresso",
+ "محتوى وفائدة": "Conteúdo e benefício",
+ "الإعدادات والمزيد": "Configurações e mais",
+ "{0} أزرار": "{0} botões",
+ "عرض كل الأزرار بدون تصنيفات": "Mostrar todos os botões sem categorias",
+ "التصنيفات": "Categorias",
+ "المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.": "O Mushaf e o cartão Story ficam em destaque; o resto fica nas suas categorias."
 }

@@ -3383,5 +3383,25 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔴 New reply</string>
 	<key>من الآية {0} إلى الآية {1}</key>
 	<string>From ayah {0} to ayah {1}</string>
+	<key>القرآن والتلاوة</key>
+	<string>Quran &amp; Recitation</string>
+	<key>الصلاة والوقت</key>
+	<string>Prayer &amp; Time</string>
+	<key>الأذكار والدعاء</key>
+	<string>Adhkar &amp; Dua</string>
+	<key>عاداتي وتقدّمي</key>
+	<string>My Habits &amp; Progress</string>
+	<key>محتوى وفائدة</key>
+	<string>Content &amp; Benefit</string>
+	<key>الإعدادات والمزيد</key>
+	<string>Settings &amp; More</string>
+	<key>{0} أزرار</key>
+	<string>{0} buttons</string>
+	<key>عرض كل الأزرار بدون تصنيفات</key>
+	<string>Show all buttons without categories</string>
+	<key>التصنيفات</key>
+	<string>Categories</string>
+	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
+	<string>The Mushaf and Story Card stay prominent; the rest sit inside their categories.</string>
 </dict>
 </plist>

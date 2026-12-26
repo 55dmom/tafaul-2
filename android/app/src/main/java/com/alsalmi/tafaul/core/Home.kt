@@ -80,12 +80,52 @@ object HomeLayout {
     /** v5.0: a tile whose feature switch is off on the server is not shown. */
     fun featureOn(id: String): Boolean = runCatching { when (id) { "wird" -> WirdFeatures.on; "hifz" -> HifzFeatures.on; "kids" -> KidsFeatures.on; "dal" -> DalFeatures.on; else -> true } }.getOrDefault(true)
 
-    val cardIds = listOf("suggest", "prayer_card", "friday_card", "wird_card", "verse_card", "chips")   // v5.0: «اسم اليوم» + «حديث اليوم» moved behind the «زاد اليوم» tile   // v5.0: + «الورد اليومي» (once set)   // v4.9.9: + «وضع الجمعة» (Fridays only), «اسم اليوم», «حديث اليوم»
+    val cardIds = listOf("suggest", "prayer_card", "friday_card", "wird_card", "verse_card")   // b74: chips row gone from Home   // v5.0: «اسم اليوم» + «حديث اليوم» moved behind the «زاد اليوم» tile   // v5.0: + «الورد اليومي» (once set)   // v4.9.9: + «وضع الجمعة» (Fridays only), «اسم اليوم», «حديث اليوم»
     fun cardTitle(id: String) = when (id) {
         "suggest" -> L("شريط الاقتراح"); "prayer_card" -> L("بطاقة الصلاة القادمة"); "verse_card" -> L("بطاقة العبارة"); "chips" -> L("أزرار التصنيفات")
         "friday_card" -> L("يوم الجمعة"); "wird_card" -> L("الورد اليومي"); "asma_day" -> AsmaData.get().ui("day_title", AsmaData.lang()).ifBlank { "اسم اليوم" }; "hadith_day" -> HadithData.get()?.ui("title", AsmaData.lang())?.ifBlank { null } ?: L("حديث اليوم"); else -> id
     }
     fun cardIcon(id: String) = when (id) { "suggest" -> "lightbulb"; "prayer_card" -> "clock"; "verse_card" -> "quotes"; "friday_card" -> "mosque"; "wird_card" -> "book-bookmark"; "asma_day" -> "asma-dial"; "hadith_day" -> "book-open-text"; else -> "funnel" }
+
+    // b74 «تصنيف أزرار الرئيسية» (approved by Marco): two pinned tiles + six categories,
+    // each category one tile on Home opening a calm bottom sheet with its tiles.
+    data class HomeCategory(val id: String, val titleKey: String, val icon: String, val color: String, val tiles: List<String>)
+    val pinned = listOf("mushaf", "story")
+    val categories = listOf(
+        HomeCategory("quran", "القرآن والتلاوة", "book-open", "mushaf", listOf("khatma", "wird", "hifz", "favorites")),
+        HomeCategory("prayer_time", "الصلاة والوقت", "clock", "indigo", listOf("prayer", "qibla", "calendar", "occasions", "fasting", "countries")),
+        HomeCategory("adhkar_dua", "الأذكار والدعاء", "hands-praying", "green", listOf("adhkar", "tasbeeh", "asma", "duas", "zad")),
+        HomeCategory("habits_progress", "عاداتي وتقدّمي", "target", "orange", listOf("daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes")),
+        HomeCategory("content", "محتوى وفائدة", "lightbulb", "teal", listOf("kids", "poems", "dal")),
+        HomeCategory("more", "الإعدادات والمزيد", "gear-six", "gray", listOf("settings", "widget_design", "contact")),
+    )
+    val categorized: Set<String> get() = (pinned + categories.flatMap { it.tiles }).toSet()
+    var grouped: Boolean get() = Prefs.bool("home.grouped", true); set(v) = Prefs.setBool("home.grouped", v)
+    var catOrder: List<String> get() = Prefs.strList("home.catOrder"); set(v) = Prefs.setStrList("home.catOrder", v)
+    var hiddenCats: Set<String> get() = Prefs.strList("home.hiddenCats").toSet(); set(v) = Prefs.setStrList("home.hiddenCats", v.toList())
+    fun orderedCategories(): List<HomeCategory> {
+        val ids = categories.map { it.id }
+        return merge(catOrder.filter { it in ids }, ids).mapNotNull { id -> categories.firstOrNull { it.id == id } }
+    }
+    fun categoryTiles(c: HomeCategory): List<String> = ordered().filter { it in c.tiles }
+    fun visibleCategoryTiles(c: HomeCategory): List<String> = categoryTiles(c).filter { it !in hidden }
+    fun visibleCategories(): List<HomeCategory> = orderedCategories().filter { it.id !in hiddenCats && visibleCategoryTiles(it).isNotEmpty() }
+    fun pinnedTiles(): List<String> = visibleTiles().filter { it in pinned }.sortedBy { pinned.indexOf(it) }
+    fun uncategorizedTiles(): List<String> = visibleTiles().filter { it !in categorized }
+    fun moveCategory(id: String, delta: Int) {
+        val l = orderedCategories().map { it.id }.toMutableList(); val i = l.indexOf(id); val j = i + delta
+        if (i < 0 || j !in l.indices) return
+        l.removeAt(i); l.add(j, id); catOrder = l
+    }
+    fun toggleCategory(id: String) { hiddenCats = hiddenCats.toMutableSet().apply { if (!add(id)) remove(id) } }
+    /** Reorder inside one category (swap with the neighbour in that category), keeping other tiles in place. */
+    fun moveInCategory(c: HomeCategory, id: String, delta: Int) {
+        val mine = categoryTiles(c); val i = mine.indexOf(id); val j = i + delta
+        if (i < 0 || j !in mine.indices) return
+        val other = mine[j]
+        val global = ordered().map { if (it == id) other else if (it == other) id else it }
+        order = global + order.filter { it !in global }
+    }
 
     var order: List<String> get() = Prefs.strList("home.order"); set(v) = Prefs.setStrList("home.order", v)
     var hidden: Set<String> get() = Prefs.strList("home.hidden").toSet(); set(v) = Prefs.setStrList("home.hidden", v.toList())
@@ -141,7 +181,7 @@ object HomeLayout {
         topCard?.let { t -> if (l.remove(t)) l.add(0, t) }
         return l
     }
-    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard") }) }
+    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard"); remove("home.grouped"); remove("home.catOrder"); remove("home.hiddenCats") }) }
 
     fun open(id: String) {
         when (id) {
@@ -377,8 +417,74 @@ fun verseFull() = Sheets.show {
 
 @Composable
 internal fun FeatureGrid() {
-    val ids = HomeLayout.visibleTiles()
     val packs = HomeLayout.packTiles().associateBy { it.id }
+    @Composable
+    fun tileCell(id: String, modifier: Modifier) {
+        val b = HomeLayout.builtin(id)
+        val pk = packs[id]
+        when {
+            b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), modifier) { HomeLayout.open(id) }
+            pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, modifier) { pk.onClick() }
+            else -> Spacer(modifier)
+        }
+    }
+    // b74: pinned tiles, then one tile per category, then uncategorized (pack) tiles; or every tile flat.
+    val cells: List<@Composable (Modifier) -> Unit> = if (HomeLayout.grouped) {
+        HomeLayout.pinnedTiles().map { id -> { m: Modifier -> tileCell(id, m) } } +
+        HomeLayout.visibleCategories().map { c -> { m: Modifier -> CategoryTile(c, m) } } +
+        HomeLayout.uncategorizedTiles().map { id -> { m: Modifier -> tileCell(id, m) } }
+    } else {
+        HomeLayout.visibleTiles().map { id -> { m: Modifier -> tileCell(id, m) } }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in cells.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (cell in row) cell(Modifier.weight(1f))
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** b74: one calm white tile per category; tapping opens its bottom sheet (swipe down closes). */
+@Composable
+private fun CategoryTile(c: HomeLayout.HomeCategory, modifier: Modifier) {
+    val t = tt()
+    val n = HomeLayout.visibleCategoryTiles(c).size
+    Box(
+        modifier.height(64.dp).clip(RoundedCornerShape(18.dp))
+            .background(if (t.dark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.94f))
+            .border(1.dp, t.fg.copy(alpha = if (t.dark) 0.14f else 0.08f), RoundedCornerShape(18.dp))
+            .then(clickMod({ openCategorySheet(c) })),
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ThemedTile(c.icon, c.color, 34.dp, tileId = "cat_" + c.id)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Txt(L(c.titleKey), size = 14.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Txt(L("{0} أزرار", Lang.num(n)), size = 11.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.65f), maxLines = 1)
+            }
+            PIcon("caret-right", t.fg.copy(alpha = 0.4f), 14.dp)
+        }
+    }
+}
+
+private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.show {
+    val t = tt()
+    val ids = HomeLayout.visibleCategoryTiles(c)
+    val packs = HomeLayout.packTiles().associateBy { it.id }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        ThemedTile(c.icon, c.color, 38.dp, tileId = "cat_" + c.id)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Txt(L(c.titleKey), size = 18.sp, weight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Txt(L("{0} أزرار", Lang.num(ids.size)), size = 12.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.65f))
+        }
+        Box(Modifier.size(32.dp).clip(CircleShape).background(t.fg.copy(alpha = 0.07f)).then(clickMod({ Sheets.close() })), contentAlignment = Alignment.Center) {
+            PIcon("x", t.fg, 15.dp)
+        }
+    }
+    Spacer(Modifier.height(14.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in ids.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -386,8 +492,8 @@ internal fun FeatureGrid() {
                     val b = HomeLayout.builtin(id)
                     val pk = packs[id]
                     when {
-                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f)) { HomeLayout.open(id) }
-                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f)) { pk.onClick() }
+                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f)) { Sheets.close(); HomeLayout.open(id) }
+                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f)) { Sheets.close(); pk.onClick() }
                         else -> Spacer(Modifier.weight(1f))
                     }
                 }
@@ -395,6 +501,7 @@ internal fun FeatureGrid() {
             }
         }
     }
+    Spacer(Modifier.height(8.dp))
 }
 
 private fun safe(f: () -> String?): String? = runCatching { f() }.getOrNull()?.takeIf { it.isNotBlank() }

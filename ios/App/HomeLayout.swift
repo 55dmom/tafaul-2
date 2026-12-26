@@ -48,9 +48,42 @@ struct BuiltinTile {
     static func get(_ id: String) -> BuiltinTile? { all.first { $0.id == id } }
 }
 
+
+// MARK: - b74 «تصنيف أزرار الرئيسية» (approved by Marco): two pinned tiles + six categories,
+// each category one tile on Home opening a calm bottom sheet with its tiles.
+
+struct HomeCategory: Identifiable {
+    let id: String
+    let titleKey: String
+    let icon: String
+    let color: Color
+    let tiles: [String]
+    var title: String { L(titleKey) }
+
+    /// Always prominent on Home, outside the categories.
+    static let pinned = ["mushaf", "story"]
+    static let all: [HomeCategory] = [
+        HomeCategory(id: "quran", titleKey: "القرآن والتلاوة", icon: "book.fill",
+                     color: Color(red: 0.13, green: 0.45, blue: 0.33),
+                     tiles: ["khatma", "wird", "hifz", "favorites"]),
+        HomeCategory(id: "prayer_time", titleKey: "الصلاة والوقت", icon: "clock.fill", color: .indigo,
+                     tiles: ["prayer", "qibla", "calendar", "occasions", "fasting", "countries"]),
+        HomeCategory(id: "adhkar_dua", titleKey: "الأذكار والدعاء", icon: "hands.and.sparkles.fill", color: .green,
+                     tiles: ["adhkar", "tasbeeh", "asma", "duas", "zad"]),
+        HomeCategory(id: "habits_progress", titleKey: "عاداتي وتقدّمي", icon: "target", color: .orange,
+                     tiles: ["daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes"]),
+        HomeCategory(id: "content", titleKey: "محتوى وفائدة", icon: "lightbulb.fill", color: .teal,
+                     tiles: ["kids", "poems", "dal"]),
+        HomeCategory(id: "more", titleKey: "الإعدادات والمزيد", icon: "gearshape.fill", color: .gray,
+                     tiles: ["settings", "widget_design", "contact"]),
+    ]
+    static func get(_ id: String) -> HomeCategory? { all.first { $0.id == id } }
+    static var categorized: Set<String> { Set(pinned + all.flatMap(\.tiles)) }
+}
+
 /// Home cards: built-in ids, then server cards as "c:<id>".
 enum HomeCards {
-    static let builtin = ["suggest", "prayer_card", "friday_card", "verse_card", "chips"]   // v5.0 b49: «اسم اليوم» + «حديث اليوم» moved behind the «زاد اليوم» tile   // v4.9.9: +friday_card, asma_day, hadith_day
+    static let builtin = ["suggest", "prayer_card", "friday_card", "verse_card"]   // b74: the wisdom/patience/hope chips row is gone from Home   // v5.0 b49: «اسم اليوم» + «حديث اليوم» moved behind the «زاد اليوم» tile   // v4.9.9: +friday_card, asma_day, hadith_day
     static func title(_ id: String, _ remote: Remote) -> String {
         switch id {
         case "suggest": return L("شريط الاقتراح")
@@ -88,6 +121,9 @@ final class HomeLayout: ObservableObject {
     @Published var hiddenCards: Set<String> { didSet { d.set(Array(hiddenCards), forKey: "home.hiddenCards") } }
     @Published var topCard: String? { didSet { d.set(topCard, forKey: "home.topCard") } }
     @Published var dismissedCards: Set<String> { didSet { d.set(Array(dismissedCards), forKey: "home.dismissedCards") } }
+    @Published var grouped: Bool { didSet { d.set(grouped, forKey: "home.grouped") } }              // b74 categories on Home
+    @Published var catOrder: [String] { didSet { d.set(catOrder, forKey: "home.catOrder") } }
+    @Published var hiddenCats: Set<String> { didSet { d.set(Array(hiddenCats), forKey: "home.hiddenCats") } }
 
     init() {
         order = (d.array(forKey: "home.order") as? [String]) ?? []
@@ -95,6 +131,9 @@ final class HomeLayout: ObservableObject {
         hiddenCards = Set((d.array(forKey: "home.hiddenCards") as? [String]) ?? [])
         topCard = d.string(forKey: "home.topCard")
         dismissedCards = Set((d.array(forKey: "home.dismissedCards") as? [String]) ?? [])
+        grouped = d.object(forKey: "home.grouped") as? Bool ?? true
+        catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
+        hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
     }
 
     /// v3.8: after a settings restore from the account.
@@ -104,6 +143,9 @@ final class HomeLayout: ObservableObject {
         hiddenCards = Set((d.array(forKey: "home.hiddenCards") as? [String]) ?? [])
         topCard = d.string(forKey: "home.topCard")
         dismissedCards = Set((d.array(forKey: "home.dismissedCards") as? [String]) ?? [])
+        grouped = d.object(forKey: "home.grouped") as? Bool ?? true
+        catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
+        hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
     }
 
     /// Every tile available in this build + downloaded content, in default order (flags can switch built-ins off).
@@ -174,8 +216,48 @@ final class HomeLayout: ObservableObject {
         return list
     }
 
+    // MARK: b74 categories
+    func orderedCategories() -> [HomeCategory] {
+        let ids = HomeCategory.all.map(\.id)
+        let sorted = HomeLayout.merge(catOrder.filter { ids.contains($0) }, ids)
+        return sorted.compactMap { HomeCategory.get($0) }
+    }
+    /// Tiles of a category in the user's order (hidden ones included, for customization).
+    func categoryTiles(_ c: HomeCategory, _ r: Remote) -> [String] {
+        ordered(r).filter { c.tiles.contains($0) }
+    }
+    func visibleCategoryTiles(_ c: HomeCategory, _ r: Remote) -> [String] {
+        categoryTiles(c, r).filter { SafeMode.active || !hidden.contains($0) }
+    }
+    func visibleCategories(_ r: Remote) -> [HomeCategory] {
+        orderedCategories().filter { (SafeMode.active || !hiddenCats.contains($0.id)) && !visibleCategoryTiles($0, r).isEmpty }
+    }
+    func pinnedTiles(_ r: Remote) -> [String] {
+        visibleTiles(r).filter { HomeCategory.pinned.contains($0) }
+            .sorted { HomeCategory.pinned.firstIndex(of: $0)! < HomeCategory.pinned.firstIndex(of: $1)! }
+    }
+    /// Tiles in no category (downloaded/server tiles) stay on Home after the categories.
+    func uncategorizedTiles(_ r: Remote) -> [String] {
+        visibleTiles(r).filter { !HomeCategory.categorized.contains($0) }
+    }
+    func moveCategory(from: IndexSet, to: Int) {
+        var list = orderedCategories().map(\.id)
+        list.move(fromOffsets: from, toOffset: to)
+        catOrder = list
+    }
+    func toggleCategory(_ id: String) { if hiddenCats.contains(id) { hiddenCats.remove(id) } else { hiddenCats.insert(id) } }
+    /// Reorder inside one category, keeping every other tile's place in the global order.
+    func moveInCategory(_ c: HomeCategory, _ r: Remote, from: IndexSet, to: Int) {
+        var mine = categoryTiles(c, r)
+        mine.move(fromOffsets: from, toOffset: to)
+        var it = mine.makeIterator()
+        let global = ordered(r).map { c.tiles.contains($0) ? (it.next() ?? $0) : $0 }
+        order = global + order.filter { !global.contains($0) }
+    }
+
     func reset() {
         order = []; hidden = []; hiddenCards = []; topCard = nil
+        grouped = true; catOrder = []; hiddenCats = []
     }
 }
 
@@ -203,12 +285,35 @@ struct HomeCustomizeView: View {
             } header: { Text(L("البطاقات")) }
 
             Section {
-                ForEach(layout.ordered(remote), id: \.self) { id in
-                    let t = tileInfo(id)
-                    rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { withAnimation { layout.toggle(id) } }
+                Toggle(L("عرض كل الأزرار بدون تصنيفات"), isOn: Binding(get: { !layout.grouped }, set: { layout.grouped = !$0 }))
+            } footer: { Text(L("المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.")) }
+
+            if layout.grouped {
+                Section {
+                    ForEach(layout.orderedCategories()) { c in
+                        rowView(icon: c.icon, color: c.color, title: c.title, hidden: layout.hiddenCats.contains(c.id)) { withAnimation { layout.toggleCategory(c.id) } }
+                    }
+                    .onMove { from, to in layout.moveCategory(from: from, to: to) }
+                } header: { Text(L("التصنيفات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
+
+                ForEach(layout.orderedCategories()) { c in
+                    Section {
+                        ForEach(layout.categoryTiles(c, remote), id: \.self) { id in
+                            let t = tileInfo(id)
+                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { withAnimation { layout.toggle(id) } }
+                        }
+                        .onMove { from, to in layout.moveInCategory(c, remote, from: from, to: to) }
+                    } header: { Text(verbatim: c.title) }
                 }
-                .onMove { from, to in layout.move(remote, from: from, to: to) }
-            } header: { Text(L("المربعات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
+            } else {
+                Section {
+                    ForEach(layout.ordered(remote), id: \.self) { id in
+                        let t = tileInfo(id)
+                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { withAnimation { layout.toggle(id) } }
+                    }
+                    .onMove { from, to in layout.move(remote, from: from, to: to) }
+                } header: { Text(L("المربعات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
+            }
 
             Section {
                 Button(role: .destructive) { confirm.v = true } label: {

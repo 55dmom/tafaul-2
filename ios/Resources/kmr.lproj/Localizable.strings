@@ -3383,5 +3383,25 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔴 بەرسڤەکا نوی</string>
 	<key>من الآية {0} إلى الآية {1}</key>
 	<string>ژ ئایەتا {0} تا {1}</string>
+	<key>القرآن والتلاوة</key>
+	<string>قورئان و خواندن</string>
+	<key>الصلاة والوقت</key>
+	<string>نڤێژ و دەم</string>
+	<key>الأذكار والدعاء</key>
+	<string>زکر و دوعا</string>
+	<key>عاداتي وتقدّمي</key>
+	<string>عادەتێن من و پێشڤەچوونا من</string>
+	<key>محتوى وفائدة</key>
+	<string>ناڤەڕۆک و مفا</string>
+	<key>الإعدادات والمزيد</key>
+	<string>ڕێکخستن و پتر</string>
+	<key>{0} أزرار</key>
+	<string>{0} دوگمە</string>
+	<key>عرض كل الأزرار بدون تصنيفات</key>
+	<string>هەمی دوگمەیان بێ پۆل نیشان بدە</string>
+	<key>التصنيفات</key>
+	<string>پۆل</string>
+	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
+	<string>قورئان و کارتا ستۆری هەردەم دیارن، یێن دی د ناڤ پۆلێن خۆ دانە.</string>
 </dict>
 </plist>

@@ -3143,5 +3143,25 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>🔴 Новый ответ</string>
 	<key>من الآية {0} إلى الآية {1}</key>
 	<string>С аята {0} по {1}</string>
+	<key>القرآن والتلاوة</key>
+	<string>Коран и чтение</string>
+	<key>الصلاة والوقت</key>
+	<string>Молитва и время</string>
+	<key>الأذكار والدعاء</key>
+	<string>Азкары и дуа</string>
+	<key>عاداتي وتقدّمي</key>
+	<string>Мои привычки и прогресс</string>
+	<key>محتوى وفائدة</key>
+	<string>Контент и польза</string>
+	<key>الإعدادات والمزيد</key>
+	<string>Настройки и ещё</string>
+	<key>{0} أزرار</key>
+	<string>{0} кнопок</string>
+	<key>عرض كل الأزرار بدون تصنيفات</key>
+	<string>Показать все кнопки без категорий</string>
+	<key>التصنيفات</key>
+	<string>Категории</string>
+	<key>المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.</key>
+	<string>Мусхаф и карточка Story всегда на виду; остальное — внутри своих категорий.</string>
 </dict>
 </plist>

@@ -354,84 +354,177 @@ struct FeatureGrid: View {
     @ObservedObject private var goalsS = DailyGoalsStore.shared
     @ObservedObject private var newB = NewBadges.shared              // v5.2 b53: «جديد» pills
 
+    @StateObject private var openCat = Box<HomeCategory?>(nil)
+
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         LazyVGrid(columns: cols, spacing: 10) {
-            // v3.7: order, hidden tiles and server tiles come from «تخصيص الشاشة الرئيسية» + downloaded content
-            ForEach(Array(layout.visibleTiles(remote).enumerated()), id: \.element) { idx, id in
-                tileView(id).riseIn(idx)
-                    .contextMenu {
-                        Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
-                        if id != "settings" {
-                            Button { withAnimation { layout.toggle(id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
+            if layout.grouped {
+                // b74: المصحف + بطاقة ستوري pinned, then one tile per category, then uncategorized (server) tiles
+                ForEach(Array(layout.pinnedTiles(remote).enumerated()), id: \.element) { idx, id in
+                    tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+                }
+                ForEach(layout.visibleCategories(remote)) { c in
+                    categoryTile(c)
+                        .contextMenu {
+                            Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
+                            Button { withAnimation { layout.toggleCategory(c.id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
                         }
-                    }
+                }
+                ForEach(layout.uncategorizedTiles(remote), id: \.self) { id in
+                    tileView(id).contextMenu { tileMenu(id) }
+                }
+            } else {
+                // v3.7: order, hidden tiles and server tiles come from «تخصيص الشاشة الرئيسية» + downloaded content
+                ForEach(Array(layout.visibleTiles(remote).enumerated()), id: \.element) { idx, id in
+                    tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+                }
             }
+        }
+        .sheet(item: $openCat.v) { c in categorySheet(c) }
+    }
+
+    @ViewBuilder private func tileMenu(_ id: String) -> some View {
+        Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
+        if id != "settings" {
+            Button { withAnimation { layout.toggle(id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
         }
     }
 
-    @ViewBuilder private func tileView(_ id: String) -> some View {
+    /// b74: one calm white tile per category; tapping opens its bottom sheet.
+    private func categoryTile(_ c: HomeCategory) -> some View {
+        let dark = scheme == .dark
+        let fg = Palette.fg(dark: dark)
+        let n = layout.visibleCategoryTiles(c, remote).count
+        return Button { openCat.v = c } label: {
+            HStack(spacing: 10) {
+                SafeSymbol56(name: c.icon, size: 17)
+                    .frame(width: 34, height: 34)
+                    .tileStyle56(c.color, radius: 10)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: c.title).font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: L("{0} أزرار", n.ar)).font(.system(size: 11, weight: .semibold)).opacity(0.65).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).opacity(0.4)
+            }
+            .foregroundStyle(fg)
+            .padding(.horizontal, 12).frame(height: 64)
+            .background(dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.08), lineWidth: 1))
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(Text(verbatim: c.title))
+    }
+
+    /// b74: the category's bottom sheet — swipe down (or ✕) closes, a tile opens directly.
+    private func categorySheet(_ c: HomeCategory) -> some View {
+        let dark = scheme == .dark
+        let fg = Palette.fg(dark: dark)
+        let ids = layout.visibleCategoryTiles(c, remote)
+        return VStack(spacing: 14) {
+            HStack(spacing: 10) {
+                SafeSymbol56(name: c.icon, size: 18)
+                    .frame(width: 38, height: 38)
+                    .tileStyle56(c.color, radius: 11)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: c.title).font(.system(size: 18, weight: .heavy))
+                    Text(verbatim: L("{0} أزرار", ids.count.ar)).font(.system(size: 12, weight: .semibold)).opacity(0.65)
+                }
+                Spacer(minLength: 0)
+                Button { openCat.v = nil } label: {
+                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
+                        .frame(width: 32, height: 32)
+                        .background(Color.primary.opacity(0.07), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("إغلاق"))
+            }
+            ScrollView(showsIndicators: false) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(ids, id: \.self) { id in
+                        tileView(id) { act in
+                            openCat.v = nil
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) { act() }
+                        }
+                    }
+                }
+                .padding(.bottom, 8)
+            }
+        }
+        .foregroundStyle(fg)
+        .padding(.horizontal, 18).padding(.top, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(dark ? Color(red: 0.09, green: 0.10, blue: 0.13) : Color.white)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .environment(\.layoutDirection, Lang.direction)
+    }
+
+    @ViewBuilder private func tileView(_ id: String, wrap: @escaping (@escaping () -> Void) -> Void = { $0() }) -> some View {
         let dark = scheme == .dark
         let accent = theme.palette.accent(dark: dark)
         switch id {
         case "contact":    // v5.1 b52: opens the «تفاؤل» Telegram channel (nothing is stored)
-            tile(id, Nav481.contactTitle, "paperplane.fill", .blue, L("قناة تفاؤل في تيليجرام")) { LocalOnly51.openTelegram() }
+            tile(id, wrap, Nav481.contactTitle, "paperplane.fill", .blue, L("قناة تفاؤل في تيليجرام")) { LocalOnly51.openTelegram() }
         case "report":
-            tile(id, L("التقرير الشهري"), "chart.bar.fill", .teal, Commitment.month(Date()).map { L("الالتزام {0}٪", $0.percent.ar) }) { store.go(.report) }
+            tile(id, wrap, L("التقرير الشهري"), "chart.bar.fill", .teal, Commitment.month(Date()).map { L("الالتزام {0}٪", $0.percent.ar) }) { store.go(.report) }
         case "prayer":
-            tile(id, L("مواقيت الصلاة"), "clock.fill", .indigo, L("{0}/٥ اليوم", ps.prayedCount(on: Date()).ar)) { store.go(.prayer) }
-        case "adhkar": tile(id, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
+            tile(id, wrap, L("مواقيت الصلاة"), "clock.fill", .indigo, L("{0}/٥ اليوم", ps.prayedCount(on: Date()).ar)) { store.go(.prayer) }
+        case "adhkar": tile(id, wrap, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
         case "mushaf":
-            tile(id, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
+            tile(id, wrap, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
         case "story":    // same «بطاقة ستوري» studio as in the Mushaf ayah options, for the last-read ayah
-            tile(id, L("بطاقة ستوري"), "sparkles", .purple, MushafMarks.shared.last.map { Mushaf.place($0) } ?? L("آية كريمة")) {
+            tile(id, wrap, L("بطاقة ستوري"), "sparkles", .purple, MushafMarks.shared.last.map { Mushaf.place($0) } ?? L("آية كريمة")) {
                 store.storyCard = StoryCardPayload.fromAyah(MushafMarks.shared.last ?? 0)
             }
         case "tasbeeh":
-            tile(id, L("المسبحة والاستغفار"), "circle.hexagongrid.fill", .orange, tasbeeh.total > 0 ? tasbeeh.total.ar : nil) { store.go(.tasbeeh) }
-        case "zad": tile(id, L("زاد اليوم"), "sun.horizon.fill", .orange, nil) { store.go(.zad) }    // v5.0 b49
+            tile(id, wrap, L("المسبحة والاستغفار"), "circle.hexagongrid.fill", .orange, tasbeeh.total > 0 ? tasbeeh.total.ar : nil) { store.go(.tasbeeh) }
+        case "zad": tile(id, wrap, L("زاد اليوم"), "sun.horizon.fill", .orange, nil) { store.go(.zad) }    // v5.0 b49
         case "asma":       // v4.9.7 b46
-            tile(id, L("أسماء الله الحسنى"), StarSafe56.asmaGlyph, .red, UserDefaults.standard.bool(forKey: "asma.done") ? "\(99.ar) / \(99.ar)" : (UserDefaults.standard.integer(forKey: "asma.idx") > 0 ? "\((UserDefaults.standard.integer(forKey: "asma.idx") + 1).ar) / \(99.ar)" : nil)) { store.go(.asma) }
+            tile(id, wrap, L("أسماء الله الحسنى"), StarSafe56.asmaGlyph, .red, UserDefaults.standard.bool(forKey: "asma.done") ? "\(99.ar) / \(99.ar)" : (UserDefaults.standard.integer(forKey: "asma.idx") > 0 ? "\((UserDefaults.standard.integer(forKey: "asma.idx") + 1).ar) / \(99.ar)" : nil)) { store.go(.asma) }
         case "wird":       // v5.0 b49
-            tile(id, L("الورد اليومي"), "text.book.closed.fill", Color(red: 0.18, green: 0.62, blue: 0.40), WirdStore.shared.isSet ? (WirdStore.shared.metToday() ? L("أتممت وردك اليوم ✅") : L("باقي {0} صفحات", max(0, WirdStore.shared.pages - WirdStore.shared.readToday()).ar)) : nil) { store.go(.wird) }
-        case "hifz": tile(id, L("وضع الحفظ"), "brain", .teal, nil) { store.go(.hifz(0)) }
-        case "kids": tile(id, L("وضع الأطفال"), "balloon.fill", .pink, Kids.total > 0 ? Kids.total.ar : nil) { store.go(.kids) }
-        case "dal": tile(id, L("الدال على الخير"), "link.circle.fill", .blue, DalStore.shared.code.map { _ in L("{0} فتحوا رابطك", DalStore.shared.opens.ar) }) { store.go(.dal(nil)) }
-        case "qibla": tile(id, L("القبلة"), "location.north.line.fill", .brown, nil) { store.go(.qibla) }
-        case "quit": tile(id, L("الإقلاع"), "leaf.fill", .mint, nil) { store.go(.quit) }
-        case "duas": tile(id, L("دعائي"), "hands.and.sparkles.fill", .cyan, nil) { store.go(.duas) }
+            tile(id, wrap, L("الورد اليومي"), "text.book.closed.fill", Color(red: 0.18, green: 0.62, blue: 0.40), WirdStore.shared.isSet ? (WirdStore.shared.metToday() ? L("أتممت وردك اليوم ✅") : L("باقي {0} صفحات", max(0, WirdStore.shared.pages - WirdStore.shared.readToday()).ar)) : nil) { store.go(.wird) }
+        case "hifz": tile(id, wrap, L("وضع الحفظ"), "brain", .teal, nil) { store.go(.hifz(0)) }
+        case "kids": tile(id, wrap, L("وضع الأطفال"), "balloon.fill", .pink, Kids.total > 0 ? Kids.total.ar : nil) { store.go(.kids) }
+        case "dal": tile(id, wrap, L("الدال على الخير"), "link.circle.fill", .blue, DalStore.shared.code.map { _ in L("{0} فتحوا رابطك", DalStore.shared.opens.ar) }) { store.go(.dal(nil)) }
+        case "qibla": tile(id, wrap, L("القبلة"), "location.north.line.fill", .brown, nil) { store.go(.qibla) }
+        case "quit": tile(id, wrap, L("الإقلاع"), "leaf.fill", .mint, nil) { store.go(.quit) }
+        case "duas": tile(id, wrap, L("دعائي"), "hands.and.sparkles.fill", .cyan, nil) { store.go(.duas) }
         case "habits":
-            tile(id, L("عاداتي"), "checklist", .pink, habits.habits.isEmpty ? nil : "\(habits.doneToday.ar)/\(habits.habits.count.ar)") { store.go(.habits) }
+            tile(id, wrap, L("عاداتي"), "checklist", .pink, habits.habits.isEmpty ? nil : "\(habits.doneToday.ar)/\(habits.habits.count.ar)") { store.go(.habits) }
         // v3.10 b20 (his ask: «خليهم بنفس شكل الخيارات الباقيه»): one-cell tiles like the others; the full cards live inside
-        case "calendar": tile(id, L("التقويم"), "calendar", Color(red: 0.03, green: 0.42, blue: 0.33), CalendarInfo.today().himyariteLine) { store.go(.calendar) }
-        case "occasions": tile(id, L("المناسبات"), "calendar.badge.clock", .orange, HomeView.occasionLine()) { store.go(.occasions) }
-        case "challenge": tile(id, L("تحدي الأسبوع"), "flag.checkered", .red, ChallengeStore.shared.def.title) { store.go(.challenge) }
-        case "fasting": tile(id, L("الصيام التطوعي"), "calendar", .purple, nil) { store.go(.fasting) }
-        case "progress": tile(id, L("تقدّمي"), "gauge.with.dots.needle.67percent", .blue, nil) { store.go(.progress) }
-        case "poems": tile(id, L("أبيات الشعر"), "text.quote", .yellow, nil) { store.go(.poems) }
-        case "favorites": tile(id, L("المفضلة"), "star.fill", .yellow, store.favorites.isEmpty ? nil : store.favorites.count.ar) { store.go(.favorites) }
-        case "widget_design": tile(id, L("تصميم الويدجت"), "square.on.square.squareshape.controlhandles", .purple, nil) { store.go(.widgetDesign) }
-        case "settings": tile(id, L("الإعدادات"), "gearshape.fill", .gray, nil) { store.go(.settings) }
+        case "calendar": tile(id, wrap, L("التقويم"), "calendar", Color(red: 0.03, green: 0.42, blue: 0.33), CalendarInfo.today().himyariteLine) { store.go(.calendar) }
+        case "occasions": tile(id, wrap, L("المناسبات"), "calendar.badge.clock", .orange, HomeView.occasionLine()) { store.go(.occasions) }
+        case "challenge": tile(id, wrap, L("تحدي الأسبوع"), "flag.checkered", .red, ChallengeStore.shared.def.title) { store.go(.challenge) }
+        case "fasting": tile(id, wrap, L("الصيام التطوعي"), "calendar", .purple, nil) { store.go(.fasting) }
+        case "progress": tile(id, wrap, L("تقدّمي"), "gauge.with.dots.needle.67percent", .blue, nil) { store.go(.progress) }
+        case "poems": tile(id, wrap, L("أبيات الشعر"), "text.quote", .yellow, nil) { store.go(.poems) }
+        case "favorites": tile(id, wrap, L("المفضلة"), "star.fill", .yellow, store.favorites.isEmpty ? nil : store.favorites.count.ar) { store.go(.favorites) }
+        case "widget_design": tile(id, wrap, L("تصميم الويدجت"), "square.on.square.squareshape.controlhandles", .purple, nil) { store.go(.widgetDesign) }
+        case "settings": tile(id, wrap, L("الإعدادات"), "gearshape.fill", .gray, nil) { store.go(.settings) }
         case "khatma":
-            tile(id, L("ختمتي"), "book.circle.fill", Color(red: 0.10, green: 0.55, blue: 0.45), HomeView.khatmaLine()) { store.go(.khatma) }
+            tile(id, wrap, L("ختمتي"), "book.circle.fill", Color(red: 0.10, green: 0.55, blue: 0.45), HomeView.khatmaLine()) { store.go(.khatma) }
         case "gratitude":
-            tile(id, L("نِعم اليوم"), "gift.fill", .orange, GratitudeStore.shared.streak > 0 ? L("🔥 {0} يوم", GratitudeStore.shared.streak.ar) : nil) { store.go(.gratitude) }
+            tile(id, wrap, L("نِعم اليوم"), "gift.fill", .orange, GratitudeStore.shared.streak > 0 ? L("🔥 {0} يوم", GratitudeStore.shared.streak.ar) : nil) { store.go(.gratitude) }
         case "daily_goals":
-            tile(id, L("هدف اليوم"), "target", .green, DailyGoalsStore.shared.chosen.isEmpty ? nil : "\(DailyGoalsStore.shared.doneToday.ar)/\(DailyGoalsStore.shared.chosen.count.ar)") { store.go(.dailyGoals) }
-        case "notes": tile(id, L("ملاحظاتي"), "note.text", .orange, NotesStore.shared.notes.isEmpty ? nil : NotesStore.shared.notes.count.ar) { store.go(.notes) }
+            tile(id, wrap, L("هدف اليوم"), "target", .green, DailyGoalsStore.shared.chosen.isEmpty ? nil : "\(DailyGoalsStore.shared.doneToday.ar)/\(DailyGoalsStore.shared.chosen.count.ar)") { store.go(.dailyGoals) }
+        case "notes": tile(id, wrap, L("ملاحظاتي"), "note.text", .orange, NotesStore.shared.notes.isEmpty ? nil : NotesStore.shared.notes.count.ar) { store.go(.notes) }
         case "countries":      // v4.5: off unless the dashboard switches show_countries ON
-            tile(id, L("الدول"), "globe.europe.africa.fill", .blue, CountriesModel.shared.list.first.map { CountriesModel.flag($0.code) + " " + CountriesModel.percent($0.pct) }) { store.go(.countries) }
+            tile(id, wrap, L("الدول"), "globe.europe.africa.fill", .blue, CountriesModel.shared.list.first.map { CountriesModel.flag($0.code) + " " + CountriesModel.percent($0.pct) }) { store.go(.countries) }
         default:
             if let s = remote.ui.tiles.first(where: { "s:" + $0.id == id }) {
-                tile(id, s.title.text, s.icon, s.color.base, s.subtitle?.text) { HomeView.run(s.action, store: store, openURL: openURL) }
+                tile(id, wrap, s.title.text, s.icon, s.color.base, s.subtitle?.text) { HomeView.run(s.action, store: store, openURL: openURL) }
             }
         }
     }
 
-    private func tile(_ id: String, _ title: String, _ icon: String, _ color: Color, _ sub: String?, _ action: @escaping () -> Void) -> some View {
+    private func tile(_ id: String, _ wrap: @escaping (@escaping () -> Void) -> Void, _ title: String, _ icon: String, _ color: Color, _ sub: String?, _ action: @escaping () -> Void) -> some View {
         let fg = Palette.fg(dark: scheme == .dark)
         let nt = remote.config.newTiles                                   // v5.2 b53
-        return Button(action: { newB.opened(id, in: nt); action() }) {
+        return Button(action: { newB.opened(id, in: nt); wrap(action) }) {
             HStack(spacing: 10) {
                 TileIcon(tileId: id, fallback: icon)      // v3.10: theme icon override
                     .frame(width: 34, height: 34)
