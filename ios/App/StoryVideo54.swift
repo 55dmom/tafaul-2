@@ -693,6 +693,15 @@ enum StoryVideoExporter {
                     }
                 }
             }
+            // Clamp to the real track: insertTimeRange throws an uncatchable NSException
+            // if the range runs past the source, which kills the app on save/export.
+            if let rec {
+                let trackDur = CMTimeGetSeconds((try? await rec.load(.duration)) ?? .zero)
+                if trackDur.isFinite, trackDur > 0.2 {
+                    slotsTrimStart = min(max(0, slotsTrimStart), max(0, trackDur - 0.25))
+                    rd = cm(max(0.2, min(CMTimeGetSeconds(rd), trackDur - slotsTrimStart - 0.02)))
+                } else { rec = nil; rd = .zero }
+            }
             let dur = rec != nil ? max(0.4, CMTimeGetSeconds(rd))
                                  : max(2.5, sg.manualSeconds ?? sg.autoSeconds)
             slots.append(Slot(start: cursor, dur: dur, rec: rec, recDur: rd, recStart: slotsTrimStart))
@@ -772,7 +781,8 @@ enum StoryVideoExporter {
                 for (delay, gain) in [(0.18, Float(0.22)), (0.36, Float(0.12)), (0.54, Float(0.06))] {
                     guard let eOut = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { continue }
                     for sl in slots {
-                        guard let ra = sl.rec, let rTrack = (try? await ra.loadTracks(withMediaType: .audio))?.first else { continue }
+                        guard let ra = sl.rec, let rTrack = (try? await ra.loadTracks(withMediaType: .audio))?.first,
+                              sl.start + delay + CMTimeGetSeconds(sl.recDur) <= total + 0.001 else { continue }
                         try eOut.insertTimeRange(CMTimeRange(start: cm(sl.recStart), duration: sl.recDur), of: rTrack, at: cm(sl.start + delay))
                     }
                     let ep = AVMutableAudioMixInputParameters(track: eOut)

@@ -1,5 +1,48 @@
 import SwiftUI
 import UIKit
+import Photos
+
+/// Saving to Photos the safe way (b73): ask add-only permission first, save through
+/// PHPhotoLibrary, and report failure with a message instead of the old
+/// UIImageWriteToSavedPhotosAlbum(nil completion) which claimed «تم الحفظ» blindly
+/// and could take the app down when permission/state was not what it assumed.
+enum PhotoSaver {
+    static func saveImage(_ img: UIImage, done: @escaping @MainActor (Bool, String?) -> Void) {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+            guard st == .authorized || st == .limited else {
+                Task { @MainActor in done(false, L("اسمح لتفاؤل بإضافة الصور من الإعدادات، ثم جرّب مرة ثانية.")) }; return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAsset(from: img)
+            }) { ok, _ in
+                Task { @MainActor in done(ok, ok ? nil : L("تعذّر الحفظ في الصور")) }
+            }
+        }
+    }
+    static func saveVideo(_ url: URL, done: @escaping @MainActor (Bool, String?) -> Void) {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            Task { @MainActor in done(false, L("تعذّر الحفظ في الصور")) }; return
+        }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+            guard st == .authorized || st == .limited else {
+                Task { @MainActor in done(false, L("اسمح لتفاؤل بإضافة الصور من الإعدادات، ثم جرّب مرة ثانية.")) }; return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }) { ok, _ in
+                Task { @MainActor in done(ok, ok ? nil : L("تعذّر الحفظ في الصور")) }
+            }
+        }
+    }
+}
+
+/// Which lazy list picker is open (b73: replaces giant SwiftUI Menus of up to 286 ayat
+/// built on every render, which could hang/kill the studio on entry).
+struct StoryPicker: Identifiable {
+    enum Kind { case surah, ayah, multiTo, rangeFrom, rangeTo }
+    let kind: Kind
+    var id: String { String(describing: kind) }
+}
 
 // MARK: - v5.3.0 Story-Ready Share Card Studio (9:16 Story & 1:1 Square, 4 Tafaul themes)
 
@@ -429,6 +472,8 @@ struct StoryCardStudioSheet: View {
     @StateObject private var rangeTo = VBox<Int>(1)
     @StateObject private var multiNote = VBox<String?>(nil)
     @StateObject private var previewFile = VBox<StoryShareFile?>(nil)
+    @StateObject private var saveError = VBox<String?>(nil)
+    @StateObject private var picker = VBox<StoryPicker?>(nil)
 
     init(payload: StoryCardPayload) {
         _cur = StateObject(wrappedValue: VBox(payload))
@@ -442,30 +487,28 @@ struct StoryCardStudioSheet: View {
 
     var body: some View {
         let dark = scheme == .dark
-        // Distinct identity for the Qur'an-story studio only: deep emerald + gold,
-        // whatever the app theme is, so this screen reads as its own place.
-        let accent = dark ? Color(red: 0.18, green: 0.72, blue: 0.58) : Color(red: 0.03, green: 0.42, blue: 0.33)
-        let studioGold = Color(red: 0.85, green: 0.65, blue: 0.28)
+        // b73 (Marco): white like before, just more elegant — no emerald/gold banner.
+        // Clean white surface, one calm blue accent, hairline borders, soft shadow.
+        let accent = dark ? Color(red: 0.45, green: 0.68, blue: 0.95) : Color(red: 0.16, green: 0.35, blue: 0.58)
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    // Studio header: emerald/gold banner, this screen's own identity
+                    // Studio header: white and elegant (Marco b73)
                     HStack(spacing: 10) {
                         Image(systemName: "sparkles")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(studioGold)
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(accent)
                             .frame(width: 42, height: 42)
-                            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .background(accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: L("الستوري القرآني")).font(.headline.weight(.bold)).foregroundStyle(.white)
-                            Text(verbatim: L("بطاقة مشاركة مرتبة للآية والتلاوة")).font(.caption).foregroundStyle(.white.opacity(0.85))
+                            Text(verbatim: L("الستوري القرآني")).font(.headline.weight(.bold)).foregroundStyle(.primary)
+                            Text(verbatim: L("بطاقة مشاركة مرتبة للآية والتلاوة")).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }
                     .padding(14)
-                    .background(LinearGradient(colors: [Color(red: 0.02, green: 0.32, blue: 0.26), Color(red: 0.05, green: 0.48, blue: 0.38)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(studioGold.opacity(0.55), lineWidth: 1))
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
 
                     // Aspect ratio picker
                     HStack(spacing: 4) {
@@ -597,8 +640,9 @@ struct StoryCardStudioSheet: View {
                     HStack(spacing: 10) {
                         Button {
                             if let img = StoryCardRenderer.render(payload: staticPayload, theme: selectedTheme.v, aspect: aspect.v, includeTafsir: includeTafsir.v, font: storyFont.v) {
-                                UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
-                                saved.v = true
+                                PhotoSaver.saveImage(img) { ok, msg in saved.v = ok; saveError.v = msg }
+                            } else {
+                                saveError.v = L("تعذّر تجهيز البطاقة.")
                             }
                         } label: {
                             Label(saved.v ? L("تم الحفظ") : L("حفظ بالصور"), systemImage: saved.v ? "checkmark" : "square.and.arrow.down")
@@ -631,7 +675,7 @@ struct StoryCardStudioSheet: View {
                 }
                 .padding(16)
             }
-            .background(LinearGradient(colors: [accent.opacity(dark ? 0.16 : 0.07), Color.clear], startPoint: .top, endPoint: .center))
+            .background(Color(.systemBackground))
             .navigationTitle(L("بطاقة مشاركة"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -646,7 +690,7 @@ struct StoryCardStudioSheet: View {
         }
         .sheet(item: $previewFile.v) { f in
             StoryVideoPlayerSheet(url: f.url,
-                                  onSave: { UISaveVideoAtPathToSavedPhotosAlbum(f.url.path, nil, nil, nil); saved.v = true },
+                                  onSave: { PhotoSaver.saveVideo(f.url) { ok, msg in saved.v = ok; saveError.v = msg } },
                                   onShare: { previewFile.v = nil; later { videoShare.v = StoryShareFile(url: f.url) } },
                                   saved: saved.v)
         }
@@ -656,6 +700,13 @@ struct StoryCardStudioSheet: View {
         .sheet(isPresented: $showPromo.v) {
             AppPromoSheet().environmentObject(themeStore)
         }
+        .sheet(item: $picker.v) { p in pickerSheet(p, accent: accent) }
+        .alert(L("تعذّر الحفظ في الصور"), isPresented: Binding(get: { saveError.v != nil }, set: { if !$0 { saveError.v = nil } })) {
+            Button(L("الإعدادات")) {
+                if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            }
+            Button(L("إغلاق"), role: .cancel) {}
+        } message: { Text(verbatim: saveError.v ?? "") }
         .onDisappear { vm.preview.stop() }
     }
 
@@ -688,16 +739,10 @@ struct StoryCardStudioSheet: View {
             let (s, a) = MushafData.shared.locate(g)
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
-                    Menu {
-                        ForEach(1...114, id: \.self) { n in
-                            Button { go(MushafMeta.surahs[n - 1].start) } label: { Text(verbatim: Mushaf.surahName(n)) }
-                        }
-                    } label: { chip(L("سورة {0}", Mushaf.surahName(s)), accent) }
-                    Menu {
-                        ForEach(1...MushafMeta.surahs[s - 1].ayas, id: \.self) { n in
-                            Button { go(MushafData.shared.global(s, n)) } label: { Text(verbatim: n.ar) }
-                        }
-                    } label: { chip(L("الآية {0}", a.ar), accent) }
+                    Button { picker.v = StoryPicker(kind: .surah) } label: { chip(L("سورة {0}", Mushaf.surahName(s)), accent) }
+                        .buttonStyle(.plain)
+                    Button { picker.v = StoryPicker(kind: .ayah) } label: { chip(L("الآية {0}", a.ar), accent) }
+                        .buttonStyle(.plain)
                 }
             }
         }
@@ -736,7 +781,10 @@ struct StoryCardStudioSheet: View {
                 let hi = min(max(rangeTo.v, lo < count ? lo + 1 : lo), count)
                 let want = (lo...hi).map { MushafData.shared.global(s, $0) }
                 let have = sel.v.compactMap { $0.payload.ayah }
-                if have != want { applyRange() }
+                // Pure: never mutate @State while computing (that could loop/crash the studio).
+                if have != want {
+                    return want.map { StoryVideoModel.Item(payload: StoryCardPayload.fromAyah($0)) }
+                }
             }
             if !sel.v.isEmpty { return sel.v }
         }
@@ -778,15 +826,7 @@ struct StoryCardStudioSheet: View {
                 // Always-present button (not an optional toggle): pressing it lists the
                 // ayat remaining in this surah; picking one applies the range at once.
                 let curA = MushafData.shared.locate(g).1
-                Menu {
-                    if curA < count {
-                        ForEach(Array((curA + 1)...count), id: \.self) { n in
-                            Button {
-                                rangeFrom.v = curA; rangeTo.v = n; multi.v = true; applyRange()
-                            } label: { Text(verbatim: L("إلى آية {0}", n.ar)) }
-                        }
-                    }
-                } label: {
+                Button { picker.v = StoryPicker(kind: .multiTo) } label: {
                     HStack(spacing: 8) {
                         Label(L("عدة آيات في ستوري واحد"), systemImage: "list.number")
                             .font(.subheadline.weight(.semibold))
@@ -809,13 +849,11 @@ struct StoryCardStudioSheet: View {
                 }
                 if multi.v {
                     HStack(spacing: 8) {
-                        Menu {
-                            ForEach(1...count, id: \.self) { n in Button { rangeFrom.v = n; if rangeTo.v <= n { rangeTo.v = min(n + 1, count) }; applyRange() } label: { Text(verbatim: n.ar) } }
-                        } label: { chip(L("من آية {0}", min(rangeFrom.v, count).ar), accent) }
-                        Menu {
-                            // «إلى» starts after «من»: from 51 the choices are 52…end of surah only.
-                            ForEach(Array((min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count)...count), id: \.self) { n in Button { rangeTo.v = n; applyRange() } label: { Text(verbatim: n.ar) } }
-                        } label: { chip(L("إلى آية {0}", min(max(rangeTo.v, min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count), count).ar), accent) }
+                        Button { picker.v = StoryPicker(kind: .rangeFrom) } label: { chip(L("من آية {0}", min(rangeFrom.v, count).ar), accent) }
+                            .buttonStyle(.plain)
+                        // «إلى» starts after «من»: from 51 the choices are 52…end of surah only.
+                        Button { picker.v = StoryPicker(kind: .rangeTo) } label: { chip(L("إلى آية {0}", min(max(rangeTo.v, min(rangeFrom.v, count) < count ? min(rangeFrom.v, count) + 1 : count), count).ar), accent) }
+                            .buttonStyle(.plain)
                     }
                     Button {
                         multi.v = false; sel.v = []; saved.v = false
@@ -853,6 +891,61 @@ struct StoryCardStudioSheet: View {
         .padding(.vertical, 2)
     }
 
+    /// Lazy list picker (b73): a List only builds visible rows, unlike a Menu of
+    /// hundreds of ayat rebuilt on every render of the studio.
+    @ViewBuilder private func pickerSheet(_ p: StoryPicker, accent: Color) -> some View {
+        let g = payload.ayah ?? 0
+        let (s, curA) = MushafData.shared.locate(g)
+        let count = MushafMeta.surahs[s - 1].ayas
+        NavigationStack {
+            List {
+                switch p.kind {
+                case .surah:
+                    ForEach(1...114, id: \.self) { n in
+                        Button { picker.v = nil; go(MushafMeta.surahs[n - 1].start) } label: {
+                            HStack { Text(verbatim: Mushaf.surahName(n)).foregroundStyle(.primary); Spacer()
+                                if n == s { Image(systemName: "checkmark").foregroundStyle(accent) } }
+                        }
+                    }
+                case .ayah:
+                    ForEach(1...count, id: \.self) { n in
+                        Button { picker.v = nil; go(MushafData.shared.global(s, n)) } label: {
+                            HStack { Text(verbatim: n.ar).foregroundStyle(.primary); Spacer()
+                                if n == curA { Image(systemName: "checkmark").foregroundStyle(accent) } }
+                        }
+                    }
+                case .multiTo:
+                    if curA < count {
+                        ForEach(Array((curA + 1)...count), id: \.self) { n in
+                            Button { picker.v = nil; rangeFrom.v = curA; rangeTo.v = n; multi.v = true; applyRange() } label: {
+                                Text(verbatim: L("إلى آية {0}", n.ar)).foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                case .rangeFrom:
+                    ForEach(1...count, id: \.self) { n in
+                        Button { picker.v = nil; rangeFrom.v = n; if rangeTo.v <= n { rangeTo.v = min(n + 1, count) }; applyRange() } label: {
+                            HStack { Text(verbatim: n.ar).foregroundStyle(.primary); Spacer()
+                                if n == rangeFrom.v { Image(systemName: "checkmark").foregroundStyle(accent) } }
+                        }
+                    }
+                case .rangeTo:
+                    let lo = min(rangeFrom.v, count)
+                    ForEach(Array((lo < count ? lo + 1 : count)...count), id: \.self) { n in
+                        Button { picker.v = nil; rangeTo.v = n; applyRange() } label: {
+                            HStack { Text(verbatim: n.ar).foregroundStyle(.primary); Spacer()
+                                if n == rangeTo.v { Image(systemName: "checkmark").foregroundStyle(accent) } }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(p.kind == .surah ? L("سورة {0}", Mushaf.surahName(s)) : L("عدة آيات في ستوري واحد"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { picker.v = nil } } }
+        }
+        .environment(\.layoutDirection, Lang.direction)
+    }
+
     /// v5.4: save / share the finished MP4.
     @ViewBuilder private func videoActions(_ accent: Color) -> some View {
         VStack(spacing: 8) {
@@ -880,8 +973,7 @@ struct StoryCardStudioSheet: View {
                 Button {
                     Task {
                         if let u = await vm.makeVideo(items: items, aspect: aspect.v, includeTafsir: includeTafsir.v) {
-                            UISaveVideoAtPathToSavedPhotosAlbum(u.path, nil, nil, nil)
-                            saved.v = true
+                            PhotoSaver.saveVideo(u) { ok, msg in saved.v = ok; saveError.v = msg }
                         }
                     }
                 } label: {

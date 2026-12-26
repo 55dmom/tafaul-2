@@ -465,25 +465,24 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
         StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
-    // Distinct identity for the Qur'an-story studio only: deep emerald + gold.
-    val studio = Color(0xFF0A6B57)
-    val studioGold = Color(0xFFD9A647)
+    // b73 (Marco): white like before, just more elegant — no emerald/gold.
+    val studio = Color(0xFF29598F)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF063F34), Color(0xFF0D7A63))))
-                .border(1.dp, studioGold.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                .background(t.card)
+                .border(1.dp, t.fg.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PIcon("sparkle", studioGold, 24.dp)
+            PIcon("sparkle", studio, 24.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Txt(L("الستوري القرآني"), size = 17.sp, weight = FontWeight.Bold, color = Color.White)
-                Txt(L("بطاقة مشاركة مرتبة للآية والتلاوة"), size = 11.5.sp, color = Color.White.copy(alpha = 0.85f))
+                Txt(L("الستوري القرآني"), size = 17.sp, weight = FontWeight.Bold, color = t.fg)
+                Txt(L("بطاقة مشاركة مرتبة للآية والتلاوة"), size = 11.5.sp, color = t.sub)
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

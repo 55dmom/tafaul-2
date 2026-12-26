@@ -554,7 +554,7 @@ struct CalendarShareSheet: View {
                     HStack(spacing: 10) {
                         Button {
                             if let img = renderImage() {
-                                UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil); saved.v = true
+                                PhotoSaver.saveImage(img) { ok, msg in saved.v = ok; note.v = msg }
                             }
                         } label: {
                             Label(saved.v ? L("تم الحفظ") : L("حفظ الصورة"), systemImage: saved.v ? "checkmark" : "square.and.arrow.down")
@@ -591,7 +591,7 @@ struct CalendarShareSheet: View {
         .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
         .sheet(item: $previewFile.v) { f in
             StoryVideoPlayerSheet(url: f.url,
-                                  onSave: { UISaveVideoAtPathToSavedPhotosAlbum(f.url.path, nil, nil, nil); saved.v = true },
+                                  onSave: { PhotoSaver.saveVideo(f.url) { ok, msg in saved.v = ok; note.v = msg } },
                                   onShare: { previewFile.v = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { videoShare.v = StoryShareFile(url: f.url) } },
                                   saved: saved.v)
         }
