@@ -456,8 +456,8 @@ object CalendarCardBitmap {
         val topPad = if (square) 40f else 72f
         val bottomPad = if (square) 36f else 56f
         val telegramH = if (opt.telegram) (if (square) 92f else 112f) else 0f
-        fun headerH(): Float = layout(L("التقويم"), 36f, true, w - margin * 2, 1).height + 8 +
-            layout(info.weekday, 76f, true, w - margin * 2, 1).height + 22
+        fun headerH(): Float = (layout(L("التقويم"), 36f, true, w - margin * 2, 1).height + 8 +
+            layout(info.weekday, 76f, true, w - margin * 2, 1).height + 22).toFloat()
         fun naturalRows(): List<Float> = rows.map { r -> r.maxOf { measureBox(it.width, it.title, it.lines) } }
         var avail = h - topPad - bottomPad - telegramH - headerH() - gap * rows.size
         var nat = naturalRows()
