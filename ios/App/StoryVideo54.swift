@@ -695,8 +695,8 @@ enum StoryVideoExporter {
             }
             // Clamp to the real track: insertTimeRange throws an uncatchable NSException
             // if the range runs past the source, which kills the app on save/export.
-            if let rec {
-                let trackDur = CMTimeGetSeconds((try? await rec.load(.duration)) ?? .zero)
+            if let recAsset = rec {
+                let trackDur = CMTimeGetSeconds((try? await recAsset.load(.duration)) ?? .zero)
                 if trackDur.isFinite, trackDur > 0.2 {
                     slotsTrimStart = min(max(0, slotsTrimStart), max(0, trackDur - 0.25))
                     rd = cm(max(0.2, min(CMTimeGetSeconds(rd), trackDur - slotsTrimStart - 0.02)))
