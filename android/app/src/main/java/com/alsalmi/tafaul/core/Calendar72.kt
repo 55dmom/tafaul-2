@@ -67,7 +67,8 @@ object Himyarite {
     val seasons = listOf("دثا" to "الصيف", "خرف" to "الخريف", "سعسع" to "الشتاء", "عليم" to "الربيع")
 
     class Now(val monthIndex: Int, val dayInMonth: Int, val seasonIndex: Int,
-              val seasonElapsed: Int, val seasonRemaining: Int, val daysToSummer: Int, val daysToWinter: Int)
+              val seasonElapsed: Int, val seasonRemaining: Int, val daysToSummer: Int, val daysToWinter: Int,
+              val year: Int, val completedYears: Int)
 
     private fun startOfDay(c: Calendar) = c.apply {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -94,8 +95,11 @@ object Himyarite {
             if (target <= today) target = date(y + 1, month)
             return daysBetween(today, target)
         }
+        // Era epoch 110 BCE (633 Himyarite = 523 CE); year from 14 April of Y is Y + 110.
+        val eraYear = (if (today >= date(y, 4)) y else y - 1) + 110
         return Now(cur.first, daysBetween(cur.second, today) + 1, seasonIndex,
-            daysBetween(seasonStart, today), daysBetween(today, nextSeason), until(4), until(10))
+            daysBetween(seasonStart, today), daysBetween(today, nextSeason), until(4), until(10),
+            eraYear, eraYear - 1)
     }
 }
 
@@ -103,7 +107,8 @@ class CalendarInfo(
     val weekday: String, val hijri: String, val gregorian: String,
     val him: Himyarite.Now, val moon: PMoon, val hadith: Phrase?,
 ) {
-    val himyariteLine get() = L("{0} {1}", Lang.num(him.dayInMonth), L(Himyarite.months[him.monthIndex].first))
+    val himyariteLine get() = L("{0} {1} {2}", Lang.num(him.dayInMonth), L(Himyarite.months[him.monthIndex].first), Lang.num(him.year))
+    val himyariteYearsLine get() = L("مرت {0} سنة كاملة", Lang.num(him.completedYears))
     val seasonLine get() = L(Himyarite.seasons[him.seasonIndex].second) + " · " + L(Himyarite.seasons[him.seasonIndex].first)
 
     companion object {
@@ -123,25 +128,20 @@ class CalendarInfo(
 }
 
 @Composable
-private fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        Modifier.fillMaxWidth().clip(shape)
-            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.12f))))
-            .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.25f))), shape)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp), content = content,
-    )
+private fun PlainSection(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable
 private fun CalRow(icon: String, title: String, value: String) {
+    val t = tt()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        PIcon(icon, Color.White, 22.dp)
+        PIcon(icon, t.fg.copy(alpha = 0.75f), 22.dp)
         Spacer(Modifier.width(10.dp))
-        Txt(title, size = 14.sp, color = Color.White)
+        Txt(title, size = 14.sp, color = t.fg.copy(alpha = 0.8f))
         Spacer(Modifier.weight(1f))
-        Txt(value, size = 14.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.End)
+        Txt(value, size = 14.sp, weight = FontWeight.Bold, color = t.fg, align = TextAlign.End)
     }
 }
 
@@ -149,69 +149,66 @@ private fun CalRow(icon: String, title: String, value: String) {
 fun CalendarScreen(r: Route) {
     Prefs.watch()
     val info = remember { CalendarInfo.today() }
+    val t = tt()
+    val accent = Color(0xFF086B54)
     var share by remember { mutableStateOf(false) }
     Screen(L("التقويم"), icon = "calendar-blank", iconColor = "teal") {
-        Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(
-                    listOf(Color(0xFF07333D), Color(0xFF0D5C52), Color(0xFF1A294D)),
-                    start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)))
-                .padding(14.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassCard {
-                    Txt(info.weekday, Modifier.fillMaxWidth(), size = 22.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
-                    Txt(info.hijri, Modifier.fillMaxWidth(), size = 16.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
-                    Txt(info.gregorian, Modifier.fillMaxWidth(), size = 14.sp, color = Color.White.copy(alpha = 0.9f), align = TextAlign.Center)
-                    Txt(L("التقويم اليمني القديم") + ": " + info.himyariteLine, Modifier.fillMaxWidth(),
-                        size = 14.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
-                }
-                info.hadith?.let { h ->
-                    GlassCard {
-                        Txt(L("حديث اليوم"), size = 13.sp, weight = FontWeight.Bold, color = Color.White)
-                        Text(((h.prefix?.plus(" ") ?: "") + h.text), color = Color.White, fontSize = 18.sp,
-                            lineHeight = 28.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        Tr.text(h.trKey)?.let { tr ->
-                            ApproxNote(center = true)
-                            Text(tr, color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        }
-                        h.source?.let { Txt(L("المصدر") + ": " + it, size = 12.sp, weight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.9f)) }
-                    }
-                }
-                GlassCard {
-                    CalRow("moon-stars", L("التاريخ الهجري"), info.hijri)
-                    CalRow("calendar-blank", L("التاريخ الميلادي"), info.gregorian)
-                    CalRow("leaf", L("الشهر الزراعي الحميري"),
-                        L(Himyarite.months[info.him.monthIndex].first) + " · " + L("{0} يوم", Lang.num(info.him.dayInMonth)))
-                    Txt(L(Himyarite.months[info.him.monthIndex].second), size = 12.sp, color = Color.White.copy(alpha = 0.85f))
-                }
-                GlassCard {
-                    CalRow("sun", L("الموسم الحالي"), info.seasonLine)
-                    val total = maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining)
-                    LinearProgressIndicator(
-                        progress = { info.him.seasonElapsed.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth(), color = Color.White,
-                        trackColor = Color.White.copy(alpha = 0.3f))
-                    CalRow("hourglass", L("مضى من الفصل"), L("{0} يوم", Lang.num(info.him.seasonElapsed)))
-                    CalRow("hourglass", L("باقي للفصل التالي"), L("{0} يوم", Lang.num(info.him.seasonRemaining)))
-                    CalRow("sun-horizon", L("باقي للصيف"), L("{0} يوم", Lang.num(info.him.daysToSummer)))
-                    CalRow("snowflake", L("باقي للشتاء"), L("{0} يوم", Lang.num(info.him.daysToWinter)))
-                }
-                GlassCard {
-                    CalRow("moon", L("طور القمر"), info.moon.name)
-                    CalRow("moon-stars", L("الإضاءة {0}٪", Lang.num(info.moon.percent)), Lang.num(info.moon.percent) + Lang.pct)
-                }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            // Date once, clear hierarchy; no glass, no blur, no repeated boxes (b75)
+            PlainSection {
+                Txt(info.weekday, size = 15.sp, weight = FontWeight.SemiBold, color = accent)
+                Txt(info.hijri, size = 32.sp, weight = FontWeight.Black, color = t.fg)
+                Txt(info.gregorian, size = 16.sp, color = t.fg.copy(alpha = 0.75f))
+                Txt(L("التقويم اليمني القديم") + ": " + info.himyariteLine,
+                    size = 16.sp, weight = FontWeight.Bold, color = t.fg)
+                Txt(info.himyariteYearsLine, size = 13.sp, weight = FontWeight.SemiBold,
+                    color = t.fg.copy(alpha = 0.7f))
+                Txt(L(Himyarite.months[info.him.monthIndex].second), size = 13.sp,
+                    color = t.fg.copy(alpha = 0.65f))
             }
-        }
-        Button(onClick = { share = true }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF086B54))) {
-            Txt(L("مشاركة التقويم"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
+            HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
+            info.hadith?.let { h ->
+                PlainSection {
+                    Txt(L("حديث اليوم"), size = 13.sp, weight = FontWeight.Bold, color = accent)
+                    Text(((h.prefix?.plus(" ") ?: "") + h.text), color = t.fg, fontSize = 19.sp, lineHeight = 30.sp)
+                    Tr.text(h.trKey)?.let { tr ->
+                        ApproxNote()
+                        Text(tr, color = t.fg.copy(alpha = 0.85f), fontSize = 14.sp)
+                    }
+                    h.source?.let { Txt(L("المصدر") + ": " + it, size = 12.sp,
+                        weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.7f)) }
+                }
+                HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
+            }
+            PlainSection {
+                CalRow("sun", L("الموسم الحالي"), info.seasonLine)
+                val total = maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining)
+                LinearProgressIndicator(
+                    progress = { info.him.seasonElapsed.toFloat() / total },
+                    modifier = Modifier.fillMaxWidth(), color = accent,
+                    trackColor = t.fg.copy(alpha = 0.15f))
+                CalRow("hourglass", L("مضى من الفصل"), L("{0} يوم", Lang.num(info.him.seasonElapsed)))
+                CalRow("hourglass", L("باقي للفصل التالي"), L("{0} يوم", Lang.num(info.him.seasonRemaining)))
+                CalRow("sun-horizon", L("باقي للصيف"), L("{0} يوم", Lang.num(info.him.daysToSummer)))
+                CalRow("snowflake", L("باقي للشتاء"), L("{0} يوم", Lang.num(info.him.daysToWinter)))
+            }
+            HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
+            PlainSection {
+                CalRow("moon", L("طور القمر"), info.moon.name)
+                CalRow("moon-stars", L("الإضاءة {0}٪", Lang.num(info.moon.percent)),
+                    Lang.num(info.moon.percent) + Lang.pct)
+            }
+            Button(onClick = { share = true }, modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                Txt(L("مشاركة التقويم"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
+            }
         }
     }
     if (share) CalendarShareSheet(info) { share = false }
 }
 
-// MARK: - «مشاركة التقويم» (image; crystal glass over gradient/poster backgrounds)
+// MARK: - «مشاركة التقويم» (image; calm editorial, no glass)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -277,7 +274,7 @@ object CalendarCardBitmap {
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
 
         var y = if (square) 70f else 130f
-        fun glassCard(lines: List<Triple<String, Float, Boolean>>) {
+        fun textBlock(lines: List<Triple<String, Float, Boolean>>) {
             val pad = 44f; val innerW = w - 132f
             val layouts = lines.map { (text, size, bold) ->
                 val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -288,15 +285,6 @@ object CalendarCardBitmap {
                     .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(6f, 1.15f).build()
             }
             val cardH = layouts.sumOf { it.height } + pad * 2 + (layouts.size - 1) * 18
-            val rect = RectF(44f, y, w - 44f, y + cardH)
-            c.drawRoundRect(rect, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
-                    android.graphics.Color.argb(88, 255, 255, 255), android.graphics.Color.argb(32, 255, 255, 255), Shader.TileMode.CLAMP)
-            })
-            c.drawRoundRect(rect, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE; strokeWidth = 3f
-                color = android.graphics.Color.argb(200, 255, 255, 255)
-            })
             var ly = y + pad
             for (l in layouts) {
                 c.save(); c.translate(66f, ly); l.draw(c); c.restore()
@@ -305,12 +293,13 @@ object CalendarCardBitmap {
             y += cardH + 36f
         }
 
-        glassCard(listOf(
+        textBlock(listOf(
             Triple(L("التقويم"), 36f, true),
             Triple(info.weekday, 74f, true),
             Triple(info.hijri, 48f, true),
             Triple(info.gregorian, 42f, false),
             Triple(L("التقويم اليمني القديم") + ": " + info.himyariteLine, 42f, true),
+            Triple(info.himyariteYearsLine, 36f, false),
             Triple(info.seasonLine + " · " + L("باقي للصيف {0} يوم", Lang.num(info.him.daysToSummer)) +
                 " · " + L("باقي للشتاء {0} يوم", Lang.num(info.him.daysToWinter)), 36f, false),
             Triple(info.moon.name + " · " + L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 40f, true),
@@ -323,7 +312,7 @@ object CalendarCardBitmap {
                 lines.add(Triple(tr, 36f, false))
             }
             hd.source?.let { lines.add(Triple(L("المصدر") + ": " + it, 34f, true)) }
-            glassCard(lines)
+            textBlock(lines)
         }
         extra?.let { e ->
             val lines = mutableListOf(Triple(e.text, 48f, false))
@@ -332,14 +321,10 @@ object CalendarCardBitmap {
                 lines.add(Triple(tr, 36f, false))
             }
             lines.add(Triple(e.sourceLine, 34f, true))
-            glassCard(lines)
+            textBlock(lines)
         }
         // Verified in code: t.me/tafaulapp (NoAccounts51 / share cards).
         val footerY = h - 150f
-        val rect = RectF(240f, footerY, w - 240f, footerY + 104f)
-        c.drawRoundRect(rect, 40f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.argb(72, 255, 255, 255)
-        })
         val fp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.WHITE; textSize = 34f; typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER

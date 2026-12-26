@@ -103,7 +103,7 @@ fun OverlayHost() {
     val t = tt()
     val sheet = Sheets.sheet.value
     if (sheet != null) {
-        ModalBottomSheet(onDismissRequest = { Sheets.close() }, containerColor = if (t.dark) Color(0xFF15191F) else Color(0xFFF7F7F9), contentColor = t.fg) {
+        ModalBottomSheet(onDismissRequest = { Sheets.close() }, tonalElevation = 1.dp, shadowElevation = 2.dp, containerColor = if (t.dark) Color(0xFF15191F) else Color(0xFFF7F7F9), contentColor = t.fg) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { sheet() }
         }
     }
