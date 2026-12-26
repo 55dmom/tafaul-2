@@ -131,6 +131,7 @@ struct CalendarInfo {
 
 struct CalendarView: View {
     @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var themeStore = ThemeStore.shared
     @StateObject private var showShare = VBox<Bool>(false)
     private var info: CalendarInfo { CalendarInfo.today() }
 
@@ -138,29 +139,33 @@ struct CalendarView: View {
         let i = info
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
-        let accent = Color(red: 0.03, green: 0.42, blue: 0.33)
+        // b78 (Marco): colours follow the app theme + light/dark, never fixed green.
+        let accent = themeStore.palette.accent(dark: dark)
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                // Date once, clear hierarchy
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: i.weekday)
-                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(accent)
-                    Text(verbatim: i.hijri)
-                        .font(.system(size: 34, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(verbatim: i.gregorian)
-                        .font(.system(size: 16, weight: .medium)).opacity(0.75)
-                    Text(verbatim: L("التقويم اليمني القديم") + ": " + i.himyariteLine)
-                        .font(.system(size: 16, weight: .bold)).padding(.top, 4)
+            VStack(alignment: .leading, spacing: 12) {
+                // Each element on its own, modern separated sections (Marco b78)
+                section(accent, dark, icon: "calendar", title: L("اليوم")) {
+                    Text(verbatim: i.weekday).font(.system(size: 26, weight: .heavy))
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    section(accent, dark, icon: "moon.stars", title: L("التاريخ الهجري")) {
+                        Text(verbatim: i.hijri).font(.system(size: 19, weight: .heavy))
+                            .lineLimit(2).minimumScaleFactor(0.7)
+                    }
+                    section(accent, dark, icon: "calendar", title: L("التاريخ الميلادي")) {
+                        Text(verbatim: i.gregorian).font(.system(size: 19, weight: .heavy))
+                            .lineLimit(2).minimumScaleFactor(0.7)
+                    }
+                }
+                section(accent, dark, icon: "sun.max", title: L("التقويم اليمني القديم")) {
+                    Text(verbatim: i.himyariteLine).font(.system(size: 21, weight: .heavy))
                     Text(verbatim: i.himyariteYearsLine)
-                        .font(.system(size: 13.5, weight: .semibold)).opacity(0.7)
+                        .font(.system(size: 13.5, weight: .semibold)).opacity(0.72)
                     Text(verbatim: L(Himyarite.months[i.himyarite.monthIndex].meaningKey))
                         .font(.system(size: 13)).opacity(0.65)
                 }
-                Divider()
                 if let h = i.hadith {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: L("حديث اليوم"))
-                            .font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+                    section(accent, dark, icon: "book.closed", title: L("حديث اليوم")) {
                         Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
                             .font(.custom("Amiri-Regular", size: 20)).lineSpacing(7)
                             .environment(\.layoutDirection, .rightToLeft)
@@ -168,34 +173,36 @@ struct CalendarView: View {
                             ApproxNote()
                             Text(verbatim: t).font(.system(size: 14)).opacity(0.85)
                         }
-                        if let s = h.source {
-                            Text(verbatim: L("المصدر") + ": " + s)
+                        if let src = h.source {
+                            Text(verbatim: L("المصدر") + ": " + src)
                                 .font(.caption.weight(.semibold)).opacity(0.7)
                         }
                     }
-                    Divider()
                 }
-                // Season: one thin progress line, plain rows
-                VStack(alignment: .leading, spacing: 10) {
-                    row(L("الموسم الحالي"), i.seasonLine)
+                section(accent, dark, icon: "leaf", title: L("الموسم الحالي")) {
+                    Text(verbatim: i.seasonLine).font(.system(size: 20, weight: .heavy))
                     ProgressView(value: Double(i.himyarite.seasonElapsed),
                                  total: Double(max(1, i.himyarite.seasonElapsed + i.himyarite.seasonRemaining)))
                         .tint(accent)
-                    row(L("مضى من الفصل"), L("{0} يوم", i.himyarite.seasonElapsed.ar))
-                    row(L("باقي للفصل التالي"), L("{0} يوم", i.himyarite.seasonRemaining.ar))
-                    row(L("باقي للصيف"), L("{0} يوم", i.himyarite.daysToSummer.ar))
-                    row(L("باقي للشتاء"), L("{0} يوم", i.himyarite.daysToWinter.ar))
                 }
-                Divider()
-                HStack(spacing: 16) {
-                    MoonPhotoView(moon: i.moon, size: 64)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: L("طور القمر")).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
-                        Text(verbatim: i.moon.name).font(.headline)
-                        Text(verbatim: L("الإضاءة {0}٪", i.moon.percent.ar))
-                            .font(.subheadline).opacity(0.75)
+                HStack(alignment: .top, spacing: 12) {
+                    statTile(accent, dark, "hourglass", L("مضى من الفصل"), i.himyarite.seasonElapsed)
+                    statTile(accent, dark, "hourglass", L("باقي للفصل التالي"), i.himyarite.seasonRemaining)
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    statTile(accent, dark, "sun.horizon", L("باقي للصيف"), i.himyarite.daysToSummer)
+                    statTile(accent, dark, "snowflake", L("باقي للشتاء"), i.himyarite.daysToWinter)
+                }
+                section(accent, dark, icon: "moon", title: L("طور القمر")) {
+                    HStack(spacing: 16) {
+                        MoonPhotoView(moon: i.moon, size: 64)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: i.moon.name).font(.headline)
+                            Text(verbatim: L("الإضاءة {0}٪", i.moon.percent.ar))
+                                .font(.subheadline).opacity(0.75)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
                 }
                 Button { showShare.v = true } label: {
                     Label(L("مشاركة التقويم"), systemImage: "square.and.arrow.up")
@@ -205,21 +212,36 @@ struct CalendarView: View {
                 .tint(accent)
             }
             .foregroundStyle(fg)
-            .padding(.horizontal, 22).padding(.vertical, 20)
+            .padding(.horizontal, 18).padding(.vertical, 18)
         }
-        .background((dark ? Color(red: 0.08, green: 0.09, blue: 0.11)
-                          : Color(red: 0.985, green: 0.98, blue: 0.965)).ignoresSafeArea())
+        .background(themeStore.palette.gradient(dark: dark).ignoresSafeArea())
         .navigationTitle(L("التقويم"))
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.layoutDirection, Lang.direction)
         .sheet(isPresented: $showShare.v) { CalendarShareSheet(info: i) }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack(spacing: 10) {
-            Text(verbatim: title).font(.subheadline).opacity(0.8)
-            Spacer(minLength: 6)
-            Text(verbatim: value).font(.subheadline.weight(.bold))
+    private func section<C: View>(_ accent: Color, _ dark: Bool, icon: String, title: String,
+                                  @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 7) {
+                Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+                Text(verbatim: title).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+                Spacer(minLength: 0)
+            }
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(dark ? Color.white.opacity(0.07) : Color.white.opacity(0.72),
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .strokeBorder(accent.opacity(0.18), lineWidth: 1))
+    }
+
+    private func statTile(_ accent: Color, _ dark: Bool, _ icon: String, _ title: String, _ days: Int) -> some View {
+        section(accent, dark, icon: icon, title: title) {
+            Text(verbatim: L("{0} يوم", days.ar)).font(.system(size: 19, weight: .heavy))
         }
     }
 }
@@ -252,6 +274,7 @@ struct CalendarCardGraphic: View {
     let aspect: StoryAspect
     var scenePoster: UIImage? = nil     // moving-background poster (image) / nil = theme gradient
     var theme: StoryTheme = .emerald
+    var appColors: [Color]? = nil   // b78: default card follows the app theme
     var extra: CalendarExtra? = nil
     var transparent = false             // video: the moving scene shows behind the text
 
@@ -263,6 +286,9 @@ struct CalendarCardGraphic: View {
             } else if let p = scenePoster {
                 Image(uiImage: p).resizable().scaledToFill()
                 Color.black.opacity(0.38)
+            } else if let appColors {
+                LinearGradient(colors: appColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                Color.black.opacity(0.22)
             } else {
                 LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
@@ -354,6 +380,9 @@ struct CalendarCardGraphic: View {
 
 struct CalendarShareSheet: View {
     let info: CalendarInfo
+    @Environment(\.colorScheme) private var scheme
+    @ObservedObject private var themeStore = ThemeStore.shared
+    @StateObject private var themePicked = VBox<Bool>(false)
     @Environment(\.dismiss) private var dismiss
     @StateObject private var vm = StoryVideoModel()
     @StateObject private var aspect = VBox<StoryAspect>(.story)
@@ -407,7 +436,7 @@ struct CalendarShareSheet: View {
                                     .font(.system(size: 13, weight: sel ? .bold : .medium))
                                     .frame(maxWidth: .infinity).padding(.vertical, 7)
                                     .foregroundStyle(sel ? Color.white : Color.primary)
-                                    .background(sel ? Color(red: 0.03, green: 0.42, blue: 0.33) : Color.clear,
+                                    .background(sel ? themeStore.palette.accent(dark: scheme == .dark) : Color.clear,
                                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
                             .buttonStyle(.plain)
@@ -419,7 +448,7 @@ struct CalendarShareSheet: View {
                     // Preview
                     let k: CGFloat = aspect.v == .story ? 0.52 : 0.72
                     CalendarCardGraphic(info: info, aspect: aspect.v, scenePoster: poster,
-                                        theme: theme.v, extra: extra)
+                                        theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra)
                         .scaleEffect(k)
                         .frame(width: aspect.v.size.width * k, height: aspect.v.size.height * k)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -432,7 +461,7 @@ struct CalendarShareSheet: View {
                         HStack(spacing: 8) {
                             ForEach(StoryTheme.allCases.filter { $0 != .video }) { th in
                                 let sel = sceneID.v.isEmpty && theme.v == th
-                                Button { theme.v = th; sceneID.v = ""; saved.v = false } label: {
+                                Button { theme.v = th; themePicked.v = true; sceneID.v = ""; saved.v = false } label: {
                                     VStack(spacing: 5) {
                                         Circle().fill(LinearGradient(colors: [th.bgColors[0], th.bgColors[1], th.accent],
                                                                      startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -484,7 +513,7 @@ struct CalendarShareSheet: View {
                                         .font(.system(size: 12.5, weight: sel ? .bold : .medium))
                                         .padding(.horizontal, 12).padding(.vertical, 8)
                                         .foregroundStyle(sel ? Color.white : Color.primary)
-                                        .background(sel ? Color(red: 0.03, green: 0.42, blue: 0.33) : Color.primary.opacity(0.06),
+                                        .background(sel ? themeStore.palette.accent(dark: scheme == .dark) : Color.primary.opacity(0.06),
                                                     in: Capsule())
                                 }
                                 .buttonStyle(.plain)
@@ -527,7 +556,7 @@ struct CalendarShareSheet: View {
                                 .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+                        .tint(themeStore.palette.accent(dark: scheme == .dark))
                     }
                     Button {
                         Task { await makeVideo() }
@@ -536,7 +565,7 @@ struct CalendarShareSheet: View {
                             .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+                    .tint(themeStore.palette.accent(dark: scheme == .dark))
                     .disabled(busy.v)
                 }
                 .padding(16)
@@ -561,7 +590,7 @@ struct CalendarShareSheet: View {
 
     @MainActor private func renderImage() -> UIImage? {
         let r = ImageRenderer(content: CalendarCardGraphic(info: info, aspect: aspect.v,
-                                                           scenePoster: poster, theme: theme.v, extra: extra))
+                                                           scenePoster: poster, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra))
         r.scale = 3
         return r.uiImage
     }
@@ -590,7 +619,7 @@ struct CalendarShareSheet: View {
         let renderW: CGFloat = 1080
         let frame: UIImage? = await MainActor.run {
             let r = ImageRenderer(content: CalendarCardGraphic(
-                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, extra: extra,
+                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra,
                 transparent: !sceneID.v.isEmpty))
             r.scale = renderW / 360
             return r.uiImage

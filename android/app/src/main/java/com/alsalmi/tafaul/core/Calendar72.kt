@@ -127,21 +127,30 @@ class CalendarInfo(
     }
 }
 
+// b78 (Marco): each element on its own, modern separated sections; colours follow the app theme.
 @Composable
-private fun PlainSection(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+private fun CalSection(icon: String, title: String, modifier: Modifier = Modifier,
+                       content: @Composable ColumnScope.() -> Unit) {
+    val t = tt()
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        .background(if (t.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
+        .border(1.dp, t.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
+        .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PIcon(icon, t.accent, 18.dp)
+            Spacer(Modifier.width(7.dp))
+            Txt(title, size = 13.sp, weight = FontWeight.Bold, color = t.accent)
+        }
+        content()
+    }
 }
 
 @Composable
-private fun CalRow(icon: String, title: String, value: String) {
+private fun CalStat(icon: String, title: String, days: Int, modifier: Modifier = Modifier) {
     val t = tt()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        PIcon(icon, t.fg.copy(alpha = 0.75f), 22.dp)
-        Spacer(Modifier.width(10.dp))
-        Txt(title, size = 14.sp, color = t.fg.copy(alpha = 0.8f))
-        Spacer(Modifier.weight(1f))
-        Txt(value, size = 14.sp, weight = FontWeight.Bold, color = t.fg, align = TextAlign.End)
+    CalSection(icon, title, modifier) {
+        Txt(L("{0} يوم", Lang.num(days)), size = 19.sp, weight = FontWeight.Black, color = t.fg)
     }
 }
 
@@ -150,27 +159,31 @@ fun CalendarScreen(r: Route) {
     Prefs.watch()
     val info = remember { CalendarInfo.today() }
     val t = tt()
-    val accent = Color(0xFF086B54)
+    val accent = t.accent
     var share by remember { mutableStateOf(false) }
     Screen(L("التقويم"), icon = "calendar-blank", iconColor = "teal") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            // Date once, clear hierarchy; no glass, no blur, no repeated boxes (b75)
-            PlainSection {
-                Txt(info.weekday, size = 15.sp, weight = FontWeight.SemiBold, color = accent)
-                Txt(info.hijri, size = 32.sp, weight = FontWeight.Black, color = t.fg)
-                Txt(info.gregorian, size = 16.sp, color = t.fg.copy(alpha = 0.75f))
-                Txt(L("التقويم اليمني القديم") + ": " + info.himyariteLine,
-                    size = 16.sp, weight = FontWeight.Bold, color = t.fg)
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CalSection("calendar-blank", L("اليوم")) {
+                Txt(info.weekday, size = 26.sp, weight = FontWeight.Black, color = t.fg)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CalSection("moon-stars", L("التاريخ الهجري"), Modifier.weight(1f)) {
+                    Txt(info.hijri, size = 19.sp, weight = FontWeight.Black, color = t.fg)
+                }
+                CalSection("calendar-blank", L("التاريخ الميلادي"), Modifier.weight(1f)) {
+                    Txt(info.gregorian, size = 19.sp, weight = FontWeight.Black, color = t.fg)
+                }
+            }
+            CalSection("sun", L("التقويم اليمني القديم")) {
+                Txt(info.himyariteLine, size = 21.sp, weight = FontWeight.Black, color = t.fg)
                 Txt(info.himyariteYearsLine, size = 13.sp, weight = FontWeight.SemiBold,
-                    color = t.fg.copy(alpha = 0.7f))
+                    color = t.fg.copy(alpha = 0.72f))
                 Txt(L(Himyarite.months[info.him.monthIndex].second), size = 13.sp,
                     color = t.fg.copy(alpha = 0.65f))
             }
-            HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
             info.hadith?.let { h ->
-                PlainSection {
-                    Txt(L("حديث اليوم"), size = 13.sp, weight = FontWeight.Bold, color = accent)
+                CalSection("book-open", L("حديث اليوم")) {
                     Text(((h.prefix?.plus(" ") ?: "") + h.text), color = t.fg, fontSize = 19.sp, lineHeight = 30.sp)
                     Tr.text(h.trKey)?.let { tr ->
                         ApproxNote()
@@ -179,29 +192,31 @@ fun CalendarScreen(r: Route) {
                     h.source?.let { Txt(L("المصدر") + ": " + it, size = 12.sp,
                         weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.7f)) }
                 }
-                HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
             }
-            PlainSection {
-                CalRow("sun", L("الموسم الحالي"), info.seasonLine)
+            CalSection("leaf", L("الموسم الحالي")) {
+                Txt(info.seasonLine, size = 20.sp, weight = FontWeight.Black, color = t.fg)
                 val total = maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining)
                 LinearProgressIndicator(
                     progress = { info.him.seasonElapsed.toFloat() / total },
                     modifier = Modifier.fillMaxWidth(), color = accent,
                     trackColor = t.fg.copy(alpha = 0.15f))
-                CalRow("hourglass", L("مضى من الفصل"), L("{0} يوم", Lang.num(info.him.seasonElapsed)))
-                CalRow("hourglass", L("باقي للفصل التالي"), L("{0} يوم", Lang.num(info.him.seasonRemaining)))
-                CalRow("sun-horizon", L("باقي للصيف"), L("{0} يوم", Lang.num(info.him.daysToSummer)))
-                CalRow("snowflake", L("باقي للشتاء"), L("{0} يوم", Lang.num(info.him.daysToWinter)))
             }
-            HorizontalDivider(color = t.fg.copy(alpha = 0.12f))
-            PlainSection {
-                CalRow("moon", L("طور القمر"), info.moon.name)
-                CalRow("moon-stars", L("الإضاءة {0}٪", Lang.num(info.moon.percent)),
-                    Lang.num(info.moon.percent) + Lang.pct)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CalStat("hourglass", L("مضى من الفصل"), info.him.seasonElapsed, Modifier.weight(1f))
+                CalStat("hourglass", L("باقي للفصل التالي"), info.him.seasonRemaining, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CalStat("sun-horizon", L("باقي للصيف"), info.him.daysToSummer, Modifier.weight(1f))
+                CalStat("snowflake", L("باقي للشتاء"), info.him.daysToWinter, Modifier.weight(1f))
+            }
+            CalSection("moon", L("طور القمر")) {
+                Txt(info.moon.name, size = 17.sp, weight = FontWeight.Bold, color = t.fg)
+                Txt(L("الإضاءة {0}٪", Lang.num(info.moon.percent)), size = 14.sp,
+                    color = t.fg.copy(alpha = 0.75f))
             }
             Button(onClick = { share = true }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                Txt(L("مشاركة التقويم"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
+                Txt(L("مشاركة التقويم"), size = 15.sp, weight = FontWeight.Bold, color = t.onAccent)
             }
         }
     }
@@ -216,7 +231,8 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
     var square by remember { mutableStateOf(false) }
     var extraKind by remember { mutableIntStateOf(0) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry
     var extraIdx by remember { mutableIntStateOf(0) }
-    var presetIdx by remember { mutableIntStateOf(0) }
+    var presetIdx by remember { mutableIntStateOf(-1) }   // b78: -1 = app theme colours
+    val t = tt()
     val kinds = listOf("بدون نص إضافي", "ذكر", "حكمة", "شعر وتحفيز")
     val extra: Phrase? = when (extraKind) {
         1 -> Phrases.all.filter { it.kind == Kind.dhikr || it.kind == Kind.dua }
@@ -253,9 +269,9 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
             }
             extra?.let { Text(it.text, fontSize = 15.sp, lineHeight = 24.sp, maxLines = 3) }
             Button(onClick = {
-                ShareHub.image(CalendarCardBitmap.render(info, square, HomeBg.presets[presetIdx].second, extra))
+                ShareHub.image(CalendarCardBitmap.render(info, square, if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true), extra))
             }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF086B54))) {
+                colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
                 Txt(L("مشاركة الصورة"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
             }
         }

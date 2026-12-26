@@ -464,8 +464,8 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
         StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
     }
 
-    // b73 (Marco): white like before, just more elegant — no emerald/gold.
-    val studio = Color(0xFF29598F)
+    // b73 white elegant base; b78 (Marco): studio colours follow the app theme.
+    val studio = t.accent
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),

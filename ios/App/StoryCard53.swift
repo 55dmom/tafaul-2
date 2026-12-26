@@ -487,9 +487,8 @@ struct StoryCardStudioSheet: View {
 
     var body: some View {
         let dark = scheme == .dark
-        // b73 (Marco): white like before, just more elegant — no emerald/gold banner.
-        // Clean white surface, one calm blue accent, hairline borders, soft shadow.
-        let accent = dark ? Color(red: 0.45, green: 0.68, blue: 0.95) : Color(red: 0.16, green: 0.35, blue: 0.58)
+        // b73 white elegant base; b78 (Marco): studio colours follow the app theme + light/dark.
+        let accent = ThemeStore.shared.palette.accent(dark: dark)
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
@@ -675,7 +674,13 @@ struct StoryCardStudioSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemBackground))
+            .background {
+                ZStack {
+                    Color(.systemBackground)
+                    LinearGradient(colors: [accent.opacity(dark ? 0.20 : 0.12), Color.clear],
+                                   startPoint: .top, endPoint: .center)
+                }.ignoresSafeArea()
+            }
             .navigationTitle(L("بطاقة مشاركة"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
