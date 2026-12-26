@@ -61,7 +61,7 @@ struct HomeCategory: Identifiable {
     var title: String { L(titleKey) }
 
     /// Always prominent on Home, outside the categories.
-    static let pinned = ["mushaf", "story", "tasbeeh", "asma"]   // b81 (Marco): tasbeeh + Asma prominent too
+    static let pinned = ["mushaf", "story", "tasbeeh", "asma"]   // b81 (Marco): tasbeeh + Asma prominent beside Mushaf/story, out of adhkar category
     static let all: [HomeCategory] = [
         HomeCategory(id: "quran", titleKey: "القرآن والتلاوة", icon: "book.fill",
                      color: Color(red: 0.13, green: 0.45, blue: 0.33),
