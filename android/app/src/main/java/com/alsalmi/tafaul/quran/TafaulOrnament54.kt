@@ -20,7 +20,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** v5.4 · Tafaul ornaments (port of iOS TafaulOrnament.swift): an 8-point khatam star, a medallion and a surah banner. Decoration only; no Qur'an text is touched. */
+/** v5.4 · Tafaul ornaments (port of iOS TafaulOrnament.swift): an 8-point khatam ayah badge and a surah banner with no star in its ornament (b74). Decoration only; no Qur'an text is touched. */
 object TafaulShapes {
     /** Octagram: two squares rotated 45° = 16 vertices alternating outer R / inner k·R (k = 0.765 like iOS). */
     fun octagram(c: Offset, r: Float, k: Float = 0.765f): Path {
@@ -38,45 +38,48 @@ object TafaulShapes {
         moveTo(c.x, c.y - r); lineTo(c.x + r * 0.7f, c.y); lineTo(c.x, c.y + r); lineTo(c.x - r * 0.7f, c.y); close()
     }
 
-    /** A medallion: filled star, ring, small sun in the middle. */
-    fun DrawScope.medallion(c: Offset, r: Float, col: Color) {
-        drawPath(octagram(c, r), col.copy(alpha = 0.16f))
-        drawPath(octagram(c, r), col, style = Stroke(width = maxOf(1.2f, r * 0.07f)))
-        drawCircle(col.copy(alpha = 0.55f), r * 0.50f, c, style = Stroke(width = maxOf(1f, r * 0.05f)))
-        drawPath(octagram(c, r * 0.30f), col.copy(alpha = 0.85f))
-    }
 }
 
-/** The surah banner: double frame, two medallions, a pointed cartouche in the middle (holds the name), lattice diamonds between. */
+/** The surah banner (b74, Marco): calm and neat, no star of any kind — soft double frame,
+ *  a round sun medallion at each end, one fine line and a single small diamond each side,
+ *  and the name in a soft rounded cartouche. */
 @Composable
 fun TafaulBanner(accent: Color, height: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     Box(modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width; val h = size.height
             val sw = maxOf(1.2f, h * 0.025f)
-            drawRoundRect(accent.copy(alpha = 0.07f), Offset.Zero, size, CornerRadius(h * 0.22f))
-            drawRoundRect(accent.copy(alpha = 0.85f), Offset(sw, sw), Size(w - 2 * sw, h - 2 * sw), CornerRadius(h * 0.22f), style = Stroke(sw * 1.4f))
+            drawRoundRect(accent.copy(alpha = 0.05f), Offset.Zero, size, CornerRadius(h * 0.30f))
+            drawRoundRect(accent.copy(alpha = 0.75f), Offset(sw, sw), Size(w - 2 * sw, h - 2 * sw), CornerRadius(h * 0.30f), style = Stroke(sw))
             val i2 = h * 0.09f
-            drawRoundRect(accent.copy(alpha = 0.45f), Offset(i2, i2), Size(w - 2 * i2, h - 2 * i2), CornerRadius(h * 0.16f), style = Stroke(sw))
-            val cy = h / 2f; val r = h * 0.40f
-            val cxL = h * 0.66f; val cxR = w - h * 0.66f
-            with(TafaulShapes) { medallion(Offset(cxL, cy), r, accent); medallion(Offset(cxR, cy), r, accent) }
-            val room = cxR - cxL - 2 * r
-            val cw = minOf(maxOf(room * 0.62f, 120.dp.toPx()), 230.dp.toPx()).coerceAtMost(maxOf(room, 40f))
-            val ch = h * 0.66f; val mid = w / 2f
-            val cart = Path().apply {
-                moveTo(mid - cw / 2f - ch * 0.35f, cy); lineTo(mid - cw / 2f, cy - ch / 2f); lineTo(mid + cw / 2f, cy - ch / 2f)
-                lineTo(mid + cw / 2f + ch * 0.35f, cy); lineTo(mid + cw / 2f, cy + ch / 2f); lineTo(mid - cw / 2f, cy + ch / 2f); close()
+            drawRoundRect(accent.copy(alpha = 0.35f), Offset(i2, i2), Size(w - 2 * i2, h - 2 * i2), CornerRadius(h * 0.24f), style = Stroke(sw * 0.7f))
+            val cy = h / 2f; val r = h * 0.34f
+            val cxL = h * 0.62f; val cxR = w - h * 0.62f
+            for (cx in listOf(cxL, cxR)) {
+                drawCircle(accent.copy(alpha = 0.10f), r, Offset(cx, cy))
+                drawCircle(accent.copy(alpha = 0.85f), r, Offset(cx, cy), style = Stroke(sw))
+                drawCircle(accent.copy(alpha = 0.45f), r * 0.78f, Offset(cx, cy), style = Stroke(sw * 0.7f))
+                // rising sun: half disc, rays, horizon bar (the app icon's mark, no star)
+                val hy = cy + r * 0.16f; val rr = r * 0.30f
+                drawArc(accent, 180f, 180f, true, Offset(cx - rr, hy - rr), Size(rr * 2, rr * 2))
+                for (i in 0 until 7) {
+                    val a = PI + PI * (i + 0.5) / 7
+                    drawLine(accent, Offset(cx + (r * 0.42f * cos(a)).toFloat(), hy + (r * 0.42f * sin(a)).toFloat()),
+                        Offset(cx + (r * 0.60f * cos(a)).toFloat(), hy + (r * 0.60f * sin(a)).toFloat()), sw * 0.9f)
+                }
+                drawRoundRect(accent, Offset(cx - r * 0.52f, hy + r * 0.07f), Size(r * 1.04f, r * 0.09f), CornerRadius(r * 0.045f))
+                drawRoundRect(accent.copy(alpha = 0.6f), Offset(cx - r * 0.30f, hy + r * 0.24f), Size(r * 0.60f, r * 0.07f), CornerRadius(r * 0.035f))
             }
-            drawPath(cart, accent.copy(alpha = 0.12f)); drawPath(cart, accent.copy(alpha = 0.8f), style = Stroke(sw))
-            // lattice bands: a row of small diamonds on each side between the medallion and the cartouche
-            val bandL = cxL + r + 4f; val bandR = mid - cw / 2f - ch * 0.35f - 4f
-            if (bandR - bandL > 12f) {
-                val step = h * 0.2f; val n = ((bandR - bandL) / step).toInt().coerceAtMost(14)
-                for (b in 0 until n) {
-                    val x = bandL + (b + 0.5f) * (bandR - bandL) / n
-                    drawPath(TafaulShapes.diamond(Offset(x, cy), h * 0.07f), accent.copy(alpha = 0.55f))
-                    drawPath(TafaulShapes.diamond(Offset(w - x, cy), h * 0.07f), accent.copy(alpha = 0.55f))
+            val side = cxL + r + 10f
+            val room = w - 2 * side
+            val cw = minOf(maxOf(room * 0.66f, 120.dp.toPx()), 240.dp.toPx()).coerceAtMost(maxOf(room, 40f))
+            val ch = h * 0.64f; val mid = w / 2f
+            drawRoundRect(accent.copy(alpha = 0.09f), Offset(mid - cw / 2f, cy - ch / 2f), Size(cw, ch), CornerRadius(ch * 0.5f))
+            drawRoundRect(accent.copy(alpha = 0.85f), Offset(mid - cw / 2f, cy - ch / 2f), Size(cw, ch), CornerRadius(ch * 0.5f), style = Stroke(sw))
+            for ((a, b) in listOf(side to mid - cw / 2f - 8f, mid + cw / 2f + 8f to w - side)) {
+                if (b - a > 18f) {
+                    drawLine(accent.copy(alpha = 0.55f), Offset(a, cy), Offset(b, cy), sw * 0.8f)
+                    drawPath(TafaulShapes.diamond(Offset((a + b) / 2f, cy), h * 0.075f), accent.copy(alpha = 0.85f))
                 }
             }
         }

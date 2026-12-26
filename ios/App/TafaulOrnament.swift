@@ -4,8 +4,8 @@ import CoreText
 
 // MARK: - v5.4 «زخرفة تفاؤل» — the Mushaf's own identity
 //
-// 1. TafaulSurahBanner: the surah-name banner. Pointed cartouche in the middle, a «شمس تفاؤل» medallion at each end
-//    (an eight-point khatam star holding the app icon's rising sun: half disc, rays, two horizon bars), a lattice band between.
+// 1. TafaulSurahBanner: the surah-name banner. Soft rounded cartouche in the middle, a round «شمس تفاؤل» medallion
+//    at each end (a circle holding the app icon's rising sun), one fine line each side. No star in the ornament (b74).
 // 2. TafaulBadge: the ayah-number badge (khatam star + inner ring + Arabic-Indic number), drawn once per number/size/colour
 //    and placed inline in the Quran Text. The Qur'an letters themselves are never touched.
 // 3. AyahMenuSheet: tap an ayah → a bottom sheet (colour marks, personal note, two tafsir options, actions, reciter bar).
@@ -122,65 +122,50 @@ struct TafaulSurahBanner: View {
         .accessibilityLabel(Text(verbatim: title))
     }
 
+    /// b74 (Marco): calmer, neater header — no star of any kind in the ornament.
+    /// Thin double frame, a round sun medallion at each end, one fine line and a
+    /// single small diamond on each side, and the name in a soft rounded cartouche.
     static func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ accent: Color, _ gold: Color) {
         let w = size.width, h = size.height
         guard w > h * 3, h > 12 else { return }
         let cy = h / 2
 
-        // double frame
-        let outer = Path(roundedRect: CGRect(x: 0.75, y: 0.75, width: w - 1.5, height: h - 1.5), cornerRadius: 4)
-        ctx.fill(outer, with: .color(accent.opacity(0.07)))
-        ctx.stroke(outer, with: .color(gold), lineWidth: 1.4)
-        let inner = Path(roundedRect: CGRect(x: 4, y: 4, width: w - 8, height: h - 8), cornerRadius: 2)
-        ctx.stroke(inner, with: .color(gold.opacity(0.55)), lineWidth: 0.7)
+        // soft double frame
+        let outer = Path(roundedRect: CGRect(x: 0.75, y: 0.75, width: w - 1.5, height: h - 1.5), cornerRadius: h * 0.30)
+        ctx.fill(outer, with: .color(accent.opacity(0.05)))
+        ctx.stroke(outer, with: .color(gold.opacity(0.85)), lineWidth: 1.1)
+        let inner = Path(roundedRect: CGRect(x: 4.5, y: 4.5, width: w - 9, height: h - 9), cornerRadius: h * 0.24)
+        ctx.stroke(inner, with: .color(gold.opacity(0.35)), lineWidth: 0.6)
 
-        // medallions: khatam star holding the Tafaul sun
-        let r = h * 0.40
-        let mx0 = h * 0.66
-        let mxs = [mx0, w - mx0]
-        for mx in mxs {
+        // round medallions holding the Tafaul sun (a circle, never a star)
+        let r = h * 0.34
+        let mx0 = h * 0.62
+        for mx in [mx0, w - mx0] {
             let c = CGPoint(x: mx, y: cy)
-            let star = TafaulShape.octagram(c, r * 1.12)
-            ctx.fill(star, with: .color(accent.opacity(0.14)))
-            ctx.stroke(star, with: .color(gold), lineWidth: 1.1)
-            let ring = Path(ellipseIn: CGRect(x: c.x - r * 0.84, y: c.y - r * 0.84, width: r * 1.68, height: r * 1.68))
-            ctx.stroke(ring, with: .color(accent.opacity(0.55)), lineWidth: 0.8)
-            TafaulShape.sun(&ctx, c, r * 0.92, gold)
+            let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+            ctx.fill(disc, with: .color(accent.opacity(0.10)))
+            ctx.stroke(disc, with: .color(gold), lineWidth: 1.0)
+            let ring = Path(ellipseIn: CGRect(x: c.x - r * 0.78, y: c.y - r * 0.78, width: r * 1.56, height: r * 1.56))
+            ctx.stroke(ring, with: .color(gold.opacity(0.45)), lineWidth: 0.6)
+            TafaulShape.sun(&ctx, c, r * 0.95, gold)
         }
 
-        // cartouche
-        let side = mx0 + r * 1.12 + 6
+        // name cartouche: soft rounded rectangle
+        let side = mx0 + r + 10
         let room = w - 2 * side
-        let cw = min(max(room * 0.62, 120), 230)
-        let ch = h * 0.66
-        let cart = TafaulShape.cartouche(cx: w / 2, cy: cy, width: cw, height: ch)
-        ctx.fill(cart, with: .color(accent.opacity(0.11)))
-        ctx.stroke(cart, with: .color(gold), lineWidth: 1.2)
-        let cartIn = TafaulShape.cartouche(cx: w / 2, cy: cy, width: cw - 7, height: ch - 7)
-        ctx.stroke(cartIn, with: .color(accent.opacity(0.45)), lineWidth: 0.6)
+        let cw = min(max(room * 0.66, 120), 240)
+        let ch = h * 0.64
+        let cart = Path(roundedRect: CGRect(x: w / 2 - cw / 2, y: cy - ch / 2, width: cw, height: ch), cornerRadius: ch * 0.5)
+        ctx.fill(cart, with: .color(accent.opacity(0.09)))
+        ctx.stroke(cart, with: .color(gold.opacity(0.9)), lineWidth: 1.0)
 
-        // lattice band on both sides (only when there is room for it)
-        let leftA = side, leftB = w / 2 - cw / 2 - 5
-        let rightA = w / 2 + cw / 2 + 5, rightB = w - side
-        band(&ctx, leftA, leftB, cy, h, accent, gold)
-        band(&ctx, rightA, rightB, cy, h, accent, gold)
-    }
-
-    private static func band(_ ctx: inout GraphicsContext, _ a: CGFloat, _ b: CGFloat, _ cy: CGFloat, _ h: CGFloat,
-                             _ accent: Color, _ gold: Color) {
-        let len = b - a
-        guard len > h * 0.28 else { return }
-        var lines = Path()
-        lines.move(to: CGPoint(x: a, y: cy - h * 0.24)); lines.addLine(to: CGPoint(x: b, y: cy - h * 0.24))
-        lines.move(to: CGPoint(x: a, y: cy + h * 0.24)); lines.addLine(to: CGPoint(x: b, y: cy + h * 0.24))
-        ctx.stroke(lines, with: .color(gold.opacity(0.5)), lineWidth: 0.7)
-        let n = max(1, Int(len / (h * 0.30)))
-        let step = len / CGFloat(n)
-        for i in 0..<n {
-            let c = CGPoint(x: a + step * (CGFloat(i) + 0.5), y: cy)
-            let d = TafaulShape.diamond(c, min(h * 0.11, step * 0.36))
-            ctx.fill(d, with: .color(accent.opacity(0.22)))
-            ctx.stroke(d, with: .color(gold.opacity(0.9)), lineWidth: 0.9)
+        // one fine line + a single small diamond on each side
+        for (a, b) in [(side, w / 2 - cw / 2 - 8), (w / 2 + cw / 2 + 8, w - side)] where b - a > 18 {
+            var line = Path()
+            line.move(to: CGPoint(x: a, y: cy)); line.addLine(to: CGPoint(x: b, y: cy))
+            ctx.stroke(line, with: .color(gold.opacity(0.55)), lineWidth: 0.8)
+            let d = TafaulShape.diamond(CGPoint(x: (a + b) / 2, y: cy), h * 0.075)
+            ctx.fill(d, with: .color(gold.opacity(0.85)))
         }
     }
 }
