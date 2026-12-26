@@ -358,7 +358,7 @@ struct FeatureGrid: View {
     @StateObject private var catAnchor = Box<CGRect>(.zero)   // b75: the tapped category tile's frame (global)
     @StateObject private var catShown = Box(false)            // b75: popup expansion state
     @StateObject private var catDrag = Box<CGFloat>(0)
-    @AppStorage("cat.blur30") private var catBlur = 30.0   // b76: backdrop blur % (30 default, Marco)
+    @AppStorage("cat.blur35") private var catBlur = 35.0   // b76: backdrop blur % (35 default, Marco)
 
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -444,7 +444,7 @@ struct FeatureGrid: View {
             let rowH: CGFloat = 56
             // b76: separate liquid-glass capsules with a small gap, no single stuck card
             let listH = CGFloat(ids.count) * rowH + CGFloat(max(0, ids.count - 1)) * 10
-            let cardH = min(geo.size.height - 64, 58 + 10 + listH)
+            let cardH = min(geo.size.height - 64, listH)   // b76: no container/header, floating capsules only
             let anchor = catAnchor.v
             // Grow from the tile: card sits just below it when there is room, else above it,
             // always clamped inside safe margins.
@@ -458,35 +458,15 @@ struct FeatureGrid: View {
             let dx = anchor == .zero ? 0 : anchor.midX - cx
             let dy = anchor == .zero ? 0 : anchor.midY - cy
             ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                    .opacity(catShown.v ? min(max(catBlur, 0), 60) / 100 : 0)
+                // b76: strong crystal blur so what is underneath barely shows (35% default)
+                Rectangle().fill(.regularMaterial)
+                    .opacity(catShown.v ? min(1, max(catBlur, 0) / 100 + 0.45) : 0)
                     .ignoresSafeArea()
                     .onTapGesture { closeCategory() }
                 Color.black.opacity(catShown.v ? 0.18 : 0)
                     .ignoresSafeArea()
                     .onTapGesture { closeCategory() }
                 VStack(spacing: 10) {
-                    HStack(spacing: 10) {
-                        SafeSymbol56(name: c.icon, size: 18)
-                            .frame(width: 38, height: 38)
-                            .tileStyle56(c.color, radius: 11)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: c.title).font(.system(size: 18, weight: .heavy))
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(verbatim: L("{0} أزرار", ids.count.ar))
-                                .font(.system(size: 12, weight: .semibold)).opacity(0.65).lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                        Button { closeCategory() } label: {
-                            Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
-                                .frame(width: 32, height: 32)
-                                .background(Color.primary.opacity(0.07), in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(L("إغلاق"))
-                    }
-                    .padding(.horizontal, 14).frame(width: cardW, height: 58)
-                    .glassCapsule(interactive: false)
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 10) {
                             ForEach(Array(ids.enumerated()), id: \.element) { idx, id in
@@ -503,7 +483,7 @@ struct FeatureGrid: View {
                             }
                         }
                     }
-                    .frame(height: min(listH, max(rowH, cardH - 68)))
+                    .frame(height: min(listH, cardH))
                 }
                 .foregroundStyle(fg)
                 .frame(width: cardW, height: cardH)

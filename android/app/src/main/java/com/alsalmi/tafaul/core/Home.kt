@@ -468,22 +468,10 @@ private fun CategoryTile(c: HomeLayout.HomeCategory, modifier: Modifier) {
     }
 }
 
-private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.show {
+private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.showFloating {   // b76: floating capsules, no box/title
     val t = tt()
     val ids = HomeLayout.visibleCategoryTiles(c)
     val packs = HomeLayout.packTiles().associateBy { it.id }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ThemedTile(c.icon, c.color, 38.dp, tileId = "cat_" + c.id)
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Txt(L(c.titleKey), size = 18.sp, weight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Txt(L("{0} أزرار", Lang.num(ids.size)), size = 12.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.65f))
-        }
-        Box(Modifier.size(32.dp).clip(CircleShape).background(t.fg.copy(alpha = 0.07f)).then(clickMod({ Sheets.close() })), contentAlignment = Alignment.Center) {
-            PIcon("x", t.fg, 15.dp)
-        }
-    }
-    Spacer(Modifier.height(14.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in ids.chunked(1)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

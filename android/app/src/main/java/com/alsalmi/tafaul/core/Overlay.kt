@@ -41,11 +41,13 @@ object Haptics {
 /** Global bottom sheet / dialog / toast host (rendered by MainActivity). */
 object Sheets {
     val sheet = mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
+    val floating = mutableStateOf(false)   // b76: floating capsules, no container box
     val dialog = mutableStateOf<DialogSpec?>(null)
     val toast = mutableStateOf<String?>(null)
     /** Show a modal bottom sheet. Close with Sheets.close(). */
-    fun show(content: @Composable ColumnScope.() -> Unit) { sheet.value = content }
-    fun close() { sheet.value = null }
+    fun show(content: @Composable ColumnScope.() -> Unit) { floating.value = false; sheet.value = content }
+    fun showFloating(content: @Composable ColumnScope.() -> Unit) { floating.value = true; sheet.value = content }
+    fun close() { sheet.value = null; floating.value = false }
     fun confirm(title: String, text: String? = null, confirm: String = L("تأكيد"), destructive: Boolean = false, cancel: String = L("إلغاء"), onConfirm: () -> Unit) {
         dialog.value = DialogSpec(title, text, confirm, cancel, destructive, onConfirm)
     }
@@ -103,7 +105,7 @@ fun OverlayHost() {
     val t = tt()
     val sheet = Sheets.sheet.value
     if (sheet != null) {
-        ModalBottomSheet(onDismissRequest = { Sheets.close() }, tonalElevation = 1.dp, scrimColor = Color.Black.copy(alpha = (Prefs.int("cat.blur30", 30).coerceIn(0, 60) / 100f) * 0.9f), containerColor = if (t.dark) Color(0xFF15191F) else Color(0xFFF7F7F9), contentColor = t.fg) {
+        ModalBottomSheet(onDismissRequest = { Sheets.close() }, tonalElevation = 1.dp, scrimColor = Color.Black.copy(alpha = (Prefs.int("cat.blur35", 35).coerceIn(0, 60) / 100f * 1.4f).coerceAtMost(0.65f)), containerColor = if (Sheets.floating.value) Color.Transparent else if (t.dark) Color(0xFF15191F) else Color(0xFFF7F7F9), dragHandle = if (Sheets.floating.value) null else { { BottomSheetDefaults.DragHandle() } }, contentColor = t.fg) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { sheet() }
         }
     }
