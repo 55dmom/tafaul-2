@@ -3181,5 +3181,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0} années complètes se sont écoulées</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>Flou derrière les catégories</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>Niveau de flou de l'écran derrière les boutons de catégorie.</string>
 </dict>
 </plist>

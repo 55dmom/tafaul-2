@@ -3167,5 +3167,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Прошло полных лет: {0}</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>Размытие за категориями</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>Насколько размывается экран за кнопками категорий.</string>
 </dict>
 </plist>

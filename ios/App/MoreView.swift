@@ -482,6 +482,7 @@ struct ThemePickerView: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage("glass.mode") private var glassMode = ""          // v3.10 b18
     @AppStorage("glass.default") private var glassDefault = false
+    @AppStorage("cat.blur") private var catBlur = 22.0   // b75: category backdrop blur %
 
     var body: some View {
         let dark = scheme == .dark
@@ -530,6 +531,15 @@ struct ThemePickerView: View {
                         Text(L("تأثير الزجاج الشفاف")).font(.subheadline.weight(.bold))
                         Text(L("زجاج شفاف على البطاقات والشريط والأزرار في التطبيق كامل. عند إيقافه تصير بلون الثيم وأوضح للقراءة.")).font(.footnote).foregroundStyle(.secondary)
                     }
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack {
+                        Text(L("تغبيش خلفية التصنيفات")).font(.subheadline.weight(.bold))
+                        Spacer()
+                        Text(verbatim: "\(Int(catBlur).ar)٪").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    Slider(value: $catBlur, in: 0...60, step: 1)
+                    Text(L("درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.")).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             AppIconPickerSection()       // v3.10 b20: «أيقونة التطبيق»

@@ -1689,5 +1689,7 @@
  "التصنيفات": "Categories",
  "المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.": "The Mushaf and Story Card stay prominent; the rest sit inside their categories.",
  "مرت {0} سنة كاملة": "{0} full years have passed",
- "{0} {1} {2}": "{0} {1} {2}"
+ "{0} {1} {2}": "{0} {1} {2}",
+ "تغبيش خلفية التصنيفات": "Category backdrop blur",
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "How much the screen blurs behind category buttons when opened."
 }

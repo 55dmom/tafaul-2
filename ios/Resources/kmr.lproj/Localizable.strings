@@ -3407,5 +3407,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0} سالێن تمام دەرباز بووینە</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>تەماوییا پشتا پۆلان</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>شاشە ل پشت دوگمێن پۆلان چەند تەماوی بیت.</string>
 </dict>
 </plist>

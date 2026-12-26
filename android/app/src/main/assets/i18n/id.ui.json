@@ -1569,5 +1569,7 @@
  "التصنيفات": "Kategori",
  "المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.": "Mushaf dan Kartu Story selalu menonjol; sisanya di dalam kategorinya.",
  "مرت {0} سنة كاملة": "{0} tahun penuh telah berlalu",
- "{0} {1} {2}": "{0} {1} {2}"
+ "{0} {1} {2}": "{0} {1} {2}",
+ "تغبيش خلفية التصنيفات": "Buram latar kategori",
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Seberapa buram layar di belakang tombol kategori saat dibuka."
 }

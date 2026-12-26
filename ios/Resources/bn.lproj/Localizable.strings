@@ -3167,5 +3167,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0}টি পূর্ণ বছর পেরিয়ে গেছে</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>বিভাগের পটভূমি ঝাপসা</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>বিভাগের বোতাম খুললে পেছনের পর্দা কতটা ঝাপসা হবে।</string>
 </dict>
 </plist>

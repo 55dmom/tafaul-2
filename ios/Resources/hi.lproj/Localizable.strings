@@ -3167,5 +3167,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0} पूरे वर्ष बीत चुके हैं</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>श्रेणी पृष्ठभूमि धुंधलापन</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>श्रेणी बटन खुलने पर पीछे की स्क्रीन कितनी धुंधली हो।</string>
 </dict>
 </plist>

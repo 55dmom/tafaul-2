@@ -1576,5 +1576,7 @@
  "التصنيفات": "Categorias",
  "المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.": "O Mushaf e o cartão Story ficam em destaque; o resto fica nas suas categorias.",
  "مرت {0} سنة كاملة": "Passaram-se {0} anos completos",
- "{0} {1} {2}": "{0} {1} {2}"
+ "{0} {1} {2}": "{0} {1} {2}",
+ "تغبيش خلفية التصنيفات": "Desfoque atrás das categorias",
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Quanto a tela desfoca atrás dos botões de categoria."
 }

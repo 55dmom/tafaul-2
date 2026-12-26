@@ -358,6 +358,7 @@ struct FeatureGrid: View {
     @StateObject private var catAnchor = Box<CGRect>(.zero)   // b75: the tapped category tile's frame (global)
     @StateObject private var catShown = Box(false)            // b75: popup expansion state
     @StateObject private var catDrag = Box<CGFloat>(0)
+    @AppStorage("cat.blur") private var catBlur = 22.0   // b75: backdrop blur % (20-25 default)
 
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -458,7 +459,7 @@ struct FeatureGrid: View {
             let dy = anchor == .zero ? 0 : anchor.midY - cy
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                    .opacity(catShown.v ? 1 : 0)
+                    .opacity(catShown.v ? min(max(catBlur, 0), 60) / 100 : 0)
                     .ignoresSafeArea()
                     .onTapGesture { closeCategory() }
                 Color.black.opacity(catShown.v ? 0.18 : 0)
@@ -486,9 +487,13 @@ struct FeatureGrid: View {
                     }
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 8) {
-                            ForEach(ids, id: \.self) { id in
+                            ForEach(Array(ids.enumerated()), id: \.element) { idx, id in
                                 tileView(id, plain: true) { act in closeCategory(act) }
                                     .frame(width: cardW - 36, height: rowH)
+                                    .opacity(catShown.v ? 1 : 0)
+                                    .offset(y: catShown.v ? 0 : 14)
+                                    .animation(.spring(response: 0.38, dampingFraction: 0.74)
+                                        .delay(Double(idx) * 0.035), value: catShown.v)
                             }
                         }
                     }
@@ -520,7 +525,7 @@ struct FeatureGrid: View {
         .environment(\.layoutDirection, Lang.direction)
         .onAppear {
             DispatchQueue.main.async {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.84)) { catShown.v = true }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { catShown.v = true }   // light professional pop
             }
         }
     }

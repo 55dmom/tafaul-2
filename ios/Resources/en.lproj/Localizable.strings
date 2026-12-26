@@ -3407,5 +3407,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0} full years have passed</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>Category backdrop blur</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>How much the screen blurs behind category buttons when opened.</string>
 </dict>
 </plist>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -183,6 +184,14 @@ fun ThemeScreen() {
             Hr()
             ToggleRow(L("تأثير الزجاج الشفاف"), ThemeStore.glassOn, { Prefs.setStr("glass.mode", if (it) "on" else "off") },
                 L("البطاقات شفافة كالزجاج. عند إيقافه تصير بلون الثيم وأوضح للقراءة."), "drop", "sky")
+            Hr()
+            Row(Modifier.fillMaxWidth()) {
+                Txt(L("تغبيش خلفية التصنيفات"), Modifier.weight(1f), size = 14.sp, weight = FontWeight.Bold)
+                Txt(Lang.num(Prefs.int("cat.blur", 22)) + Lang.pct, size = 14.sp)
+            }
+            Slider(value = Prefs.int("cat.blur", 22).toFloat(),
+                onValueChange = { Prefs.setInt("cat.blur", it.toInt()) }, valueRange = 0f..60f, steps = 59)
+            Txt(L("درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها."), size = 12.sp, color = tt().fg.copy(alpha = 0.7f))
         }
         SettingsCard { ListRow(L("أيقونة التطبيق"), "app-window", "violet", subtitle = AppIcons.currentTitle(), onClick = { Nav.push("app_icon") }) }
         if (forced != null) {

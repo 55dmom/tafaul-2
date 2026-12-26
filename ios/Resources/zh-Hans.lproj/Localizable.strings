@@ -3167,5 +3167,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>已过去 {0} 个整年</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>分类背景模糊</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>打开分类按钮时屏幕背景的模糊程度。</string>
 </dict>
 </plist>

@@ -3181,5 +3181,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Passaram-se {0} anos completos</string>
 	<key>{0} {1} {2}</key>
 	<string>{0} {1} {2}</string>
+	<key>تغبيش خلفية التصنيفات</key>
+	<string>Desfoque atrás das categorias</string>
+	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
+	<string>Quanto a tela desfoca atrás dos botões de categoria.</string>
 </dict>
 </plist>
