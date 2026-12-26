@@ -47,6 +47,8 @@ enum Himyarite {
         let daysToWinter: Int
         let year: Int                // Himyarite era year (epoch 110 BCE; year begins 14 April)
         let completedYears: Int      // full years elapsed since the epoch
+        let seasonStart: Date
+        let seasonEnd: Date          // last day of the season
     }
 
     static func now(_ date: Date = Date()) -> Now {
@@ -84,7 +86,9 @@ enum Himyarite {
         return Now(monthIndex: cur.idx, dayInMonth: dayInMonth, seasonIndex: seasonIndex,
                    seasonElapsed: elapsed, seasonRemaining: remaining,
                    daysToSummer: daysUntil(month: 4), daysToWinter: daysUntil(month: 10),
-                   year: eraYear, completedYears: eraYear - 1)
+                   year: eraYear, completedYears: eraYear - 1,
+                   seasonStart: seasonStart,
+                   seasonEnd: cal.date(byAdding: .day, value: -1, to: nextSeasonStart)!)
     }
 }
 
@@ -144,17 +148,16 @@ struct CalendarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 // Each element on its own, modern separated sections (Marco b78)
-                section(accent, dark, icon: "calendar", title: L("اليوم")) {
-                    Text(verbatim: i.weekday).font(.system(size: 26, weight: .heavy))
-                }
                 HStack(alignment: .top, spacing: 12) {
                     section(accent, dark, icon: "moon.stars", title: L("التاريخ الهجري")) {
                         Text(verbatim: i.hijri).font(.system(size: 19, weight: .heavy))
-                            .lineLimit(2).minimumScaleFactor(0.7)
+                            .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        weekdayPill(accent, i.weekday)
                     }
                     section(accent, dark, icon: "calendar", title: L("التاريخ الميلادي")) {
                         Text(verbatim: i.gregorian).font(.system(size: 19, weight: .heavy))
-                            .lineLimit(2).minimumScaleFactor(0.7)
+                            .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        weekdayPill(accent, i.weekday)
                     }
                 }
                 section(accent, dark, icon: "sun.max", title: L("التقويم اليمني القديم")) {
@@ -180,14 +183,17 @@ struct CalendarView: View {
                     }
                 }
                 section(accent, dark, icon: "leaf", title: L("الموسم الحالي")) {
-                    Text(verbatim: i.seasonLine).font(.system(size: 20, weight: .heavy))
+                    Text(verbatim: i.seasonLine).font(.system(size: 22, weight: .heavy))
+                    Text(verbatim: seasonDates(i)).font(.system(size: 13.5, weight: .semibold)).opacity(0.75)
                     ProgressView(value: Double(i.himyarite.seasonElapsed),
                                  total: Double(max(1, i.himyarite.seasonElapsed + i.himyarite.seasonRemaining)))
                         .tint(accent)
-                }
-                HStack(alignment: .top, spacing: 12) {
-                    statTile(accent, dark, "hourglass", L("مضى من الفصل"), i.himyarite.seasonElapsed)
-                    statTile(accent, dark, "hourglass", L("باقي للفصل التالي"), i.himyarite.seasonRemaining)
+                    HStack(spacing: 10) {
+                        Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", i.himyarite.seasonElapsed.ar))
+                        Spacer(minLength: 6)
+                        Text(verbatim: L("باقي للفصل التالي") + ": " + L("{0} يوم", i.himyarite.seasonRemaining.ar))
+                    }
+                    .font(.system(size: 13, weight: .semibold)).opacity(0.85)
                 }
                 HStack(alignment: .top, spacing: 12) {
                     statTile(accent, dark, "sun.horizon", L("باقي للصيف"), i.himyarite.daysToSummer)
@@ -223,20 +229,34 @@ struct CalendarView: View {
 
     private func section<C: View>(_ accent: Color, _ dark: Bool, icon: String, title: String,
                                   @ViewBuilder content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 7) {
-                Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
-                Text(verbatim: title).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
-                Spacer(minLength: 0)
-            }
+        VStack(alignment: .center, spacing: 8) {
+            Image(systemName: icon).font(.system(size: 19, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 46, height: 46)
+                .background(accent, in: Circle())
+            Text(verbatim: title).font(.system(size: 13.5, weight: .bold)).foregroundStyle(accent)
+                .multilineTextAlignment(.center)
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(16)
         .background(dark ? Color.white.opacity(0.07) : Color.white.opacity(0.72),
                     in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
             .strokeBorder(accent.opacity(0.18), lineWidth: 1))
+    }
+
+    private func weekdayPill(_ accent: Color, _ weekday: String) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(accent).frame(width: 7, height: 7)
+            Text(verbatim: weekday).font(.system(size: 13, weight: .bold))
+        }
+        .padding(.horizontal, 12).padding(.vertical, 5)
+        .background(accent.opacity(0.14), in: Capsule())
+    }
+
+    private func seasonDates(_ i: CalendarInfo) -> String {
+        let f = DateFormatter(); f.locale = Lang.locale; f.dateFormat = "d MMMM"
+        return f.string(from: i.himyarite.seasonStart) + " – " + f.string(from: i.himyarite.seasonEnd)
     }
 
     private func statTile(_ accent: Color, _ dark: Bool, _ icon: String, _ title: String, _ days: Int) -> some View {

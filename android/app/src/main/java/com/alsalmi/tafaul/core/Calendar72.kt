@@ -68,7 +68,7 @@ object Himyarite {
 
     class Now(val monthIndex: Int, val dayInMonth: Int, val seasonIndex: Int,
               val seasonElapsed: Int, val seasonRemaining: Int, val daysToSummer: Int, val daysToWinter: Int,
-              val year: Int, val completedYears: Int)
+              val year: Int, val completedYears: Int, val seasonStart: Long, val seasonEnd: Long)
 
     private fun startOfDay(c: Calendar) = c.apply {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -99,7 +99,7 @@ object Himyarite {
         val eraYear = (if (today >= date(y, 4)) y else y - 1) + 110
         return Now(cur.first, daysBetween(cur.second, today) + 1, seasonIndex,
             daysBetween(seasonStart, today), daysBetween(today, nextSeason), until(4), until(10),
-            eraYear, eraYear - 1)
+            eraYear, eraYear - 1, seasonStart, nextSeason - 86_400_000L)
     }
 }
 
@@ -136,12 +136,11 @@ private fun CalSection(icon: String, title: String, modifier: Modifier = Modifie
         .background(if (t.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
         .border(1.dp, t.accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
         .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PIcon(icon, t.accent, 18.dp)
-            Spacer(Modifier.width(7.dp))
-            Txt(title, size = 13.sp, weight = FontWeight.Bold, color = t.accent)
-        }
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(46.dp).clip(CircleShape).background(t.accent),
+            contentAlignment = Alignment.Center) { PIcon(icon, Color.White, 24.dp) }
+        Txt(title, size = 13.5.sp, weight = FontWeight.Bold, color = t.accent, align = TextAlign.Center)
         content()
     }
 }
@@ -155,6 +154,18 @@ private fun CalStat(icon: String, title: String, days: Int, modifier: Modifier =
 }
 
 @Composable
+private fun WeekdayPill(weekday: String) {
+    val t = tt()
+    Row(Modifier.clip(RoundedCornerShape(50)).background(t.accent.copy(alpha = 0.14f))
+        .padding(horizontal = 12.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(t.accent))
+        Spacer(Modifier.width(6.dp))
+        Txt(weekday, size = 13.sp, weight = FontWeight.Bold, color = t.fg)
+    }
+}
+
+@Composable
 fun CalendarScreen(r: Route) {
     Prefs.watch()
     val info = remember { CalendarInfo.today() }
@@ -164,15 +175,14 @@ fun CalendarScreen(r: Route) {
     Screen(L("التقويم"), icon = "calendar-blank", iconColor = "teal") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalSection("calendar-blank", L("اليوم")) {
-                Txt(info.weekday, size = 26.sp, weight = FontWeight.Black, color = t.fg)
-            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CalSection("moon-stars", L("التاريخ الهجري"), Modifier.weight(1f)) {
-                    Txt(info.hijri, size = 19.sp, weight = FontWeight.Black, color = t.fg)
+                    Txt(info.hijri, size = 19.sp, weight = FontWeight.Black, color = t.fg, align = TextAlign.Center)
+                    WeekdayPill(info.weekday)
                 }
                 CalSection("calendar-blank", L("التاريخ الميلادي"), Modifier.weight(1f)) {
-                    Txt(info.gregorian, size = 19.sp, weight = FontWeight.Black, color = t.fg)
+                    Txt(info.gregorian, size = 19.sp, weight = FontWeight.Black, color = t.fg, align = TextAlign.Center)
+                    WeekdayPill(info.weekday)
                 }
             }
             CalSection("sun", L("التقويم اليمني القديم")) {
@@ -194,16 +204,22 @@ fun CalendarScreen(r: Route) {
                 }
             }
             CalSection("leaf", L("الموسم الحالي")) {
-                Txt(info.seasonLine, size = 20.sp, weight = FontWeight.Black, color = t.fg)
+                Txt(info.seasonLine, size = 22.sp, weight = FontWeight.Black, color = t.fg, align = TextAlign.Center)
+                val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
+                Txt(df.format(Date(info.him.seasonStart)) + " – " + df.format(Date(info.him.seasonEnd)),
+                    size = 13.5.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.75f), align = TextAlign.Center)
                 val total = maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining)
                 LinearProgressIndicator(
                     progress = { info.him.seasonElapsed.toFloat() / total },
                     modifier = Modifier.fillMaxWidth(), color = accent,
                     trackColor = t.fg.copy(alpha = 0.15f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CalStat("hourglass", L("مضى من الفصل"), info.him.seasonElapsed, Modifier.weight(1f))
-                CalStat("hourglass", L("باقي للفصل التالي"), info.him.seasonRemaining, Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth()) {
+                    Txt(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)),
+                        size = 13.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
+                    Spacer(Modifier.weight(1f))
+                    Txt(L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)),
+                        size = 13.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CalStat("sun-horizon", L("باقي للصيف"), info.him.daysToSummer, Modifier.weight(1f))
