@@ -531,7 +531,7 @@ struct ThemePickerView: View {
                         let sel = theme.appearance == a
                         Button { switchAppearance(a) } label: {
                             HStack(spacing: 6) {
-                                // b75 sun/moon capsule (final): the icon morphs sun → eclipse → crescent
+                                // b75 sun/moon capsule: the icon morphs sun → eclipse → crescent
                                 // as the lens slides; auto keeps its half-circle mark.
                                 ZStack {
                                     Image(systemName: a == .dark ? "moon.fill" : (a == .light ? "sun.max.fill" : "circle.lefthalf.filled"))
