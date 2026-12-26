@@ -31,6 +31,7 @@ struct BuiltinTile {
         BuiltinTile(id: "habits", title: { L("عاداتي") }, icon: "checklist", color: .pink),
         BuiltinTile(id: "daily_goals", title: { L("هدف اليوم") }, icon: "target", color: .green),          // v4.1, flag show_daily_goals
         BuiltinTile(id: "gratitude", title: { L("نِعم اليوم") }, icon: "gift.fill", color: .orange),        // v4.1, flag show_gratitude · v4.9.6: was sparkles (star rule)
+        BuiltinTile(id: "calendar", title: { L("التقويم") }, icon: "calendar", color: Color(red: 0.03, green: 0.42, blue: 0.33)),   // v5.3.0 b72
         BuiltinTile(id: "occasions", title: { L("المناسبات") }, icon: "calendar.badge.clock", color: .orange),
         BuiltinTile(id: "challenge", title: { L("تحدي الأسبوع") }, icon: "flag.checkered", color: .red),
         BuiltinTile(id: "fasting", title: { L("الصيام التطوعي") }, icon: "calendar", color: .purple),

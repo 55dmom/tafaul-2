@@ -99,6 +99,7 @@ struct MoreView: View {
                 NavigationLink { ThemePickerView() } label: { row("paintpalette.fill", .pink, L("الثيم والألوان"), trailing: theme.forced == nil && theme.isAuto ? LX("تلقائي", "AUTO_PICK") : theme.palette.title) }
                 NavigationLink { FontPickerView() } label: { row("textformat", .orange, L("الخط"), trailing: FontAuto.isOn(store) ? LX("تلقائي", "AUTO_PICK") : store.font.title) }
                 NavigationLink { WidgetDesignView() } label: { row("square.on.square.squareshape.controlhandles", .purple, L("تصميم الويدجت")) }
+                NavigationLink { HomeBgLibraryView() } label: { row("photo.on.rectangle.angled", .indigo, L("خلفية الرئيسية")) }
                 NavigationLink { HomeCustomizeView() } label: { row("square.grid.2x2.fill", .teal, L("تخصيص الشاشة الرئيسية")) }
             } header: { Text(L("المظهر")) }
 
@@ -522,12 +523,12 @@ struct ThemePickerView: View {
                         Text(L("فوانيس وزخارف وأيقونات تتغيّر مع ثيم المناسبة.")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                // v3.10 b18: the see-through glass look is optional (off by default; the dashboard can change the default)
+                // Liquid Glass switch for the whole app (Marco 2026-12-22): ON by default, choice saved in "glass.mode"
                 Toggle(isOn: Binding(get: { GlassPref.on(mode: glassMode, def: glassDefault) },
                                      set: { v in withAnimation { glassMode = v ? "on" : "off" } })) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L("تأثير الزجاج الشفاف")).font(.subheadline.weight(.bold))
-                        Text(L("البطاقات شفافة كالزجاج. عند إيقافه تصير بلون الثيم وأوضح للقراءة.")).font(.footnote).foregroundStyle(.secondary)
+                        Text(L("زجاج شفاف على البطاقات والشريط والأزرار في التطبيق كامل. عند إيقافه تصير بلون الثيم وأوضح للقراءة.")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }

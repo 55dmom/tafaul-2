@@ -16,7 +16,7 @@ struct PrayerCard: View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         let accent = theme.palette.accent(dark: dark)
-        TimelineView(.periodic(from: .now, by: 1)) { tl in
+        TimelineView(.periodic(from: Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.up)), by: 1)) { tl in   // aligned to the second boundary: no lag
             let _ = ps.refreshToken
             let now = tl.date
             let next = ps.next(after: now)

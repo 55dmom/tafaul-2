@@ -63,6 +63,7 @@ object HomeLayout {
         BuiltinTile("habits", "عاداتي", "list-checks", "pink"),
         BuiltinTile("daily_goals", "هدف اليوم", "target", "green"),
         BuiltinTile("gratitude", "نِعم اليوم", "gift", "orange"),            // v4.9.6: was a sparkles glyph (star rule)
+        BuiltinTile("calendar", "التقويم", "calendar-blank", "teal"),
         BuiltinTile("occasions", "المناسبات", "calendar-dots", "orange"),
         BuiltinTile("challenge", "تحدي الأسبوع", "flag-checkered", "red"),
         BuiltinTile("fasting", "الصيام التطوعي", "calendar-blank", "purple"),
@@ -194,6 +195,7 @@ fun HomeScreen() {
     Prefs.watch()
     val t = tt()
     ThemedBackground {
+        HomeBgLayer()
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -348,7 +350,7 @@ private fun CardIcon(icon: String, tint: Color, onClick: () -> Unit) {
 
 fun shareMenu(p: Phrase) = Sheets.show {
     SectionTitle(L("مشاركة"))
-    ListRow(L("مشاركة كصورة"), "image", "violet", onClick = { Sheets.close(); PhraseStore.shareImage(p) })
+    ListRow(L("بطاقة ستوري"), "sparkle", "violet", onClick = { Sheets.close(); showStoryCardSheet(StoryCardPayload.fromPhrase(p)) })
     ListRow(L("مشاركة كنص"), "text-aa", "blue", onClick = { Sheets.close(); PhraseStore.shareText(p) })
     ListRow(L("نسخ"), "copy", "slate", onClick = { Sheets.close(); PhraseStore.copy(p.text) })
 }

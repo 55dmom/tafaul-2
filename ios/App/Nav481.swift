@@ -152,6 +152,7 @@ struct RouteDest481: View {
         case .habits: HabitsScreen()
         case .challenge: ChallengeScreen()
         case .occasions: OccasionsScreen()
+        case .calendar: CalendarView()
         case .favorites: FavoritesView()
         case .settings: MoreView()
         case .widgetDesign: WidgetDesignView()

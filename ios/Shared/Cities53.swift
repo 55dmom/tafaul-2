@@ -86,9 +86,22 @@ enum CityServer {
         let ql = q.lowercased().replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "-", with: " ")
         return ([c.en, c.name, c.country] + Array(c.names.values)).contains { $0.lowercased().replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "-", with: " ").contains(ql) }
     }
-    static func search(_ q: String) -> [City] { merged().filter { matches($0, q) } }
+    /// Built-in + server cities first (the familiar list), then the embedded world database.
+    /// Empty query shows only the familiar list so the picker never renders tens of thousands of rows.
+    static func search(_ q: String) -> [City] {
+        let base = merged().filter { matches($0, q) }
+        if q.trimmingCharacters(in: .whitespaces).isEmpty { return base }
+        var seen = Set(base.map { "\(Int($0.lat * 100)),\(Int($0.lon * 100))" })
+        var out = base
+        for c in CityDB.search(q) where seen.insert("\(Int(c.lat * 100)),\(Int(c.lon * 100))").inserted {
+            out.append(c)
+            if out.count >= 120 { break }
+        }
+        return out
+    }
     static func nearest(lat: Double, lon: Double, maxKm: Double = 50) -> City? {
-        guard let c = merged().min(by: { km(lat, lon, $0.lat, $0.lon) < km(lat, lon, $1.lat, $1.lon) }), km(lat, lon, c.lat, c.lon) <= maxKm else { return nil }
+        let pool = merged() + CityDB.all()
+        guard let c = pool.min(by: { km(lat, lon, $0.lat, $0.lon) < km(lat, lon, $1.lat, $1.lon) }), km(lat, lon, c.lat, c.lon) <= maxKm else { return nil }
         return c
     }
     static func coordName(lat: Double, lon: Double) -> String { String(format: "%.2f°, %.2f°", lat, lon) }
@@ -101,4 +114,60 @@ enum CityServer {
 
 extension City {
     static var all: [City] { CityServer.merged() }
+}
+
+// MARK: - v5.3.0 b72: embedded world cities database (GeoNames, CC BY 4.0 — geonames.org).
+// 35,832 cities in 245 countries / 364 time zones: every city ≥15,000 people or a capital /
+// first-order seat worldwide, plus every ≥1,000-person town in Yemen, Iraq and Saudi Arabia.
+// File: cities.tsv in the app bundle (time-zone table, then name / Arabic name / lat / lon /
+// country code / tz index). Loaded lazily once; the widget (no file) simply has none.
+enum CityDB {
+    private static var cache: [City]? = nil
+    private static var keys: [String] = []        // normalized search text per city
+    private static let lock = NSLock()
+
+    static func all() -> [City] {
+        lock.lock(); defer { lock.unlock() }
+        if let c = cache { return c }
+        var out: [City] = []
+        var ks: [String] = []
+        let base = Lang.isExtension ? Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent() : Bundle.main.bundleURL
+        if let text = try? String(contentsOf: base.appendingPathComponent("cities.tsv"), encoding: .utf8) {
+            let parts = text.components(separatedBy: "\n@@\n")
+            if parts.count == 2 {
+                let tzs = parts[0].components(separatedBy: "\n")
+                let loc = Lang.locale
+                var countryCache: [String: String] = [:]
+                for line in parts[1].components(separatedBy: "\n") {
+                    let f = line.components(separatedBy: "\t")
+                    guard f.count == 6, let lat = Double(f[2]), let lon = Double(f[3]),
+                          let ti = Int(f[5]), tzs.indices.contains(ti) else { continue }
+                    let en = f[0], ar = f[1], cc = f[4]
+                    let country = countryCache[cc] ?? {
+                        let s = loc.localizedString(forRegionCode: cc) ?? cc
+                        countryCache[cc] = s; return s
+                    }()
+                    let name = (Lang.isArabic && !ar.isEmpty) ? ar : en
+                    out.append(City(name: name, country: country, lat: lat, lon: lon, tz: tzs[ti],
+                                    ar: ar, countryAr: "", en: en, names: [:]))
+                    ks.append((en + " " + ar + " " + country).lowercased())
+                }
+            }
+        }
+        cache = out; keys = ks
+        return out
+    }
+
+    /// Fast substring search over precomputed keys (Arabic letters normalized like CityServer).
+    static func search(_ q0: String, limit: Int = 100) -> [City] {
+        let q = q0.trimmingCharacters(in: .whitespaces).lowercased()
+        guard q.count >= 2 else { return [] }
+        let cities = all()
+        var hits: [(Int, City)] = []
+        for (i, k) in keys.enumerated() where k.contains(q) {
+            hits.append((k.hasPrefix(q) ? 0 : 1, cities[i]))
+            if hits.count >= limit * 4 { break }
+        }
+        return hits.sorted { $0.0 < $1.0 }.prefix(limit).map(\.1)
+    }
 }

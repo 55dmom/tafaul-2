@@ -195,7 +195,22 @@ final class PrayerStore: ObservableObject {
 
     private func autoMethodForLocation(_ loc: SavedLocation) {
         if d.bool(forKey: "pr.method.manual") || isAutoUpdatingMethod { return }
-        let suggested: CalcMethod? = (loc.timeZoneID == "Asia/Baghdad") ? .iraq : (loc.timeZoneID == "Asia/Riyadh" ? .ummAlQura : nil)
+        // v5.3.0 b72: a suitable method per country/zone (manual choice always wins, above).
+        let tz = loc.timeZoneID ?? ""
+        let suggested: CalcMethod?
+        switch tz {
+        case "Asia/Baghdad": suggested = .iraq
+        case "Asia/Riyadh": suggested = .ummAlQura
+        case "Africa/Cairo": suggested = .egyptian
+        case "Asia/Karachi": suggested = .karachi
+        case "Asia/Dubai": suggested = .dubai
+        case "Asia/Kuwait": suggested = .kuwait
+        case "Asia/Qatar": suggested = .qatar
+        case "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura": suggested = .singapore
+        case "Europe/Istanbul", "Asia/Istanbul": suggested = .turkey
+        default:
+            suggested = tz.hasPrefix("America/") ? .northAmerica : .muslimWorldLeague
+        }
         if let s = suggested, method != s {
             isAutoUpdatingMethod = true
             method = s
@@ -432,7 +447,7 @@ enum Notifications {
     /// Any toggle that needs a notification is on.
     static var anyOn: Bool {
         let r = Reminders.shared
-        return PrayerStore.shared.checkReminders || r.morningOn || r.eveningOn || r.nightOn || r.fridayOn
+        return AdhanSettings.on || PrayerStore.shared.checkReminders || r.morningOn || r.eveningOn || r.nightOn || r.fridayOn
             || PrayerStore.shared.fastReminders || HabitStore.shared.remindOn
             || (KhatmaStore.shared.remindOn && KhatmaStore.shared.active) || GratitudeStore.shared.remindOn || DailyGoalsStore.shared.remindOn
     }

@@ -66,6 +66,8 @@ fun SettingsScreen() {
             Hr()
             ListRow(L("تصميم الويدجت"), "squares-four", "purple", onClick = { Nav.push("widget_design") })
             Hr()
+            ListRow(L("خلفية الرئيسية"), "image", "indigo", onClick = { Nav.push("home_bg") })
+            Hr()
             ListRow(L("تخصيص الشاشة الرئيسية"), "layout", "teal", onClick = { Nav.push("home_customize") })
         }
         SectionTitle(L("المحتوى والتحديثات"))

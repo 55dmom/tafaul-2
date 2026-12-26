@@ -1,0 +1,656 @@
+import SwiftUI
+import UIKit
+import AVFoundation
+
+// MARK: - v5.3.0 b72 «التقويم»: hadith of the day, Hijri + Gregorian dates, the Himyarite
+// (ancient Yemeni solar/agricultural) calendar, seasons and the moon — with a crystal-glass
+// share card (image or video, 9:16 / 1:1) over the app's own backgrounds.
+// Himyarite months/seasons follow the documented agricultural tradition (months begin on the
+// 14th of the Gregorian month; year begins 14 April with ذو الثابة; seasons دثا/خرف/سعسع/عليم),
+// as listed by Beeston's Himyaritic calendar study and Yemeni agricultural references
+// (العنسي، التقويم الزراعي الحميري في اليمن). Everything follows the app language (L keys);
+// religious texts stay Arabic-first, any translation is approximate with ApproxNote.
+
+struct HimyariteMonth {
+    let nameKey: String        // Arabic source name (translation key)
+    let meaningKey: String
+    let startMonth: Int        // Gregorian month whose 14th begins this Himyarite month
+}
+
+enum Himyarite {
+    /// In year order, starting 14 April.
+    static let months: [HimyariteMonth] = [
+        .init(nameKey: "ذو الثابة", meaningKey: "أول الصيف وبدء الخصب وحرث الأرض", startMonth: 4),
+        .init(nameKey: "ذو المبكر", meaningKey: "بداية البذر المبكر للذرة", startMonth: 5),
+        .init(nameKey: "ذو القياظ", meaningKey: "شدة الحرارة ونمو المحاصيل", startMonth: 6),
+        .init(nameKey: "ذو المذراء", meaningKey: "بذر الحبوب المتأخرة وأمطار الخريف", startMonth: 7),
+        .init(nameKey: "ذو الخريف", meaningKey: "نضج الزرع وجني الثمار", startMonth: 8),
+        .init(nameKey: "ذو علان", meaningKey: "ظهور الحبوب والحاجة إلى المطر", startMonth: 9),
+        .init(nameKey: "ذو الصراب", meaningKey: "موسم حصاد الحبوب", startMonth: 10),
+        .init(nameKey: "ذو المهلة", meaningKey: "راحة الأرض بعد الحصاد", startMonth: 11),
+        .init(nameKey: "ذو الآل", meaningKey: "أول حرث الشتاء واشتداد البرد", startMonth: 12),
+        .init(nameKey: "ذو الدثا", meaningKey: "بداية الدفء وخروج البرد", startMonth: 1),
+        .init(nameKey: "ذو الحلة", meaningKey: "اكتساء الأشجار بالأوراق", startMonth: 2),
+        .init(nameKey: "ذو المعين", meaningKey: "الاستعداد لبدء الموسم الجديد", startMonth: 3),
+    ]
+    /// (Himyarite name, Arabic season name) for month indices 0-2, 3-5, 6-8, 9-11.
+    static let seasons: [(String, String)] = [
+        ("دثا", "الصيف"), ("خرف", "الخريف"), ("سعسع", "الشتاء"), ("عليم", "الربيع"),
+    ]
+
+    struct Now {
+        let monthIndex: Int
+        let dayInMonth: Int          // 1-based
+        let seasonIndex: Int
+        let seasonElapsed: Int       // days since season start (0-based count of full days)
+        let seasonRemaining: Int     // days until next season
+        let daysToSummer: Int
+        let daysToWinter: Int
+    }
+
+    static func now(_ date: Date = Date()) -> Now {
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.startOfDay(for: date)
+        let y = cal.component(.year, from: today)
+        func d(_ yy: Int, _ m: Int) -> Date { cal.date(from: DateComponents(year: yy, month: m, day: 14))! }
+        // month starts in year order from April of (y-1 or y)
+        var starts: [(idx: Int, date: Date)] = []
+        for baseYear in [y - 1, y] {
+            for (i, m) in months.enumerated() {
+                let yy = m.startMonth >= 4 ? baseYear : baseYear + 1
+                starts.append((i, d(yy, m.startMonth)))
+            }
+        }
+        starts.sort { $0.date < $1.date }
+        let cur = starts.last { $0.date <= today } ?? starts[0]
+        let dayInMonth = cal.dateComponents([.day], from: cur.date, to: today).day! + 1
+        let seasonIndex = cur.idx / 3
+        // season start = start of its first month in the current cycle
+        let seasonFirstIdx = seasonIndex * 3
+        let seasonStart = starts.last { $0.idx == seasonFirstIdx && $0.date <= today }?.date ?? cur.date
+        let nextSeasonStart = cal.date(byAdding: .month, value: 3, to: seasonStart)!
+        let elapsed = cal.dateComponents([.day], from: seasonStart, to: today).day!
+        let remaining = cal.dateComponents([.day], from: today, to: nextSeasonStart).day!
+        func daysUntil(month: Int) -> Int {
+            var t = d(y, month)
+            if t <= today { t = d(y + 1, month) }
+            return cal.dateComponents([.day], from: today, to: t).day!
+        }
+        return Now(monthIndex: cur.idx, dayInMonth: dayInMonth, seasonIndex: seasonIndex,
+                   seasonElapsed: elapsed, seasonRemaining: remaining,
+                   daysToSummer: daysUntil(month: 4), daysToWinter: daysUntil(month: 10))
+    }
+}
+
+struct CalendarInfo {
+    let weekday: String
+    let hijri: String
+    let gregorian: String
+    let himyarite: Himyarite.Now
+    let moon: MoonPhase
+    let hadith: Phrase?
+
+    static func today() -> CalendarInfo {
+        let now = Date()
+        let loc = Lang.locale
+        let wf = DateFormatter(); wf.locale = loc; wf.dateFormat = "EEEE"
+        let hf = DateFormatter(); hf.locale = loc; hf.calendar = Calendar(identifier: .islamicUmmAlQura)
+        hf.dateFormat = "d MMMM yyyy"
+        let gf = DateFormatter(); gf.locale = loc; gf.dateFormat = "d MMMM yyyy"
+        let hadiths = Phrase.all.filter { $0.kind == .hadith && !$0.disputed }
+        let doy = Calendar(identifier: .gregorian).ordinality(of: .day, in: .year, for: now) ?? 1
+        return CalendarInfo(
+            weekday: wf.string(from: now),
+            hijri: hf.string(from: now) + " " + L("هـ"),
+            gregorian: gf.string(from: now) + " " + L("م"),
+            himyarite: Himyarite.now(now),
+            moon: MoonPhase.now(),
+            hadith: hadiths.isEmpty ? nil : hadiths[doy % hadiths.count]
+        )
+    }
+
+    var himyariteLine: String {
+        let m = Himyarite.months[himyarite.monthIndex]
+        return L("{0} {1}", himyarite.dayInMonth.ar, L(m.nameKey))
+    }
+    var seasonLine: String {
+        let s = Himyarite.seasons[himyarite.seasonIndex]
+        return L(s.1) + " · " + L(s.0)
+    }
+}
+
+// MARK: - Crystal glass helpers (this screen/card only)
+
+struct CrystalGlass: ViewModifier {
+    var radius: CGFloat = 20
+    func body(content: Content) -> some View {
+        content
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.34), Color.white.opacity(0.12), Color.white.opacity(0.20)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.35), Color.clear],
+                                             startPoint: .top, endPoint: .center))
+                }
+            )
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0.25)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.2))
+            .shadow(color: .black.opacity(0.25), radius: 14, y: 7)
+    }
+}
+extension View { func crystalGlass(_ r: CGFloat = 20) -> some View { modifier(CrystalGlass(radius: r)) } }
+
+// MARK: - Calendar screen
+
+struct CalendarView: View {
+    @StateObject private var showShare = VBox<Bool>(false)
+    private var info: CalendarInfo { CalendarInfo.today() }
+
+    var body: some View {
+        let i = info
+        ScrollView {
+            VStack(spacing: 14) {
+                header(i)
+                if let h = i.hadith { hadithCard(h) }
+                datesCard(i)
+                seasonCard(i)
+                moonCard(i)
+                Button { showShare.v = true } label: {
+                    Label(L("مشاركة التقويم"), systemImage: "square.and.arrow.up")
+                        .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+            }
+            .padding(16)
+        }
+        .background(LinearGradient(colors: [Color(red: 0.03, green: 0.20, blue: 0.24),
+                                            Color(red: 0.05, green: 0.36, blue: 0.32),
+                                            Color(red: 0.10, green: 0.16, blue: 0.30)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
+        .foregroundStyle(.white)
+        .navigationTitle(L("التقويم"))
+        .navigationBarTitleDisplayMode(.inline)
+        .environment(\.layoutDirection, Lang.direction)
+        .sheet(isPresented: $showShare.v) { CalendarShareSheet(info: i) }
+    }
+
+    private func header(_ i: CalendarInfo) -> some View {
+        VStack(spacing: 6) {
+            Text(verbatim: i.weekday).font(.title2.weight(.bold))
+            Text(verbatim: i.hijri).font(.headline)
+            Text(verbatim: i.gregorian).font(.subheadline).opacity(0.85)
+            Text(verbatim: L("التقويم اليمني القديم") + ": " + i.himyariteLine)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .crystalGlass(14)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(18)
+        .crystalGlass(24)
+    }
+
+    private func hadithCard(_ h: Phrase) -> some View {
+        VStack(spacing: 8) {
+            Label(L("حديث اليوم"), systemImage: "text.book.closed").font(.subheadline.weight(.bold))
+            Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
+                .font(.custom("Amiri-Regular", size: 19)).lineSpacing(6)
+                .multilineTextAlignment(.center)
+                .environment(\.layoutDirection, .rightToLeft)
+            if let t = Tr.text("p\(h.id)") {
+                ApproxNote()
+                Text(verbatim: t).font(.system(size: 14)).multilineTextAlignment(.center)
+            }
+            if let s = h.source {
+                Text(verbatim: L("المصدر") + ": " + s).font(.caption.weight(.semibold)).opacity(0.85)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(16)
+        .crystalGlass(22)
+    }
+
+    private func row(_ icon: String, _ title: String, _ value: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon).frame(width: 24)
+            Text(verbatim: title).font(.subheadline)
+            Spacer(minLength: 6)
+            Text(verbatim: value).font(.subheadline.weight(.bold)).multilineTextAlignment(.trailing)
+        }
+    }
+
+    private func datesCard(_ i: CalendarInfo) -> some View {
+        let m = Himyarite.months[i.himyarite.monthIndex]
+        return VStack(spacing: 10) {
+            row("moon.stars", L("التاريخ الهجري"), i.hijri)
+            row("calendar", L("التاريخ الميلادي"), i.gregorian)
+            row("leaf", L("الشهر الزراعي الحميري"), L(m.nameKey) + " · " + L("{0} يوم", i.himyarite.dayInMonth.ar))
+            Text(verbatim: L(m.meaningKey)).font(.caption).opacity(0.85)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .crystalGlass(22)
+    }
+
+    private func seasonCard(_ i: CalendarInfo) -> some View {
+        let h = i.himyarite
+        let total = max(1, h.seasonElapsed + h.seasonRemaining)
+        return VStack(spacing: 10) {
+            row("sun.max", L("الموسم الحالي"), i.seasonLine)
+            ProgressView(value: Double(h.seasonElapsed), total: Double(total)).tint(.white)
+            row("hourglass", L("مضى من الفصل"), L("{0} يوم", h.seasonElapsed.ar))
+            row("hourglass.bottomhalf.filled", L("باقي للفصل التالي"), L("{0} يوم", h.seasonRemaining.ar))
+            row("sun.horizon", L("باقي للصيف"), L("{0} يوم", h.daysToSummer.ar))
+            row("snowflake", L("باقي للشتاء"), L("{0} يوم", h.daysToWinter.ar))
+        }
+        .padding(16)
+        .crystalGlass(22)
+    }
+
+    private func moonCard(_ i: CalendarInfo) -> some View {
+        HStack(spacing: 14) {
+            MoonPhotoView(moon: i.moon, size: 72)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(verbatim: L("طور القمر")).font(.subheadline.weight(.bold))
+                Text(verbatim: i.moon.name).font(.headline)
+                Text(verbatim: L("الإضاءة {0}٪", i.moon.percent.ar)).font(.subheadline).opacity(0.9)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .crystalGlass(22)
+    }
+}
+
+// MARK: - «مشاركة التقويم»: crystal-glass card, image or video, 9:16 / 1:1
+
+enum CalendarExtraKind: String, CaseIterable, Identifiable {
+    case none, ayah, dhikr, hikma, poetry
+    var id: String { rawValue }
+    var titleKey: String {
+        switch self {
+        case .none: return "بدون نص إضافي"
+        case .ayah: return "آية قرآنية"
+        case .dhikr: return "ذكر"
+        case .hikma: return "حكمة"
+        case .poetry: return "شعر وتحفيز"
+        }
+    }
+}
+
+struct CalendarExtra {
+    var text: String
+    var source: String?
+    var translation: String?     // approximate meaning, only when the app already has it
+    var ayah: Int? = nil
+}
+
+struct CalendarCardGraphic: View {
+    let info: CalendarInfo
+    let aspect: StoryAspect
+    var scenePoster: UIImage? = nil     // moving-background poster (image) / nil = theme gradient
+    var theme: StoryTheme = .emerald
+    var extra: CalendarExtra? = nil
+    var transparent = false             // video: the moving scene shows behind the glass
+
+    var body: some View {
+        let sz = aspect.size
+        ZStack {
+            if transparent {
+                Color.black.opacity(0.18)
+            } else if let p = scenePoster {
+                Image(uiImage: p).resizable().scaledToFill()
+                Color.black.opacity(0.22)
+            } else {
+                LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+            VStack(spacing: aspect == .story ? 12 : 8) {
+                VStack(spacing: 5) {
+                    Text(verbatim: L("التقويم")).font(.system(size: 13, weight: .bold)).opacity(0.9)
+                    Text(verbatim: info.weekday).font(.system(size: aspect == .story ? 27 : 23, weight: .heavy))
+                    Text(verbatim: info.hijri).font(.system(size: 16, weight: .bold))
+                    Text(verbatim: info.gregorian).font(.system(size: 13.5, weight: .semibold)).opacity(0.9)
+                    Text(verbatim: L("التقويم اليمني القديم") + ": " + info.himyariteLine)
+                        .font(.system(size: 13.5, weight: .bold))
+                    Text(verbatim: info.seasonLine + " · " + L("باقي للصيف {0} يوم", info.himyarite.daysToSummer.ar)
+                         + " · " + L("باقي للشتاء {0} يوم", info.himyarite.daysToWinter.ar))
+                        .font(.system(size: 11.5, weight: .semibold)).opacity(0.92)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 8) {
+                        MoonPhotoView(moon: info.moon, size: 34)
+                        Text(verbatim: info.moon.name + " · " + L("الإضاءة {0}٪", info.moon.percent.ar))
+                            .font(.system(size: 12.5, weight: .bold))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 16).padding(.vertical, 14)
+                .crystalGlass(22)
+
+                if let h = info.hadith {
+                    VStack(spacing: 6) {
+                        Text(verbatim: L("حديث اليوم")).font(.system(size: 11.5, weight: .bold)).opacity(0.9)
+                        Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
+                            .font(.custom("Amiri-Regular", size: aspect == .story ? 16.5 : 14.5)).lineSpacing(5)
+                            .multilineTextAlignment(.center).lineLimit(aspect == .story ? 5 : 3)
+                            .environment(\.layoutDirection, .rightToLeft)
+                        if let t = Tr.text("p\(h.id)") {
+                            Text(verbatim: L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"))
+                                .font(.system(size: 9, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.55, blue: 0.5))
+                                .multilineTextAlignment(.center)
+                            Text(verbatim: t).font(.system(size: 11.5)).lineLimit(3).multilineTextAlignment(.center)
+                        }
+                        if let s = h.source {
+                            Text(verbatim: L("المصدر") + ": " + s).font(.system(size: 11, weight: .semibold)).opacity(0.9)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .crystalGlass(22)
+                }
+
+                if let e = extra {
+                    VStack(spacing: 6) {
+                        Text(verbatim: e.text)
+                            .font(.custom("Amiri-Regular", size: aspect == .story ? 17 : 15)).lineSpacing(5)
+                            .multilineTextAlignment(.center).lineLimit(aspect == .story ? 5 : 3)
+                            .environment(\.layoutDirection, .rightToLeft)
+                        if let t = e.translation {
+                            Text(verbatim: L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"))
+                                .font(.system(size: 9, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.55, blue: 0.5))
+                                .multilineTextAlignment(.center)
+                            Text(verbatim: t).font(.system(size: 11.5)).lineLimit(3).multilineTextAlignment(.center)
+                        }
+                        if let s = e.source {
+                            Text(verbatim: s).font(.system(size: 11, weight: .semibold)).opacity(0.9)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .crystalGlass(22)
+                }
+
+                Spacer(minLength: 2)
+                // Verified in code: NoAccounts51.telegram = https://t.me/tafaulapp
+                VStack(spacing: 2) {
+                    Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram"))
+                        .font(.system(size: 11.5, weight: .bold))
+                    Text(verbatim: "t.me/tafaulapp")
+                        .font(.system(size: 11, weight: .semibold)).opacity(0.9)
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .crystalGlass(16)
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, aspect == .story ? 34 : 22)
+            .foregroundStyle(.white)
+        }
+        .frame(width: sz.width, height: sz.height)
+        .clipped()
+    }
+}
+
+struct CalendarShareSheet: View {
+    let info: CalendarInfo
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var vm = StoryVideoModel()
+    @StateObject private var aspect = VBox<StoryAspect>(.story)
+    @StateObject private var theme = VBox<StoryTheme>(.emerald)
+    @StateObject private var sceneID = VBox<String>("")          // "" = normal theme background
+    @StateObject private var extraKind = VBox<CalendarExtraKind>(.none)
+    @StateObject private var extraIdx = VBox<Int>(0)
+    @StateObject private var saved = VBox<Bool>(false)
+    @StateObject private var shareItem = VBox<ShareItem?>(nil)
+    @StateObject private var previewFile = VBox<StoryShareFile?>(nil)
+    @StateObject private var videoShare = VBox<StoryShareFile?>(nil)
+    @StateObject private var busy = VBox<Bool>(false)
+    @StateObject private var note = VBox<String?>(nil)
+
+    private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
+    private var poster: UIImage? { scene.flatMap { vm.poster($0) } }
+
+    private var extra: CalendarExtra? {
+        switch extraKind.v {
+        case .none: return nil
+        case .ayah:
+            let g = min(max((MushafMarks.shared.last ?? 0) + extraIdx.v, 0), MushafMeta.total - 1)
+            let p = StoryCardPayload.fromAyah(g)
+            let (s, a) = MushafData.shared.locate(g)
+            let tr = QuranMeaning.file?.langs[Lang.current.rawValue]?.ayat["\(s):\(a)"]?.t
+            return CalendarExtra(text: p.text, source: p.reference,
+                                 translation: Tr.enabled ? tr : nil, ayah: g)
+        case .dhikr, .hikma, .poetry:
+            let pool: [Phrase]
+            switch extraKind.v {
+            case .dhikr: pool = Phrase.all.filter { $0.kind == .dhikr || $0.kind == .dua }
+            case .hikma: pool = Phrase.all.filter { $0.category == .hikma }
+            default: pool = Phrase.all.filter { $0.kind == .verse }
+            }
+            guard !pool.isEmpty else { return nil }
+            let p = pool[abs(extraIdx.v) % pool.count]
+            return CalendarExtra(text: p.text, source: p.sourceLine,
+                                 translation: Tr.text("p\(p.id)"))
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    HStack(spacing: 4) {
+                        ForEach(StoryAspect.allCases) { a in
+                            let sel = aspect.v == a
+                            Button { aspect.v = a; saved.v = false } label: {
+                                Text(verbatim: L(a.labelKey))
+                                    .font(.system(size: 13, weight: sel ? .bold : .medium))
+                                    .frame(maxWidth: .infinity).padding(.vertical, 7)
+                                    .foregroundStyle(sel ? Color.white : Color.primary)
+                                    .background(sel ? Color(red: 0.03, green: 0.42, blue: 0.33) : Color.clear,
+                                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(4)
+                    .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+                    // Preview
+                    let k: CGFloat = aspect.v == .story ? 0.52 : 0.72
+                    CalendarCardGraphic(info: info, aspect: aspect.v, scenePoster: poster,
+                                        theme: theme.v, extra: extra)
+                        .scaleEffect(k)
+                        .frame(width: aspect.v.size.width * k, height: aspect.v.size.height * k)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+
+                    // Backgrounds: the app's normal themes + its moving-background library
+                    Text(verbatim: L("الخلفية")).font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(StoryTheme.allCases.filter { $0 != .video }) { th in
+                                let sel = sceneID.v.isEmpty && theme.v == th
+                                Button { theme.v = th; sceneID.v = ""; saved.v = false } label: {
+                                    VStack(spacing: 5) {
+                                        Circle().fill(LinearGradient(colors: [th.bgColors[0], th.bgColors[1], th.accent],
+                                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                                            .frame(width: 30, height: 30)
+                                        Text(verbatim: L(th.titleKey)).font(.system(size: 10.5, weight: sel ? .bold : .medium))
+                                            .foregroundStyle(Color.primary).lineLimit(1)
+                                    }
+                                    .padding(8)
+                                    .background(sel ? Color.primary.opacity(0.12) : Color.primary.opacity(0.05),
+                                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            ForEach(vm.list, id: \.id) { b in
+                                let sel = sceneID.v == b.id
+                                Button {
+                                    sceneID.v = b.id; saved.v = false
+                                    if !TsbMedia.ready(b) { vm.pick(b); note.v = L("جارٍ تحميل الخلفية المتحركة…") }
+                                } label: {
+                                    VStack(spacing: 5) {
+                                        ZStack {
+                                            Color.black
+                                            if let img = vm.poster(b) { Image(uiImage: img).resizable().scaledToFill() }
+                                        }
+                                        .frame(width: 34, height: 52)
+                                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                        Text(verbatim: b.title).font(.system(size: 10.5, weight: sel ? .bold : .medium))
+                                            .foregroundStyle(Color.primary).lineLimit(1).frame(width: 58)
+                                    }
+                                    .padding(8)
+                                    .background(sel ? Color.primary.opacity(0.12) : Color.primary.opacity(0.05),
+                                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                    }
+
+                    // One optional extra text only
+                    Text(verbatim: L("نص إضافي واحد (اختياري)")).font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(CalendarExtraKind.allCases) { kd in
+                                let sel = extraKind.v == kd
+                                Button { extraKind.v = kd; extraIdx.v = 0; saved.v = false } label: {
+                                    Text(verbatim: L(kd.titleKey))
+                                        .font(.system(size: 12.5, weight: sel ? .bold : .medium))
+                                        .padding(.horizontal, 12).padding(.vertical, 8)
+                                        .foregroundStyle(sel ? Color.white : Color.primary)
+                                        .background(sel ? Color(red: 0.03, green: 0.42, blue: 0.33) : Color.primary.opacity(0.06),
+                                                    in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            if extraKind.v != .none {
+                                Button { extraIdx.v += 1; saved.v = false } label: {
+                                    Label(L("تغيير النص"), systemImage: "arrow.triangle.2.circlepath")
+                                        .font(.system(size: 12.5, weight: .semibold))
+                                        .padding(.horizontal, 12).padding(.vertical, 8)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                    }
+                    if extraKind.v == .ayah {
+                        Text(verbatim: L("في الفيديو تُتلى الآية بصوت القارئ المختار في الستوري القرآني."))
+                            .font(.caption).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    if let n = note.v {
+                        Text(verbatim: n).font(.caption).foregroundStyle(.orange)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    HStack(spacing: 10) {
+                        Button {
+                            if let img = renderImage() {
+                                UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil); saved.v = true
+                            }
+                        } label: {
+                            Label(saved.v ? L("تم الحفظ") : L("حفظ الصورة"), systemImage: saved.v ? "checkmark" : "square.and.arrow.down")
+                                .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                        }
+                        .buttonStyle(.bordered)
+                        Button {
+                            if let img = renderImage() { shareItem.v = ShareItem(items: [img]) }
+                        } label: {
+                            Label(L("مشاركة الصورة"), systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+                    }
+                    Button {
+                        Task { await makeVideo() }
+                    } label: {
+                        Label(busy.v ? L("جارٍ تجهيز الفيديو…") : L("معاينة الفيديو النهائي"), systemImage: "play.rectangle.fill")
+                            .font(.subheadline.weight(.bold)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(red: 0.03, green: 0.42, blue: 0.33))
+                    .disabled(busy.v)
+                }
+                .padding(16)
+            }
+            .navigationTitle(L("مشاركة التقويم"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { dismiss() } } }
+        }
+        .environment(\.layoutDirection, Lang.direction)
+        .onAppear { vm.loadScenes() }
+        .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
+        .sheet(item: $previewFile.v) { f in
+            StoryVideoPlayerSheet(url: f.url,
+                                  onSave: { UISaveVideoAtPathToSavedPhotosAlbum(f.url.path, nil, nil, nil); saved.v = true },
+                                  onShare: { previewFile.v = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { videoShare.v = StoryShareFile(url: f.url) } },
+                                  saved: saved.v)
+        }
+        .sheet(item: $videoShare.v) { f in
+            ActivityView(items: [f.url]).presentationDetents([.medium, .large]).ignoresSafeArea()
+        }
+    }
+
+    @MainActor private func renderImage() -> UIImage? {
+        let r = ImageRenderer(content: CalendarCardGraphic(info: info, aspect: aspect.v,
+                                                           scenePoster: poster, theme: theme.v, extra: extra))
+        r.scale = 3
+        return r.uiImage
+    }
+
+    private func makeVideo() async {
+        await MainActor.run { busy.v = true; note.v = nil }
+        defer { Task { @MainActor in busy.v = false } }
+        let sh: TsbMedia.Shown? = await MainActor.run {
+            if let b = scene, TsbMedia.ready(b) { return TsbMedia.shown(b) }
+            return vm.shown
+        }
+        guard let sh, FileManager.default.fileExists(atPath: sh.video.path) else {
+            await MainActor.run { note.v = L("الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها.") }
+            return
+        }
+        // Ayah extra: recitation by the story studio's chosen reciter (one ayah file).
+        var recURL: URL? = nil
+        if let e = extra, let g = e.ayah {
+            let (s, a) = MushafData.shared.locate(g)
+            recURL = await StoryAyahAudio.ensure(s, a, rid: vm.reciterID)
+            if recURL == nil {
+                await MainActor.run { note.v = L("تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.") }
+                return
+            }
+        }
+        let renderW: CGFloat = 1080
+        let frame: UIImage? = await MainActor.run {
+            let r = ImageRenderer(content: CalendarCardGraphic(
+                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, extra: extra,
+                transparent: !sceneID.v.isEmpty))
+            r.scale = renderW / 360
+            return r.uiImage
+        }
+        guard let frame else { return }
+        let clear = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }
+        let input = StoryVideoExporter.Input(
+            sceneVideo: sh.video, ambient: nil, ambientVol: 0,
+            recitationVol: Float(vm.recVol), echo: vm.echo,
+            segments: [.init(overlay: clear, tafsirOverlay: nil, recitation: recURL,
+                             autoSeconds: 8, manualSeconds: nil)],
+            frameOverlay: frame,
+            size: CGSize(width: renderW, height: aspect.v == .story ? renderW * 16 / 9 : renderW),
+            preset: AVAssetExportPresetHighestQuality)
+        do {
+            let url = try await StoryVideoExporter.export(input) { _ in }
+            await MainActor.run { previewFile.v = StoryShareFile(url: url) }
+        } catch {
+            await MainActor.run { note.v = L("تعذّر إنشاء الفيديو. حاول مرة أخرى.") }
+        }
+    }
+}

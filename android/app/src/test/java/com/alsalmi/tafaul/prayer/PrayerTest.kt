@@ -47,6 +47,43 @@ class PrayerTest {
         val b = PQibla.bearing(24.7136, 46.6753); assertTrue(b > 240 && b < 250)
     }
 
+
+    /** v5.3.0 b72: our on-device calc vs api.aladhan.com reference (fetched 2026-12-26) for 2026-12-27,
+     *  cities across time zones incl. DST (Sydney). Tolerance 2 min (London Fajr/Isha 3: high-latitude rule). */
+    @Test fun aladhanReference() {
+        init()
+        data class Ref(val loc: PLoc, val method: PMethod, val expect: List<String>, val tol: Int = 2)
+        val refs = listOf(
+            Ref(PLoc("Riyadh", 24.7136, 46.6753, "Asia/Riyadh"), PMethod.ummAlQura, listOf("05:12","06:36","11:54","14:53","17:13","18:43")),
+            Ref(PLoc("Sanaa", 15.3694, 44.1910, "Asia/Aden"), PMethod.muslimWorldLeague, listOf("05:11","06:28","12:04","15:17","17:41","18:53")),
+            Ref(PLoc("Baghdad", 33.3152, 44.3661, "Asia/Baghdad"), PMethod.iraq, listOf("05:36","07:05","12:04","14:44","17:02","18:26")),
+            Ref(PLoc("Cairo", 30.0444, 31.2357, "Africa/Cairo"), PMethod.egyptian, listOf("05:17","06:49","11:56","14:44","17:03","18:26")),
+            Ref(PLoc("London", 51.5074, -0.1278, "Europe/London"), PMethod.muslimWorldLeague, listOf("06:02","08:06","12:02","13:40","15:57","17:55"), tol = 3),
+            Ref(PLoc("NewYork", 40.7128, -74.0060, "America/New_York"), PMethod.northAmerica, listOf("05:57","07:19","11:57","14:17","16:35","17:58")),
+            Ref(PLoc("Jakarta", -6.2088, 106.8456, "Asia/Jakarta"), PMethod.singapore, listOf("04:14","05:39","11:54","15:21","18:08","19:24")),
+            Ref(PLoc("Sydney", -33.8688, 151.2093, "Australia/Sydney"), PMethod.muslimWorldLeague, listOf("04:00","05:44","12:56","16:41","20:08","21:45")),
+        )
+        val out = StringBuilder()
+        for (r in refs) {
+            val t = PCalc.times(day(r.loc.timeZoneID!!, 2026, 12, 27), r.loc, r.method, PMadhab.shafi)!!
+            val f = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).apply { timeZone = r.loc.timeZone }
+            val got = PSalah.entries.map { f.format(java.util.Date(t.time(it))) }
+            out.append("${r.loc.name} ours=$got ref=${r.expect}\n")
+            for (i in got.indices) {
+                fun mins(x: String) = x.substring(0, 2).toInt() * 60 + x.substring(3, 5).toInt()
+                val diff = kotlin.math.abs(mins(got[i]) - mins(r.expect[i]))
+                assertTrue("${r.loc.name} ${PSalah.entries[i]} ours=${got[i]} ref=${r.expect[i]} diff=$diff", diff <= r.tol)
+            }
+        }
+        // embedded cities database loads and searches (GeoNames)
+        val db = PCityDB.all()
+        out.append("citydb=${db.size} sanaa=${PCityDB.search("صنعاء").size} london=${PCityDB.search("london").size}\n")
+        assertTrue(db.size > 35000)
+        assertTrue(PCityDB.search("صنعاء").any { it.tz == "Asia/Aden" })
+        assertTrue(PCityDB.search("london").any { it.tz == "Europe/London" })
+        File("/tmp/prayer_aladhan.txt").writeText(out.toString())
+    }
+
     @Test fun trackerAndPlan() {
         init()
         // Prefs is a process-wide singleton across Robolectric tests: start clean

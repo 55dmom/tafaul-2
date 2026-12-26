@@ -50,6 +50,8 @@ fun RouteScreen(r: Route) = when (r.name) {
     "favorites" -> FavoritesScreen(r)
     "poems" -> PoemsScreen(r)
     "occasions" -> OccasionsScreen(r)
+    "calendar" -> CalendarScreen(r)
+    "home_bg" -> HomeBgScreen(r)
     "notes" -> NotesScreen(r)
     "sources" -> SourcesScreen(r)
     // W4 Trackers

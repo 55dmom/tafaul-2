@@ -278,10 +278,21 @@ object PCities {
         val lat = listOfNotNull(c.nameEn, c.countryEn, c.name, c.country) + c.names.values
         return lat.any { it.lowercase().contains(ql) || it.lowercase().replace("'", "").replace("-", " ").contains(ql.replace("'", "").replace("-", " ")) }
     }
-    fun search(q: String): List<PCity> = merged().filter { matches(it, q) }
+    /** Built-in + server first, then the embedded world database (GeoNames). Empty query: familiar list only. */
+    fun search(q: String): List<PCity> {
+        val base = merged().filter { matches(it, q) }
+        if (q.isBlank()) return base
+        val seen = base.mapTo(HashSet()) { "${(it.lat * 100).toInt()},${(it.lon * 100).toInt()}" }
+        val out = ArrayList(base)
+        for (c in PCityDB.search(q)) {
+            if (seen.add("${(c.lat * 100).toInt()},${(c.lon * 100).toInt()}")) out.add(c)
+            if (out.size >= 120) break
+        }
+        return out
+    }
 
     /** The nearest known city within [maxKm] km, or null. */
-    fun nearest(lat: Double, lon: Double, maxKm: Double = 50.0, list: List<PCity> = merged()): PCity? =
+    fun nearest(lat: Double, lon: Double, maxKm: Double = 50.0, list: List<PCity> = merged() + PCityDB.all()): PCity? =
         list.minByOrNull { PGeo.km(lat, lon, it.lat, it.lon) }?.takeIf { PGeo.km(lat, lon, it.lat, it.lon) <= maxKm }
     fun coordName(lat: Double, lon: Double) = String.format(java.util.Locale.US, "%.2f°, %.2f°", lat, lon)
 }
@@ -471,12 +482,21 @@ object PStore {
     /** Auto-select exact official method when switching into Iraq (18°/17°) or Saudi Arabia (Umm Al-Qura), unless user locked a manual method. */
     private fun autoMethodForLocation(loc: PLoc) {
         if (Prefs.bool("pr.method.manual", false)) return
-        val suggested = when (loc.timeZoneID) {
+        // v5.3.0 b72: a suitable method per country/zone (manual choice always wins, above).
+        val tz = loc.timeZoneID ?: ""
+        val suggested = when (tz) {
             "Asia/Baghdad" -> PMethod.iraq
             "Asia/Riyadh" -> PMethod.ummAlQura
-            else -> null
+            "Africa/Cairo" -> PMethod.egyptian
+            "Asia/Karachi" -> PMethod.karachi
+            "Asia/Dubai" -> PMethod.dubai
+            "Asia/Kuwait" -> PMethod.kuwait
+            "Asia/Qatar" -> PMethod.qatar
+            "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura" -> PMethod.singapore
+            "Europe/Istanbul", "Asia/Istanbul" -> PMethod.turkey
+            else -> if (tz.startsWith("America/")) PMethod.northAmerica else PMethod.muslimWorldLeague
         }
-        if (suggested != null && PMethod.of(Prefs.str("pr.method")) != suggested) {
+        if (PMethod.of(Prefs.str("pr.method")) != suggested) {
             Prefs.setStr("pr.method", suggested.name)
         }
     }
@@ -663,4 +683,55 @@ object PProfile {
     fun add(p: Period) { save((periods + p).sortedByDescending { it.start }) }
     fun delete(p: Period) { save(periods.filter { it.id != p.id }) }
     fun excusedCount(days: List<Long>) = days.count { excused(it) }
+}
+
+/** v5.3.0 b72: embedded world cities (GeoNames, CC BY 4.0): 35,832 cities, 245 countries, 364 time zones.
+ *  assets/cities.tsv — time-zone table, then name / Arabic name / lat / lon / country code / tz index. */
+object PCityDB {
+    @Volatile private var cache: List<PCity>? = null
+    @Volatile private var keys: List<String> = emptyList()
+
+    fun all(): List<PCity> {
+        cache?.let { return it }
+        synchronized(this) {
+            cache?.let { return it }
+            val out = ArrayList<PCity>(); val ks = ArrayList<String>()
+            runCatching {
+                val text = App.ctx.assets.open("cities.tsv").bufferedReader(Charsets.UTF_8).readText()
+                val parts = text.split("\n@@\n")
+                if (parts.size == 2) {
+                    val tzs = parts[0].split("\n")
+                    val arLoc = java.util.Locale("ar"); val enLoc = java.util.Locale.ENGLISH
+                    val countryCache = HashMap<String, Pair<String, String>>()
+                    for (line in parts[1].split("\n")) {
+                        val f = line.split("\t")
+                        if (f.size != 6) continue
+                        val lat = f[2].toDoubleOrNull() ?: continue
+                        val lon = f[3].toDoubleOrNull() ?: continue
+                        val tz = tzs.getOrNull(f[5].toIntOrNull() ?: -1) ?: continue
+                        val (car, cen) = countryCache.getOrPut(f[4]) {
+                            java.util.Locale("", f[4]).getDisplayCountry(arLoc) to java.util.Locale("", f[4]).getDisplayCountry(enLoc)
+                        }
+                        val ar = f[1].ifEmpty { f[0] }
+                        out.add(PCity(ar, car, lat, lon, tz, f[0], cen))
+                        ks.add((f[0] + " " + f[1] + " " + car + " " + cen).lowercase())
+                    }
+                }
+            }
+            keys = ks; cache = out
+            return out
+        }
+    }
+
+    fun search(q0: String, limit: Int = 100): List<PCity> {
+        val q = q0.trim().lowercase()
+        if (q.length < 2) return emptyList()
+        val cities = all()
+        val hits = ArrayList<Pair<Int, PCity>>()
+        for (i in keys.indices) if (keys[i].contains(q)) {
+            hits.add((if (keys[i].startsWith(q)) 0 else 1) to cities[i])
+            if (hits.size >= limit * 4) break
+        }
+        return hits.sortedBy { it.first }.take(limit).map { it.second }
+    }
 }

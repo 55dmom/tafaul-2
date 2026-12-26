@@ -530,7 +530,7 @@ extension RootView {
 
 /// Screens pushed on the home stack (the grid, the suggestion bar, notifications).
 enum Route: Hashable {
-    case home, prayer, tasbeeh, report, progress, fasting, habits, challenge, occasions, favorites
+    case home, prayer, tasbeeh, report, progress, fasting, habits, challenge, occasions, favorites, calendar
     case settings, widgetDesign, profile, poems, prayerSettings
     case mushaf, mushafRead(MushafRange)   // v3.6
     case quit, qibla, adhkar, duas          // tabs
@@ -614,10 +614,10 @@ struct FloatingGlassTabBar: View {
                             .background {
                                 if sel {
                                     Capsule()
-                                        .fill(.ultraThinMaterial)
-                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.03 : 0.07)))   // clearer lens (السالمي 2026-12-21: more transparent, like the video)
+                                        .fill(.ultraThinMaterial.opacity(0.55))
+                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.02 : 0.04)))   // clearer lens (السالمي 2026-12-21: more transparent, like the video)
                                         .overlay(Capsule().strokeBorder(
-                                            LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.12)],
+                                            LinearGradient(colors: [Color.white.opacity(0.75), Color.white.opacity(0.12), Color.white.opacity(0.35)],
                                                            startPoint: .top, endPoint: .bottom),
                                             lineWidth: 0.7))
                                         .matchedGeometryEffect(id: "tabLens", in: pillNS)

@@ -34,7 +34,7 @@ struct HomeView: View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         return ZStack {
-            ThemedBackground(category: store.current.category)
+            HomeBackgroundView(category: store.current.category)
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 14) {
                     DecorBand()             // v3.10: occasion decorations (lanterns, sheep, flags…)
@@ -403,6 +403,7 @@ struct FeatureGrid: View {
         case "habits":
             tile(id, L("عاداتي"), "checklist", .pink, habits.habits.isEmpty ? nil : "\(habits.doneToday.ar)/\(habits.habits.count.ar)") { store.go(.habits) }
         // v3.10 b20 (his ask: «خليهم بنفس شكل الخيارات الباقيه»): one-cell tiles like the others; the full cards live inside
+        case "calendar": tile(id, L("التقويم"), "calendar", Color(red: 0.03, green: 0.42, blue: 0.33), CalendarInfo.today().himyariteLine) { store.go(.calendar) }
         case "occasions": tile(id, L("المناسبات"), "calendar.badge.clock", .orange, HomeView.occasionLine()) { store.go(.occasions) }
         case "challenge": tile(id, L("تحدي الأسبوع"), "flag.checkered", .red, ChallengeStore.shared.def.title) { store.go(.challenge) }
         case "fasting": tile(id, L("الصيام التطوعي"), "calendar", .purple, nil) { store.go(.fasting) }

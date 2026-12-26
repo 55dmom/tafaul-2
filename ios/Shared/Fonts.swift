@@ -249,7 +249,7 @@ struct City: Identifiable {
     var countryAr: String = ""
     var en: String = ""
     var names: [String: String] = [:]
-    var id: String { (ar.isEmpty ? name : ar) + (countryAr.isEmpty ? country : countryAr) }
+    var id: String { (ar.isEmpty ? name : ar) + (countryAr.isEmpty ? country : countryAr) + "|\(lat),\(lon)" }
     var location: SavedLocation { SavedLocation(name: ar.isEmpty ? name : ar, latitude: lat, longitude: lon, timeZoneID: tz) }
 
     static var builtIn: [City] { [
