@@ -893,3 +893,5 @@ Please check updates at: http://tanzil.net/updates/
         .navigationTitle(L("المصادر والتراخيص"))
     }
 }
+
+// b76 retrigger iOS build after queue cancellation
