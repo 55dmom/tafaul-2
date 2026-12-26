@@ -352,7 +352,7 @@ object CalendarCardBitmap {
             Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) })
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
 
-        val fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null) 1f else 0.90f)
+        var fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null) 1f else 0.90f)
         val margin = 54f; val gap = 24f; val colW = (w - margin * 2 - gap) / 2
         fun layout(text: String, size: Float, bold: Boolean, width: Float, maxLines: Int = 4): StaticLayout {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -365,20 +365,21 @@ object CalendarCardBitmap {
         }
         // One neat box: accent icon circle + title + lines. Returns its height.
         fun box(x: Float, y: Float, width: Float, icon: String, title: String?,
-                lines: List<Triple<String, Float, Boolean>>): Float {
+                lines: List<Triple<String, Float, Boolean>>, forcedH: Float = 0f): Float {
             val pad = 26f; val inner = width - pad * 2
             val titleL = title?.let { layout(it, 34f, true, inner, 1) }
             val ls = lines.map { layout(it.first, it.second, it.third, inner) }
             val iconD = 84f * fs
-            val height = pad * 2 + iconD + (titleL?.let { it.height + 14 } ?: 0) +
+            val natural = pad * 2 + iconD + (titleL?.let { it.height + 14 } ?: 0) +
                 ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12
+            val height = maxOf(natural, forcedH)
             val rect = RectF(x, y, x + width, y + height)
             c.drawRoundRect(rect, 44f, 44f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(38, 255, 255, 255) })
             c.drawRoundRect(rect, 44f, 44f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; strokeWidth = 2.5f
                 color = android.graphics.Color.argb(72, 255, 255, 255) })
-            val cx = x + width / 2; var ly = y + pad
+            val cx = x + width / 2; var ly = y + pad + (height - natural) / 2
             c.drawCircle(cx, ly + iconD / 2, iconD / 2,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = argb(accent) })
             val ip = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -392,6 +393,13 @@ object CalendarCardBitmap {
             }
             return height
         }
+        fun measureBox(width: Float, title: String?, lines: List<Triple<String, Float, Boolean>>): Float {
+            val pad = 26f; val inner = width - pad * 2
+            val titleL = title?.let { layout(it, 34f, true, inner, 1) }
+            val ls = lines.map { layout(it.first, it.second, it.third, inner) }
+            return pad * 2 + 84f * fs + (titleL?.let { it.height + 14 } ?: 0) +
+                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12
+        }
         fun row(y: Float, left: (() -> Float)?, right: (() -> Float)?): Float {
             // RTL: first box on the right
             val hs = mutableListOf<Float>()
@@ -400,29 +408,26 @@ object CalendarCardBitmap {
             return y + (hs.maxOrNull() ?: 0f) + gap
         }
 
-        var y = if (square) 44f else 78f
-        fun centered(text: String, size: Float, bold: Boolean) {
-            val l = layout(text, size, bold, w - margin * 2, 1)
-            c.save(); c.translate(margin, y); l.draw(c); c.restore(); y += l.height + 8
-        }
-        centered(L("التقويم"), 36f, true)
-        centered(info.weekday, 76f, true)
-        y += 14
-        if (opt.hijri || opt.gregorian) y = row(y,
-            left = if (opt.gregorian) ({ box(margin, y, colW, "▦", L("التاريخ الميلادي"),
-                listOf(Triple(info.gregorian, 46f, true), Triple(info.weekday, 34f, true))) }) else null,
-            right = if (opt.hijri) ({ box(margin + colW + gap, y, colW, "☾", L("التاريخ الهجري"),
-                listOf(Triple(info.hijri, 46f, true), Triple(info.weekday, 34f, true))) }) else null)
+        // b82 (Marco): measure first, shrink type if needed, stretch rows to fill
+        // the card — every enabled box complete, no clipping, no empty bottom.
+        class Spec(val x: Float, val width: Float, val icon: String, val title: String?,
+                   val lines: List<Triple<String, Float, Boolean>>)
+        val rows = mutableListOf<List<Spec>>()
         val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
         val seasonDates = df.format(Date(info.him.seasonStart)) + " – " + df.format(Date(info.him.seasonEnd))
-        if (opt.yemeni || opt.season) y = row(y,
-            left = if (opt.season) ({ box(margin, y, colW, "❧", L("الموسم الحالي"), listOf(
+        if (opt.hijri || opt.gregorian) rows.add(listOfNotNull(
+            if (opt.hijri) Spec(margin + colW + gap, colW, "☾", L("التاريخ الهجري"),
+                listOf(Triple(info.hijri, 46f, true), Triple(info.weekday, 34f, true))) else null,
+            if (opt.gregorian) Spec(margin, colW, "▦", L("التاريخ الميلادي"),
+                listOf(Triple(info.gregorian, 46f, true), Triple(info.weekday, 34f, true))) else null))
+        if (opt.yemeni || opt.season) rows.add(listOfNotNull(
+            if (opt.yemeni) Spec(margin + colW + gap, colW, "☀", L("التقويم اليمني القديم"), listOf(
+                Triple(info.himyariteLine, 46f, true), Triple(info.himyariteYearsLine, 34f, false),
+                Triple(L(Himyarite.months[info.him.monthIndex].second), 32f, false))) else null,
+            if (opt.season) Spec(margin, colW, "❧", L("الموسم الحالي"), listOf(
                 Triple(info.seasonLine, 46f, true), Triple(seasonDates, 34f, false),
                 Triple(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)) + " · " +
-                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 32f, false))) }) else null,
-            right = if (opt.yemeni) ({ box(margin + colW + gap, y, colW, "☀", L("التقويم اليمني القديم"), listOf(
-                Triple(info.himyariteLine, 46f, true), Triple(info.himyariteYearsLine, 34f, false),
-                Triple(L(Himyarite.months[info.him.monthIndex].second), 32f, false))) }) else null)
+                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 32f, false))) else null))
         if (opt.hadith) info.hadith?.let { hd ->
             val lines = mutableListOf(Triple((hd.prefix?.plus(" ") ?: "") + hd.text, 48f, false))
             Tr.text(hd.trKey)?.let { tr ->
@@ -430,15 +435,15 @@ object CalendarCardBitmap {
                 lines.add(Triple(tr, 36f, false))
             }
             hd.source?.let { lines.add(Triple(L("المصدر") + ": " + it, 34f, true)) }
-            y += box(margin, y, w - margin * 2, "❦", L("حديث اليوم"), lines) + gap
+            rows.add(listOf(Spec(margin, w - margin * 2, "❦", L("حديث اليوم"), lines)))
         }
-        if (opt.moon || opt.remaining) y = row(y,
-            left = if (opt.remaining) ({ box(margin, y, colW, "☀", L("باقي للصيف"), listOf(
-                Triple(L("{0} يوم", Lang.num(info.him.daysToSummer)), 52f, true),
-                Triple(L("باقي للشتاء") + ": " + L("{0} يوم", Lang.num(info.him.daysToWinter)), 36f, false))) }) else null,
-            right = if (opt.moon) ({ box(margin + colW + gap, y, colW, "☾", L("طور القمر"), listOf(
+        if (opt.moon || opt.remaining) rows.add(listOfNotNull(
+            if (opt.moon) Spec(margin + colW + gap, colW, "☾", L("طور القمر"), listOf(
                 Triple(info.moon.name, 46f, true),
-                Triple(L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 36f, false))) }) else null)
+                Triple(L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 36f, false))) else null,
+            if (opt.remaining) Spec(margin, colW, "☀", L("باقي للصيف"), listOf(
+                Triple(L("{0} يوم", Lang.num(info.him.daysToSummer)), 52f, true),
+                Triple(L("باقي للشتاء") + ": " + L("{0} يوم", Lang.num(info.him.daysToWinter)), 36f, false))) else null))
         extra?.let { e ->
             val lines = mutableListOf(Triple(e.text, 48f, false))
             Tr.text(e.trKey)?.let { tr ->
@@ -446,12 +451,39 @@ object CalendarCardBitmap {
                 lines.add(Triple(tr, 36f, false))
             }
             lines.add(Triple(e.sourceLine, 34f, true))
-            y += box(margin, y, w - margin * 2, "✦", null, lines) + gap
+            rows.add(listOf(Spec(margin, w - margin * 2, "✦", null, lines)))
+        }
+        val topPad = if (square) 40f else 72f
+        val bottomPad = if (square) 36f else 56f
+        val telegramH = if (opt.telegram) (if (square) 92f else 112f) else 0f
+        fun headerH(): Float = layout(L("التقويم"), 36f, true, w - margin * 2, 1).height + 8 +
+            layout(info.weekday, 76f, true, w - margin * 2, 1).height + 22
+        fun naturalRows(): List<Float> = rows.map { r -> r.maxOf { measureBox(it.width, it.title, it.lines) } }
+        var avail = h - topPad - bottomPad - telegramH - headerH() - gap * rows.size
+        var nat = naturalRows()
+        if (nat.sum() > avail && nat.sum() > 0) {
+            fs *= (avail / nat.sum()).coerceIn(0.55f, 1f)
+            avail = h - topPad - bottomPad - telegramH - headerH() - gap * rows.size
+            nat = naturalRows()
+        }
+        val stretch = if (nat.sum() > 0) maxOf(1f, avail / nat.sum()) else 1f
+        var y = topPad
+        fun centered(text: String, size: Float, bold: Boolean) {
+            val l = layout(text, size, bold, w - margin * 2, 1)
+            c.save(); c.translate(margin, y); l.draw(c); c.restore(); y += l.height + 8
+        }
+        centered(L("التقويم"), 36f, true)
+        centered(info.weekday, 76f, true)
+        y += 14
+        rows.forEachIndexed { idx, r ->
+            val rh = nat[idx] * stretch
+            r.forEach { sp -> box(sp.x, y, sp.width, sp.icon, sp.title, sp.lines, rh) }
+            y += rh + gap
         }
         if (opt.telegram) {
             // Verified in code: t.me/tafaulapp (NoAccounts51 / share cards).
-            val fy = h - (if (square) 128f else 168f)
-            val rect = RectF(margin, fy, w - margin, h - (if (square) 40f else 64f))
+            val fy = h - bottomPad - telegramH
+            val rect = RectF(margin, fy, w - margin, h - bottomPad)
             c.drawRoundRect(rect, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = android.graphics.Color.argb(38, 255, 255, 255) })
             c.drawRoundRect(rect, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply {

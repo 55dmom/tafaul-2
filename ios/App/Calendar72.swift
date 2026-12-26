@@ -309,10 +309,27 @@ struct CalendarCardGraphic: View {
     var transparent = false             // video: the moving scene shows behind the text
 
     private var story: Bool { aspect == .story }
+    /// Rows actually shown (pairs count once) — drives the fit.
+    private var rowCount: Int {
+        var n = 0
+        if options.hijri || options.gregorian { n += 1 }
+        if options.yemeni || options.season { n += 1 }
+        if options.hadith && info.hadith != nil { n += 1 }
+        if options.moon || options.remaining { n += 1 }
+        if extra != nil { n += 1 }
+        return n
+    }
     private var fs: CGFloat {
-        // Density so every box fits story and square without clipping (extra text shrinks a step).
-        let density: CGFloat = story ? (extra == nil ? 0.94 : 0.84) : (extra == nil ? 0.68 : 0.60)
-        return CGFloat(options.fontScale) * density
+        // b82 (Marco): fit by row count so every enabled box shows complete in
+        // square and story, even at 120% font with extra text; fewer boxes = larger type.
+        let base: CGFloat
+        if story {
+            base = rowCount <= 3 ? 1.02 : rowCount == 4 ? 0.95 : 0.86
+        } else {
+            base = rowCount <= 2 ? 0.92 : rowCount == 3 ? 0.80 : rowCount == 4 ? 0.70 : 0.62
+        }
+        let cap: CGFloat = story ? (rowCount <= 3 ? 1.10 : 0.98) : (rowCount <= 3 ? 0.90 : rowCount == 4 ? 0.76 : 0.68)
+        return min(CGFloat(options.fontScale) * base, cap)
     }
     private var light: Bool { scenePoster == nil && appColors == nil && theme == .warmSand && !transparent }
     private var fg: Color { light ? theme.textPrimary : .white }
@@ -334,13 +351,19 @@ struct CalendarCardGraphic: View {
             } else {
                 LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            VStack(spacing: story ? 9 : 6) {
+            VStack(spacing: story ? 9 : 7) {
                 // Header
-                VStack(spacing: 2) {
-                    Text(verbatim: L("التقويم")).font(.system(size: 12 * fs, weight: .bold)).opacity(0.9)
-                    Text(verbatim: info.weekday)
-                        .font(.system(size: (story ? 26 : 20) * fs, weight: .heavy))
+                if !story && rowCount >= 5 {
+                    Text(verbatim: L("التقويم") + " · " + info.weekday)
+                        .font(.system(size: 17 * fs, weight: .heavy))
                         .lineLimit(1).minimumScaleFactor(0.7)
+                } else {
+                    VStack(spacing: 2) {
+                        Text(verbatim: L("التقويم")).font(.system(size: 12 * fs, weight: .bold)).opacity(0.9)
+                        Text(verbatim: info.weekday)
+                            .font(.system(size: (story ? 26 : 20) * fs, weight: .heavy))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
                 // Hijri | Gregorian
                 if options.hijri || options.gregorian {
@@ -348,13 +371,13 @@ struct CalendarCardGraphic: View {
                         if options.hijri {
                             box(icon: "moon.stars", title: L("التاريخ الهجري")) {
                                 value(info.hijri)
-                                weekdayPill
+                                if story { weekdayPill }
                             }
                         }
                         if options.gregorian {
                             box(icon: "calendar", title: L("التاريخ الميلادي")) {
                                 value(info.gregorian)
-                                weekdayPill
+                                if story { weekdayPill }
                             }
                         }
                     }
@@ -365,8 +388,12 @@ struct CalendarCardGraphic: View {
                         if options.yemeni {
                             box(icon: "sun.max", title: L("التقويم اليمني القديم")) {
                                 value(info.himyariteLine)
-                                sub(info.himyariteYearsLine)
-                                sub(L(Himyarite.months[info.himyarite.monthIndex].meaningKey))
+                                if story {
+                                    sub(info.himyariteYearsLine)
+                                    sub(L(Himyarite.months[info.himyarite.monthIndex].meaningKey))
+                                } else {
+                                    sub(info.himyariteYearsLine + " · " + L(Himyarite.months[info.himyarite.monthIndex].meaningKey))
+                                }
                             }
                         }
                         if options.season {
@@ -384,7 +411,7 @@ struct CalendarCardGraphic: View {
                 }
                 // Hadith (wide)
                 if options.hadith, let h = info.hadith {
-                    box(icon: "book.closed", title: L("حديث اليوم")) {
+                    box(icon: "book.closed", title: !story && info.hadith?.source != nil ? L("حديث اليوم") + " · " + L("المصدر") + ": " + (info.hadith?.source ?? "") : L("حديث اليوم")) {
                         Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
                             .font(.custom("Amiri-Regular", size: (story ? 17 : 14.5) * fs)).lineSpacing(5)
                             .multilineTextAlignment(.center)
@@ -396,7 +423,7 @@ struct CalendarCardGraphic: View {
                             Text(verbatim: t).font(.system(size: 11 * fs)).lineLimit(2)
                                 .multilineTextAlignment(.center).opacity(0.92)
                         }
-                        if let src = h.source { sub(L("المصدر") + ": " + src) }
+                        if story, let src = h.source { sub(L("المصدر") + ": " + src) }
                     }
                 }
                 // Moon | Remaining summer/winter
@@ -404,7 +431,7 @@ struct CalendarCardGraphic: View {
                     HStack(alignment: .top, spacing: 9) {
                         if options.moon {
                             box(icon: "moon", title: L("طور القمر")) {
-                                MoonPhotoView(moon: info.moon, size: 42 * fs)
+                                MoonPhotoView(moon: info.moon, size: (story ? 42 : 30) * fs)
                                 value(info.moon.name)
                                 sub(L("الإضاءة {0}٪", info.moon.percent.ar))
                             }
@@ -433,16 +460,23 @@ struct CalendarCardGraphic: View {
                         if let src = e.source { sub(src) }
                     }
                 }
-                Spacer(minLength: 0)
                 if options.telegram {
                     // Verified in code: NoAccounts51.telegram = https://t.me/tafaulapp
-                    VStack(spacing: 1) {
-                        Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram"))
-                            .font(.system(size: 11.5 * fs, weight: .bold))
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                        Text(verbatim: "t.me/tafaulapp")
-                            .font(.system(size: 11 * fs, weight: .semibold)).opacity(0.92)
-                            .environment(\.layoutDirection, .leftToRight)
+                    Group {
+                        if !story && rowCount >= 5 {
+                            Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram") + " · t.me/tafaulapp")
+                                .font(.system(size: 11.5 * fs, weight: .bold))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                        } else {
+                            VStack(spacing: 1) {
+                                Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram"))
+                                    .font(.system(size: 11.5 * fs, weight: .bold))
+                                    .lineLimit(1).minimumScaleFactor(0.8)
+                                Text(verbatim: "t.me/tafaulapp")
+                                    .font(.system(size: 11 * fs, weight: .semibold)).opacity(0.92)
+                                    .environment(\.layoutDirection, .leftToRight)
+                            }
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
@@ -451,9 +485,10 @@ struct CalendarCardGraphic: View {
                         .strokeBorder(boxStroke, lineWidth: 1))
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, story ? 26 : 16)
-            .padding(.bottom, story ? 22 : 14)
+            .padding(.horizontal, 16)
+            .padding(.top, story ? 24 : 12)
+            .padding(.bottom, story ? 20 : 12)
+            .frame(width: sz.width, height: sz.height)
             .foregroundStyle(fg)
         }
         .frame(width: sz.width, height: sz.height)
@@ -495,8 +530,8 @@ struct CalendarCardGraphic: View {
     private func box<C: View>(icon: String, title: String?, @ViewBuilder content: () -> C) -> some View {
         VStack(spacing: 5 * fs) {
             HStack(spacing: 7 * fs) {
-                Image(systemName: icon).font(.system(size: 13 * fs, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 27 * fs, height: 27 * fs)
+                Image(systemName: icon).font(.system(size: (story ? 13 : 11) * fs, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: (story ? 27 : 22) * fs, height: (story ? 27 : 22) * fs)
                     .background(acc, in: Circle())
                 if let title {
                     Text(verbatim: title).font(.system(size: 12 * fs, weight: .bold))
@@ -506,8 +541,8 @@ struct CalendarCardGraphic: View {
             }
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, 10).padding(.vertical, 9 * fs)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .padding(.horizontal, 10).padding(.vertical, story ? 9 * fs : 6 * fs)
         .background(boxFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(boxStroke, lineWidth: 1))
