@@ -491,8 +491,8 @@ private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.show {
                     val b = HomeLayout.builtin(id)
                     val pk = packs[id]
                     when {
-                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f)) { Sheets.close(); HomeLayout.open(id) }
-                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f)) { Sheets.close(); pk.onClick() }
+                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f), capsule = true) { Sheets.close(); HomeLayout.open(id) }
+                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f), capsule = true) { Sheets.close(); pk.onClick() }
                         else -> Spacer(Modifier.weight(1f))
                     }
                 }
@@ -528,7 +528,7 @@ fun tileSubtitle(id: String): String? = when (id) {
 }
 
 @Composable
-private fun HomeTile(id: String, title: String, icon: String, color: String, sub: String?, modifier: Modifier, onClick: () -> Unit) {
+private fun HomeTile(id: String, title: String, icon: String, color: String, sub: String?, modifier: Modifier, capsule: Boolean = false, onClick: () -> Unit) {
     val t = tt()
     val nt = Remote.newTiles                                        // v5.2 vc67: «جديد» pill
     val isNew = NewBadges.shows(id, nt, Remote.newTilesDays)                             // reads NewBadges.seen (state) → recomposes when opened
@@ -539,7 +539,7 @@ private fun HomeTile(id: String, title: String, icon: String, color: String, sub
             ListRow(L("تخصيص الشاشة الرئيسية"), "squares-four", "teal", onClick = { Sheets.close(); Nav.go("home_customize") })
             if (id != "settings") ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })
         }
-    }, padding = PaddingValues(horizontal = 12.dp), corner = 18.dp) {
+    }, padding = PaddingValues(horizontal = if (capsule) 16.dp else 12.dp), corner = if (capsule) 32.dp else 18.dp)   // b76: separate liquid capsule {
         Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             ThemedTile(icon, color, 34.dp, tileId = id)   // v4.9.6: iOS 34 pt
             Spacer(Modifier.width(10.dp))

@@ -358,7 +358,7 @@ struct FeatureGrid: View {
     @StateObject private var catAnchor = Box<CGRect>(.zero)   // b75: the tapped category tile's frame (global)
     @StateObject private var catShown = Box(false)            // b75: popup expansion state
     @StateObject private var catDrag = Box<CGFloat>(0)
-    @AppStorage("cat.blur") private var catBlur = 22.0   // b75: backdrop blur % (20-25 default)
+    @AppStorage("cat.blur30") private var catBlur = 30.0   // b76: backdrop blur % (30 default, Marco)
 
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
@@ -442,8 +442,9 @@ struct FeatureGrid: View {
         return GeometryReader { geo in
             let cardW = min(geo.size.width - 32, 360)
             let rowH: CGFloat = 56
-            let listH = CGFloat(ids.count) * rowH + CGFloat(max(0, ids.count - 1)) * 8
-            let cardH = min(geo.size.height - 64, 38 + 14 + listH + 36)
+            // b76: separate liquid-glass capsules with a small gap, no single stuck card
+            let listH = CGFloat(ids.count) * rowH + CGFloat(max(0, ids.count - 1)) * 10
+            let cardH = min(geo.size.height - 64, 58 + 10 + listH)
             let anchor = catAnchor.v
             // Grow from the tile: card sits just below it when there is room, else above it,
             // always clamped inside safe margins.
@@ -464,7 +465,7 @@ struct FeatureGrid: View {
                 Color.black.opacity(catShown.v ? 0.18 : 0)
                     .ignoresSafeArea()
                     .onTapGesture { closeCategory() }
-                VStack(spacing: 14) {
+                VStack(spacing: 10) {
                     HStack(spacing: 10) {
                         SafeSymbol56(name: c.icon, size: 18)
                             .frame(width: 38, height: 38)
@@ -484,28 +485,28 @@ struct FeatureGrid: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(L("إغلاق"))
                     }
+                    .padding(.horizontal, 14).frame(width: cardW, height: 58)
+                    .glassCapsule(interactive: false)
                     ScrollView(showsIndicators: false) {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 10) {
                             ForEach(Array(ids.enumerated()), id: \.element) { idx, id in
+                                // b76: each button its own liquid-glass capsule, popping
+                                // out of the category tile with a light spring, small gap
                                 tileView(id, plain: true) { act in closeCategory(act) }
-                                    .frame(width: cardW - 36, height: rowH)
+                                    .frame(width: cardW, height: rowH)
                                     .opacity(catShown.v ? 1 : 0)
-                                    .offset(y: catShown.v ? 0 : 14)
-                                    .animation(.spring(response: 0.38, dampingFraction: 0.74)
-                                        .delay(Double(idx) * 0.035), value: catShown.v)
+                                    .scaleEffect(catShown.v ? 1 : 0.62)
+                                    .offset(x: catShown.v ? 0 : dx * 0.55,
+                                            y: catShown.v ? 0 : dy * 0.35 + 16)
+                                    .animation(.spring(response: 0.42, dampingFraction: 0.68)
+                                        .delay(Double(idx) * 0.04), value: catShown.v)
                             }
                         }
                     }
-                    .frame(height: min(listH, max(rowH, cardH - 88)))
+                    .frame(height: min(listH, max(rowH, cardH - 68)))
                 }
                 .foregroundStyle(fg)
-                .padding(18)
                 .frame(width: cardW, height: cardH)
-                .background(dark ? Color(red: 0.11, green: 0.12, blue: 0.15) : Color.white,
-                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.07), lineWidth: 1))
-                .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
                 .scaleEffect(catShown.v ? 1 : max(0.30, anchor.width / max(cardW, 1)),
                              anchor: UnitPoint(x: 0.5 + dx / max(cardW, 1), y: 0.5 + dy / max(cardH, 1)))
                 .offset(x: catShown.v ? 0 : dx, y: (catShown.v ? 0 : dy) + catDrag.v)
@@ -602,7 +603,7 @@ struct FeatureGrid: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(fg)
-            .padding(.horizontal, 12).frame(height: plain ? 56 : 64)
+            .padding(.horizontal, plain ? 16 : 12).frame(height: plain ? 56 : 64)
             .modifier(TileSurface75(plain: plain, dark: scheme == .dark))
             .overlay(alignment: .topTrailing) {                           // v5.2 b53: RTL → top-left corner (the icon is on the right)
                 if newB.shows(id, in: nt, days: remote.config.newTilesDays) {
@@ -756,12 +757,8 @@ private struct TileSurface75: ViewModifier {
     let plain: Bool; let dark: Bool
     func body(content: Content) -> some View {
         if plain {
-            content
-                .background(dark ? Color.white.opacity(0.07) : Color(red: 0.97, green: 0.97, blue: 0.98),
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(dark ? 0.12 : 0.07), lineWidth: 1))
-                .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
+            // b76: separate liquid-glass capsule (respects «تأثير الزجاج الشفاف» on/off)
+            content.glassCapsule(interactive: true)
         } else {
             content.glassCard(18, interactive: true)
         }

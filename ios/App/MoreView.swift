@@ -482,7 +482,7 @@ struct ThemePickerView: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage("glass.mode") private var glassMode = ""          // v3.10 b18
     @AppStorage("glass.default") private var glassDefault = false
-    @AppStorage("cat.blur") private var catBlur = 22.0   // b75: category backdrop blur %
+    @AppStorage("cat.blur30") private var catBlur = 30.0   // b76: backdrop blur % (30 default, Marco)
     @Namespace private var modeLens
 
     // b76 (Marco): NO full-screen blur while switching appearance. The liquid-glass
