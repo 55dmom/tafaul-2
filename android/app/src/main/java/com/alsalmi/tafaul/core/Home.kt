@@ -1,6 +1,9 @@
 package com.alsalmi.tafaul
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -428,67 +431,75 @@ internal fun FeatureGrid() {
             else -> Spacer(modifier)
         }
     }
-    // b74: pinned tiles, then one tile per category ("cat:<id>"), then uncategorized (pack) tiles; or every tile flat.
-    val cells: List<String> = if (HomeLayout.grouped) {
-        HomeLayout.pinnedTiles() + HomeLayout.visibleCategories().map { "cat:" + it.id } + HomeLayout.uncategorizedTiles()
-    } else HomeLayout.visibleTiles()
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (row in cells.chunked(2)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (id in row) {
-                    val c = if (id.startsWith("cat:")) HomeLayout.categories.firstOrNull { it.id == id.drop(4) } else null
-                    if (c != null) CategoryTile(c, Modifier.weight(1f)) else tileCell(id, Modifier.weight(1f))
+    // b77 accordion (Marco): pinned tiles, then each category a full-width strip;
+    // tapping it opens its tiles underneath, one category open at a time (last open saved).
+    if (HomeLayout.grouped) {
+        Prefs.watch()
+        val openCat = Prefs.str("cat.open", "quran") ?: "quran"
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (row in HomeLayout.pinnedTiles().chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (id in row) tileCell(id, Modifier.weight(1f))
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+            for (c in HomeLayout.visibleCategories()) {
+                val open = openCat == c.id
+                CategoryHeader(c, open) { Prefs.setStr("cat.open", if (open) "" else c.id) }
+                AnimatedVisibility(visible = open,
+                    enter = expandVertically(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+                    exit = shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)) + fadeOut()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (row in HomeLayout.visibleCategoryTiles(c).chunked(2)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                for (id in row) tileCell(id, Modifier.weight(1f))
+                                if (row.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+            for (row in HomeLayout.uncategorizedTiles().chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (id in row) tileCell(id, Modifier.weight(1f))
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (row in HomeLayout.visibleTiles().chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (id in row) tileCell(id, Modifier.weight(1f))
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
-/** b74: one calm white tile per category; tapping opens its bottom sheet (swipe down closes). */
+/** b77: category strip (icon + name + count); tapping opens/closes its accordion. */
 @Composable
-private fun CategoryTile(c: HomeLayout.HomeCategory, modifier: Modifier) {
+private fun CategoryHeader(c: HomeLayout.HomeCategory, open: Boolean, onClick: () -> Unit) {
     val t = tt()
     val n = HomeLayout.visibleCategoryTiles(c).size
+    val rot by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "catChevron")
     Box(
-        modifier.height(64.dp).clip(RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(18.dp))
             .background(if (t.dark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.94f))
             .border(1.dp, t.fg.copy(alpha = if (t.dark) 0.14f else 0.08f), RoundedCornerShape(18.dp))
-            .then(clickMod({ openCategorySheet(c) })),
+            .then(clickMod(onClick)),
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             ThemedTile(c.icon, c.color, 34.dp, tileId = "cat_" + c.id)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Txt(L(c.titleKey), size = 14.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Txt(L(c.titleKey), size = 15.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Txt(L("{0} أزرار", Lang.num(n)), size = 11.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.65f), maxLines = 1)
             }
-            PIcon("caret-right", t.fg.copy(alpha = 0.4f), 14.dp)
+            Box(Modifier.rotate(rot)) { PIcon("caret-down", t.fg.copy(alpha = 0.45f), 16.dp) }
         }
     }
-}
-
-private fun openCategorySheet(c: HomeLayout.HomeCategory) = Sheets.showFloating {   // b76: floating capsules, no box/title
-    val t = tt()
-    val ids = HomeLayout.visibleCategoryTiles(c)
-    val packs = HomeLayout.packTiles().associateBy { it.id }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (row in ids.chunked(1)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (id in row) {
-                    val b = HomeLayout.builtin(id)
-                    val pk = packs[id]
-                    when {
-                        b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey), b.icon, b.color, tileSubtitle(id), Modifier.weight(1f), capsule = true) { Sheets.close(); HomeLayout.open(id) }
-                        pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle, Modifier.weight(1f), capsule = true) { Sheets.close(); pk.onClick() }
-                        else -> Spacer(Modifier.weight(1f))
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-    Spacer(Modifier.height(8.dp))
 }
 
 private fun safe(f: () -> String?): String? = runCatching { f() }.getOrNull()?.takeIf { it.isNotBlank() }

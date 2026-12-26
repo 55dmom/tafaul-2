@@ -354,38 +354,55 @@ struct FeatureGrid: View {
     @ObservedObject private var goalsS = DailyGoalsStore.shared
     @ObservedObject private var newB = NewBadges.shared              // v5.2 b53: «جديد» pills
 
-    @StateObject private var openCat = Box<HomeCategory?>(nil)
-    @StateObject private var catAnchor = Box<CGRect>(.zero)   // b75: the tapped category tile's frame (global)
-    @StateObject private var catShown = Box(false)            // b75: popup expansion state
-    @StateObject private var catDrag = Box<CGFloat>(0)
-    @AppStorage("cat.blur35") private var catBlur = 35.0   // b76: backdrop blur % (35 default, Marco)
+    @AppStorage("cat.open") private var openCatId = "quran"   // b77: accordion, last open category
 
     var body: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-        LazyVGrid(columns: cols, spacing: 10) {
-            if layout.grouped {
-                // b74: المصحف + بطاقة ستوري pinned, then one tile per category, then uncategorized (server) tiles
-                ForEach(Array(layout.pinnedTiles(remote).enumerated()), id: \.element) { idx, id in
-                    tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+        if layout.grouped {
+            // b77 accordion (Marco): pinned tiles, then each category a full-width strip;
+            // tapping it opens its tiles underneath, one category open at a time.
+            VStack(spacing: 10) {
+                LazyVGrid(columns: cols, spacing: 10) {
+                    ForEach(Array(layout.pinnedTiles(remote).enumerated()), id: \.element) { idx, id in
+                        tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+                    }
                 }
                 ForEach(layout.visibleCategories(remote)) { c in
-                    categoryTile(c)
-                        .contextMenu {
-                            Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
-                            Button { withAnimation { layout.toggleCategory(c.id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
+                    VStack(spacing: 10) {
+                        categoryHeader(c)
+                            .contextMenu {
+                                Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
+                                Button { withAnimation { layout.toggleCategory(c.id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
+                            }
+                        if openCatId == c.id {
+                            LazyVGrid(columns: cols, spacing: 10) {
+                                ForEach(Array(layout.visibleCategoryTiles(c, remote).enumerated()), id: \.element) { idx, id in
+                                    tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+                                }
+                            }
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .move(edge: .top).combined(with: .opacity)))
                         }
+                    }
                 }
-                ForEach(layout.uncategorizedTiles(remote), id: \.self) { id in
-                    tileView(id).contextMenu { tileMenu(id) }
+                let loose = layout.uncategorizedTiles(remote)
+                if !loose.isEmpty {
+                    LazyVGrid(columns: cols, spacing: 10) {
+                        ForEach(loose, id: \.self) { id in
+                            tileView(id).contextMenu { tileMenu(id) }
+                        }
+                    }
                 }
-            } else {
-                // v3.7: order, hidden tiles and server tiles come from «تخصيص الشاشة الرئيسية» + downloaded content
+            }
+            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: openCatId)
+        } else {
+            LazyVGrid(columns: cols, spacing: 10) {
                 ForEach(Array(layout.visibleTiles(remote).enumerated()), id: \.element) { idx, id in
                     tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
                 }
             }
         }
-        .fullScreenCover(item: $openCat.v) { c in categoryPopup(c) }
     }
 
     @ViewBuilder private func tileMenu(_ id: String) -> some View {
@@ -395,119 +412,41 @@ struct FeatureGrid: View {
         }
     }
 
-    /// b74: one calm white tile per category; tapping opens its bottom sheet.
-    private func categoryTile(_ c: HomeCategory) -> some View {
+    /// b77: category strip (icon + name + count); tapping opens/closes its accordion.
+    private func categoryHeader(_ c: HomeCategory) -> some View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
         let n = layout.visibleCategoryTiles(c, remote).count
-        return GeometryReader { geo in
-          Button { catAnchor.v = geo.frame(in: .global); catShown.v = false; catDrag.v = 0; openCat.v = c } label: {
+        let open = openCatId == c.id
+        return Button {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+                openCatId = open ? "" : c.id
+            }
+        } label: {
             HStack(spacing: 10) {
                 SafeSymbol56(name: c.icon, size: 17)
                     .frame(width: 34, height: 34)
                     .tileStyle56(c.color, radius: 10)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: c.title).font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(verbatim: c.title).font(.system(size: 15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                     Text(verbatim: L("{0} أزرار", n.ar)).font(.system(size: 11, weight: .semibold)).opacity(0.65).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).opacity(0.4)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .bold)).opacity(0.45)
+                    .rotationEffect(.degrees(open ? 180 : 0))
             }
             .foregroundStyle(fg)
-            .padding(.horizontal, 12).frame(height: 64)
+            .padding(.horizontal, 14).frame(height: 62)
             .background(dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color.primary.opacity(dark ? 0.14 : 0.08), lineWidth: 1))
-          }
-          .buttonStyle(PressableStyle())
-          .accessibilityLabel(Text(verbatim: c.title))
+            .shadow(color: .black.opacity(dark ? 0.18 : 0.05), radius: 6, y: 2)
         }
-        .frame(height: 64)
-    }
-
-    private func closeCategory(_ then: (() -> Void)? = nil) {
-        withAnimation(.spring(response: 0.30, dampingFraction: 0.86)) { catShown.v = false; catDrag.v = 0 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) { openCat.v = nil; then?() }
-    }
-
-    /// b75: category popup in the style Marco chose — tapping a category tile (icon + name)
-    /// grows its buttons as an elegant vertical list out of the tile itself, the home behind
-    /// blurs quietly, and tapping anywhere outside closes it back to Home. Complete inside
-    /// safe margins (nothing clipped), light shadow only, no crystal glass.
-    private func categoryPopup(_ c: HomeCategory) -> some View {
-        let dark = scheme == .dark
-        let fg = Palette.fg(dark: dark)
-        let ids = layout.visibleCategoryTiles(c, remote)
-        return GeometryReader { geo in
-            let cardW = min(geo.size.width - 32, 360)
-            let rowH: CGFloat = 56
-            // b76: separate liquid-glass capsules with a small gap, no single stuck card
-            let listH = CGFloat(ids.count) * rowH + CGFloat(max(0, ids.count - 1)) * 10
-            let cardH = min(geo.size.height - 64, listH)   // b76: no container/header, floating capsules only
-            let anchor = catAnchor.v
-            // Grow from the tile: card sits just below it when there is room, else above it,
-            // always clamped inside safe margins.
-            let belowY = anchor.maxY + 10 + cardH / 2
-            let aboveY = anchor.minY - 10 - cardH / 2
-            let fitsBelow = anchor.maxY + 10 + cardH <= geo.size.height - 24
-            let cy = anchor == .zero ? geo.size.height / 2
-                : min(max(fitsBelow ? belowY : aboveY, cardH / 2 + 24), geo.size.height - cardH / 2 - 24)
-            let cx = anchor == .zero ? geo.size.width / 2
-                : min(max(anchor.midX, cardW / 2 + 16), geo.size.width - cardW / 2 - 16)
-            let dx = anchor == .zero ? 0 : anchor.midX - cx
-            let dy = anchor == .zero ? 0 : anchor.midY - cy
-            ZStack {
-                // b76: strong crystal blur so what is underneath barely shows (35% default)
-                Rectangle().fill(.regularMaterial)
-                    .opacity(catShown.v ? min(1, max(catBlur, 0) / 100 + 0.45) : 0)
-                    .ignoresSafeArea()
-                    .onTapGesture { closeCategory() }
-                Color.black.opacity(catShown.v ? 0.18 : 0)
-                    .ignoresSafeArea()
-                    .onTapGesture { closeCategory() }
-                VStack(spacing: 10) {
-                    ScrollView(showsIndicators: false) {
-                        VStack(spacing: 10) {
-                            ForEach(Array(ids.enumerated()), id: \.element) { idx, id in
-                                // b76: each button its own liquid-glass capsule, popping
-                                // out of the category tile with a light spring, small gap
-                                tileView(id, plain: true) { act in closeCategory(act) }
-                                    .frame(width: cardW, height: rowH)
-                                    .opacity(catShown.v ? 1 : 0)
-                                    .scaleEffect(catShown.v ? 1 : 0.62)
-                                    .offset(x: catShown.v ? 0 : dx * 0.55,
-                                            y: catShown.v ? 0 : dy * 0.35 + 16)
-                                    .animation(.spring(response: 0.42, dampingFraction: 0.68)
-                                        .delay(Double(idx) * 0.04), value: catShown.v)
-                            }
-                        }
-                    }
-                    .frame(height: min(listH, cardH))
-                }
-                .foregroundStyle(fg)
-                .frame(width: cardW, height: cardH)
-                .scaleEffect(catShown.v ? 1 : max(0.30, anchor.width / max(cardW, 1)),
-                             anchor: UnitPoint(x: 0.5 + dx / max(cardW, 1), y: 0.5 + dy / max(cardH, 1)))
-                .offset(x: catShown.v ? 0 : dx, y: (catShown.v ? 0 : dy) + catDrag.v)
-                .opacity(catShown.v ? 1 : 0)
-                .position(x: cx, y: cy + catDrag.v * 0)
-                .gesture(DragGesture(minimumDistance: 12)
-                    .onChanged { v in if v.translation.height > 0 { catDrag.v = v.translation.height } }
-                    .onEnded { v in
-                        if v.translation.height > 90 { closeCategory() }
-                        else { withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) { catDrag.v = 0 } }
-                    })
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-        .background(ClearPopupBackground())
-        .environment(\.layoutDirection, Lang.direction)
-        .onAppear {
-            DispatchQueue.main.async {
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) { catShown.v = true }   // light professional pop
-            }
-        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(Text(verbatim: c.title))
+        .accessibilityValue(Text(verbatim: open ? L("مفتوح") : L("مغلق")))
     }
 
     @ViewBuilder private func tileView(_ id: String, plain: Bool = false, wrap: @escaping (@escaping () -> Void) -> Void = { $0() }) -> some View {
@@ -731,7 +670,7 @@ extension HomeView {
     }
 }
 
-// MARK: - b75 category popup helpers (plain surface, very light shadow; transparent cover)
+// MARK: - tile surface
 
 private struct TileSurface75: ViewModifier {
     let plain: Bool; let dark: Bool
@@ -745,15 +684,3 @@ private struct TileSurface75: ViewModifier {
     }
 }
 
-private struct ClearPopupBackground: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView()
-        DispatchQueue.main.async {
-            v.superview?.superview?.backgroundColor = .clear
-            var p = v.superview
-            while let cur = p { cur.backgroundColor = .clear; p = cur.superview }
-        }
-        return v
-    }
-    func updateUIView(_ uiView: UIView, context: Context) {}
-}
