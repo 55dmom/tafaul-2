@@ -336,7 +336,7 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
 }
 
 object CalendarCardBitmap {
-    class Options(val hijri: Boolean = true, val gregorian: Boolean = true, val yemeni: Boolean = true,
+    data class Options(val hijri: Boolean = true, val gregorian: Boolean = true, val yemeni: Boolean = true,
                   val season: Boolean = true, val hadith: Boolean = true, val moon: Boolean = true,
                   val remaining: Boolean = true, val telegram: Boolean = true, val fontScale: Float = 1f)
 

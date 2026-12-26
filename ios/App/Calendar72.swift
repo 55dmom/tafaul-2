@@ -291,7 +291,7 @@ struct CalendarExtra {
 
 /// b80 (Marco): share-card customization — every box show/hide, font size, Telegram line.
 /// Persisted in the sheet (AppStorage) and reflected instantly in preview/image/video.
-struct CalendarCardOptions {
+struct CalendarCardOptions: Equatable {
     var hijri = true, gregorian = true, yemeni = true, season = true
     var hadith = true, moon = true, remaining = true, telegram = true
     var fontScale = 1.0
@@ -363,6 +363,11 @@ struct CalendarCardGraphic: View {
                         Text(verbatim: info.weekday)
                             .font(.system(size: (story ? 26 : 20) * fs, weight: .heavy))
                             .lineLimit(1).minimumScaleFactor(0.7)
+                        HStack(spacing: 6) {
+                            Capsule().fill(acc.opacity(0.35)).frame(width: 34 * fs, height: 2)
+                            Circle().fill(acc).frame(width: 5 * fs, height: 5 * fs)
+                            Capsule().fill(acc.opacity(0.35)).frame(width: 34 * fs, height: 2)
+                        }
                     }
                 }
                 // Hijri | Gregorian
@@ -480,9 +485,10 @@ struct CalendarCardGraphic: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
-                    .background(boxFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(boxStroke, lineWidth: 1))
+                    .background(boxFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(LinearGradient(colors: [acc.opacity(0.55), boxStroke],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
                 }
             }
             .padding(.horizontal, 16)
@@ -532,7 +538,7 @@ struct CalendarCardGraphic: View {
             HStack(spacing: 7 * fs) {
                 Image(systemName: icon).font(.system(size: (story ? 13 : 11) * fs, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: (story ? 27 : 22) * fs, height: (story ? 27 : 22) * fs)
-                    .background(acc, in: Circle())
+                    .background(LinearGradient(colors: [acc, acc.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
                 if let title {
                     Text(verbatim: title).font(.system(size: 12 * fs, weight: .bold))
                         .foregroundStyle(light ? acc : fg.opacity(0.92))
@@ -543,9 +549,12 @@ struct CalendarCardGraphic: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 10).padding(.vertical, story ? 9 * fs : 6 * fs)
-        .background(boxFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(boxStroke, lineWidth: 1))
+        .background(LinearGradient(colors: [boxFill, boxFill.opacity(0.55)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .strokeBorder(LinearGradient(colors: [acc.opacity(0.50), boxStroke],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
     }
 }
 
@@ -592,6 +601,12 @@ struct CalendarShareSheet: View {
             : themeStore.palette.accent(dark: true)
     }
 
+    private var previewKey: String {
+        [aspect.v.rawValue, theme.v.rawValue, sceneID.v, extraKind.v.rawValue,
+         String(extraIdx.v), String(showHijri), String(showGregorian), String(showYemeni),
+         String(showSeason), String(showHadith), String(showMoon), String(showRemaining),
+         String(showTelegram), String(fontScale)].joined(separator: "|")
+    }
     private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
     private var poster: UIImage? { scene.flatMap { vm.poster($0) } }
 
@@ -642,12 +657,15 @@ struct CalendarShareSheet: View {
 
                     // Preview
                     let k: CGFloat = aspect.v == .story ? 0.52 : 0.72
+                    // b83 (Marco): clean redraw — identity per state, animations off,
+                    // no shadow/compositing leftovers stacking old and new previews.
                     CalendarCardGraphic(info: info, aspect: aspect.v, scenePoster: poster,
                                         theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options)
                         .scaleEffect(k)
                         .frame(width: aspect.v.size.width * k, height: aspect.v.size.height * k)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .shadow(color: .black.opacity(0.10), radius: 8, y: 3)
+                        .id(previewKey)
+                        .transaction { $0.animation = nil }
 
                     // Backgrounds: the app's normal themes + its moving-background library
                     Text(verbatim: L("الخلفية")).font(.subheadline.weight(.bold))
@@ -787,6 +805,7 @@ struct CalendarShareSheet: View {
                     .disabled(busy.v)
                 }
                 .padding(16)
+                .transaction { $0.animation = nil }
             }
             .navigationTitle(L("مشاركة التقويم"))
             .navigationBarTitleDisplayMode(.inline)
