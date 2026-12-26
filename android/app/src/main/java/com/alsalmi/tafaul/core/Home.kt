@@ -93,7 +93,7 @@ object HomeLayout {
     // b74 «تصنيف أزرار الرئيسية» (approved by Marco): two pinned tiles + six categories,
     // each category one tile on Home opening a calm bottom sheet with its tiles.
     data class HomeCategory(val id: String, val titleKey: String, val icon: String, val color: String, val tiles: List<String>)
-    val pinned = listOf("mushaf", "story", "tasbeeh", "asma")   // b81 (Marco): tasbeeh + Asma prominent too
+    val pinned = listOf("mushaf", "story", "tasbeeh", "asma")   // b81 (Marco): tasbeeh + Asma prominent beside Mushaf/story, out of adhkar category
     val categories = listOf(
         HomeCategory("quran", "القرآن والتلاوة", "book-open", "mushaf", listOf("khatma", "wird", "hifz", "favorites")),
         HomeCategory("prayer_time", "الصلاة والوقت", "clock", "indigo", listOf("prayer", "qibla", "calendar", "occasions", "fasting", "countries")),
