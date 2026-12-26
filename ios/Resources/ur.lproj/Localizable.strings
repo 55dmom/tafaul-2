@@ -3171,5 +3171,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>زمرے کے پس منظر کی دھندلاہٹ</string>
 	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
 	<string>زمرے کے بٹن کھلنے پر پیچھے کی اسکرین کتنی دھندلی ہو۔</string>
+	<key>تخصيص البطاقة</key>
+	<string>کارڈ حسب ضرورت بنائیں</string>
+	<key>سطر Telegram</key>
+	<string>Telegram سطر</string>
 </dict>
 </plist>

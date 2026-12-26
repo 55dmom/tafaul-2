@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -244,10 +245,11 @@ fun CalendarScreen(r: Route) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
-    var square by remember { mutableStateOf(false) }
-    var extraKind by remember { mutableIntStateOf(0) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry
+    Prefs.watch()
+    var square by remember { mutableStateOf(Prefs.bool("calcard.square")) }
+    var extraKind by remember { mutableIntStateOf(Prefs.int("calcard.extra")) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry
     var extraIdx by remember { mutableIntStateOf(0) }
-    var presetIdx by remember { mutableIntStateOf(-1) }   // b78: -1 = app theme colours
+    var presetIdx by remember { mutableIntStateOf(Prefs.int("calcard.preset", -1)) }   // -1 = app theme colours
     val t = tt()
     val kinds = listOf("بدون نص إضافي", "ذكر", "حكمة", "شعر وتحفيز")
     val extra: Phrase? = when (extraKind) {
@@ -256,14 +258,33 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
         3 -> Phrases.all.filter { it.kind == Kind.verse }
         else -> emptyList()
     }.let { if (it.isEmpty()) null else it[kotlin.math.abs(extraIdx) % it.size] }
+    // b80: every box show/hide + font size, saved (Marco)
+    val opt = CalendarCardBitmap.Options(
+        hijri = Prefs.bool("calcard.hijri", true), gregorian = Prefs.bool("calcard.gregorian", true),
+        yemeni = Prefs.bool("calcard.yemeni", true), season = Prefs.bool("calcard.season", true),
+        hadith = Prefs.bool("calcard.hadith", true), moon = Prefs.bool("calcard.moon", true),
+        remaining = Prefs.bool("calcard.remaining", true), telegram = Prefs.bool("calcard.telegram", true),
+        fontScale = Prefs.int("calcard.font", 100) / 100f)
+    val colors = if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true)
+    val preview = remember(info, square, presetIdx, extra, opt) {
+        CalendarCardBitmap.render(info, square, colors, t.accent, extra, opt)
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)
+            .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Txt(L("مشاركة التقويم"), size = 18.sp, weight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!square, { square = false }, { Txt(L("ستوري 9:16"), size = 13.sp) })
-                FilterChip(square, { square = true }, { Txt(L("مربع 1:1"), size = 13.sp) })
+                FilterChip(!square, { square = false; Prefs.setBool("calcard.square", false) }, { Txt(L("ستوري 9:16"), size = 13.sp) })
+                FilterChip(square, { square = true; Prefs.setBool("calcard.square", true) }, { Txt(L("مربع 1:1"), size = 13.sp) })
             }
+            Image(preview.asImageBitmap(), null,
+                Modifier.fillMaxWidth(if (square) 0.82f else 0.62f)
+                    .aspectRatio(if (square) 1f else 9f / 16f)
+                    .align(Alignment.CenterHorizontally)
+                    .clip(RoundedCornerShape(18.dp)),
+                contentScale = ContentScale.FillBounds)
             Txt(L("الخلفية"), size = 14.sp, weight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HomeBg.presets.forEachIndexed { i, p ->
@@ -272,21 +293,41 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
                             .background(Brush.linearGradient(p.second))
                             .border(if (presetIdx == i) 2.5.dp else 1.dp,
                                 if (presetIdx == i) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f), CircleShape)
-                            .clickable { presetIdx = i },
+                            .clickable { presetIdx = i; Prefs.setInt("calcard.preset", i) },
                     )
                 }
             }
             Txt(L("نص إضافي واحد (اختياري)"), size = 14.sp, weight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 kinds.forEachIndexed { i, k ->
-                    FilterChip(extraKind == i, { extraKind = i; extraIdx = 0 }, { Txt(L(k), size = 13.sp) })
+                    FilterChip(extraKind == i, { extraKind = i; extraIdx = 0; Prefs.setInt("calcard.extra", i) }, { Txt(L(k), size = 13.sp) })
                 }
                 if (extraKind != 0) OutlinedButton(onClick = { extraIdx++ }) { Txt(L("تغيير النص"), size = 13.sp) }
             }
-            extra?.let { Text(it.text, fontSize = 15.sp, lineHeight = 24.sp, maxLines = 3) }
-            Button(onClick = {
-                ShareHub.image(CalendarCardBitmap.render(info, square, if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true), extra))
-            }, modifier = Modifier.fillMaxWidth(),
+            Txt(L("تخصيص البطاقة"), size = 14.sp, weight = FontWeight.Bold)
+            val toggles = listOf(
+                "calcard.hijri" to "التاريخ الهجري", "calcard.gregorian" to "التاريخ الميلادي",
+                "calcard.yemeni" to "التقويم اليمني القديم", "calcard.season" to "الموسم الحالي",
+                "calcard.hadith" to "حديث اليوم", "calcard.moon" to "طور القمر",
+                "calcard.remaining" to "باقي للصيف", "calcard.telegram" to "سطر Telegram")
+            toggles.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (key, title) ->
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            Txt(L(title), Modifier.weight(1f), size = 13.sp, weight = FontWeight.SemiBold)
+                            Switch(Prefs.bool(key, true), { Prefs.setBool(key, it) })
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt(L("حجم الخط"), size = 13.sp, weight = FontWeight.SemiBold)
+                Slider(Prefs.int("calcard.font", 100).toFloat(),
+                    { Prefs.setInt("calcard.font", it.toInt()) },
+                    Modifier.weight(1f), valueRange = 85f..120f, steps = 6)
+                Txt(Lang.num(Prefs.int("calcard.font", 100)) + "٪", size = 12.sp, weight = FontWeight.Bold)
+            }
+            Button(onClick = { ShareHub.image(preview) }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
                 Txt(L("مشاركة الصورة"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
             }
@@ -295,57 +336,109 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
 }
 
 object CalendarCardBitmap {
-    fun render(info: CalendarInfo, square: Boolean, colors: List<Color>, extra: Phrase?): Bitmap {
+    class Options(val hijri: Boolean = true, val gregorian: Boolean = true, val yemeni: Boolean = true,
+                  val season: Boolean = true, val hadith: Boolean = true, val moon: Boolean = true,
+                  val remaining: Boolean = true, val telegram: Boolean = true, val fontScale: Float = 1f)
+
+    fun render(info: CalendarInfo, square: Boolean, colors: List<Color>, accent: Color,
+               extra: Phrase?, opt: Options = Options()): Bitmap {
         val w = 1080; val h = if (square) 1080 else 1920
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val cols = colors.map { android.graphics.Color.argb(255,
-            (it.red * 255).toInt(), (it.green * 255).toInt(), (it.blue * 255).toInt()) }.toIntArray()
-        val bg = Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) }
-        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bg)
+        fun argb(col: Color, a: Int = 255) = android.graphics.Color.argb(a,
+            (col.red * 255).toInt(), (col.green * 255).toInt(), (col.blue * 255).toInt())
+        val cols = colors.map { argb(it) }.toIntArray()
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(),
+            Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) })
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
 
-        var y = if (square) 70f else 130f
-        fun textBlock(lines: List<Triple<String, Float, Boolean>>) {
-            val pad = 44f; val innerW = w - 132f
-            val layouts = lines.map { (text, size, bold) ->
-                val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.WHITE; textSize = size
-                    typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                }
-                StaticLayout.Builder.obtain(text, 0, text.length, tp, innerW.toInt())
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(6f, 1.15f).build()
+        val fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null) 1f else 0.90f)
+        val margin = 54f; val gap = 24f; val colW = (w - margin * 2 - gap) / 2
+        fun layout(text: String, size: Float, bold: Boolean, width: Float, maxLines: Int = 4): StaticLayout {
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE; textSize = size * fs
+                typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             }
-            val cardH = layouts.sumOf { it.height } + pad * 2 + (layouts.size - 1) * 18
-            var ly = y + pad
-            for (l in layouts) {
-                c.save(); c.translate(66f, ly); l.draw(c); c.restore()
-                ly += l.height + 18
+            return StaticLayout.Builder.obtain(text, 0, text.length, tp, width.toInt())
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(4f, 1.12f)
+                .setMaxLines(maxLines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+        }
+        // One neat box: accent icon circle + title + lines. Returns its height.
+        fun box(x: Float, y: Float, width: Float, icon: String, title: String?,
+                lines: List<Triple<String, Float, Boolean>>): Float {
+            val pad = 26f; val inner = width - pad * 2
+            val titleL = title?.let { layout(it, 34f, true, inner, 1) }
+            val ls = lines.map { layout(it.first, it.second, it.third, inner) }
+            val iconD = 84f * fs
+            val height = pad * 2 + iconD + (titleL?.let { it.height + 14 } ?: 0) +
+                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12
+            val rect = RectF(x, y, x + width, y + height)
+            c.drawRoundRect(rect, 44f, 44f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.argb(38, 255, 255, 255) })
+            c.drawRoundRect(rect, 44f, 44f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = 2.5f
+                color = android.graphics.Color.argb(72, 255, 255, 255) })
+            val cx = x + width / 2; var ly = y + pad
+            c.drawCircle(cx, ly + iconD / 2, iconD / 2,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = argb(accent) })
+            val ip = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE; textSize = 44f * fs
+                typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+            c.drawText(icon, cx, ly + iconD / 2 + 16f * fs, ip)
+            ly += iconD + 14
+            titleL?.let { c.save(); c.translate(x + pad, ly); it.draw(c); c.restore(); ly += it.height + 12 }
+            for (l in ls) {
+                c.save(); c.translate(x + pad, ly); l.draw(c); c.restore(); ly += l.height + 12
             }
-            y += cardH + 36f
+            return height
+        }
+        fun row(y: Float, left: (() -> Float)?, right: (() -> Float)?): Float {
+            // RTL: first box on the right
+            val hs = mutableListOf<Float>()
+            right?.invoke()?.let { hs.add(it) }
+            left?.invoke()?.let { hs.add(it) }
+            return y + (hs.maxOrNull() ?: 0f) + gap
         }
 
-        textBlock(listOf(
-            Triple(L("التقويم"), 36f, true),
-            Triple(info.weekday, 74f, true),
-            Triple(info.hijri, 48f, true),
-            Triple(info.gregorian, 42f, false),
-            Triple(L("التقويم اليمني القديم") + ": " + info.himyariteLine, 42f, true),
-            Triple(info.himyariteYearsLine, 36f, false),
-            Triple(info.seasonLine + " · " + L("باقي للصيف {0} يوم", Lang.num(info.him.daysToSummer)) +
-                " · " + L("باقي للشتاء {0} يوم", Lang.num(info.him.daysToWinter)), 36f, false),
-            Triple(info.moon.name + " · " + L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 40f, true),
-        ))
-        info.hadith?.let { hd ->
-            val lines = mutableListOf(Triple(L("حديث اليوم"), 34f, true),
-                Triple((hd.prefix?.plus(" ") ?: "") + hd.text, 46f, false))
+        var y = if (square) 44f else 78f
+        fun centered(text: String, size: Float, bold: Boolean) {
+            val l = layout(text, size, bold, w - margin * 2, 1)
+            c.save(); c.translate(margin, y); l.draw(c); c.restore(); y += l.height + 8
+        }
+        centered(L("التقويم"), 36f, true)
+        centered(info.weekday, 76f, true)
+        y += 14
+        if (opt.hijri || opt.gregorian) y = row(y,
+            left = if (opt.gregorian) ({ box(margin, y, colW, "▦", L("التاريخ الميلادي"),
+                listOf(Triple(info.gregorian, 46f, true), Triple(info.weekday, 34f, true))) }) else null,
+            right = if (opt.hijri) ({ box(margin + colW + gap, y, colW, "☾", L("التاريخ الهجري"),
+                listOf(Triple(info.hijri, 46f, true), Triple(info.weekday, 34f, true))) }) else null)
+        val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
+        val seasonDates = df.format(Date(info.him.seasonStart)) + " – " + df.format(Date(info.him.seasonEnd))
+        if (opt.yemeni || opt.season) y = row(y,
+            left = if (opt.season) ({ box(margin, y, colW, "❧", L("الموسم الحالي"), listOf(
+                Triple(info.seasonLine, 46f, true), Triple(seasonDates, 34f, false),
+                Triple(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)) + " · " +
+                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 32f, false))) }) else null,
+            right = if (opt.yemeni) ({ box(margin + colW + gap, y, colW, "☀", L("التقويم اليمني القديم"), listOf(
+                Triple(info.himyariteLine, 46f, true), Triple(info.himyariteYearsLine, 34f, false),
+                Triple(L(Himyarite.months[info.him.monthIndex].second), 32f, false))) }) else null)
+        if (opt.hadith) info.hadith?.let { hd ->
+            val lines = mutableListOf(Triple((hd.prefix?.plus(" ") ?: "") + hd.text, 48f, false))
             Tr.text(hd.trKey)?.let { tr ->
                 lines.add(Triple(L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"), 28f, true))
                 lines.add(Triple(tr, 36f, false))
             }
             hd.source?.let { lines.add(Triple(L("المصدر") + ": " + it, 34f, true)) }
-            textBlock(lines)
+            y += box(margin, y, w - margin * 2, "❦", L("حديث اليوم"), lines) + gap
         }
+        if (opt.moon || opt.remaining) y = row(y,
+            left = if (opt.remaining) ({ box(margin, y, colW, "☀", L("باقي للصيف"), listOf(
+                Triple(L("{0} يوم", Lang.num(info.him.daysToSummer)), 52f, true),
+                Triple(L("باقي للشتاء") + ": " + L("{0} يوم", Lang.num(info.him.daysToWinter)), 36f, false))) }) else null,
+            right = if (opt.moon) ({ box(margin + colW + gap, y, colW, "☾", L("طور القمر"), listOf(
+                Triple(info.moon.name, 46f, true),
+                Triple(L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 36f, false))) }) else null)
         extra?.let { e ->
             val lines = mutableListOf(Triple(e.text, 48f, false))
             Tr.text(e.trKey)?.let { tr ->
@@ -353,17 +446,24 @@ object CalendarCardBitmap {
                 lines.add(Triple(tr, 36f, false))
             }
             lines.add(Triple(e.sourceLine, 34f, true))
-            textBlock(lines)
+            y += box(margin, y, w - margin * 2, "✦", null, lines) + gap
         }
-        // Verified in code: t.me/tafaulapp (NoAccounts51 / share cards).
-        val footerY = h - 150f
-        val fp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE; textSize = 34f; typeface = Typeface.DEFAULT_BOLD
-            textAlign = Paint.Align.CENTER
+        if (opt.telegram) {
+            // Verified in code: t.me/tafaulapp (NoAccounts51 / share cards).
+            val fy = h - (if (square) 128f else 168f)
+            val rect = RectF(margin, fy, w - margin, h - (if (square) 40f else 64f))
+            c.drawRoundRect(rect, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.argb(38, 255, 255, 255) })
+            c.drawRoundRect(rect, 36f, 36f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = 2.5f
+                color = android.graphics.Color.argb(72, 255, 255, 255) })
+            val fp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE; textSize = 34f * fs; typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER }
+            c.drawText(L("لتحميل تطبيق تفاؤل عبر Telegram"), w / 2f, fy + 44f * fs, fp)
+            fp.textSize = 32f * fs; fp.typeface = Typeface.DEFAULT
+            c.drawText("t.me/tafaulapp", w / 2f, fy + 84f * fs, fp)
         }
-        c.drawText(L("لتحميل تطبيق تفاؤل عبر Telegram"), w / 2f, footerY + 46f, fp)
-        fp.textSize = 32f; fp.typeface = Typeface.DEFAULT
-        c.drawText("t.me/tafaulapp", w / 2f, footerY + 88f, fp)
         return bmp
     }
 }

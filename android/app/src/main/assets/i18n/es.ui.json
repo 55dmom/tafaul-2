@@ -1578,5 +1578,7 @@
  "مرت {0} سنة كاملة": "Han pasado {0} años completos",
  "{0} {1} {2}": "{0} {1} {2}",
  "تغبيش خلفية التصنيفات": "Desenfoque tras las categorías",
- "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Cuánto se desenfoca la pantalla tras los botones de categoría."
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Cuánto se desenfoca la pantalla tras los botones de categoría.",
+ "تخصيص البطاقة": "Personalizar tarjeta",
+ "سطر Telegram": "Línea de Telegram"
 }

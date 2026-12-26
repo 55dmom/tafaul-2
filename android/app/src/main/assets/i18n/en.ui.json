@@ -1691,5 +1691,7 @@
  "مرت {0} سنة كاملة": "{0} full years have passed",
  "{0} {1} {2}": "{0} {1} {2}",
  "تغبيش خلفية التصنيفات": "Category backdrop blur",
- "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "How much the screen blurs behind category buttons when opened."
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "How much the screen blurs behind category buttons when opened.",
+ "تخصيص البطاقة": "Customize card",
+ "سطر Telegram": "Telegram line"
 }

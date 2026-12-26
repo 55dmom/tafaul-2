@@ -1578,5 +1578,7 @@
  "مرت {0} سنة كاملة": "{0} années complètes se sont écoulées",
  "{0} {1} {2}": "{0} {1} {2}",
  "تغبيش خلفية التصنيفات": "Flou derrière les catégories",
- "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Niveau de flou de l'écran derrière les boutons de catégorie."
+ "درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.": "Niveau de flou de l'écran derrière les boutons de catégorie.",
+ "تخصيص البطاقة": "Personnaliser la carte",
+ "سطر Telegram": "Ligne Telegram"
 }

@@ -3171,5 +3171,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>分类背景模糊</string>
 	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
 	<string>打开分类按钮时屏幕背景的模糊程度。</string>
+	<key>تخصيص البطاقة</key>
+	<string>自定义卡片</string>
+	<key>سطر Telegram</key>
+	<string>Telegram 行</string>
 </dict>
 </plist>

@@ -3171,5 +3171,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>বিভাগের পটভূমি ঝাপসা</string>
 	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
 	<string>বিভাগের বোতাম খুললে পেছনের পর্দা কতটা ঝাপসা হবে।</string>
+	<key>تخصيص البطاقة</key>
+	<string>কার্ড কাস্টমাইজ করুন</string>
+	<key>سطر Telegram</key>
+	<string>Telegram লাইন</string>
 </dict>
 </plist>

@@ -3411,5 +3411,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>تەماویی پاشبنەمای پۆلەکان</string>
 	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
 	<string>شاشەکە لە پشت دوگمەکانی پۆل چەند تەماوی بێت.</string>
+	<key>تخصيص البطاقة</key>
+	<string>دەستکاری کارتی</string>
+	<key>سطر Telegram</key>
+	<string>هێڵی Telegram</string>
 </dict>
 </plist>

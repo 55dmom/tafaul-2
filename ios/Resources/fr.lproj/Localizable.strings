@@ -3185,5 +3185,9 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Flou derrière les catégories</string>
 	<key>درجة تغبيش الشاشة خلف أزرار التصنيفات عند فتحها.</key>
 	<string>Niveau de flou de l'écran derrière les boutons de catégorie.</string>
+	<key>تخصيص البطاقة</key>
+	<string>Personnaliser la carte</string>
+	<key>سطر Telegram</key>
+	<string>Ligne Telegram</string>
 </dict>
 </plist>

@@ -289,14 +289,36 @@ struct CalendarExtra {
     var ayah: Int? = nil
 }
 
+/// b80 (Marco): share-card customization — every box show/hide, font size, Telegram line.
+/// Persisted in the sheet (AppStorage) and reflected instantly in preview/image/video.
+struct CalendarCardOptions {
+    var hijri = true, gregorian = true, yemeni = true, season = true
+    var hadith = true, moon = true, remaining = true, telegram = true
+    var fontScale = 1.0
+}
+
 struct CalendarCardGraphic: View {
     let info: CalendarInfo
     let aspect: StoryAspect
     var scenePoster: UIImage? = nil     // moving-background poster (image) / nil = theme gradient
     var theme: StoryTheme = .emerald
     var appColors: [Color]? = nil   // b78: default card follows the app theme
+    var accent: Color? = nil        // app-theme accent (boxes/icons), else the card theme's
     var extra: CalendarExtra? = nil
+    var options = CalendarCardOptions()
     var transparent = false             // video: the moving scene shows behind the text
+
+    private var story: Bool { aspect == .story }
+    private var fs: CGFloat {
+        // Density so every box fits story and square without clipping (extra text shrinks a step).
+        let density: CGFloat = story ? (extra == nil ? 0.94 : 0.84) : (extra == nil ? 0.68 : 0.60)
+        return CGFloat(options.fontScale) * density
+    }
+    private var light: Bool { scenePoster == nil && appColors == nil && theme == .warmSand && !transparent }
+    private var fg: Color { light ? theme.textPrimary : .white }
+    private var acc: Color { accent ?? theme.accent }
+    private var boxFill: Color { light ? Color.white.opacity(0.62) : Color.white.opacity(0.14) }
+    private var boxStroke: Color { light ? acc.opacity(0.30) : Color.white.opacity(0.28) }
 
     var body: some View {
         let sz = aspect.size
@@ -312,89 +334,183 @@ struct CalendarCardGraphic: View {
             } else {
                 LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            VStack(spacing: aspect == .story ? 12 : 8) {
-                VStack(spacing: 5) {
-                    Text(verbatim: L("التقويم")).font(.system(size: 13, weight: .bold)).opacity(0.9)
-                    Text(verbatim: info.weekday).font(.system(size: aspect == .story ? 27 : 23, weight: .heavy))
-                    Text(verbatim: info.hijri).font(.system(size: aspect == .story ? 21 : 18, weight: .heavy))
-                    Text(verbatim: info.gregorian).font(.system(size: 13.5, weight: .semibold)).opacity(0.9)
-                    Text(verbatim: L("التقويم اليمني القديم") + ": " + info.himyariteLine)
-                        .font(.system(size: 13.5, weight: .bold))
-                    Text(verbatim: info.himyariteYearsLine)
-                        .font(.system(size: 11.5, weight: .semibold)).opacity(0.9)
-                    Text(verbatim: info.seasonLine + " · " + L("باقي للصيف {0} يوم", info.himyarite.daysToSummer.ar)
-                         + " · " + L("باقي للشتاء {0} يوم", info.himyarite.daysToWinter.ar))
-                        .font(.system(size: 11.5, weight: .semibold)).opacity(0.92)
-                        .multilineTextAlignment(.center)
-                    HStack(spacing: 8) {
-                        MoonPhotoView(moon: info.moon, size: 34)
-                        Text(verbatim: info.moon.name + " · " + L("الإضاءة {0}٪", info.moon.percent.ar))
-                            .font(.system(size: 12.5, weight: .bold))
+            VStack(spacing: story ? 9 : 6) {
+                // Header
+                VStack(spacing: 2) {
+                    Text(verbatim: L("التقويم")).font(.system(size: 12 * fs, weight: .bold)).opacity(0.9)
+                    Text(verbatim: info.weekday)
+                        .font(.system(size: (story ? 26 : 20) * fs, weight: .heavy))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                // Hijri | Gregorian
+                if options.hijri || options.gregorian {
+                    HStack(alignment: .top, spacing: 9) {
+                        if options.hijri {
+                            box(icon: "moon.stars", title: L("التاريخ الهجري")) {
+                                value(info.hijri)
+                                weekdayPill
+                            }
+                        }
+                        if options.gregorian {
+                            box(icon: "calendar", title: L("التاريخ الميلادي")) {
+                                value(info.gregorian)
+                                weekdayPill
+                            }
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 16).padding(.vertical, 14)
-
-                Rectangle().fill(Color.white.opacity(0.35)).frame(height: 1).padding(.horizontal, 30)
-                if let h = info.hadith {
-                    VStack(spacing: 6) {
-                        Text(verbatim: L("حديث اليوم")).font(.system(size: 11.5, weight: .bold)).opacity(0.9)
+                // Yemeni | Season
+                if options.yemeni || options.season {
+                    HStack(alignment: .top, spacing: 9) {
+                        if options.yemeni {
+                            box(icon: "sun.max", title: L("التقويم اليمني القديم")) {
+                                value(info.himyariteLine)
+                                sub(info.himyariteYearsLine)
+                                sub(L(Himyarite.months[info.himyarite.monthIndex].meaningKey))
+                            }
+                        }
+                        if options.season {
+                            box(icon: "leaf", title: L("الموسم الحالي")) {
+                                value(info.seasonLine)
+                                sub(seasonDates)
+                                ProgressView(value: Double(info.himyarite.seasonElapsed),
+                                             total: Double(max(1, info.himyarite.seasonElapsed + info.himyarite.seasonRemaining)))
+                                    .tint(acc)
+                                sub(L("مضى من الفصل") + ": " + L("{0} يوم", info.himyarite.seasonElapsed.ar)
+                                    + " · " + L("باقي للفصل التالي") + ": " + L("{0} يوم", info.himyarite.seasonRemaining.ar))
+                            }
+                        }
+                    }
+                }
+                // Hadith (wide)
+                if options.hadith, let h = info.hadith {
+                    box(icon: "book.closed", title: L("حديث اليوم")) {
                         Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
-                            .font(.custom("Amiri-Regular", size: aspect == .story ? 16.5 : 14.5)).lineSpacing(5)
-                            .multilineTextAlignment(.center).lineLimit(aspect == .story ? 5 : 3)
+                            .font(.custom("Amiri-Regular", size: (story ? 17 : 14.5) * fs)).lineSpacing(5)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(extra == nil ? (story ? 5 : 3) : (story ? 4 : 2))
+                            .minimumScaleFactor(0.75)
                             .environment(\.layoutDirection, .rightToLeft)
                         if let t = Tr.text("p\(h.id)") {
-                            Text(verbatim: L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"))
-                                .font(.system(size: 9, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.55, blue: 0.5))
-                                .multilineTextAlignment(.center)
-                            Text(verbatim: t).font(.system(size: 11.5)).lineLimit(3).multilineTextAlignment(.center)
+                            approxNote
+                            Text(verbatim: t).font(.system(size: 11 * fs)).lineLimit(2)
+                                .multilineTextAlignment(.center).opacity(0.92)
                         }
-                        if let s = h.source {
-                            Text(verbatim: L("المصدر") + ": " + s).font(.system(size: 11, weight: .semibold)).opacity(0.9)
+                        if let src = h.source { sub(L("المصدر") + ": " + src) }
+                    }
+                }
+                // Moon | Remaining summer/winter
+                if options.moon || options.remaining {
+                    HStack(alignment: .top, spacing: 9) {
+                        if options.moon {
+                            box(icon: "moon", title: L("طور القمر")) {
+                                MoonPhotoView(moon: info.moon, size: 42 * fs)
+                                value(info.moon.name)
+                                sub(L("الإضاءة {0}٪", info.moon.percent.ar))
+                            }
+                        }
+                        if options.remaining {
+                            box(icon: "sun.horizon", title: L("باقي للصيف")) {
+                                value(L("{0} يوم", info.himyarite.daysToSummer.ar))
+                                sub(L("باقي للشتاء") + ": " + L("{0} يوم", info.himyarite.daysToWinter.ar))
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 16).padding(.vertical, 12)
                 }
-
-                if extra != nil { Rectangle().fill(Color.white.opacity(0.35)).frame(height: 1).padding(.horizontal, 30) }
+                // Optional extra text (wide)
                 if let e = extra {
-                    VStack(spacing: 6) {
+                    box(icon: "sparkles", title: nil) {
                         Text(verbatim: e.text)
-                            .font(.custom("Amiri-Regular", size: aspect == .story ? 17 : 15)).lineSpacing(5)
-                            .multilineTextAlignment(.center).lineLimit(aspect == .story ? 5 : 3)
+                            .font(.custom("Amiri-Regular", size: (story ? 17 : 14.5) * fs)).lineSpacing(5)
+                            .multilineTextAlignment(.center).lineLimit(story ? 4 : 2)
+                            .minimumScaleFactor(0.75)
                             .environment(\.layoutDirection, .rightToLeft)
                         if let t = e.translation {
-                            Text(verbatim: L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"))
-                                .font(.system(size: 9, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.55, blue: 0.5))
-                                .multilineTextAlignment(.center)
-                            Text(verbatim: t).font(.system(size: 11.5)).lineLimit(3).multilineTextAlignment(.center)
+                            approxNote
+                            Text(verbatim: t).font(.system(size: 11 * fs)).lineLimit(2)
+                                .multilineTextAlignment(.center).opacity(0.92)
                         }
-                        if let s = e.source {
-                            Text(verbatim: s).font(.system(size: 11, weight: .semibold)).opacity(0.9)
-                        }
+                        if let src = e.source { sub(src) }
+                    }
+                }
+                Spacer(minLength: 0)
+                if options.telegram {
+                    // Verified in code: NoAccounts51.telegram = https://t.me/tafaulapp
+                    VStack(spacing: 1) {
+                        Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram"))
+                            .font(.system(size: 11.5 * fs, weight: .bold))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Text(verbatim: "t.me/tafaulapp")
+                            .font(.system(size: 11 * fs, weight: .semibold)).opacity(0.92)
+                            .environment(\.layoutDirection, .leftToRight)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .padding(.vertical, 7)
+                    .background(boxFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(boxStroke, lineWidth: 1))
                 }
-
-                Spacer(minLength: 2)
-                // Verified in code: NoAccounts51.telegram = https://t.me/tafaulapp
-                VStack(spacing: 2) {
-                    Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram"))
-                        .font(.system(size: 11.5, weight: .bold))
-                    Text(verbatim: "t.me/tafaulapp")
-                        .font(.system(size: 11, weight: .semibold)).opacity(0.9)
-                        .environment(\.layoutDirection, .leftToRight)
-                }
-                .padding(.horizontal, 14).padding(.vertical, 8)
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, aspect == .story ? 34 : 22)
-            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .padding(.top, story ? 26 : 16)
+            .padding(.bottom, story ? 22 : 14)
+            .foregroundStyle(fg)
         }
         .frame(width: sz.width, height: sz.height)
         .clipped()
+    }
+
+    private var seasonDates: String {
+        let f = DateFormatter(); f.locale = Lang.locale; f.dateFormat = "d MMMM"
+        return f.string(from: info.himyarite.seasonStart) + " – " + f.string(from: info.himyarite.seasonEnd)
+    }
+
+    private var weekdayPill: some View {
+        HStack(spacing: 5) {
+            Circle().fill(acc).frame(width: 6, height: 6)
+            Text(verbatim: info.weekday).font(.system(size: 11.5 * fs, weight: .bold))
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(acc.opacity(0.22), in: Capsule())
+    }
+
+    private var approxNote: some View {
+        Text(verbatim: L("ترجمة تقريبية للمعنى، وليست طبق الأصل — المرجع هو النص العربي"))
+            .font(.system(size: 8.5 * fs, weight: .bold))
+            .foregroundStyle(Color(red: 1, green: 0.62, blue: 0.55))
+            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+    }
+
+    private func value(_ t: String) -> some View {
+        Text(verbatim: t).font(.system(size: (story ? 16.5 : 14) * fs, weight: .heavy))
+            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.65)
+    }
+
+    private func sub(_ t: String) -> some View {
+        Text(verbatim: t).font(.system(size: 11 * fs, weight: .semibold)).opacity(0.88)
+            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
+    }
+
+    private func box<C: View>(icon: String, title: String?, @ViewBuilder content: () -> C) -> some View {
+        VStack(spacing: 5 * fs) {
+            HStack(spacing: 7 * fs) {
+                Image(systemName: icon).font(.system(size: 13 * fs, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 27 * fs, height: 27 * fs)
+                    .background(acc, in: Circle())
+                if let title {
+                    Text(verbatim: title).font(.system(size: 12 * fs, weight: .bold))
+                        .foregroundStyle(light ? acc : fg.opacity(0.92))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.horizontal, 10).padding(.vertical, 9 * fs)
+        .background(boxFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(boxStroke, lineWidth: 1))
     }
 }
 
@@ -416,6 +532,30 @@ struct CalendarShareSheet: View {
     @StateObject private var videoShare = VBox<StoryShareFile?>(nil)
     @StateObject private var busy = VBox<Bool>(false)
     @StateObject private var note = VBox<String?>(nil)
+    // b80: card customization, saved and reflected instantly (Marco)
+    @AppStorage("calcard.hijri") private var showHijri = true
+    @AppStorage("calcard.gregorian") private var showGregorian = true
+    @AppStorage("calcard.yemeni") private var showYemeni = true
+    @AppStorage("calcard.season") private var showSeason = true
+    @AppStorage("calcard.hadith") private var showHadith = true
+    @AppStorage("calcard.moon") private var showMoon = true
+    @AppStorage("calcard.remaining") private var showRemaining = true
+    @AppStorage("calcard.telegram") private var showTelegram = true
+    @AppStorage("calcard.fontScale") private var fontScale = 1.0
+    @AppStorage("calcard.aspect") private var savedAspect = "story"
+    @AppStorage("calcard.theme") private var savedTheme = ""
+    @AppStorage("calcard.scene") private var savedScene = ""
+    @AppStorage("calcard.extra") private var savedExtra = "none"
+
+    private var options: CalendarCardOptions {
+        CalendarCardOptions(hijri: showHijri, gregorian: showGregorian, yemeni: showYemeni,
+                            season: showSeason, hadith: showHadith, moon: showMoon,
+                            remaining: showRemaining, telegram: showTelegram, fontScale: fontScale)
+    }
+    private var cardAccent: Color {
+        themePicked.v && sceneID.v.isEmpty ? theme.v.accent
+            : themeStore.palette.accent(dark: true)
+    }
 
     private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
     private var poster: UIImage? { scene.flatMap { vm.poster($0) } }
@@ -451,7 +591,7 @@ struct CalendarShareSheet: View {
                     HStack(spacing: 4) {
                         ForEach(StoryAspect.allCases) { a in
                             let sel = aspect.v == a
-                            Button { aspect.v = a; saved.v = false } label: {
+                            Button { aspect.v = a; savedAspect = a.rawValue; saved.v = false } label: {
                                 Text(verbatim: L(a.labelKey))
                                     .font(.system(size: 13, weight: sel ? .bold : .medium))
                                     .frame(maxWidth: .infinity).padding(.vertical, 7)
@@ -468,7 +608,7 @@ struct CalendarShareSheet: View {
                     // Preview
                     let k: CGFloat = aspect.v == .story ? 0.52 : 0.72
                     CalendarCardGraphic(info: info, aspect: aspect.v, scenePoster: poster,
-                                        theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra)
+                                        theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options)
                         .scaleEffect(k)
                         .frame(width: aspect.v.size.width * k, height: aspect.v.size.height * k)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -481,7 +621,7 @@ struct CalendarShareSheet: View {
                         HStack(spacing: 8) {
                             ForEach(StoryTheme.allCases.filter { $0 != .video }) { th in
                                 let sel = sceneID.v.isEmpty && theme.v == th
-                                Button { theme.v = th; themePicked.v = true; sceneID.v = ""; saved.v = false } label: {
+                                Button { theme.v = th; themePicked.v = true; sceneID.v = ""; savedTheme = th.rawValue; savedScene = ""; saved.v = false } label: {
                                     VStack(spacing: 5) {
                                         Circle().fill(LinearGradient(colors: [th.bgColors[0], th.bgColors[1], th.accent],
                                                                      startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -498,7 +638,7 @@ struct CalendarShareSheet: View {
                             ForEach(vm.list, id: \.id) { b in
                                 let sel = sceneID.v == b.id
                                 Button {
-                                    sceneID.v = b.id; saved.v = false
+                                    sceneID.v = b.id; savedScene = b.id; saved.v = false
                                     if !TsbMedia.ready(b) { vm.pick(b); note.v = L("جارٍ تحميل الخلفية المتحركة…") }
                                 } label: {
                                     VStack(spacing: 5) {
@@ -528,7 +668,7 @@ struct CalendarShareSheet: View {
                         HStack(spacing: 8) {
                             ForEach(CalendarExtraKind.allCases) { kd in
                                 let sel = extraKind.v == kd
-                                Button { extraKind.v = kd; extraIdx.v = 0; saved.v = false } label: {
+                                Button { extraKind.v = kd; extraIdx.v = 0; savedExtra = kd.rawValue; saved.v = false } label: {
                                     Text(verbatim: L(kd.titleKey))
                                         .font(.system(size: 12.5, weight: sel ? .bold : .medium))
                                         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -558,6 +698,29 @@ struct CalendarShareSheet: View {
                         Text(verbatim: n).font(.caption).foregroundStyle(.orange)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+
+                    // b80: customize every box (saved, instant preview)
+                    Text(verbatim: L("تخصيص البطاقة")).font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                        Toggle(L("التاريخ الهجري"), isOn: $showHijri)
+                        Toggle(L("التاريخ الميلادي"), isOn: $showGregorian)
+                        Toggle(L("التقويم اليمني القديم"), isOn: $showYemeni)
+                        Toggle(L("الموسم الحالي"), isOn: $showSeason)
+                        Toggle(L("حديث اليوم"), isOn: $showHadith)
+                        Toggle(L("طور القمر"), isOn: $showMoon)
+                        Toggle(L("باقي للصيف"), isOn: $showRemaining)
+                        Toggle(L("سطر Telegram"), isOn: $showTelegram)
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .tint(themeStore.palette.accent(dark: scheme == .dark))
+                    HStack(spacing: 10) {
+                        Text(verbatim: L("حجم الخط")).font(.system(size: 13, weight: .semibold))
+                        Slider(value: $fontScale, in: 0.85...1.2, step: 0.05)
+                        Text(verbatim: "\(Int(fontScale * 100))٪").font(.system(size: 12, weight: .bold))
+                            .frame(width: 44)
+                    }
+                    .tint(themeStore.palette.accent(dark: scheme == .dark))
 
                     HStack(spacing: 10) {
                         Button {
@@ -595,7 +758,13 @@ struct CalendarShareSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { dismiss() } } }
         }
         .environment(\.layoutDirection, Lang.direction)
-        .onAppear { vm.loadScenes() }
+        .onAppear {
+            vm.loadScenes()
+            aspect.v = StoryAspect(rawValue: savedAspect) ?? .story
+            if let th = StoryTheme(rawValue: savedTheme) { theme.v = th; themePicked.v = true }
+            sceneID.v = savedScene
+            extraKind.v = CalendarExtraKind(rawValue: savedExtra) ?? .none
+        }
         .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
         .sheet(item: $previewFile.v) { f in
             StoryVideoPlayerSheet(url: f.url,
@@ -610,7 +779,7 @@ struct CalendarShareSheet: View {
 
     @MainActor private func renderImage() -> UIImage? {
         let r = ImageRenderer(content: CalendarCardGraphic(info: info, aspect: aspect.v,
-                                                           scenePoster: poster, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra))
+                                                           scenePoster: poster, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options))
         r.scale = 3
         return r.uiImage
     }
@@ -639,7 +808,7 @@ struct CalendarShareSheet: View {
         let renderW: CGFloat = 1080
         let frame: UIImage? = await MainActor.run {
             let r = ImageRenderer(content: CalendarCardGraphic(
-                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), extra: extra,
+                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options,
                 transparent: !sceneID.v.isEmpty))
             r.scale = renderW / 360
             return r.uiImage
