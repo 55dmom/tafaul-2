@@ -91,6 +91,8 @@
 	<string>{0} (جهێ تە یێ نوکە)</string>
 	<key>{0} / {1} يوم</key>
 	<string>{0} / {1} ڕۆژ</string>
+	<key>{0} {1}</key>
+	<string>{0} {1}</string>
 	<key>{0} {1} — ص {2}</key>
 	<string>{0} {1} — پ {2}</string>
 	<key>{0} أيام</key>
@@ -207,6 +209,8 @@
 	<string>ئایەتا قورئانی</string>
 	<key>آية كريمة</key>
 	<string>ئایەتا پیرۆز</string>
+	<key>آية واحدة فقط</key>
+	<string>Tenê yek ayet</string>
 	<key>آيفون وأندرويد · تيليجرام</key>
 	<string>ئایفۆن و ئەندرۆید · تێلەگرام</string>
 	<key>أبدِ إعجابك بالمنشورات</key>
@@ -407,6 +411,10 @@
 	<string>ئەز ڕازی مە ل سەر مەرجێن بەلاڤکرنێ</string>
 	<key>أوسمتي ({0})</key>
 	<string>نیشانێن من ({0})</string>
+	<key>أول الصيف وبدء الخصب وحرث الأرض</key>
+	<string>Destpêka havîn, berhemdarî û cotkirinê</string>
+	<key>أول حرث الشتاء واشتداد البرد</key>
+	<string>Cotkirina yekem a zivistanê û sermaya tund</string>
 	<key>أول سؤال قادم: «{0}» — {1}</key>
 	<string>ئێکەم پرسیارا بهێت: «{0}» — {1}</string>
 	<key>أيام أنجزت فيها كل عاداتك</key>
@@ -515,6 +523,8 @@
 	<string>ئیقامە {0} پشتی</string>
 	<key>إلغاء</key>
 	<string>هەلوەشاندن</string>
+	<key>إلى آية {0}</key>
+	<string>Heta ayeta {0}</string>
 	<key>إنجاز العادات</key>
 	<string>ب دووماهی ئینانا خوەیان</string>
 	<key>إندونيسيا</key>
@@ -597,6 +607,8 @@
 	<string>سەرەتا وێنەیەکێ هەلبژێرە</string>
 	<key>اختر صورة الملف من جديد</key>
 	<string>وێنێ پرۆفایلی ژ نوی هەلبژێرە</string>
+	<key>اختر صورة من مكتبة الصور</key>
+	<string>Wêneyekî ji pirtûkxaneya wêneyan hilbijêre</string>
 	<key>اختر عاداتك اليومية</key>
 	<string>خووێن خوە یێن رۆژانە هەلبژێرە</string>
 	<key>اختر عدد الأيام، ونقسم لك صفحات المصحف (٦٠٤) وردًا يوميًا.</key>
@@ -735,6 +747,8 @@
 	<string>سەرەتا تشتەکێ بنڤیسە</string>
 	<key>اكتب كلمة طيبة، خاطرة، شعر…</key>
 	<string>پەیڤەکا جوان، رامانەک، هۆزانەک بنڤیسە…</string>
+	<key>اكتساء الأشجار بالأوراق</key>
+	<string>Dar bi pelan tên nixumandin</string>
 	<key>اكتملت ✓</key>
 	<string>تمام بوو ✓</string>
 	<key>اكشف الكلمة</key>
@@ -849,6 +863,8 @@
 	<string>دووشەمبی و پێنجشەمبی</string>
 	<key>الاستخارة</key>
 	<string>ئیستیخارە</string>
+	<key>الاستعداد لبدء الموسم الجديد</key>
+	<string>Amadekariya demsala nû</string>
 	<key>الاستغفار</key>
 	<string>ئیستیغفار</string>
 	<key>الاستغفار ١٠٠ مرة يومياً</key>
@@ -889,6 +905,8 @@
 	<string>بەیزا</string>
 	<key>التاريخ</key>
 	<string>رێکەفت</string>
+	<key>التاريخ الميلادي</key>
+	<string>Dîroka mîladî</string>
 	<key>التاريخ الهجري</key>
 	<string>رێکەفتا هیجری</string>
 	<key>التاريخ الهجري (تقويم أم القرى).</key>
@@ -915,6 +933,8 @@
 	<string>کۆمێنتا تە بەرسڤا وێ دای هاتیە ژێبرن</string>
 	<key>التعليقات</key>
 	<string>کۆمێنت</string>
+	<key>التغبيش يبقي البطاقات والنصوص واضحة فوق الخلفية.</key>
+	<string>Şêlbûn kart û nivîsan li ser paşxanê zelal dihêle.</string>
 	<key>التفاعلات</key>
 	<string>کارلێک</string>
 	<key>التفسير</key>
@@ -927,8 +947,12 @@
 	<string>راپۆرتا هەیڤانە</string>
 	<key>التقرير الشهري التفصيلي</key>
 	<string>راپۆرتا هەیڤانە یا تێروتەسەل</string>
+	<key>التقويم</key>
+	<string>Salname</string>
 	<key>التقويم الهجري</key>
 	<string>سالناما هیجری</string>
+	<key>التقويم اليمني القديم</key>
+	<string>Salnameya kevn a Yemenî</string>
 	<key>التكرار: {0} مرات</key>
 	<string>دووبارەکرن: {0} جاران</string>
 	<key>التكرار: {0} مرات|one</key>
@@ -989,6 +1013,8 @@
 	<string>دەرکەفتن ژ مزگەفتێ</string>
 	<key>الخروج من المنزل</key>
 	<string>دەرکەفتن ژ مال</string>
+	<key>الخريف</key>
+	<string>Payîz</string>
 	<key>الخصوصية</key>
 	<string>تایبەتمەندی</string>
 	<key>الخط</key>
@@ -997,6 +1023,10 @@
 	<string>فۆنتێن عەرەبی ب خۆڕایی نە ب مۆلەتا SIL Open Font License 1.1.</string>
 	<key>الخلفية</key>
 	<string>پاشبنەما</string>
+	<key>الخلفية الافتراضية</key>
+	<string>Paşxana xwerû</string>
+	<key>الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها.</key>
+	<string>Paşxan hîn nehatiye daxistin. Paşxanekê hilbijêre û li benda qedandina daxistinê bisekine.</string>
 	<key>الخيارات</key>
 	<string>هەلبژارتن</string>
 	<key>الدال على الخير</key>
@@ -1031,6 +1061,8 @@
 	<string>سەرەکی</string>
 	<key>الرباط</key>
 	<string>ڕەبات</string>
+	<key>الربيع</key>
+	<string>Bihar</string>
 	<key>الرجوع من السفر</key>
 	<string>ڤەگەڕیان ژ گەشتێ</string>
 	<key>الرد على {0}</key>
@@ -1051,6 +1083,8 @@
 	<string>با</string>
 	<key>الزبير</key>
 	<string>زوبێر</string>
+	<key>الستوري القرآني</key>
+	<string>Çîroka Qur'anî</string>
 	<key>السجل</key>
 	<string>تۆمار</string>
 	<key>السعودية</key>
@@ -1079,12 +1113,16 @@
 	<string>شاشەیا سەرەکی</string>
 	<key>الشاعر</key>
 	<string>شاعیر</string>
+	<key>الشتاء</key>
+	<string>Zivistan</string>
 	<key>الشحر</key>
 	<string>شحر</string>
 	<key>الشروق</key>
 	<string>ڕۆژهەڵاتن</string>
 	<key>الشهر {0}</key>
 	<string>هەیڤا {0}</string>
+	<key>الشهر الزراعي الحميري</key>
+	<string>Meha çandiniyê ya Himyerî</string>
 	<key>الشيخ عصام بخاري</key>
 	<string>شێخ عیسام بوخاری</string>
 	<key>الشيخ علي ملا</key>
@@ -1121,6 +1159,8 @@
 	<string>وێنە مەزنە</string>
 	<key>الصيام التطوعي</key>
 	<string>ڕۆژیێن سوننەت</string>
+	<key>الصيف</key>
+	<string>Havîn</string>
 	<key>الضالع</key>
 	<string>زالیع</string>
 	<key>الضحى</key>
@@ -1337,6 +1377,8 @@
 	<string>ماددێن سێکسی</string>
 	<key>المواقيت محسوبة على الجوال بالمعادلات الفلكية (منقولة من مكتبة adhan المفتوحة) ومقرّبة لأقرب دقيقة. قارنّاها بـ api.aladhan.com (طريقة أم القرى) للرياض ومكة وجدة والدمام في أربعة تواريخ: الفرق صفر في الفجر والشروق والظهر والمغرب والعشاء، ودقيقة إلى دقيقتين أحيانًا في العصر. قد تختلف المواقيت دقيقة أو دقيقتين عن التقويم الرسمي أو أذان مسجدك، فالمرجع هو الجهة الرسمية في بلدك.</key>
 	<string>دەمێن نڤێژێ ل سەر مۆبایلێ ب هاوکێشەیێن فەلەکی (هاتینە ڤەگوهاستن ژ پەرتۆکخانا adhan یا ڤەکری) و نێزیککرینە بۆ نێزیکترین خولەک. مە هەڤبەرکرن ب api.aladhan.com (ڕێکا ئومولقورا) بۆ ڕیاز و مەککە و جەددە و دەمام ل چوار داتایان: جیاوازی صفر د سپێدێ و ڕۆژهەڵاتن و نیڤرۆ و مەغرەب و عیشا دا، و خولەکەک یان دوو خولەک هندەک جاران د عەسرێ دا. دبیت دەمێن نڤێژێ خولەکەک یان دوو خولەک جودا بن ژ ڕۆژمێرا فەرمی یان بانگێ مزگەفتا تە، لەورا ژێدەر لایەنێ فەرمی یێ وەلاتێ تە یە.</string>
+	<key>الموسم الحالي</key>
+	<string>Demsala niha</string>
 	<key>الموصل</key>
 	<string>مووسڵ</string>
 	<key>الموقع</key>
@@ -1443,8 +1485,20 @@
 	<string>{0} ڕۆژ ماینە بۆ ئارمانجا تە</string>
 	<key>باقي {0} يوم على هدفك|one</key>
 	<string>{0} ڕۆژ مایە بۆ ئارمانجا تە</string>
+	<key>باقي للشتاء</key>
+	<string>Heta zivistanê ma</string>
+	<key>باقي للشتاء {0} يوم</key>
+	<string>{0} roj heta zivistanê</string>
+	<key>باقي للصيف</key>
+	<string>Heta havînê ma</string>
+	<key>باقي للصيف {0} يوم</key>
+	<string>{0} roj heta havînê</string>
+	<key>باقي للفصل التالي</key>
+	<string>Heta demsala bê ma</string>
 	<key>بحث</key>
 	<string>گەڕیان</string>
+	<key>بحر هادئ</key>
+	<string>Deryaya aram</string>
 	<key>بحري</key>
 	<string>دەریایی</string>
 	<key>بدء من جديد</key>
@@ -1453,6 +1507,10 @@
 	<string>ئەڤرۆ حەیز دەست پێ کر</string>
 	<key>بدأ النفاس اليوم</key>
 	<string>ئەڤرۆ نەفاس دەست پێ کر</string>
+	<key>بداية البذر المبكر للذرة</key>
+	<string>Destpêka çandina zû ya ceh</string>
+	<key>بداية الدفء وخروج البرد</key>
+	<string>Destpêka germahiyê û çûyîna sermayê</string>
 	<key>بدر</key>
 	<string>هەیڤا چاردێ</string>
 	<key>بدون</key>
@@ -1469,6 +1527,10 @@
 	<string>بێ دەنگ: تو د پەیوەندییەکێ دا بووی</string>
 	<key>بدون مخالفات</key>
 	<string>بێ سەرپێچی</string>
+	<key>بدون نص إضافي</key>
+	<string>Bê nivîsa zêde</string>
+	<key>بذر الحبوب المتأخرة وأمطار الخريف</key>
+	<string>Çandina dereng a genim û baranên payîzê</string>
 	<key>بر الوالدين</key>
 	<string>قەدرگرتنا دایک و بابان</string>
 	<key>بر الوالدين كل يوم</key>
@@ -1491,6 +1553,8 @@
 	<string>کارتا ستۆریێ</string>
 	<key>بطاقة مشاركة</key>
 	<string>کارتا پارڤەکرنێ</string>
+	<key>بطاقة مشاركة مرتبة للآية والتلاوة</key>
+	<string>Karta parvekirinê ya rêkûpêk ji bo ayet û xwendinê</string>
 	<key>بعد</key>
 	<string>پشتی</string>
 	<key>بعد {0} ساعة</key>
@@ -1727,6 +1791,8 @@
 	<string>گوهۆڕینێن ڕێبازێ (خوولەک)</string>
 	<key>تعذّر إرسال البلاغ</key>
 	<string>هنارتنا ڕاپۆرتێ سەرکەفتی نەبوو</string>
+	<key>تعذّر إنشاء الفيديو. حاول مرة أخرى.</key>
+	<string>Vîdyo nehat çêkirin. Dîsa biceribîne.</string>
 	<key>تعذّر الاتصال الآن، حاول بعد شوي</key>
 	<string>پەیوەندی نەهاتە گرێدان نوکە، پشتی کێمەکێ هەول بدە.</string>
 	<key>تعذّر الاتصال، تأكد من الإنترنت</key>
@@ -1749,12 +1815,16 @@
 	<string>بارکرنا ئەزکاران سەرکەفتی نەبوو</string>
 	<key>تعذّر تحميل التفسير.</key>
 	<string>بارکرنا تەفسیرێ سەرنەکەفت.</string>
+	<key>تعذّر تحميل الخلفية. تحقق من الاتصال.</key>
+	<string>Paşxan nehat daxistin. Girêdanê kontrol bike.</string>
 	<key>تعذّر تحميل بعض المحتوى — سنحاول لاحقًا</key>
 	<string>بارکرنا هندەک ناڤەرۆکێ سەرکەفتی نەبوو — پاشی دێ تاقی کەین ڤە</string>
 	<key>تعذّر تحميل ترجمة المعاني الآن، فيظهر النص العربي فقط.</key>
 	<string>بارکرنا وەرگێڕانا رامانان نها سەرکەفتی نەبوو، لەوڕا تەنها دەقێ عەرەبی دهێتە نیشاندان.</string>
 	<key>تعذّر تحميل ترجمة المعاني، تأكد من الإنترنت.</key>
 	<string>بارکرنا وەرگێڕانێ سەرنەکەفت، ئینتەرنێتێ بپشکنە.</string>
+	<key>تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.</key>
+	<string>Xwendina ayetê nehat daxistin. Girêdanê kontrol bike û dîsa biceribîne.</string>
 	<key>تعذّر تشغيل الآية، أعد تحميل السورة.</key>
 	<string>نەهاتە کرن ئایەت بهێتە لێدان، سوورەتێ ژ نوو داکێشە.</string>
 	<key>تعذّر تشغيل التلاوة، اضغط تشغيل مرة ثانية.</key>
@@ -1773,6 +1843,8 @@
 	<string>گوهۆرینا وێنەی</string>
 	<key>تغيير القارئ</key>
 	<string>گوھۆڕین</string>
+	<key>تغيير النص</key>
+	<string>Nivîsê biguhere</string>
 	<key>تفاؤل</key>
 	<string>تەفائول</string>
 	<key>تفاؤل · منوّع</key>
@@ -1905,10 +1977,16 @@
 	<string>دهێتە پاشەکەفتکرن…</string>
 	<key>جارٍ النشر…</key>
 	<string>دهێتە بەلاڤکرن…</string>
+	<key>جارٍ تجهيز الفيديو…</key>
+	<string>Vîdyo tê amadekirin…</string>
 	<key>جارٍ تجهيز رابطك…</key>
 	<string>دهێتە ئامادەکرن لینکا تە…</string>
 	<key>جارٍ تحديد موقعك…</key>
 	<string>جهێ تە دهێتە دیارکرن…</string>
+	<key>جارٍ تحميل الخلفية المتحركة…</key>
+	<string>Paşxana livdar tê daxistin…</string>
+	<key>جارٍ تحميل الخلفية…</key>
+	<string>Paşxan tê daxistin…</string>
 	<key>جارٍ تحميل ترجمة المعاني…</key>
 	<string>بارکرنا وەرگێڕانێ…</string>
 	<key>جارٍ تحميل سورة {0}… {1}</key>
@@ -2035,6 +2113,8 @@
 	<string>باشە</string>
 	<key>حفظ</key>
 	<string>پاراستن</string>
+	<key>حفظ الصورة</key>
+	<string>Wêneyê hilîne</string>
 	<key>حفظ بالصور</key>
 	<string>تۆمارکرن د وێنان دا</string>
 	<key>حفظ وتطبيق على الأداة</key>
@@ -2075,6 +2155,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>خەتما من</string>
 	<key>ختمتي 📖</key>
 	<string>خەتما من 📖</string>
+	<key>خرف</key>
+	<string>Xerf (payîz)</string>
+	<key>خزامى</key>
+	<string>Lavender</string>
 	<key>خط «{0}»</key>
 	<string>فۆنتا «{0}»</string>
 	<key>خط الأداة</key>
@@ -2087,6 +2171,14 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>فۆنتێن زێدەکرن</string>
 	<key>خطّط لختم القرآن</key>
 	<string>پلان دانان بۆ خەتمکرنا قورئانێ</string>
+	<key>خفيفة وصامتة، وتتوقف في الخلفية حتى لا تستنزف البطارية. تُحمَّل عند اختيارها.</key>
+	<string>Sivik û bêdeng in, di paşxanê de disekinin da ku bataryayê nexwin. Dema tên hilbijartin tên daxistin.</string>
+	<key>خلفيات ثابتة</key>
+	<string>Paşxanên rawestayî</string>
+	<key>خلفيات متحركة</key>
+	<string>Paşxanên livdar</string>
+	<key>خلفية الرئيسية</key>
+	<string>Paşxana malê</string>
 	<key>خميس</key>
 	<string>پێنجشەمبی</string>
 	<key>خميس مشيط</key>
@@ -2095,6 +2187,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>تاری</string>
 	<key>دبي</key>
 	<string>دوبەی</string>
+	<key>دثا</key>
+	<string>Desa (havîn)</string>
 	<key>دخول الخلاء</key>
 	<string>چوونە ژۆر بۆ توالێتێ</string>
 	<key>دخول المسجد</key>
@@ -2103,6 +2197,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>چوونە د ناڤ مالێ دا</string>
 	<key>درجات التوثيق</key>
 	<string>پلەیێن پشتڕاستکرنێ</string>
+	<key>درجة التغبيش</key>
+	<string>Asta şêlbûnê</string>
 	<key>دعاء</key>
 	<string>دوعا</string>
 	<key>دعائي</key>
@@ -2143,6 +2239,30 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>زەمار</string>
 	<key>ذهبي</key>
 	<string>زێڕین</string>
+	<key>ذو الآل</key>
+	<string>Zu el-Al</string>
+	<key>ذو الثابة</key>
+	<string>Zu es-Sabe</string>
+	<key>ذو الحلة</key>
+	<string>Zu el-Hille</string>
+	<key>ذو الخريف</key>
+	<string>Zu el-Xerîf</string>
+	<key>ذو الدثا</key>
+	<string>Zu ed-Desa</string>
+	<key>ذو الصراب</key>
+	<string>Zu es-Sîrab</string>
+	<key>ذو القياظ</key>
+	<string>Zu el-Qiyaz</string>
+	<key>ذو المبكر</key>
+	<string>Zu el-Mubkîr</string>
+	<key>ذو المذراء</key>
+	<string>Zu el-Mezra</string>
+	<key>ذو المعين</key>
+	<string>Zu el-Meîn</string>
+	<key>ذو المهلة</key>
+	<string>Zu el-Mehle</string>
+	<key>ذو علان</key>
+	<string>Zu 'Elan</string>
 	<key>رأس السنة الهجرية</key>
 	<string>سەرێ سالا کۆچی</string>
 	<key>رؤية الهلال</key>
@@ -2151,6 +2271,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>لینکێ ژێدەرێ</string>
 	<key>رابطة العالم الإسلامي</key>
 	<string>رابیتەیا جیهانی یا ئیسلامی</string>
+	<key>راحة الأرض بعد الحصاد</key>
+	<string>Bêhnvedana erdê piştî çinînê</string>
 	<key>راسلنا على قناة تفاؤل في تيليجرام: اقتراح، سؤال، أو استفسار.</key>
 	<string>پەیامێ بۆ مە فرێکە ل سەر کەنالێ تەفائولێ د تەلەگرامێ دا: پێشنیارەک، پرسیارەک، یان پسیارەک.</string>
 	<key>رانية</key>
@@ -2183,6 +2305,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>رەککاس</string>
 	<key>رمادي فاخر</key>
 	<string>رەساسی لوکس</string>
+	<key>رمادي هادئ</key>
+	<string>Gewrê aram</string>
+	<key>رمال ذهبية</key>
+	<string>Qûma zêrîn</string>
 	<key>رمضان</key>
 	<string>رەمەزان</string>
 	<key>رمل دافئ</key>
@@ -2203,6 +2329,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>گۆشەیا فەجری</string>
 	<key>زبيد</key>
 	<string>زوبەید</string>
+	<key>زمردي إسلامي</key>
+	<string>Zumrûdê îslamî</string>
 	<key>زمرّدي</key>
 	<string>زومرودی</string>
 	<key>زنجبار</key>
@@ -2239,12 +2367,16 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>تۆمارکرنا نڤێژا {0}</string>
 	<key>سجّل عاداتك اليوم وحافظ على سلسلتك 🔥</key>
 	<string>ئەڤرۆ خوەیێن خوە تۆمار بکە و زنجیرا خوە بپارێزە 🔥</string>
+	<key>سعسع</key>
+	<string>Se'se' (zivistan)</string>
 	<key>سلسلة الأيام الكاملة: {0} يوم 🔥</key>
 	<string>زنجیرا ڕۆژێن تەمام: {0} ڕۆژ 🔥</string>
 	<key>سلسلة الأيام الكاملة: {0} يوم 🔥|one</key>
 	<string>زنجیرا ڕۆژێن تەمام: {0} ڕۆژ 🔥</string>
 	<key>سلسلة كل صلاة</key>
 	<string>زنجیرا هەر نڤێژەکێ</string>
+	<key>سماء صافية</key>
+	<string>Ezmanê zelal</string>
 	<key>سماوي</key>
 	<string>شینێ ئەسمانی</string>
 	<key>سميل</key>
@@ -2299,12 +2431,16 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>شاشەیا قوفلێ · زکرەکێ کورت</string>
 	<key>شاهدها</key>
 	<string>هاتیە دیتن ژلایێ</string>
+	<key>شدة الحرارة ونمو المحاصيل</key>
+	<string>Germahiya tund û mezinbûna berhemê</string>
 	<key>شرب الماء</key>
 	<string>ئاڤ ڤەخوارن</string>
 	<key>شروط نشر المحتوى</key>
 	<string>مەرجێن بەلاڤکرنا ناڤەرۆکێ</string>
 	<key>شريط الاقتراح</key>
 	<string>شریتا پێشنیارێ</string>
+	<key>شعر وتحفيز</key>
+	<string>Helbest û motîvasyon</string>
 	<key>شفافة</key>
 	<string>شەفاف</string>
 	<key>شقلاوة</key>
@@ -2335,6 +2471,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>سەدەقە</string>
 	<key>صدقة يومية ولو بسيطة</key>
 	<string>خێرەکا ڕۆژانە، ئەگەر کێم ژی بیت</string>
+	<key>صدى خفيف على التلاوة في فيديو الستوري</key>
+	<string>Dengvedaneke sivik li ser xwendinê di vîdyoya çîrokê de</string>
+	<key>صدى صوت القارئ</key>
+	<string>Dengvedana dengê qariyê</string>
 	<key>صعدة</key>
 	<string>سەعدە</string>
 	<key>صفحات</key>
@@ -2383,6 +2523,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>وێنەیا هەیڤێ: ناسا (NASA)</string>
 	<key>صورة غير صالحة</key>
 	<string>وێنەیا نەدروست</string>
+	<key>صورتك هي خلفية الرئيسية الآن</key>
+	<string>Wêneya te niha paşxana malê ye</string>
 	<key>صيام التطوع</key>
 	<string>ڕۆژیێ سوننەت</string>
 	<key>صيام التطوع محسوب من هدف {0} أيام في الشهر.</key>
@@ -2407,10 +2549,14 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>داخوازا تە هاتە ڕەتکرن</string>
 	<key>طلبك مقبول بدرجة {0}</key>
 	<string>داخوازا تە ب پلەیا {0} هاتە قەبوولکرن</string>
+	<key>طور القمر</key>
+	<string>Qonaxa heyvê</string>
 	<key>طور القمر ونسبة إضاءته — حساب فلكي تقريبي على جهازك.</key>
 	<string>قۆناغا هەیڤێ و ڕێژەیا ڕووناهیا وێ — هەژمارکرنەکا فەلەکی یا نێزیکی ل سەر ئامێرا تە.</string>
 	<key>طوزخورماتو</key>
 	<string>دووزخورماتوو</string>
+	<key>ظهور الحبوب والحاجة إلى المطر</key>
+	<string>Genim xuya dibe û pêdiviya wî bi baranê heye</string>
 	<key>عاداتي</key>
 	<string>خوەیێن من</string>
 	<key>عاداتي ✅</key>
@@ -2433,6 +2579,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ب دلێ منە</string>
 	<key>عداد الإقلاع</key>
 	<string>هەژمێرا دەستبەردانێ</string>
+	<key>عدة آيات في ستوري واحد</key>
+	<string>Çend ayet di yek çîrokê de</string>
 	<key>عدد الأيام</key>
 	<string>ژمارا ڕۆژان</string>
 	<key>عدن</key>
@@ -2457,6 +2605,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ئاکرێ</string>
 	<key>علامة عند الآية {0}</key>
 	<string>نیشانەک ل ئایەتا {0}</string>
+	<key>عليم</key>
+	<string>'Elîm (bihar)</string>
 	<key>علّق على المنشورات</key>
 	<string>کۆمێنتێ ل سەر پۆستان بنڤیسە</string>
 	<key>علّقت كثير، جرّب بعد شوي</key>
@@ -2491,6 +2641,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>جەژنا ڕەمەزانێ</string>
 	<key>عُمان</key>
 	<string>عومان</string>
+	<key>غابة خضراء</key>
+	<string>Daristana kesk</string>
 	<key>غانا — رمضان 2026</key>
 	<string>غانا — رەمەزان 2026</string>
 	<key>غداً</key>
@@ -2521,6 +2673,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>سپێدێ / فەجر</string>
 	<key>فجر هادئ</key>
 	<string>سپێدا ئارام</string>
+	<key>فجر وردي</key>
+	<string>Sibehê pembe</string>
 	<key>فحمي</key>
 	<string>ڕەساسی تۆخ / فەحمی</string>
 	<key>فعّلته إدارة التطبيق لكل المستخدمين بمناسبة الوقت. يرجع ثيمك تلقائيًا لما ينتهي.</key>
@@ -2531,6 +2685,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>فانۆس و نەخش و ئایکۆنێن کو دگەل تێما بۆنەیێ دهێنە گوهۆڕین.</string>
 	<key>في التقرير الشهري تقدرين تسجّلين أيام الحيض والنفاس، وما تنحسب عليك في عدّ الصلوات ومؤشر الالتزام.</key>
 	<string>د ڕاپۆرتا هەیڤانەدا تو دشێی ڕۆژێن حەیزێ و نەفاسێ تۆمار بکەی، و ئەڤە ل سەر تە ناهێتە ژمارتن د ژمارا نڤێژان و ئاماژەیا پابەندبوونێ دا.</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار في الستوري القرآني.</key>
+	<string>Di vîdyoyê de ayet ji aliyê qariyê di Çîroka Qur'anî de hatiye hilbijartin tê xwendin.</string>
 	<key>في المصحف تُحمَّل ترجمة المعاني من QuranEnc.com عند الطلب لكل سورة، وتُحفظ على الجهاز، وتُحدَّث إلى آخر إصدار.</key>
 	<string>د قورئانخوێندنێ دا، وەرگێڕانا رامانان ژ QuranEnc.com دهێتە داکێشان دەمێ داخواز دهێتە کرن بۆ هەر سوورەتەکێ، و ل سەر ئامێری دهێتە پاشەکەفتکرن، و بۆ نووترین وەشانی ژی دهێتە نویکرن.</string>
 	<key>في بعض الجوالات (شاومي، هواوي، أوبو، سامسونج…) فعّل «التشغيل التلقائي» لتطبيق تفاؤل واستثنه من «توفير البطارية»، حتى لا يتأخر الأذان أو يتوقف.</key>
@@ -2659,6 +2815,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>لایک</string>
 	<key>لبس الثوب الجديد</key>
 	<string>لێکرنا جلانێن نوی</string>
+	<key>لتحميل تطبيق تفاؤل عبر Telegram</key>
+	<string>Sepana Tefaûl bi Telegram daxîne</string>
 	<key>لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}</key>
 	<string>بۆ داکێشانا ئەپێ تەفائول ژ کەنالێ تێلەگرامی: {0}</string>
 	<key>للنشر والتعليق سجّل دخولك بحساب جوجل، وبعدها تسوي ملفك (اسم وصورة).</key>
@@ -2677,6 +2835,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>شەڤ</string>
 	<key>ليل ذهبي</key>
 	<string>شەڤا زێڕین</string>
+	<key>ليل ونجوم</key>
+	<string>Şev û stêrk</string>
+	<key>م</key>
+	<string>m</string>
 	<key>مأرب</key>
 	<string>مەئریب</string>
 	<key>مؤذن المدينة — المسجد النبوي</key>
@@ -2807,6 +2969,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>پارڤەکرنا کارتێ</string>
 	<key>مشاركة التطبيق والأداة متاحة (App Group) ✓</key>
 	<string>پشکداریکرنا ئەپ و ئامرازێ بەردەستە (App Group) ✓</string>
+	<key>مشاركة التقويم</key>
+	<string>Salnameyê parve bike</string>
+	<key>مشاركة الصورة</key>
+	<string>Wêneyê parve bike</string>
 	<key>مشاركة كصورة</key>
 	<string>پشکداریکرن وەک وێنە</string>
 	<key>مشاركة كنص</key>
@@ -2827,8 +2993,12 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>د ناڤ ئەپێ دا هەیە</string>
 	<key>مضى على {0}</key>
 	<string>دەربازبوو ل سەر {0}</string>
+	<key>مضى من الفصل</key>
+	<string>Di vê demsalê de derbas bû</string>
 	<key>مع الآيات في اللغات غير العربية تظهر ترجمة معاني منشورة من موقع QuranEnc.com، منقولة حرفيًا باسم المترجم ورقم الإصدار، حسب شروط الموقع.</key>
 	<string>دگەل ئایەتان د زمانێن نە عەرەبی دا، وەرگێڕانا رامانان کو ل مالپەرێ QuranEnc.com بەلاڤکرینە، ب شێوەیەکێ پەیڤ ب پەیڤ ب ناڤێ وەرگێڕی و ژمارا وەشانا وێ دەرکەڤن، ل گۆر مەرجێن مالپەری.</string>
+	<key>معاينة الفيديو النهائي</key>
+	<string>Pêşdîtina vîdyoya dawî</string>
 	<key>معذورة</key>
 	<string>بێهنڤەدای (عوزر)</string>
 	<key>مقفل 🔒 — افتح التطبيق</key>
@@ -2883,6 +3053,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ژ گەلەریێ</string>
 	<key>من تطبيق تفاؤل</key>
 	<string>ژ ئەپێ تەفائولێ</string>
+	<key>من صوري</key>
+	<string>Ji wêneyên min</string>
 	<key>من موقع الجوال، ويُظهر أقرب مدينة</key>
 	<string>ژ جهێ مۆبایلا تە، و نێزیکترین باژێڕ نیشان ددەت</string>
 	<key>منشور</key>
@@ -2913,6 +3085,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>دەمێن ئەڤرۆ</string>
 	<key>موثّق</key>
 	<string>پشتڕاستکری</string>
+	<key>موسم حصاد الحبوب</key>
+	<string>Demsala çinîna genim</string>
 	<key>موقعك لا يخرج من جوالك، ويُستخدم فقط لمواقيت الصلاة والقبلة. لا إعلانات ولا أدوات تتبّع ولا مدفوعات. صلاتك وعدّاداتك وعاداتك وورْدك وحفظك ووضع الأطفال تبقى على جوالك، والتطبيق يعمل بدون إنترنت.</key>
 	<string>جهێ تە چ جاران ژ مۆبایلا تە دەرناکەڤیت، و تەنێ بۆ دەمێن نڤێژێ و قبیبلێ دهێتە بکارئینان. چ ریکلام، چ ئامرازێن شووپێکرنێ، و چ پارەدان نینن. نڤێژێن تە، هەژمارتنێن تە، خووێن تە، ویردێن تە یێن رۆژانە، ژبەرکرنێن تە و شێوازێ زارۆکان لسەر مۆبایلا تە دمینن، و ئەپ بێ ئینتەرنێت کار دکەت.</string>
 	<key>موقعي</key>
@@ -2945,6 +3119,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>بڵاڤکرن</string>
 	<key>نص</key>
 	<string>تێکست</string>
+	<key>نص إضافي واحد (اختياري)</key>
+	<string>Yek nivîsa zêde (bijarte)</string>
 	<key>نص الآيات بالرسم العثماني من مشروع تنزيل (Tanzil Project)، منقول حرفيًا دون أي تغيير.</key>
 	<string>دەقێ ئایەتان ب خەتێ عوسمانی ژ پرۆژێ تەنزیل (Tanzil Project)، ب تەمامی و بێ چ گوهۆرینەکێ هاتیە ڤەگوهاستن.</string>
 	<key>نص المصحف من مشروع تنزيل (tanzil.net) بالرسم العثماني، منقول دون أي تغيير.</key>
@@ -2953,6 +3129,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>دەقێ قورئانێ: پرۆژێ تەنزیل (tanzil.net) ب خەتێ عوسمانی، بێ چ گوهۆرینەکێ</string>
 	<key>نصوص الرخص كاملة داخل ملف التطبيق في مجلد Licenses.</key>
 	<string>دەقێن مۆڵەتان ب تەمامی د ناڤ فایلێ ئەپێ دا د فۆڵدەرا Licenses دا نە.</string>
+	<key>نضج الزرع وجني الثمار</key>
+	<string>Gihîştina berhemê û çinîna fêkiyan</string>
 	<key>نعناع</key>
 	<string>نەعنا</string>
 	<key>نعناعي</key>
@@ -2983,6 +3161,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ڤێ مەهێ</string>
 	<key>هذا المحتوى غير متوفر الآن</key>
 	<string>ڤێ ناڤەرۆکێ نها بەردەست نینە</string>
+	<key>هذه آخر آية في السورة.</key>
+	<string>Ev ayeta dawî ya sûreyê ye.</string>
+	<key>هـ</key>
+	<string>h</string>
 	<key>هل صليت {0}؟</key>
 	<string>تە نڤێژا {0} کر؟</string>
 	<key>هلال</key>
@@ -3011,6 +3193,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ویردا تە یا ڕۆژانە</string>
 	<key>وردي</key>
 	<string>سۆرک</string>
+	<key>وردي ناعم</key>
+	<string>Pembeyê sivik</string>
 	<key>وسط</key>
 	<string>ناڤین</string>
 	<key>وش رأيك تصوم بكرة؟ ({0})</key>

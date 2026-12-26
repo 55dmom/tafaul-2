@@ -79,6 +79,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>{0} (آپ کا مقام)</string>
 	<key>{0} / {1} يوم</key>
 	<string>{0} / {1} دن</string>
+	<key>{0} {1}</key>
+	<string>{0} {1}</string>
 	<key>{0} {1} — ص {2}</key>
 	<string>{0} {1} — ص {2}</string>
 	<key>{0} أيام</key>
@@ -189,6 +191,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>{0} آیات</string>
 	<key>آية قرآنية</key>
 	<string>قرآنی آیت</string>
+	<key>آية واحدة فقط</key>
+	<string>صرف ایک آیت</string>
 	<key>آيفون وأندرويد · تيليجرام</key>
 	<string>آئی فون اور اینڈرائیڈ · ٹیلیگرام</string>
 	<key>أبدِ إعجابك بالمنشورات</key>
@@ -379,6 +383,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>میں پوسٹ کرنے کی شرائط سے متفق ہوں</string>
 	<key>أوسمتي ({0})</key>
 	<string>میرے تمغے ({0})</string>
+	<key>أول الصيف وبدء الخصب وحرث الأرض</key>
+	<string>گرمی، زرخیزی اور ہل چلانے کا آغاز</string>
+	<key>أول حرث الشتاء واشتداد البرد</key>
+	<string>سردی کی پہلی ہل چلائی اور شدید سردی</string>
 	<key>أول سؤال قادم: «{0}» — {1}</key>
 	<string>اگلا سوال: «{0}» — {1}</string>
 	<key>أيام أنجزت فيها كل عاداتك</key>
@@ -485,6 +493,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>{0} کی اقامت میں</string>
 	<key>إلغاء</key>
 	<string>منسوخ</string>
+	<key>إلى آية {0}</key>
+	<string>آیت {0} تک</string>
 	<key>إنجاز العادات</key>
 	<string>عادتوں کی تکمیل</string>
 	<key>إندونيسيا</key>
@@ -561,6 +571,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>پہلے تصویر منتخب کریں</string>
 	<key>اختر صورة الملف من جديد</key>
 	<string>پروفائل تصویر دوبارہ منتخب کریں</string>
+	<key>اختر صورة من مكتبة الصور</key>
+	<string>فوٹو لائبریری سے تصویر منتخب کریں</string>
 	<key>اختر عاداتك اليومية</key>
 	<string>اپنی روزانہ کی عادتیں چنیں</string>
 	<key>اختر عدد الأيام، ونقسم لك صفحات المصحف (٦٠٤) وردًا يوميًا.</key>
@@ -693,6 +705,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>پہلے کچھ لکھیں</string>
 	<key>اكتب كلمة طيبة، خاطرة، شعر…</key>
 	<string>کوئی اچھی بات، خیال یا شعر لکھیں…</string>
+	<key>اكتساء الأشجار بالأوراق</key>
+	<string>درخت پتوں سے ڈھک جاتے ہیں</string>
 	<key>اكتملت ✓</key>
 	<string>مکمل ✓</string>
 	<key>اكشف الكلمة</key>
@@ -805,6 +819,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>پیر اور جمعرات</string>
 	<key>الاستخارة</key>
 	<string>استخارہ</string>
+	<key>الاستعداد لبدء الموسم الجديد</key>
+	<string>نئے موسم کی تیاری</string>
 	<key>الاستغفار</key>
 	<string>استغفار</string>
 	<key>الاستغفار ١٠٠ مرة يومياً</key>
@@ -843,6 +859,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>البیضاء</string>
 	<key>التاريخ</key>
 	<string>تاریخ</string>
+	<key>التاريخ الميلادي</key>
+	<string>عیسوی تاریخ</string>
 	<key>التاريخ الهجري</key>
 	<string>ہجری تاریخ</string>
 	<key>التاريخ الهجري (تقويم أم القرى).</key>
@@ -867,14 +885,20 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>جس تبصرے کا آپ جواب دے رہے تھے وہ حذف ہو گیا</string>
 	<key>التعليقات</key>
 	<string>تبصرے</string>
+	<key>التغبيش يبقي البطاقات والنصوص واضحة فوق الخلفية.</key>
+	<string>دھندلاہٹ کارڈز اور متن کو پس منظر پر واضح رکھتی ہے۔</string>
 	<key>التفاعلات</key>
 	<string>ردعمل</string>
 	<key>التقرير الشهري</key>
 	<string>ماہانہ رپورٹ</string>
 	<key>التقرير الشهري التفصيلي</key>
 	<string>تفصیلی ماہانہ رپورٹ</string>
+	<key>التقويم</key>
+	<string>کیلنڈر</string>
 	<key>التقويم الهجري</key>
 	<string>ہجری کیلنڈر</string>
+	<key>التقويم اليمني القديم</key>
+	<string>قدیم یمنی کیلنڈر</string>
 	<key>التكرار: {0} مرات</key>
 	<string>تکرار: {0} بار</string>
 	<key>التكرار: {0} مرات|one</key>
@@ -931,6 +955,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>بیت الخلاء سے نکلنا</string>
 	<key>الخروج من المسجد</key>
 	<string>مسجد سے نکلنا</string>
+	<key>الخريف</key>
+	<string>خزاں</string>
 	<key>الخصوصية</key>
 	<string>رازداری</string>
 	<key>الخط</key>
@@ -939,6 +965,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>عربی فونٹ SIL Open Font License 1.1 کے تحت مفت ہیں۔</string>
 	<key>الخلفية</key>
 	<string>پس منظر</string>
+	<key>الخلفية الافتراضية</key>
+	<string>طے شدہ پس منظر</string>
+	<key>الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها.</key>
+	<string>پس منظر ابھی ڈاؤن لوڈ نہیں ہوا۔ پس منظر منتخب کریں اور ڈاؤن لوڈ مکمل ہونے کا انتظار کریں۔</string>
 	<key>الخيارات</key>
 	<string>اختیارات</string>
 	<key>الدال على الخير</key>
@@ -967,6 +997,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>ہوم</string>
 	<key>الرباط</key>
 	<string>رباط</string>
+	<key>الربيع</key>
+	<string>بہار</string>
 	<key>الرجوع من السفر</key>
 	<string>سفر سے واپسی</string>
 	<key>الرد على {0}</key>
@@ -983,6 +1015,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>ریاض</string>
 	<key>الريح</key>
 	<string>آندھی</string>
+	<key>الستوري القرآني</key>
+	<string>قرآنی اسٹوری</string>
 	<key>السجل</key>
 	<string>ریکارڈ</string>
 	<key>السعودية</key>
@@ -1007,12 +1041,16 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>ہوم اسکرین</string>
 	<key>الشاعر</key>
 	<string>شاعر</string>
+	<key>الشتاء</key>
+	<string>سردی</string>
 	<key>الشحر</key>
 	<string>الشحر</string>
 	<key>الشروق</key>
 	<string>طلوعِ آفتاب</string>
 	<key>الشهر {0}</key>
 	<string>مہینہ {0}</string>
+	<key>الشهر الزراعي الحميري</key>
+	<string>حمیری زرعی مہینہ</string>
 	<key>الشيخ عصام بخاري</key>
 	<string>شیخ عصام بخاری</string>
 	<key>الشيخ علي ملا</key>
@@ -1049,6 +1087,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>تصویر بہت بڑی ہے</string>
 	<key>الصيام التطوعي</key>
 	<string>نفلی روزے</string>
+	<key>الصيف</key>
+	<string>گرمی</string>
 	<key>الضالع</key>
 	<string>الضالع</string>
 	<key>الضحى</key>
@@ -1237,6 +1277,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>فحش مواد</string>
 	<key>المواقيت محسوبة على الجوال بالمعادلات الفلكية (منقولة من مكتبة adhan المفتوحة) ومقرّبة لأقرب دقيقة. قارنّاها بـ api.aladhan.com (طريقة أم القرى) للرياض ومكة وجدة والدمام في أربعة تواريخ: الفرق صفر في الفجر والشروق والظهر والمغرب والعشاء، ودقيقة إلى دقيقتين أحيانًا في العصر. قد تختلف المواقيت دقيقة أو دقيقتين عن التقويم الرسمي أو أذان مسجدك، فالمرجع هو الجهة الرسمية في بلدك.</key>
 	<string>اوقات فون پر فلکیاتی فارمولوں سے حساب کیے جاتے ہیں (اوپن سورس adhan لائبریری سے لیے گئے) اور قریب ترین منٹ تک گول کیے جاتے ہیں۔ ہم نے انہیں ریاض، مکہ، جدہ اور دمام کے لیے چار تاریخوں میں api.aladhan.com (ام القریٰ طریقہ) سے ملایا: فجر، طلوعِ آفتاب، ظہر، مغرب اور عشاء میں فرق صفر تھا، اور عصر میں کبھی ایک سے دو منٹ۔ اوقات سرکاری کیلنڈر یا آپ کی مسجد کی اذان سے ایک دو منٹ مختلف ہو سکتے ہیں، اس لیے حوالہ آپ کے ملک کا سرکاری ادارہ ہے۔</string>
+	<key>الموسم الحالي</key>
+	<string>موجودہ موسم</string>
 	<key>الموقع</key>
 	<string>مقام</string>
 	<key>الموقع مقفل للتطبيق، فالمواقيت محسوبة لـ«{0}». فعّله من الإعدادات أو اختر مدينتك من القائمة.</key>
@@ -1333,8 +1375,20 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>آپ کے ہدف میں {0} دن باقی</string>
 	<key>باقي {0} يوم على هدفك|one</key>
 	<string>آپ کے ہدف میں {0} دن باقی</string>
+	<key>باقي للشتاء</key>
+	<string>سردی تک باقی</string>
+	<key>باقي للشتاء {0} يوم</key>
+	<string>سردی تک {0} دن</string>
+	<key>باقي للصيف</key>
+	<string>گرمی تک باقی</string>
+	<key>باقي للصيف {0} يوم</key>
+	<string>گرمی تک {0} دن</string>
+	<key>باقي للفصل التالي</key>
+	<string>اگلے موسم تک باقی</string>
 	<key>بحث</key>
 	<string>تلاش</string>
+	<key>بحر هادئ</key>
+	<string>پرسکون سمندر</string>
 	<key>بحري</key>
 	<string>سمندری</string>
 	<key>بدء من جديد</key>
@@ -1343,6 +1397,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>آج حیض شروع ہوا</string>
 	<key>بدأ النفاس اليوم</key>
 	<string>آج نفاس شروع ہوا</string>
+	<key>بداية البذر المبكر للذرة</key>
+	<string>جواور کی اگیتی بوائی کا آغاز</string>
+	<key>بداية الدفء وخروج البرد</key>
+	<string>گرمی کا آغاز اور سردی کی رخصتی</string>
 	<key>بدر</key>
 	<string>پورا چاند (بدر)</string>
 	<key>بدون</key>
@@ -1359,6 +1417,10 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>بغیر آواز: آپ کال پر تھے</string>
 	<key>بدون مخالفات</key>
 	<string>کوئی خلاف ورزی نہیں</string>
+	<key>بدون نص إضافي</key>
+	<string>کوئی اضافی متن نہیں</string>
+	<key>بذر الحبوب المتأخرة وأمطار الخريف</key>
+	<string>دیر سے اناج بوائی اور خزاں کی بارشیں</string>
 	<key>بر الوالدين</key>
 	<string>والدین سے حسنِ سلوک</string>
 	<key>بر الوالدين كل يوم</key>
@@ -1375,6 +1437,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>اگلی نماز کا کارڈ</string>
 	<key>بطاقة العبارة</key>
 	<string>شعر اور ذکر کا کارڈ</string>
+	<key>بطاقة مشاركة مرتبة للآية والتلاوة</key>
+	<string>آیت اور تلاوت کے لیے مرتب شیئر کارڈ</string>
 	<key>بعد</key>
 	<string>باقی</string>
 	<key>بعد {0} ساعة</key>
@@ -1601,6 +1665,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>طریقے کی ترامیم (منٹ)</string>
 	<key>تعذّر إرسال البلاغ</key>
 	<string>رپورٹ نہیں بھیجی جا سکی</string>
+	<key>تعذّر إنشاء الفيديو. حاول مرة أخرى.</key>
+	<string>ویڈیو نہ بن سکی۔ دوبارہ کوشش کریں۔</string>
 	<key>تعذّر الاتصال الآن، حاول بعد شوي</key>
 	<string>ابھی رابطہ نہیں ہو سکا، تھوڑی دیر بعد کوشش کریں۔</string>
 	<key>تعذّر الاتصال، تأكد من الإنترنت</key>
@@ -1621,10 +1687,14 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>ابھی سائن اِن نہیں ہو سکا۔ آپ مہمان کے طور پر جاری رکھ سکتے ہیں اور بعد میں سیٹنگز سے دوبارہ کوشش کر سکتے ہیں۔</string>
 	<key>تعذّر تحميل الأذكار</key>
 	<string>اذکار لوڈ نہیں ہو سکے</string>
+	<key>تعذّر تحميل الخلفية. تحقق من الاتصال.</key>
+	<string>پس منظر ڈاؤن لوڈ نہ ہو سکا۔ کنکشن دیکھیں۔</string>
 	<key>تعذّر تحميل بعض المحتوى — سنحاول لاحقًا</key>
 	<string>کچھ مواد ڈاؤن لوڈ نہیں ہو سکا — بعد میں دوبارہ کوشش کریں گے</string>
 	<key>تعذّر تحميل ترجمة المعاني الآن، فيظهر النص العربي فقط.</key>
 	<string>ترجمۂ معانی ابھی لوڈ نہیں ہو سکا، اس لیے صرف عربی متن دکھایا جا رہا ہے۔</string>
+	<key>تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.</key>
+	<string>آیت کی تلاوت ڈاؤن لوڈ نہ ہو سکی۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔</string>
 	<key>تعذّر تشغيل الآية، أعد تحميل السورة.</key>
 	<string>آیت نہیں چلی، سورۃ دوبارہ ڈاؤن لوڈ کریں۔</string>
 	<key>تعذّر تشغيل التلاوة، اضغط تشغيل مرة ثانية.</key>
@@ -1641,6 +1711,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>چھپے ہوئے اکاؤنٹ کا تبصرہ</string>
 	<key>تغيير الصورة</key>
 	<string>تصویر بدلیں</string>
+	<key>تغيير النص</key>
+	<string>متن بدلیں</string>
 	<key>تفاؤل</key>
 	<string>تفاؤل</string>
 	<key>تفاؤل · منوّع</key>
@@ -1757,10 +1829,16 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>محفوظ ہو رہا ہے…</string>
 	<key>جارٍ النشر…</key>
 	<string>پوسٹ ہو رہی ہے…</string>
+	<key>جارٍ تجهيز الفيديو…</key>
+	<string>ویڈیو تیار ہو رہی ہے…</string>
 	<key>جارٍ تجهيز رابطك…</key>
 	<string>آپ کا ربط تیار ہو رہا ہے…</string>
 	<key>جارٍ تحديد موقعك…</key>
 	<string>آپ کا مقام معلوم کیا جا رہا ہے…</string>
+	<key>جارٍ تحميل الخلفية المتحركة…</key>
+	<string>متحرک پس منظر ڈاؤن لوڈ ہو رہا ہے…</string>
+	<key>جارٍ تحميل الخلفية…</key>
+	<string>پس منظر ڈاؤن لوڈ ہو رہا ہے…</string>
 	<key>جارٍ تحميل ترجمة المعاني…</key>
 	<string>ترجمۂ معانی لوڈ ہو رہا ہے…</string>
 	<key>جارٍ تحميل سورة {0}… {1}</key>
@@ -1879,6 +1957,8 @@ By posting in Tafaul you accept these terms. May Allah reward you.</string>
 	<string>ٹھیک ہے</string>
 	<key>حفظ</key>
 	<string>محفوظ کریں</string>
+	<key>حفظ الصورة</key>
+	<string>تصویر محفوظ کریں</string>
 	<key>حفظ وتطبيق على الأداة</key>
 	<string>محفوظ کر کے ویجیٹ پر لگائیں</string>
 	<key>حفظته</key>
@@ -1913,6 +1993,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>میرا ختم</string>
 	<key>ختمتي 📖</key>
 	<string>میرا ختم 📖</string>
+	<key>خرف</key>
+	<string>خرف (خزاں)</string>
+	<key>خزامى</key>
+	<string>لیونڈر</string>
 	<key>خط «{0}»</key>
 	<string>“{0}” فونٹ</string>
 	<key>خط الأداة في شاشة القفل</key>
@@ -1923,6 +2007,14 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>شامل کیے گئے فونٹس</string>
 	<key>خطّط لختم القرآن</key>
 	<string>قرآن ختم کرنے کا منصوبہ بنائیں</string>
+	<key>خفيفة وصامتة، وتتوقف في الخلفية حتى لا تستنزف البطارية. تُحمَّل عند اختيارها.</key>
+	<string>ہلکے اور خاموش، بیٹری بچانے کے لیے پس منظر میں رک جاتے ہیں۔ منتخب کرنے پر ڈاؤن لوڈ ہوتے ہیں۔</string>
+	<key>خلفيات ثابتة</key>
+	<string>جامد پس منظر</string>
+	<key>خلفيات متحركة</key>
+	<string>متحرک پس منظر</string>
+	<key>خلفية الرئيسية</key>
+	<string>ہوم پس منظر</string>
 	<key>خميس</key>
 	<string>جمعرات</string>
 	<key>خميس مشيط</key>
@@ -1931,12 +2023,16 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>گہرا</string>
 	<key>دبي</key>
 	<string>دبئی</string>
+	<key>دثا</key>
+	<string>دثا (گرمی)</string>
 	<key>دخول الخلاء</key>
 	<string>بیت الخلاء میں داخلہ</string>
 	<key>دخول المسجد</key>
 	<string>مسجد میں داخلہ</string>
 	<key>درجات التوثيق</key>
 	<string>تصدیق کے درجے</string>
+	<key>درجة التغبيش</key>
+	<string>دھندلاہٹ کی مقدار</string>
 	<key>دعاء</key>
 	<string>دعا</string>
 	<key>دعائي</key>
@@ -1975,12 +2071,38 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ذمار</string>
 	<key>ذهبي</key>
 	<string>سنہری</string>
+	<key>ذو الآل</key>
+	<string>ذو الآل</string>
+	<key>ذو الثابة</key>
+	<string>ذو الثابہ</string>
+	<key>ذو الحلة</key>
+	<string>ذو الحلہ</string>
+	<key>ذو الخريف</key>
+	<string>ذو الخریف</string>
+	<key>ذو الدثا</key>
+	<string>ذو الدثا</string>
+	<key>ذو الصراب</key>
+	<string>ذو الصراب</string>
+	<key>ذو القياظ</key>
+	<string>ذو القیاظ</string>
+	<key>ذو المبكر</key>
+	<string>ذو المبکر</string>
+	<key>ذو المذراء</key>
+	<string>ذو المذراء</string>
+	<key>ذو المعين</key>
+	<string>ذو المعین</string>
+	<key>ذو المهلة</key>
+	<string>ذو المہلہ</string>
+	<key>ذو علان</key>
+	<string>ذو علان</string>
 	<key>رأس السنة الهجرية</key>
 	<string>ہجری نیا سال</string>
 	<key>رابط المصدر</key>
 	<string>ماخذ کا لنک</string>
 	<key>رابطة العالم الإسلامي</key>
 	<string>رابطہ عالمِ اسلامی</string>
+	<key>راحة الأرض بعد الحصاد</key>
+	<string>کٹائی کے بعد زمین کا آرام</string>
 	<key>راسلنا على قناة تفاؤل في تيليجرام: اقتراح، سؤال، أو استفسار.</key>
 	<string>تفاؤل کے ٹیلی گرام چینل پر ہمیں لکھیں: تجویز، سوال یا استفسار۔</string>
 	<key>ربحت نجمة في سورة {0}</key>
@@ -2011,6 +2133,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Rakkas</string>
 	<key>رمادي فاخر</key>
 	<string>شاہانہ سرمئی</string>
+	<key>رمادي هادئ</key>
+	<string>پرسکون سرمئی</string>
+	<key>رمال ذهبية</key>
+	<string>سنہری ریت</string>
 	<key>رمضان</key>
 	<string>رمضان</string>
 	<key>رملي</key>
@@ -2027,6 +2153,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>فجر کا زاویہ</string>
 	<key>زبيد</key>
 	<string>زبید</string>
+	<key>زمردي إسلامي</key>
+	<string>اسلامی زمرد</string>
 	<key>زمرّدي</key>
 	<string>زمردی</string>
 	<key>زنجبار</key>
@@ -2059,12 +2187,16 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>{0} کی نماز درج کریں</string>
 	<key>سجّل عاداتك اليوم وحافظ على سلسلتك 🔥</key>
 	<string>آج اپنی عادتیں درج کریں اور اپنا سلسلہ قائم رکھیں 🔥</string>
+	<key>سعسع</key>
+	<string>سعسع (سردی)</string>
 	<key>سلسلة الأيام الكاملة: {0} يوم 🔥</key>
 	<string>مکمل دنوں کا سلسلہ: {0} دن 🔥</string>
 	<key>سلسلة الأيام الكاملة: {0} يوم 🔥|one</key>
 	<string>مکمل دنوں کا سلسلہ: {0} دن 🔥</string>
 	<key>سلسلة كل صلاة</key>
 	<string>ہر نماز کا سلسلہ</string>
+	<key>سماء صافية</key>
+	<string>صاف آسمان</string>
 	<key>سماوي</key>
 	<string>آسمانی</string>
 	<key>سناب شات</key>
@@ -2111,12 +2243,16 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>لاک اسکرین · مختصر ذکر</string>
 	<key>شاهدها</key>
 	<string>دیکھنے والے</string>
+	<key>شدة الحرارة ونمو المحاصيل</key>
+	<string>شدید گرمی اور فصل کی بڑھوتری</string>
 	<key>شرب الماء</key>
 	<string>پانی پینا</string>
 	<key>شروط نشر المحتوى</key>
 	<string>مواد پوسٹ کرنے کی شرائط</string>
 	<key>شريط الاقتراح</key>
 	<string>تجویز کی پٹی</string>
+	<key>شعر وتحفيز</key>
+	<string>شاعری و ترغیب</string>
 	<key>شفافة</key>
 	<string>شفاف</string>
 	<key>شكرًا! حُسب لصاحب الرابط ✅</key>
@@ -2141,6 +2277,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>صدقہ</string>
 	<key>صدقة يومية ولو بسيطة</key>
 	<string>روزانہ صدقہ، چاہے تھوڑا ہو</string>
+	<key>صدى خفيف على التلاوة في فيديو الستوري</key>
+	<string>اسٹوری ویڈیو کی تلاوت پر ہلکی گونج</string>
+	<key>صدى صوت القارئ</key>
+	<string>قاری کی آواز کی گونج</string>
 	<key>صعدة</key>
 	<string>صعدہ</string>
 	<key>صفحات</key>
@@ -2189,6 +2329,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>چاند کی تصویر: ناسا (NASA)</string>
 	<key>صورة غير صالحة</key>
 	<string>غلط تصویر</string>
+	<key>صورتك هي خلفية الرئيسية الآن</key>
+	<string>آپ کی تصویر اب ہوم پس منظر ہے</string>
 	<key>صيام التطوع</key>
 	<string>نفلی روزے</string>
 	<key>صيام التطوع محسوب من هدف {0} أيام في الشهر.</key>
@@ -2213,8 +2355,12 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>آپ کی درخواست مسترد ہو گئی</string>
 	<key>طلبك مقبول بدرجة {0}</key>
 	<string>آپ کی درخواست درجہ {0} پر منظور ہو گئی</string>
+	<key>طور القمر</key>
+	<string>چاند کی حالت</string>
 	<key>طور القمر ونسبة إضاءته — حساب فلكي تقريبي على جهازك.</key>
 	<string>چاند کا مرحلہ اور روشن حصہ — آپ کے فون پر تقریبی فلکیاتی حساب۔</string>
+	<key>ظهور الحبوب والحاجة إلى المطر</key>
+	<string>اناج ظاہر ہوتا ہے اور بارش درکار ہے</string>
 	<key>عاداتي</key>
 	<string>میری عادتیں</string>
 	<key>عاداتي ✅</key>
@@ -2237,6 +2383,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>پسند آیا</string>
 	<key>عداد الإقلاع</key>
 	<string>چھوڑنے کا کاؤنٹر</string>
+	<key>عدة آيات في ستوري واحد</key>
+	<string>ایک اسٹوری میں کئی آیات</string>
 	<key>عدد الأيام</key>
 	<string>دنوں کی تعداد</string>
 	<key>عدن</key>
@@ -2257,6 +2405,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>عرعر</string>
 	<key>علامة عند الآية {0}</key>
 	<string>آیت {0} پر نشان لگائیں</string>
+	<key>عليم</key>
+	<string>علیم (بہار)</string>
 	<key>علّق على المنشورات</key>
 	<string>پوسٹس پر تبصرہ کریں</string>
 	<key>علّقت كثير، جرّب بعد شوي</key>
@@ -2289,6 +2439,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>عید الفطر</string>
 	<key>عُمان</key>
 	<string>عمان</string>
+	<key>غابة خضراء</key>
+	<string>سبز جنگل</string>
 	<key>غانا — رمضان 2026</key>
 	<string>گھانا — رمضان 2026</string>
 	<key>غداً</key>
@@ -2317,6 +2469,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>پچھلی مدت</string>
 	<key>فجر</key>
 	<string>فجر</string>
+	<key>فجر وردي</key>
+	<string>گلابی فجر</string>
 	<key>فحمي</key>
 	<string>کوئلہ</string>
 	<key>فعّلته إدارة التطبيق لكل المستخدمين بمناسبة الوقت. يرجع ثيمك تلقائيًا لما ينتهي.</key>
@@ -2327,6 +2481,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>لالٹین، نقش و نگار اور آئیکن جو موقع کی تھیم کے ساتھ بدلتے ہیں۔</string>
 	<key>في التقرير الشهري تقدرين تسجّلين أيام الحيض والنفاس، وما تنحسب عليك في عدّ الصلوات ومؤشر الالتزام.</key>
 	<string>ماہانہ رپورٹ میں آپ حیض اور نفاس کے دن درج کر سکتی ہیں، اور وہ نمازوں کی گنتی اور پابندی کے پیمانے میں شمار نہیں ہوتے۔</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار في الستوري القرآني.</key>
+	<string>ویڈیو میں آیت قرآنی اسٹوری میں منتخب قاری پڑھتا ہے۔</string>
 	<key>في المصحف تُحمَّل ترجمة المعاني من QuranEnc.com عند الطلب لكل سورة، وتُحفظ على الجهاز، وتُحدَّث إلى آخر إصدار.</key>
 	<string>قرآن پڑھتے وقت ترجمۂ معانی ضرورت کے مطابق ہر سورت کے لیے QuranEnc.com سے ڈاؤن لوڈ ہوتا ہے، ڈیوائس پر محفوظ رہتا ہے اور تازہ ترین ورژن تک اپ ڈیٹ ہوتا ہے۔</string>
 	<key>في بعض الجوالات (شاومي، هواوي، أوبو، سامسونج…) فعّل «التشغيل التلقائي» لتطبيق تفاؤل واستثنه من «توفير البطارية»، حتى لا يتأخر الأذان أو يتوقف.</key>
@@ -2439,6 +2595,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>لائک</string>
 	<key>لبس الثوب الجديد</key>
 	<string>نیا کپڑا پہننا</string>
+	<key>لتحميل تطبيق تفاؤل عبر Telegram</key>
+	<string>Telegram سے تفاؤل ایپ ڈاؤن لوڈ کریں</string>
 	<key>لتحميل تطبيق تفاؤل من قناة تيليجرام: {0}</key>
 	<string>تفاؤل ایپ ڈاؤن لوڈ کرنے کے لیے ٹیلیگرام چینل: {0}</string>
 	<key>للنشر والتعليق سجّل دخولك بحساب جوجل، وبعدها تسوي ملفك (اسم وصورة).</key>
@@ -2455,6 +2613,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>شرعی متن نہیں</string>
 	<key>ليل</key>
 	<string>رات</string>
+	<key>ليل ونجوم</key>
+	<string>رات اور ستارے</string>
+	<key>م</key>
+	<string>ء</string>
 	<key>مأرب</key>
 	<string>مأرب</string>
 	<key>مؤذن المدينة — المسجد النبوي</key>
@@ -2581,6 +2743,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>کامیابی شیئر کریں</string>
 	<key>مشاركة التطبيق والأداة متاحة (App Group) ✓</key>
 	<string>ایپ اور ویجیٹ کے درمیان شیئرنگ دستیاب ہے (App Group) ✓</string>
+	<key>مشاركة التقويم</key>
+	<string>کیلنڈر شیئر کریں</string>
+	<key>مشاركة الصورة</key>
+	<string>تصویر شیئر کریں</string>
 	<key>مشاركة كصورة</key>
 	<string>تصویر کے طور پر شیئر</string>
 	<key>مشاركة كنص</key>
@@ -2599,8 +2765,12 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ایپ میں شامل</string>
 	<key>مضى على {0}</key>
 	<string>{0} کو گزرے</string>
+	<key>مضى من الفصل</key>
+	<string>اس موسم میں گزرا</string>
 	<key>مع الآيات في اللغات غير العربية تظهر ترجمة معاني منشورة من موقع QuranEnc.com، منقولة حرفيًا باسم المترجم ورقم الإصدار، حسب شروط الموقع.</key>
 	<string>عربی کے علاوہ دوسری زبانوں میں آیات کے ساتھ QuranEnc.com سے شائع شدہ ترجمۂ معانی دکھایا جاتا ہے، جو ویب سائٹ کی شرائط کے مطابق مترجم کے نام اور ورژن نمبر کے ساتھ لفظ بہ لفظ لیا گیا ہے۔</string>
+	<key>معاينة الفيديو النهائي</key>
+	<string>حتمی ویڈیو کا پیش منظر</string>
 	<key>معذورة</key>
 	<string>معذور</string>
 	<key>مقفل 🔒 — افتح التطبيق</key>
@@ -2653,6 +2823,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>فہرست سے</string>
 	<key>من المعرض</key>
 	<string>گیلری سے</string>
+	<key>من صوري</key>
+	<string>میری تصاویر سے</string>
 	<key>من موقع الجوال، ويُظهر أقرب مدينة</key>
 	<string>فون کے مقام سے؛ قریب ترین شہر دکھاتا ہے</string>
 	<key>منشور</key>
@@ -2683,6 +2855,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>آج کے اوقات</string>
 	<key>موثّق</key>
 	<string>تصدیق شدہ</string>
+	<key>موسم حصاد الحبوب</key>
+	<string>اناج کٹائی کا موسم</string>
 	<key>موقعك لا يخرج من جوالك، ويُستخدم فقط لمواقيت الصلاة والقبلة. لا إعلانات ولا أدوات تتبّع ولا مدفوعات. صلاتك وعدّاداتك وعاداتك وورْدك وحفظك ووضع الأطفال تبقى على جوالك، والتطبيق يعمل بدون إنترنت.</key>
 	<string>آپ کا مقام کبھی آپ کے فون سے باہر نہیں جاتا؛ یہ صرف نماز کے اوقات اور قبلہ کے لیے استعمال ہوتا ہے۔ نہ اشتہارات، نہ ٹریکنگ ٹولز، نہ ادائیگیاں۔ آپ کی نمازیں، کاؤنٹر، عادتیں، روزانہ کا ورد، حفظ اور بچوں کا موڈ آپ کے فون پر ہی رہتے ہیں، اور ایپ انٹرنیٹ کے بغیر چلتی ہے۔</string>
 	<key>موقعي</key>
@@ -2715,6 +2889,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>پوسٹ کریں</string>
 	<key>نص</key>
 	<string>متن</string>
+	<key>نص إضافي واحد (اختياري)</key>
+	<string>ایک اضافی متن (اختیاری)</string>
 	<key>نص الآيات بالرسم العثماني من مشروع تنزيل (Tanzil Project)، منقول حرفيًا دون أي تغيير.</key>
 	<string>آیات کا متن رسمِ عثمانی میں تنزیل پروجیکٹ (Tanzil Project) سے ہے، بغیر کسی تبدیلی کے لفظ بلفظ نقل کیا گیا۔</string>
 	<key>نص المصحف من مشروع تنزيل (tanzil.net) بالرسم العثماني، منقول دون أي تغيير.</key>
@@ -2723,6 +2899,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>قرآن کا متن: تنزیل پروجیکٹ (tanzil.net)، رسمِ عثمانی، بغیر کسی تبدیلی کے</string>
 	<key>نصوص الرخص كاملة داخل ملف التطبيق في مجلد Licenses.</key>
 	<string>لائسنسوں کے مکمل متن ایپ فائل کے اندر Licenses فولڈر میں ہیں۔</string>
+	<key>نضج الزرع وجني الثمار</key>
+	<string>فصل پکنا اور پھل چننا</string>
 	<key>نعناع</key>
 	<string>پودینہ</string>
 	<key>نعناعي</key>
@@ -2753,6 +2931,10 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>اس مہینے</string>
 	<key>هذا المحتوى غير متوفر الآن</key>
 	<string>یہ مواد ابھی دستیاب نہیں</string>
+	<key>هذه آخر آية في السورة.</key>
+	<string>یہ سورت کی آخری آیت ہے۔</string>
+	<key>هـ</key>
+	<string>ھ</string>
 	<key>هل صليت {0}؟</key>
 	<string>کیا {0} کی نماز پڑھ لی؟</string>
 	<key>هلال</key>
@@ -2779,6 +2961,8 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>آپ کا روزانہ ورد</string>
 	<key>وردي</key>
 	<string>گلابی</string>
+	<key>وردي ناعم</key>
+	<string>ہلکا گلابی</string>
 	<key>وسط</key>
 	<string>درمیان</string>
 	<key>وش رأيك تصوم بكرة؟ ({0})</key>
