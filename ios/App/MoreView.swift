@@ -483,6 +483,19 @@ struct ThemePickerView: View {
     @AppStorage("glass.mode") private var glassMode = ""          // v3.10 b18
     @AppStorage("glass.default") private var glassDefault = false
     @AppStorage("cat.blur") private var catBlur = 22.0   // b75: category backdrop blur %
+    @StateObject private var modeBlur = Box(false)        // b75: full-screen blur while switching appearance
+    @Namespace private var modeLens
+
+    private func switchAppearance(_ a: Appearance) {
+        guard a != theme.appearance else { return }
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.74)) { modeBlur.v = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) {
+            withAnimation(.easeInOut(duration: 0.50)) { theme.appearance = a }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                withAnimation(.easeOut(duration: 0.35)) { modeBlur.v = false }
+            }
+        }
+    }
 
     var body: some View {
         let dark = scheme == .dark
@@ -510,10 +523,33 @@ struct ThemePickerView: View {
                 .opacity(theme.forced != nil ? 0.5 : 1)
             }
             Section(L("الوضع")) {
-                Picker(L("الوضع"), selection: $theme.appearance) {
-                    ForEach(Appearance.allCases) { a in Text(a.title).tag(a) }
+                // b75: sliding lens between تلقائي/فاتح/داكن; the whole screen blurs
+                // (same cat.blur setting) and the mode control stands out while the
+                // app flows smoothly from dark to light and back — no abrupt cut.
+                HStack(spacing: 4) {
+                    ForEach(Appearance.allCases, id: \.rawValue) { a in
+                        let sel = theme.appearance == a
+                        Button { switchAppearance(a) } label: {
+                            Text(verbatim: a.title)
+                                .font(.system(size: 14, weight: sel ? .bold : .medium))
+                                .frame(maxWidth: .infinity).padding(.vertical, 9)
+                                .foregroundStyle(sel ? Color.white : Color.primary)
+                                .background {
+                                    if sel {
+                                        Capsule().fill(Color.accentColor)
+                                            .matchedGeometryEffect(id: "modeLens", in: modeLens)
+                                            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+                                    }
+                                }
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .pickerStyle(.segmented)
+                .padding(4)
+                .background(Color.primary.opacity(0.08), in: Capsule())
+                .scaleEffect(modeBlur.v ? 1.04 : 1)
+                .animation(.spring(response: 0.38, dampingFraction: 0.74), value: modeBlur.v)
             }
             IconStyleSection56()         // v4.9.6: «شكل الأيقونات»
             // v3.10: occasion decorations (lanterns, sheep, flags, patterns, tile icons)
@@ -603,6 +639,15 @@ struct ThemePickerView: View {
                 .opacity(theme.forced != nil ? 0.5 : 1)
             } header: { Text(L("الخلفية")) } footer: {
                 Text(L("«حسب العبارة» يغيّر اللون مع نوع النص. الثيم الرجالي والنسائي يُقترحان حسب اختيارك في البداية، وتقدر تغيّر متى شئت."))
+            }
+        }
+        .overlay {
+            if modeBlur.v {
+                Rectangle().fill(.ultraThinMaterial)
+                    .opacity(min(max(catBlur, 0), 60) / 100 + 0.35)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
             }
         }
         .navigationTitle(L("الثيم والألوان"))
