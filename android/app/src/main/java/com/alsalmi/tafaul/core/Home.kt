@@ -428,18 +428,17 @@ internal fun FeatureGrid() {
             else -> Spacer(modifier)
         }
     }
-    // b74: pinned tiles, then one tile per category, then uncategorized (pack) tiles; or every tile flat.
-    val cells: List<@Composable (Modifier) -> Unit> = if (HomeLayout.grouped) {
-        HomeLayout.pinnedTiles().map { id -> { m: Modifier -> tileCell(id, m) } } +
-        HomeLayout.visibleCategories().map { c -> { m: Modifier -> CategoryTile(c, m) } } +
-        HomeLayout.uncategorizedTiles().map { id -> { m: Modifier -> tileCell(id, m) } }
-    } else {
-        HomeLayout.visibleTiles().map { id -> { m: Modifier -> tileCell(id, m) } }
-    }
+    // b74: pinned tiles, then one tile per category ("cat:<id>"), then uncategorized (pack) tiles; or every tile flat.
+    val cells: List<String> = if (HomeLayout.grouped) {
+        HomeLayout.pinnedTiles() + HomeLayout.visibleCategories().map { "cat:" + it.id } + HomeLayout.uncategorizedTiles()
+    } else HomeLayout.visibleTiles()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in cells.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (cell in row) cell(Modifier.weight(1f))
+                for (id in row) {
+                    val c = if (id.startsWith("cat:")) HomeLayout.categories.firstOrNull { it.id == id.drop(4) } else null
+                    if (c != null) CategoryTile(c, Modifier.weight(1f)) else tileCell(id, Modifier.weight(1f))
+                }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
