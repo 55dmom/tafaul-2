@@ -527,7 +527,7 @@ private fun HomeTile(id: String, title: String, icon: String, color: String, sub
             ListRow(L("تخصيص الشاشة الرئيسية"), "squares-four", "teal", onClick = { Sheets.close(); Nav.go("home_customize") })
             if (id != "settings") ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })
         }
-    }, padding = PaddingValues(horizontal = if (capsule) 16.dp else 12.dp), corner = if (capsule) 32.dp else 18.dp)   // b76: separate liquid capsule {
+    }, padding = PaddingValues(horizontal = if (capsule) 16.dp else 12.dp), corner = if (capsule) 32.dp else 18.dp) {   // b76: separate liquid capsule
         Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             ThemedTile(icon, color, 34.dp, tileId = id)   // v4.9.6: iOS 34 pt
             Spacer(Modifier.width(10.dp))
