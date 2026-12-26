@@ -530,9 +530,25 @@ struct ThemePickerView: View {
                     ForEach(Appearance.allCases, id: \.rawValue) { a in
                         let sel = theme.appearance == a
                         Button { switchAppearance(a) } label: {
-                            Text(verbatim: a.title)
-                                .font(.system(size: 14, weight: sel ? .bold : .medium))
-                                .frame(maxWidth: .infinity).padding(.vertical, 9)
+                            HStack(spacing: 6) {
+                                // b75 sun/moon capsule: the icon morphs sun → eclipse → crescent
+                                // as the lens slides; auto keeps its half-circle mark.
+                                ZStack {
+                                    Image(systemName: a == .dark ? "moon.fill" : (a == .light ? "sun.max.fill" : "circle.lefthalf.filled"))
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .rotationEffect(.degrees(sel ? 0 : -40))
+                                        .scaleEffect(sel ? 1.12 : 0.92)
+                                    if a == .dark {
+                                        Circle().fill(Color.black.opacity(sel ? 0.18 : 0))
+                                            .frame(width: 13, height: 13)
+                                            .offset(x: sel ? 5 : 12, y: -3)
+                                    }
+                                }
+                                .animation(.spring(response: 0.45, dampingFraction: 0.72), value: sel)
+                                Text(verbatim: a.title)
+                                    .font(.system(size: 14, weight: sel ? .bold : .medium))
+                            }
+                            .frame(maxWidth: .infinity).padding(.vertical, 9)
                                 .foregroundStyle(sel ? Color.white : Color.primary)
                                 .background {
                                     if sel {
