@@ -3429,5 +3429,15 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Button search bar</string>
 	<key>مسح</key>
 	<string>Clear</string>
+	<key>انشر التطبيق بكود الدعوة، وتابع كم واحد وصله الخير من عندك</key>
+	<string>Share the app with your invite code and see how many people the good reached through you</string>
+	<key>كود دعوتك: {0}</key>
+	<string>Your invite code: {0}</string>
+	<key>كود الدعوة: {0}</key>
+	<string>Invite code: {0}</string>
+	<key>اكتب كود الدعوة في «الدال على الخير» ليُحسب لمن دعاك</key>
+	<string>Enter the invite code in “Guide to Good” so it counts for whoever invited you</string>
+	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
+	<string>The numbers are approximate and honest: “Opened your link” is an earlier count from your old link page and will not increase with the Telegram link. “Downloaded and opened the app” counts when whoever received the app enters your invite code in “Guide to Good”. We store no personal data.</string>
 </dict>
 </plist>

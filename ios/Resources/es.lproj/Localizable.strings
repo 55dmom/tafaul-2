@@ -3203,5 +3203,15 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Barra de búsqueda de botones</string>
 	<key>مسح</key>
 	<string>Borrar</string>
+	<key>انشر التطبيق بكود الدعوة، وتابع كم واحد وصله الخير من عندك</key>
+	<string>Comparte la app con tu código de invitación y mira a cuántas personas llegó el bien por ti</string>
+	<key>كود دعوتك: {0}</key>
+	<string>Tu código de invitación: {0}</string>
+	<key>كود الدعوة: {0}</key>
+	<string>Código de invitación: {0}</string>
+	<key>اكتب كود الدعوة في «الدال على الخير» ليُحسب لمن دعاك</key>
+	<string>Escribe el código de invitación en «Guía hacia el bien» para que cuente para quien te invitó</string>
+	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
+	<string>Las cifras son aproximadas y honestas: «Abrieron tu enlace» es un conteo anterior de tu antigua página y no aumentará con el enlace de Telegram. «Descargaron y abrieron la app» cuenta cuando quien recibió la app escribe tu código en «Guía hacia el bien». No guardamos datos personales.</string>
 </dict>
 </plist>

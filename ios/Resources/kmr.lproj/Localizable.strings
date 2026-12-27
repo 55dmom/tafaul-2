@@ -3429,5 +3429,15 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Bara lêgerîna bişkokan</string>
 	<key>مسح</key>
 	<string>Paqij bike</string>
+	<key>انشر التطبيق بكود الدعوة، وتابع كم واحد وصله الخير من عندك</key>
+	<string>Sepanê bi koda vexwendina xwe belav bike û bibîne çend kes xêr bi riya te gihîşt wan</string>
+	<key>كود دعوتك: {0}</key>
+	<string>Koda vexwendina te: {0}</string>
+	<key>كود الدعوة: {0}</key>
+	<string>Koda vexwendinê: {0}</string>
+	<key>اكتب كود الدعوة في «الدال على الخير» ليُحسب لمن دعاك</key>
+	<string>Koda vexwendinê li «الدال على الخير» binivîse da ku ji bo yê ku tu vexwendî bê hejmartin</string>
+	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
+	<string>Hejmar nêzîk û rast in: «فتحوا رابطك» hejmareke berê ya rûpela girêdana te ya kevn e û bi girêdana Telegramê zêde nabe. «حمّلوا وفتحوا التطبيق» dema kesê sepan gihîştê kodê te li «الدال على الخير» binivîse tê hejmartin. Em tu daneyên kesane hilnagirin.</string>
 </dict>
 </plist>

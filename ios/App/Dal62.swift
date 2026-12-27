@@ -18,7 +18,10 @@ final class DalStore: ObservableObject {
     var opens: Int { d.integer(forKey: "dal.opens") }
     var installs: Int { d.integer(forKey: "dal.installs") }
     var claimed: String? { d.string(forKey: "dal.claimed") }
-    var link: String? { code.map { Self.linkBase + $0 } }
+    /// b84 (Marco): the shown/shared link is the Telegram channel; his invite
+    /// code stays visible and rides in the share text to be typed in Dal.
+    static let shareLink = "https://t.me/tafaulapp"
+    var link: String? { code.map { _ in Self.shareLink } }
     static func parse(_ s: String?) -> String? {
         guard let s else { return nil }
         let alpha = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
@@ -79,7 +82,11 @@ final class DalStore: ObservableObject {
         }
         _ = pb.perform(sel, with: NSSet(object: web), with: unsafeBitCast(h, to: AnyObject.self))
     }
-    var shareText: String { L("حمّل تطبيق «تفاؤل»: أذكار، مصحف بصوت العفاسي، مسبحة، ومواقيت الصلاة — مجاني وبدون إعلانات") + "\n" + (link ?? "") }
+    var shareText: String {
+        L("حمّل تطبيق «تفاؤل»: أذكار، مصحف بصوت العفاسي، مسبحة، ومواقيت الصلاة — مجاني وبدون إعلانات")
+            + "\n" + Self.shareLink
+            + (code.map { "\n" + L("كود الدعوة: {0}", $0) + "\n" + L("اكتب كود الدعوة في «الدال على الخير» ليُحسب لمن دعاك") } ?? "")
+    }
 }
 
 struct DalView: View {
@@ -96,21 +103,25 @@ struct DalView: View {
         ScrollView {
             VStack(spacing: 16) {
                 Image(systemName: "point.3.connected.trianglepath.dotted").font(.system(size: 48)).foregroundStyle(accent).padding(.top, 10)
-                Text(verbatim: L("شارك تطبيق «تفاؤل» برابطك الخاص، وتابع كم واحد وصله الخير من عندك")).multilineTextAlignment(.center).font(.subheadline)
+                Text(verbatim: L("انشر التطبيق بكود الدعوة، وتابع كم واحد وصله الخير من عندك")).multilineTextAlignment(.center).font(.subheadline)
                 if let link = dal.link {
                     Text(verbatim: link).font(.footnote.monospaced()).padding(10).frame(maxWidth: .infinity)
                         .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12)).textSelection(.enabled)
                         .environment(\.layoutDirection, .leftToRight)
+                    if let c = dal.code {
+                        Text(verbatim: L("كود دعوتك: {0}", c)).font(.headline.monospaced()).padding(10).frame(maxWidth: .infinity)
+                            .background(accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 12)).textSelection(.enabled)
+                    }
                     HStack(spacing: 10) {
                         Button { share.v = true } label: { Label(L("شارك رابطك"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent).tint(accent)
-                        Button { UIPasteboard.general.string = link; copied.v = true } label: { Image(systemName: copied.v ? "checkmark" : "doc.on.doc") }.buttonStyle(.bordered)
+                        Button { UIPasteboard.general.string = dal.shareText; copied.v = true } label: { Image(systemName: copied.v ? "checkmark" : "doc.on.doc") }.buttonStyle(.bordered)
                     }
                     if copied.v { Text(verbatim: L("تم النسخ ✅")).font(.footnote) }
                     HStack(spacing: 12) {
                         stat(dal.opens, L("فتحوا رابطك"), "link", accent)
                         stat(dal.installs, L("حمّلوا وفتحوا التطبيق"), "arrow.down.app", .green)
                     }
-                    Text(verbatim: L("الأرقام تقريبية وصادقة: «فتحوا رابطك» = مرات فتح صفحة رابطك (مرة لكل جهاز). «حمّلوا وفتحوا التطبيق» = أول فتح للتطبيق جاء ومعه رمزك. بعض من يحمّل لا يُحسب (مثلًا إذا حمّل من مكان آخر). لا نحفظ أي بيانات شخصية."))
+                    Text(verbatim: L("الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية."))
                         .font(.caption).foregroundStyle(.secondary)
                     Button { dal.refresh() } label: { Text(verbatim: dal.busy ? L("جارٍ التحديث…") : L("تحديث الأرقام")) }.disabled(dal.busy)
                 } else if dal.failed {

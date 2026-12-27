@@ -33,8 +33,10 @@ object Dal {
     val installs get() = Prefs.int("dal.installs")
     val busy = mutableStateOf(false)
     val err = mutableStateOf<String?>(null)
-    const val LINK_BASE = "https://tafaul-api.sites.tab.bot/r/"
-    fun link(c: String = code ?: "") = LINK_BASE + c
+    // b84 (Marco): shown/shared link is the Telegram channel; the invite code
+    // stays visible and rides in the share text to be typed in Dal.
+    const val SHARE_LINK = "https://t.me/tafaulapp"
+    fun link(c: String = code ?: "") = SHARE_LINK
     private val codeRe = Regex("(?:tafaul-ref:|/r/)([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6})\\b")
     fun parse(s: String?): String? = s?.let { codeRe.find(it)?.groupValues?.get(1) } ?: s?.trim()?.uppercase()?.takeIf { Regex("^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$").matches(it) }
 
@@ -86,7 +88,9 @@ object Dal {
             if (t != null && t.contains("tafaul-ref:")) parse(t)?.let { claim(it, "clipboard") }
         }
     }
-    fun shareText(): String = L("حمّل تطبيق «تفاؤل»: أذكار، مصحف بصوت العفاسي، مسبحة، ومواقيت الصلاة — مجاني وبدون إعلانات") + "\n" + link()
+    fun shareText(): String = L("حمّل تطبيق «تفاؤل»: أذكار، مصحف بصوت العفاسي، مسبحة، ومواقيت الصلاة — مجاني وبدون إعلانات") +
+        "\n" + SHARE_LINK +
+        (code?.let { "\n" + L("كود الدعوة: {0}", it) + "\n" + L("اكتب كود الدعوة في «الدال على الخير» ليُحسب لمن دعاك") } ?: "")
 }
 
 /** Route "dal" (arg = a friend's code from the deep link tafaul://dal/CODE). */
@@ -102,14 +106,15 @@ fun DalScreen(r: Route) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(0xFF0E6B5C), Color(0xFF14917A)))).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PIcon("share-network", Color.White, 40.dp, fill = true)
-            Txt(L("شارك تطبيق «تفاؤل» برابطك الخاص، وتابع كم واحد وصله الخير من عندك"), size = 16.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
+            Txt(L("انشر التطبيق بكود الدعوة، وتابع كم واحد وصله الخير من عندك"), size = 16.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
             val c = Dal.code
             if (c != null) {
                 Txt(Dal.link(c), Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 8.dp), size = 14.sp, weight = FontWeight.SemiBold, color = Color.White, align = TextAlign.Center)
+                Txt(L("كود دعوتك: {0}", c), Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 12.dp, vertical = 8.dp), size = 16.sp, weight = FontWeight.Bold, color = Color.White, align = TextAlign.Center)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton(L("شارك رابطك"), { ShareHub.text(Dal.shareText()) }, Modifier.weight(1f), icon = "share-network", color = gold)
                     SecondaryButton(L("نسخ"), {
-                        runCatching { ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("tafaul", Dal.link(c))) }
+                        runCatching { ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("tafaul", Dal.shareText())) }
                         Sheets.toast(L("تم النسخ ✅"))
                     }, icon = "copy")
                 }
@@ -119,7 +124,7 @@ fun DalScreen(r: Route) {
             DalStat(Lang.num(Dal.opens), L("فتحوا رابطك"), "link", Modifier.weight(1f))
             DalStat(Lang.num(Dal.installs), L("حمّلوا وفتحوا التطبيق"), "download-simple", Modifier.weight(1f))
         }
-        Txt(L("الأرقام تقريبية وصادقة: «فتحوا رابطك» = مرات فتح صفحة رابطك (مرة لكل جهاز). «حمّلوا وفتحوا التطبيق» = أول فتح للتطبيق جاء ومعه رمزك. بعض من يحمّل لا يُحسب (مثلًا إذا حمّل من مكان آخر). لا نحفظ أي بيانات شخصية."), size = 12.sp, color = t.sub)
+        Txt(L("الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية."), size = 12.sp, color = t.sub)
         if (Dal.busy.value) Txt(L("جارٍ التحديث…"), size = 12.sp, color = t.sub)
         else SecondaryButton(L("تحديث الأرقام"), { Dal.refresh() }, Modifier.fillMaxWidth(), icon = "arrows-clockwise")
         if (Dal.canEnter(ctx)) DalEnter()
