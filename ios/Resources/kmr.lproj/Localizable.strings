@@ -3439,5 +3439,27 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Koda vexwendinê li «الدال على الخير» binivîse da ku ji bo yê ku tu vexwendî bê hejmartin</string>
 	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
 	<string>Hejmar nêzîk û rast in: «فتحوا رابطك» hejmareke berê ya rûpela girêdana te ya kevn e û bi girêdana Telegramê zêde nabe. «حمّلوا وفتحوا التطبيق» dema kesê sepan gihîştê kodê te li «الدال على الخير» binivîse tê hejmartin. Em tu daneyên kesane hilnagirin.</string>
+	<key>الفصول</key>
+	<string>وەرز</string>
+	<key>الموسم الحميري الزراعي</key>
+	<string>وەرزێ چاندنا حیمیەری</string>
+	<key>الفصل الفلكي</key>
+	<string>وەرزێ ئەستێرەناسی</string>
+	<key>المعالم الزراعية اليمنية</key>
+	<string>نیشانێن چاندنا یەمەنێ</string>
+	<key>باقي لربيع الحميري</key>
+	<string>بۆ بەهارا حیمیەری مایە</string>
+	<key>باقي لصيف الحميري</key>
+	<string>بۆ هاڤینا حیمیەری مایە</string>
+	<key>باقي لخريف الحميري</key>
+	<string>بۆ پاییزا حیمیەری مایە</string>
+	<key>باقي لشتاء الحميري</key>
+	<string>بۆ زڤستانا حیمیەری مایە</string>
+	<key>باقي للفصول الحميرية</key>
+	<string>بۆ وەرزێن حیمیەری مایە</string>
+	<key>يبدأ {0}</key>
+	<string>ل {0} دەست پێدکەت</string>
+	<key>مضى {0} يوم · باقي {1} يوم</key>
+	<string>{0} ڕۆژ چوون · {1} مایە</string>
 </dict>
 </plist>

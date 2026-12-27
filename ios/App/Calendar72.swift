@@ -43,7 +43,9 @@ enum Himyarite {
         let seasonIndex: Int
         let seasonElapsed: Int       // days since season start (0-based count of full days)
         let seasonRemaining: Int     // days until next season
+        let daysToSpring: Int
         let daysToSummer: Int
+        let daysToAutumn: Int
         let daysToWinter: Int
         let year: Int                // Himyarite era year (epoch 110 BCE; year begins 14 April)
         let completedYears: Int      // full years elapsed since the epoch
@@ -85,7 +87,8 @@ enum Himyarite {
         let eraYear = baseYear + 110
         return Now(monthIndex: cur.idx, dayInMonth: dayInMonth, seasonIndex: seasonIndex,
                    seasonElapsed: elapsed, seasonRemaining: remaining,
-                   daysToSummer: daysUntil(month: 4), daysToWinter: daysUntil(month: 10),
+                   daysToSpring: daysUntil(month: 1), daysToSummer: daysUntil(month: 4),
+                   daysToAutumn: daysUntil(month: 7), daysToWinter: daysUntil(month: 10),
                    year: eraYear, completedYears: eraYear - 1,
                    seasonStart: seasonStart,
                    seasonEnd: cal.date(byAdding: .day, value: -1, to: nextSeasonStart)!)
@@ -93,6 +96,7 @@ enum Himyarite {
 }
 
 struct CalendarInfo {
+    var date: Date = Date()
     let weekday: String
     let hijri: String
     let gregorian: String
@@ -110,6 +114,7 @@ struct CalendarInfo {
         let hadiths = Phrase.all.filter { $0.kind == .hadith && !$0.disputed }
         let doy = Calendar(identifier: .gregorian).ordinality(of: .day, in: .year, for: now) ?? 1
         return CalendarInfo(
+            date: now,
             weekday: wf.string(from: now),
             hijri: hf.string(from: now) + " " + L("هـ"),
             gregorian: gf.string(from: now) + " " + L("م"),
@@ -127,6 +132,72 @@ struct CalendarInfo {
     var seasonLine: String {
         let s = Himyarite.seasons[himyarite.seasonIndex]
         return L(s.1) + " · " + L(s.0)
+    }
+
+    /// b84 (Marco was confused winter/spring): the three season systems, each
+    /// labelled — Himyarite agricultural, astronomical, Yemeni agricultural
+    /// landmarks (ريف اليمن: winter from 13 Sep, spring from 13 Dec, quarterly).
+    struct SeasonSystem {
+        let systemKey: String
+        let season: String          // localized season name (+ Himyarite name)
+        let start: Date
+        let end: Date               // last day
+        let elapsed: Int
+        let remaining: Int
+    }
+    func seasonSystems() -> [SeasonSystem] {
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.startOfDay(for: date)
+        func fixed(_ starts: [(Int, Int, String)], _ systemKey: String) -> SeasonSystem {
+            let y = cal.component(.year, from: today)
+            var all: [(Date, String)] = []
+            for yy in [y - 1, y, y + 1] {
+                for (m, d, name) in starts {
+                    all.append((cal.date(from: DateComponents(year: yy, month: m, day: d))!, name))
+                }
+            }
+            all.sort { $0.0 < $1.0 }
+            let i = all.lastIndex { $0.0 <= today } ?? 0
+            let start = all[i].0, next = all[i + 1].0
+            return SeasonSystem(systemKey: systemKey, season: L(all[i].1), start: start,
+                                end: cal.date(byAdding: .day, value: -1, to: next)!,
+                                elapsed: cal.dateComponents([.day], from: start, to: today).day!,
+                                remaining: cal.dateComponents([.day], from: today, to: next).day!)
+        }
+        let him = SeasonSystem(systemKey: "الموسم الحميري الزراعي", season: seasonLine,
+                               start: himyarite.seasonStart, end: himyarite.seasonEnd,
+                               elapsed: himyarite.seasonElapsed, remaining: himyarite.seasonRemaining)
+        let astro = fixed([(3, 21, "الربيع"), (6, 21, "الصيف"), (9, 23, "الخريف"), (12, 21, "الشتاء")],
+                          "الفصل الفلكي")
+        let land = fixed([(3, 13, "الصيف"), (6, 13, "الخريف"), (9, 13, "الشتاء"), (12, 13, "الربيع")],
+                         "المعالم الزراعية اليمنية")
+        return [him, astro, land]
+    }
+    func seasonDatesLine(_ s: SeasonSystem) -> String {
+        let f = DateFormatter(); f.locale = Lang.locale; f.dateFormat = "d MMMM"
+        return f.string(from: s.start) + " – " + f.string(from: s.end)
+    }
+    /// b84 (Marco): days left to ALL FOUR Himyarite seasons + each start date.
+    struct RemainingSeason { let titleKey: String; let icon: String; let days: Int; let start: Date }
+    func remainingSeasons() -> [RemainingSeason] {
+        let cal = Calendar(identifier: .gregorian)
+        let today = cal.startOfDay(for: date)
+        let y = cal.component(.year, from: today)
+        func next(_ month: Int) -> Date {
+            var t = cal.date(from: DateComponents(year: y, month: month, day: 14))!
+            if t <= today { t = cal.date(from: DateComponents(year: y + 1, month: month, day: 14))! }
+            return t
+        }
+        return [
+            .init(titleKey: "باقي لربيع الحميري", icon: "leaf", days: himyarite.daysToSpring, start: next(1)),
+            .init(titleKey: "باقي لصيف الحميري", icon: "sun.horizon", days: himyarite.daysToSummer, start: next(4)),
+            .init(titleKey: "باقي لخريف الحميري", icon: "wind", days: himyarite.daysToAutumn, start: next(7)),
+            .init(titleKey: "باقي لشتاء الحميري", icon: "snowflake", days: himyarite.daysToWinter, start: next(10)),
+        ]
+    }
+    func startDateLine(_ d: Date) -> String {
+        let f = DateFormatter(); f.locale = Lang.locale; f.dateFormat = "d MMMM"
+        return L("يبدأ {0}", f.string(from: d))
     }
 }
 
@@ -182,22 +253,32 @@ struct CalendarView: View {
                         }
                     }
                 }
-                section(accent, dark, icon: "leaf", title: L("الموسم الحالي")) {
-                    Text(verbatim: i.seasonLine).font(.system(size: 22, weight: .heavy))
-                    Text(verbatim: seasonDates(i)).font(.system(size: 13.5, weight: .semibold)).opacity(0.75)
-                    ProgressView(value: Double(i.himyarite.seasonElapsed),
-                                 total: Double(max(1, i.himyarite.seasonElapsed + i.himyarite.seasonRemaining)))
-                        .tint(accent).padding(.vertical, 4)
-                    HStack(spacing: 10) {
-                        Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", i.himyarite.seasonElapsed.ar))
-                        Spacer(minLength: 6)
-                        Text(verbatim: L("باقي للفصل التالي") + ": " + L("{0} يوم", i.himyarite.seasonRemaining.ar))
+                section(accent, dark, icon: "leaf", title: L("الفصول")) {
+                    ForEach(Array(i.seasonSystems().enumerated()), id: \.offset) { idx, s in
+                        if idx > 0 { Divider().opacity(0.5) }
+                        VStack(spacing: 4) {
+                            Text(verbatim: L(s.systemKey)).font(.system(size: 12.5, weight: .bold))
+                                .foregroundStyle(accent)
+                            Text(verbatim: s.season).font(.system(size: 20, weight: .heavy))
+                            Text(verbatim: i.seasonDatesLine(s)).font(.system(size: 13, weight: .semibold)).opacity(0.75)
+                            ProgressView(value: Double(s.elapsed),
+                                         total: Double(max(1, s.elapsed + s.remaining)))
+                                .tint(accent).padding(.vertical, 3)
+                            HStack(spacing: 10) {
+                                Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", s.elapsed.ar))
+                                Spacer(minLength: 6)
+                                Text(verbatim: L("باقي للفصل التالي") + ": " + L("{0} يوم", s.remaining.ar))
+                            }
+                            .font(.system(size: 12.5, weight: .semibold)).opacity(0.85)
+                        }
                     }
-                    .font(.system(size: 13, weight: .semibold)).opacity(0.85)
                 }
-                HStack(alignment: .top, spacing: 12) {
-                    statTile(accent, dark, "sun.horizon", L("باقي للصيف"), i.himyarite.daysToSummer)
-                    statTile(accent, dark, "snowflake", L("باقي للشتاء"), i.himyarite.daysToWinter)
+                ForEach([0, 2], id: \.self) { row in
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(Array(i.remainingSeasons()[row..<(row + 2)].enumerated()), id: \.offset) { _, r in
+                            statTile(accent, dark, r.icon, L(r.titleKey), r.days, sub: i.startDateLine(r.start))
+                        }
+                    }
                 }
                 section(accent, dark, icon: "moon", title: L("طور القمر")) {
                     HStack(spacing: 16) {
@@ -259,9 +340,13 @@ struct CalendarView: View {
         return f.string(from: i.himyarite.seasonStart) + " – " + f.string(from: i.himyarite.seasonEnd)
     }
 
-    private func statTile(_ accent: Color, _ dark: Bool, _ icon: String, _ title: String, _ days: Int) -> some View {
+    private func statTile(_ accent: Color, _ dark: Bool, _ icon: String, _ title: String, _ days: Int,
+                          sub: String? = nil) -> some View {
         section(accent, dark, icon: icon, title: title) {
             Text(verbatim: L("{0} يوم", days.ar)).font(.system(size: 19, weight: .heavy))
+            if let sub {
+                Text(verbatim: sub).font(.system(size: 12.5, weight: .semibold)).opacity(0.72)
+            }
         }
     }
 }
@@ -293,7 +378,10 @@ struct CalendarExtra {
 /// Persisted in the sheet (AppStorage) and reflected instantly in preview/image/video.
 struct CalendarCardOptions: Equatable {
     var hijri = true, gregorian = true, yemeni = true, season = true
-    var hadith = true, moon = true, remaining = true, telegram = true
+    var hadith = true, moon = true, telegram = true
+    var remSpring = true, remSummer = true, remAutumn = true, remWinter = true
+    var remaining: Bool { remSpring || remSummer || remAutumn || remWinter }
+    func remEnabled(_ idx: Int) -> Bool { [remSpring, remSummer, remAutumn, remWinter][idx] }
     var fontScale = 1.0
 }
 
@@ -327,12 +415,12 @@ struct CalendarCardGraphic: View {
     private var fs: CGFloat {
         let base: CGFloat
         if story {
-            base = rowCount <= 3 ? 1.02 : rowCount == 4 ? 0.92 : 0.80
+            base = rowCount <= 3 ? 1.02 : rowCount == 4 ? 0.90 : 0.76
         } else {
-            base = rowCount <= 2 ? 0.92 : rowCount == 3 ? 0.78 : rowCount == 4 ? 0.66 : 0.56
+            base = rowCount <= 2 ? 0.92 : rowCount == 3 ? 0.76 : rowCount == 4 ? 0.63 : 0.52
         }
-        let cap: CGFloat = story ? (rowCount <= 3 ? 1.10 : rowCount == 4 ? 0.98 : 0.86)
-                                 : (rowCount <= 3 ? 0.90 : rowCount == 4 ? 0.72 : 0.60)
+        let cap: CGFloat = story ? (rowCount <= 3 ? 1.10 : rowCount == 4 ? 0.96 : 0.82)
+                                 : (rowCount <= 3 ? 0.90 : rowCount == 4 ? 0.69 : 0.56)
         return min(CGFloat(options.fontScale) * base, cap)
     }
     private var light: Bool { scenePoster == nil && appColors == nil && theme == .warmSand && !transparent }
@@ -406,20 +494,18 @@ struct CalendarCardGraphic: View {
                             }
                         }
                         if options.season {
-                            box(icon: "leaf", title: L("الموسم الحالي")) {
-                                // b84: name, dates, bar and counts each on its own
-                                // line with clear spacing — never overlapped/clipped.
-                                Text(verbatim: info.seasonLine)
-                                    .font(.system(size: (story ? 15.5 : 13.5) * fs, weight: .heavy))
-                                    .lineLimit(1).minimumScaleFactor(0.6)
-                                Text(verbatim: seasonDates)
-                                    .font(.system(size: 10.5 * fs, weight: .semibold)).opacity(0.88)
-                                    .lineLimit(1).minimumScaleFactor(0.65)
-                                seasonBar.padding(.vertical, 2.5 * fs)
-                                Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", info.himyarite.seasonElapsed.ar)
-                                    + " · " + L("باقي للفصل التالي") + ": " + L("{0} يوم", info.himyarite.seasonRemaining.ar))
-                                    .font(.system(size: 10 * fs, weight: .semibold)).opacity(0.88)
-                                    .lineLimit(1).minimumScaleFactor(0.55)
+                            box(icon: "leaf", title: L("الفصول")) {
+                                // b84: three labelled season systems, each two clear lines.
+                                ForEach(Array(info.seasonSystems().enumerated()), id: \.offset) { idx, s in
+                                    Text(verbatim: L(s.systemKey) + ": " + s.season)
+                                        .font(.system(size: 10.5 * fs, weight: .heavy))
+                                        .lineLimit(1).minimumScaleFactor(0.55)
+                                    Text(verbatim: info.seasonDatesLine(s) + " · "
+                                        + L("مضى {0} يوم · باقي {1} يوم", s.elapsed.ar, s.remaining.ar))
+                                        .font(.system(size: 9.5 * fs, weight: .semibold)).opacity(0.88)
+                                        .lineLimit(1).minimumScaleFactor(0.5)
+                                    if idx == 0 { seasonBar.padding(.vertical, 1.5 * fs) }
+                                }
                             }
                         }
                     }
@@ -452,9 +538,15 @@ struct CalendarCardGraphic: View {
                             }
                         }
                         if options.remaining {
-                            box(icon: "sun.horizon", title: L("باقي للصيف")) {
-                                value(L("{0} يوم", info.himyarite.daysToSummer.ar))
-                                sub(L("باقي للشتاء") + ": " + L("{0} يوم", info.himyarite.daysToWinter.ar))
+                            box(icon: "calendar.badge.clock", title: L("باقي للفصول الحميرية")) {
+                                ForEach(Array(info.remainingSeasons().enumerated()), id: \.offset) { idx, r in
+                                    if options.remEnabled(idx) {
+                                        Text(verbatim: L(r.titleKey) + ": " + L("{0} يوم", r.days.ar)
+                                            + " · " + info.startDateLine(r.start))
+                                            .font(.system(size: 10.5 * fs, weight: .bold))
+                                            .lineLimit(1).minimumScaleFactor(0.5)
+                                    }
+                                }
                             }
                         }
                     }
@@ -607,7 +699,10 @@ struct CalendarShareSheet: View {
     @AppStorage("calcard.season") private var showSeason = true
     @AppStorage("calcard.hadith") private var showHadith = true
     @AppStorage("calcard.moon") private var showMoon = true
-    @AppStorage("calcard.remaining") private var showRemaining = true
+    @AppStorage("calcard.remSpring") private var showRemSpring = true
+    @AppStorage("calcard.remSummer") private var showRemSummer = true
+    @AppStorage("calcard.remAutumn") private var showRemAutumn = true
+    @AppStorage("calcard.remWinter") private var showRemWinter = true
     @AppStorage("calcard.telegram") private var showTelegram = true
     @AppStorage("calcard.fontScale") private var fontScale = 1.0
     @AppStorage("calcard.aspect") private var savedAspect = "story"
@@ -622,7 +717,8 @@ struct CalendarShareSheet: View {
     private var options: CalendarCardOptions {
         CalendarCardOptions(hijri: showHijri, gregorian: showGregorian, yemeni: showYemeni,
                             season: showSeason, hadith: showHadith, moon: showMoon,
-                            remaining: showRemaining, telegram: showTelegram, fontScale: fontScale)
+                            telegram: showTelegram, remSpring: showRemSpring, remSummer: showRemSummer,
+                            remAutumn: showRemAutumn, remWinter: showRemWinter, fontScale: fontScale)
     }
     private var cardAccent: Color {
         themePicked.v && sceneID.v.isEmpty ? theme.v.accent
@@ -632,7 +728,8 @@ struct CalendarShareSheet: View {
     private var previewKey: String {
         [aspect.v.rawValue, theme.v.rawValue, sceneID.v, extraKind.v.rawValue,
          String(extraIdx.v), String(showHijri), String(showGregorian), String(showYemeni),
-         String(showSeason), String(showHadith), String(showMoon), String(showRemaining),
+         String(showSeason), String(showHadith), String(showMoon), String(showRemSpring),
+         String(showRemSummer), String(showRemAutumn), String(showRemWinter),
          String(showTelegram), String(fontScale), String(savedAyah), savedReciter].joined(separator: "|")
     }
     private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
@@ -833,10 +930,13 @@ struct CalendarShareSheet: View {
                         Toggle(L("التاريخ الهجري"), isOn: $showHijri)
                         Toggle(L("التاريخ الميلادي"), isOn: $showGregorian)
                         Toggle(L("التقويم اليمني القديم"), isOn: $showYemeni)
-                        Toggle(L("الموسم الحالي"), isOn: $showSeason)
+                        Toggle(L("الفصول"), isOn: $showSeason)
                         Toggle(L("حديث اليوم"), isOn: $showHadith)
                         Toggle(L("طور القمر"), isOn: $showMoon)
-                        Toggle(L("باقي للصيف"), isOn: $showRemaining)
+                        Toggle(L("باقي لربيع الحميري"), isOn: $showRemSpring)
+                        Toggle(L("باقي لصيف الحميري"), isOn: $showRemSummer)
+                        Toggle(L("باقي لخريف الحميري"), isOn: $showRemAutumn)
+                        Toggle(L("باقي لشتاء الحميري"), isOn: $showRemWinter)
                         Toggle(L("سطر Telegram"), isOn: $showTelegram)
                     }
                     .font(.system(size: 13, weight: .semibold))

@@ -3439,5 +3439,27 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Enter the invite code in “Guide to Good” so it counts for whoever invited you</string>
 	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
 	<string>The numbers are approximate and honest: “Opened your link” is an earlier count from your old link page and will not increase with the Telegram link. “Downloaded and opened the app” counts when whoever received the app enters your invite code in “Guide to Good”. We store no personal data.</string>
+	<key>الفصول</key>
+	<string>Seasons</string>
+	<key>الموسم الحميري الزراعي</key>
+	<string>Himyarite agricultural season</string>
+	<key>الفصل الفلكي</key>
+	<string>Astronomical season</string>
+	<key>المعالم الزراعية اليمنية</key>
+	<string>Yemeni agricultural landmarks</string>
+	<key>باقي لربيع الحميري</key>
+	<string>Until Himyarite spring</string>
+	<key>باقي لصيف الحميري</key>
+	<string>Until Himyarite summer</string>
+	<key>باقي لخريف الحميري</key>
+	<string>Until Himyarite autumn</string>
+	<key>باقي لشتاء الحميري</key>
+	<string>Until Himyarite winter</string>
+	<key>باقي للفصول الحميرية</key>
+	<string>Until the Himyarite seasons</string>
+	<key>يبدأ {0}</key>
+	<string>Starts {0}</string>
+	<key>مضى {0} يوم · باقي {1} يوم</key>
+	<string>{0} days passed · {1} left</string>
 </dict>
 </plist>

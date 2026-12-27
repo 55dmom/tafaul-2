@@ -72,7 +72,8 @@ object Himyarite {
     val seasons = listOf("دثا" to "الصيف", "خرف" to "الخريف", "سعسع" to "الشتاء", "عليم" to "الربيع")
 
     class Now(val monthIndex: Int, val dayInMonth: Int, val seasonIndex: Int,
-              val seasonElapsed: Int, val seasonRemaining: Int, val daysToSummer: Int, val daysToWinter: Int,
+              val seasonElapsed: Int, val seasonRemaining: Int, val daysToSpring: Int, val daysToSummer: Int,
+              val daysToAutumn: Int, val daysToWinter: Int,
               val year: Int, val completedYears: Int, val seasonStart: Long, val seasonEnd: Long)
 
     private fun startOfDay(c: Calendar) = c.apply {
@@ -103,7 +104,7 @@ object Himyarite {
         // Era epoch 110 BCE (633 Himyarite = 523 CE); year from 14 April of Y is Y + 110.
         val eraYear = (if (today >= date(y, 4)) y else y - 1) + 110
         return Now(cur.first, daysBetween(cur.second, today) + 1, seasonIndex,
-            daysBetween(seasonStart, today), daysBetween(today, nextSeason), until(4), until(10),
+            daysBetween(seasonStart, today), daysBetween(today, nextSeason), until(1), until(4), until(7), until(10),
             eraYear, eraYear - 1, seasonStart, nextSeason - 86_400_000L)
     }
 }
@@ -111,7 +112,59 @@ object Himyarite {
 class CalendarInfo(
     val weekday: String, val hijri: String, val gregorian: String,
     val him: Himyarite.Now, val moon: PMoon, val hadith: Phrase?,
+    val dateMs: Long = System.currentTimeMillis(),
 ) {
+    /** b84: three labelled season systems (Himyarite / astronomical / Yemeni landmarks). */
+    class SeasonSystem(val systemKey: String, val season: String, val start: Long,
+                       val end: Long, val elapsed: Int, val remaining: Int)
+    fun seasonSystems(): List<SeasonSystem> {
+        fun dayMs(y: Int, m: Int, d: Int): Long =
+            java.util.GregorianCalendar(y, m - 1, d).timeInMillis
+        val cal = java.util.GregorianCalendar().apply { timeInMillis = dateMs }
+        val today = dayMs(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+        fun days(a: Long, b: Long) = ((b - a) / 86_400_000L).toInt()
+        fun fixed(starts: List<Triple<Int, Int, String>>, key: String): SeasonSystem {
+            val y = cal.get(Calendar.YEAR)
+            val all = (y - 1..y + 1).flatMap { yy -> starts.map { (m, d, n) -> dayMs(yy, m, d) to n } }
+                .sortedBy { it.first }
+            val i = all.indexOfLast { it.first <= today }.coerceAtLeast(0)
+            return SeasonSystem(key, L(all[i].second), all[i].first, all[i + 1].first - 86_400_000L,
+                days(all[i].first, today), days(today, all[i + 1].first))
+        }
+        return listOf(
+            SeasonSystem("الموسم الحميري الزراعي", seasonLine, him.seasonStart, him.seasonEnd,
+                him.seasonElapsed, him.seasonRemaining),
+            fixed(listOf(Triple(3, 21, "الربيع"), Triple(6, 21, "الصيف"),
+                Triple(9, 23, "الخريف"), Triple(12, 21, "الشتاء")), "الفصل الفلكي"),
+            fixed(listOf(Triple(3, 13, "الصيف"), Triple(6, 13, "الخريف"),
+                Triple(9, 13, "الشتاء"), Triple(12, 13, "الربيع")), "المعالم الزراعية اليمنية"),
+        )
+    }
+    fun seasonDatesLine(s: SeasonSystem): String {
+        val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
+        return df.format(Date(s.start)) + " – " + df.format(Date(s.end))
+    }
+    /** b84 (Marco): days left to ALL FOUR Himyarite seasons + each start date. */
+    class RemainingSeason(val titleKey: String, val icon: String, val days: Int, val start: Long)
+    fun remainingSeasons(): List<RemainingSeason> {
+        val cal = java.util.GregorianCalendar().apply { timeInMillis = dateMs }
+        val y = cal.get(Calendar.YEAR)
+        val today = java.util.GregorianCalendar(y, cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH)).timeInMillis
+        fun next(month: Int): Long {
+            var t = java.util.GregorianCalendar(y, month - 1, 14).timeInMillis
+            if (t <= today) t = java.util.GregorianCalendar(y + 1, month - 1, 14).timeInMillis
+            return t
+        }
+        return listOf(
+            RemainingSeason("باقي لربيع الحميري", "leaf", him.daysToSpring, next(1)),
+            RemainingSeason("باقي لصيف الحميري", "sun-horizon", him.daysToSummer, next(4)),
+            RemainingSeason("باقي لخريف الحميري", "wind", him.daysToAutumn, next(7)),
+            RemainingSeason("باقي لشتاء الحميري", "snowflake", him.daysToWinter, next(10)),
+        )
+    }
+    fun startDateLine(ms: Long): String = L("يبدأ {0}",
+        java.text.SimpleDateFormat("d MMMM", Lang.numberLocale()).format(Date(ms)))
     val himyariteLine get() = L("{0} {1} {2}", Lang.num(him.dayInMonth), L(Himyarite.months[him.monthIndex].first), Lang.num(him.year))
     val himyariteYearsLine get() = L("مرت {0} سنة كاملة", Lang.num(him.completedYears))
     val seasonLine get() = L(Himyarite.seasons[him.seasonIndex].second) + " · " + L(Himyarite.seasons[him.seasonIndex].first)
@@ -127,7 +180,7 @@ class CalendarInfo(
             val hadiths = Phrases.all.filter { it.kind == Kind.hadith }
             val doy = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
             return CalendarInfo(weekday, PHijri.string(now), gregorian, Himyarite.now(now),
-                PMoon.at(now), hadiths.getOrNull(doy % maxOf(1, hadiths.size)))
+                PMoon.at(now), hadiths.getOrNull(doy % maxOf(1, hadiths.size)), now)
         }
     }
 }
@@ -151,10 +204,12 @@ private fun CalSection(icon: String, title: String, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun CalStat(icon: String, title: String, days: Int, modifier: Modifier = Modifier) {
+private fun CalStat(icon: String, title: String, days: Int, modifier: Modifier = Modifier,
+                    sub: String? = null) {
     val t = tt()
     CalSection(icon, title, modifier) {
         Txt(L("{0} يوم", Lang.num(days)), size = 19.sp, weight = FontWeight.Black, color = t.fg)
+        sub?.let { Txt(it, size = 12.5.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.72f)) }
     }
 }
 
@@ -208,27 +263,32 @@ fun CalendarScreen(r: Route) {
                         weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.7f)) }
                 }
             }
-            CalSection("leaf", L("الموسم الحالي")) {
-                Txt(info.seasonLine, size = 22.sp, weight = FontWeight.Black, color = t.fg, align = TextAlign.Center)
-                val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
-                Txt(df.format(Date(info.him.seasonStart)) + " – " + df.format(Date(info.him.seasonEnd)),
-                    size = 13.5.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.75f), align = TextAlign.Center)
-                val total = maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining)
-                LinearProgressIndicator(
-                    progress = { info.him.seasonElapsed.toFloat() / total },
-                    modifier = Modifier.fillMaxWidth(), color = accent,
-                    trackColor = t.fg.copy(alpha = 0.15f))
-                Row(Modifier.fillMaxWidth()) {
-                    Txt(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)),
-                        size = 13.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
-                    Spacer(Modifier.weight(1f))
-                    Txt(L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)),
-                        size = 13.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
+            CalSection("leaf", L("الفصول")) {
+                info.seasonSystems().forEachIndexed { idx, s ->
+                    if (idx > 0) Spacer(Modifier.height(6.dp))
+                    Txt(L(s.systemKey), size = 12.5.sp, weight = FontWeight.Bold, color = accent, align = TextAlign.Center)
+                    Txt(s.season, size = 20.sp, weight = FontWeight.Black, color = t.fg, align = TextAlign.Center)
+                    Txt(info.seasonDatesLine(s), size = 13.sp, weight = FontWeight.SemiBold,
+                        color = t.fg.copy(alpha = 0.75f), align = TextAlign.Center)
+                    LinearProgressIndicator(
+                        progress = { s.elapsed.toFloat() / maxOf(1, s.elapsed + s.remaining) },
+                        modifier = Modifier.fillMaxWidth(), color = accent,
+                        trackColor = t.fg.copy(alpha = 0.15f))
+                    Row(Modifier.fillMaxWidth()) {
+                        Txt(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(s.elapsed)),
+                            size = 12.5.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
+                        Spacer(Modifier.weight(1f))
+                        Txt(L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(s.remaining)),
+                            size = 12.5.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.85f))
+                    }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CalStat("sun-horizon", L("باقي للصيف"), info.him.daysToSummer, Modifier.weight(1f))
-                CalStat("snowflake", L("باقي للشتاء"), info.him.daysToWinter, Modifier.weight(1f))
+            info.remainingSeasons().chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { r ->
+                        CalStat(r.icon, L(r.titleKey), r.days, Modifier.weight(1f), info.startDateLine(r.start))
+                    }
+                }
             }
             CalSection("moon", L("طور القمر")) {
                 Txt(info.moon.name, size = 17.sp, weight = FontWeight.Bold, color = t.fg)
@@ -276,7 +336,9 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
         hijri = Prefs.bool("calcard.hijri", true), gregorian = Prefs.bool("calcard.gregorian", true),
         yemeni = Prefs.bool("calcard.yemeni", true), season = Prefs.bool("calcard.season", true),
         hadith = Prefs.bool("calcard.hadith", true), moon = Prefs.bool("calcard.moon", true),
-        remaining = Prefs.bool("calcard.remaining", true), telegram = Prefs.bool("calcard.telegram", true),
+        remSpring = Prefs.bool("calcard.remSpring", true), remSummer = Prefs.bool("calcard.remSummer", true),
+        remAutumn = Prefs.bool("calcard.remAutumn", true), remWinter = Prefs.bool("calcard.remWinter", true),
+        telegram = Prefs.bool("calcard.telegram", true),
         fontScale = Prefs.int("calcard.font", 100) / 100f)
     val colors = if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true)
     val ayahOverride = if (extraKind == 4 && ayahG < MushafData.ayat.size)
@@ -343,9 +405,11 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
             Txt(L("تخصيص البطاقة"), size = 14.sp, weight = FontWeight.Bold)
             val toggles = listOf(
                 "calcard.hijri" to "التاريخ الهجري", "calcard.gregorian" to "التاريخ الميلادي",
-                "calcard.yemeni" to "التقويم اليمني القديم", "calcard.season" to "الموسم الحالي",
+                "calcard.yemeni" to "التقويم اليمني القديم", "calcard.season" to "الفصول",
                 "calcard.hadith" to "حديث اليوم", "calcard.moon" to "طور القمر",
-                "calcard.remaining" to "باقي للصيف", "calcard.telegram" to "سطر Telegram")
+                "calcard.remSpring" to "باقي لربيع الحميري", "calcard.remSummer" to "باقي لصيف الحميري",
+                "calcard.remAutumn" to "باقي لخريف الحميري", "calcard.remWinter" to "باقي لشتاء الحميري",
+                "calcard.telegram" to "سطر Telegram")
             toggles.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (key, title) ->
@@ -374,7 +438,12 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
 object CalendarCardBitmap {
     data class Options(val hijri: Boolean = true, val gregorian: Boolean = true, val yemeni: Boolean = true,
                   val season: Boolean = true, val hadith: Boolean = true, val moon: Boolean = true,
-                  val remaining: Boolean = true, val telegram: Boolean = true, val fontScale: Float = 1f)
+                  val remSpring: Boolean = true, val remSummer: Boolean = true,
+                  val remAutumn: Boolean = true, val remWinter: Boolean = true,
+                  val telegram: Boolean = true, val fontScale: Float = 1f) {
+        val remaining get() = remSpring || remSummer || remAutumn || remWinter
+        fun remEnabled(i: Int) = listOf(remSpring, remSummer, remAutumn, remWinter)[i]
+    }
 
     fun render(info: CalendarInfo, square: Boolean, colors: List<Color>, accent: Color,
                extra: Phrase?, opt: Options = Options(),
@@ -478,10 +547,11 @@ object CalendarCardBitmap {
             if (opt.yemeni) Spec(margin + colW + gap, colW, "☀", L("التقويم اليمني القديم"), listOf(
                 Triple(info.himyariteLine, 46f, true), Triple(info.himyariteYearsLine, 34f, false),
                 Triple(L(Himyarite.months[info.him.monthIndex].second), 32f, false))) else null,
-            if (opt.season) Spec(margin, colW, "❧", L("الموسم الحالي"), listOf(
-                Triple(info.seasonLine, 44f, true), Triple(seasonDates, 32f, false),
-                Triple(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)) + " · " +
-                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 30f, false)),
+            if (opt.season) Spec(margin, colW, "❧", L("الفصول"),
+                info.seasonSystems().flatMap { s -> listOf(
+                    Triple(L(s.systemKey) + ": " + s.season, 36f, true),
+                    Triple(info.seasonDatesLine(s) + " · " +
+                        L("مضى {0} يوم · باقي {1} يوم", Lang.num(s.elapsed), Lang.num(s.remaining)), 30f, false)) },
                 progress = info.him.seasonElapsed.toFloat() /
                     maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining),
                 progressAfter = 1) else null))
@@ -498,9 +568,11 @@ object CalendarCardBitmap {
             if (opt.moon) Spec(margin + colW + gap, colW, "☾", L("طور القمر"), listOf(
                 Triple(info.moon.name, 46f, true),
                 Triple(L("الإضاءة {0}٪", Lang.num(info.moon.percent)), 36f, false))) else null,
-            if (opt.remaining) Spec(margin, colW, "☀", L("باقي للصيف"), listOf(
-                Triple(L("{0} يوم", Lang.num(info.him.daysToSummer)), 52f, true),
-                Triple(L("باقي للشتاء") + ": " + L("{0} يوم", Lang.num(info.him.daysToWinter)), 36f, false))) else null))
+            if (opt.remaining) Spec(margin, colW, "◷", L("باقي للفصول الحميرية"),
+                info.remainingSeasons().mapIndexedNotNull { i, r ->
+                    if (opt.remEnabled(i)) Triple(L(r.titleKey) + ": " + L("{0} يوم", Lang.num(r.days)) +
+                        " · " + info.startDateLine(r.start), 34f, true) else null
+                }) else null))
         if (extraOverride != null) {
             rows.add(listOf(Spec(margin, w - margin * 2, "✦", null, listOf(
                 Triple(extraOverride.first, 48f, false),

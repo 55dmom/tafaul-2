@@ -3199,5 +3199,27 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Tulis kode undangan di «Penunjuk Kebaikan» agar terhitung untuk yang mengundangmu</string>
 	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
 	<string>Angkanya perkiraan dan jujur: “Membuka tautanmu” adalah hitungan lama dari halaman tautan lamamu dan tidak akan bertambah dengan tautan Telegram. “Mengunduh dan membuka aplikasi” terhitung saat penerima aplikasi menulis kode undanganmu di «Penunjuk Kebaikan». Kami tidak menyimpan data pribadi.</string>
+	<key>الفصول</key>
+	<string>Musim</string>
+	<key>الموسم الحميري الزراعي</key>
+	<string>Musim pertanian Himyar</string>
+	<key>الفصل الفلكي</key>
+	<string>Musim astronomi</string>
+	<key>المعالم الزراعية اليمنية</key>
+	<string>Penanda pertanian Yaman</string>
+	<key>باقي لربيع الحميري</key>
+	<string>Menuju musim semi Himyar</string>
+	<key>باقي لصيف الحميري</key>
+	<string>Menuju musim panas Himyar</string>
+	<key>باقي لخريف الحميري</key>
+	<string>Menuju musim gugur Himyar</string>
+	<key>باقي لشتاء الحميري</key>
+	<string>Menuju musim dingin Himyar</string>
+	<key>باقي للفصول الحميرية</key>
+	<string>Menuju musim-musim Himyar</string>
+	<key>يبدأ {0}</key>
+	<string>Mulai {0}</string>
+	<key>مضى {0} يوم · باقي {1} يوم</key>
+	<string>{0} hari berlalu · {1} tersisa</string>
 </dict>
 </plist>

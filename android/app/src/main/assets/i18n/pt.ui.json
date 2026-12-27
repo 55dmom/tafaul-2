@@ -1592,5 +1592,16 @@
  "🔥 {0} أيام متتالية": "🔥 {0} dias seguidos",
  "🔥 {0} يوم": "🔥 {0} dias",
  "🔥 {0} يوم|one": "🔥 {0} dia",
- "🔴 رد جديد": "🔴 Nova resposta"
+ "🔴 رد جديد": "🔴 Nova resposta",
+ "الفصول": "Estações",
+ "الموسم الحميري الزراعي": "Estação agrícola himiarita",
+ "الفصل الفلكي": "Estação astronómica",
+ "المعالم الزراعية اليمنية": "Marcos agrícolas iemenitas",
+ "باقي لربيع الحميري": "Para a primavera himiarita",
+ "باقي لصيف الحميري": "Para o verão himiarita",
+ "باقي لخريف الحميري": "Para o outono himiarita",
+ "باقي لشتاء الحميري": "Para o inverno himiarita",
+ "باقي للفصول الحميرية": "Para as estações himiaritas",
+ "يبدأ {0}": "Começa em {0}",
+ "مضى {0} يوم · باقي {1} يوم": "Passaram {0} dias · faltam {1}"
 }

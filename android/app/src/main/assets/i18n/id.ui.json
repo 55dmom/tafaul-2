@@ -1585,5 +1585,16 @@
  "🔥 {0} أسبوع": "🔥 {0} minggu",
  "🔥 {0} أيام متتالية": "🔥 {0} hari berturut-turut",
  "🔥 {0} يوم": "🔥 {0} hari",
- "🔴 رد جديد": "🔴 Balasan baru"
+ "🔴 رد جديد": "🔴 Balasan baru",
+ "الفصول": "Musim",
+ "الموسم الحميري الزراعي": "Musim pertanian Himyar",
+ "الفصل الفلكي": "Musim astronomi",
+ "المعالم الزراعية اليمنية": "Penanda pertanian Yaman",
+ "باقي لربيع الحميري": "Menuju musim semi Himyar",
+ "باقي لصيف الحميري": "Menuju musim panas Himyar",
+ "باقي لخريف الحميري": "Menuju musim gugur Himyar",
+ "باقي لشتاء الحميري": "Menuju musim dingin Himyar",
+ "باقي للفصول الحميرية": "Menuju musim-musim Himyar",
+ "يبدأ {0}": "Mulai {0}",
+ "مضى {0} يوم · باقي {1} يوم": "{0} hari berlalu · {1} tersisa"
 }

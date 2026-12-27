@@ -3213,5 +3213,27 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Saisissez le code d'invitation dans « Guide vers le bien » pour qu'il compte pour celui qui vous a invité</string>
 	<key>الأرقام تقريبية وصادقة: «فتحوا رابطك» عدد سابق من صفحة رابطك القديمة ولن يزيد مع رابط Telegram. «حمّلوا وفتحوا التطبيق» يُحسب حين يكتب من وصله التطبيق كود دعوتك في «الدال على الخير». لا نحفظ أي بيانات شخصية.</key>
 	<string>Les chiffres sont approximatifs et honnêtes : « Ont ouvert votre lien » est un ancien compteur de votre ancienne page et n'augmentera plus avec le lien Telegram. « Ont téléchargé et ouvert l'application » compte lorsque la personne saisie votre code dans « Guide vers le bien ». Nous ne conservons aucune donnée personnelle.</string>
+	<key>الفصول</key>
+	<string>Saisons</string>
+	<key>الموسم الحميري الزراعي</key>
+	<string>Saison agricole himyarite</string>
+	<key>الفصل الفلكي</key>
+	<string>Saison astronomique</string>
+	<key>المعالم الزراعية اليمنية</key>
+	<string>Repères agricoles yéménites</string>
+	<key>باقي لربيع الحميري</key>
+	<string>Avant le printemps himyarite</string>
+	<key>باقي لصيف الحميري</key>
+	<string>Avant l'été himyarite</string>
+	<key>باقي لخريف الحميري</key>
+	<string>Avant l'automne himyarite</string>
+	<key>باقي لشتاء الحميري</key>
+	<string>Avant l'hiver himyarite</string>
+	<key>باقي للفصول الحميرية</key>
+	<string>Avant les saisons himyarites</string>
+	<key>يبدأ {0}</key>
+	<string>Commence le {0}</string>
+	<key>مضى {0} يوم · باقي {1} يوم</key>
+	<string>{0} jours écoulés · {1} restants</string>
 </dict>
 </plist>

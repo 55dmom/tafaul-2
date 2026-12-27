@@ -1592,5 +1592,16 @@
  "🔥 {0} أيام متتالية": "🔥 {0} jours consécutifs",
  "🔥 {0} يوم": "🔥 {0} jours",
  "🔥 {0} يوم|one": "🔥 {0} jour",
- "🔴 رد جديد": "🔴 Nouvelle réponse"
+ "🔴 رد جديد": "🔴 Nouvelle réponse",
+ "الفصول": "Saisons",
+ "الموسم الحميري الزراعي": "Saison agricole himyarite",
+ "الفصل الفلكي": "Saison astronomique",
+ "المعالم الزراعية اليمنية": "Repères agricoles yéménites",
+ "باقي لربيع الحميري": "Avant le printemps himyarite",
+ "باقي لصيف الحميري": "Avant l'été himyarite",
+ "باقي لخريف الحميري": "Avant l'automne himyarite",
+ "باقي لشتاء الحميري": "Avant l'hiver himyarite",
+ "باقي للفصول الحميرية": "Avant les saisons himyarites",
+ "يبدأ {0}": "Commence le {0}",
+ "مضى {0} يوم · باقي {1} يوم": "{0} jours écoulés · {1} restants"
 }
