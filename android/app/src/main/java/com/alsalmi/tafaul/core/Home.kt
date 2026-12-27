@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -562,32 +564,58 @@ fun verseFull() = Sheets.show {
 @Composable
 internal fun FeatureGrid() {
     Prefs.watch()
-    var searchQ by remember { mutableStateOf("") }   // b84 (Marco): home search
     LaunchedEffect(Unit) { Ramadan87.check() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (Ramadan87.effective) RamadanCard()
-        if (HomeLayout.showSearch) HomeSearchBar(searchQ) { searchQ = it }
-        if (searchQ.isNotBlank()) {
-            HomeSearchSuggestions(searchQ, onDone = { searchQ = "" })
-        } else {
-            FeatureGridBody()
-        }
+        // b88 (Marco): tapping search opens its own page (sheet), bar at the top,
+        // cancel in the corner, swipe down to close back to Home.
+        if (HomeLayout.showSearch) HomeSearchBar { Sheets.show { HomeSearchPage() } }
+        FeatureGridBody()
     }
 }
 
 @Composable
-private fun HomeSearchBar(q: String, onQ: (String) -> Unit) {
+private fun HomeSearchBar(onOpen: () -> Unit) {
     val t = tt()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(q, onQ, Modifier.weight(1f), singleLine = true,
-            placeholder = { Txt(L("ابحث عن زر…"), size = 14.sp) },
-            leadingIcon = { PIcon("magnifying-glass", t.fg.copy(alpha = 0.55f), 18.dp) },
-            trailingIcon = if (q.isNotEmpty()) {
-                { Box(Modifier.clickable { onQ("") }.padding(6.dp)) { PIcon("x-circle", t.fg.copy(alpha = 0.45f), 18.dp) } }
-            } else null,
-            shape = RoundedCornerShape(16.dp))
-        if (q.isNotEmpty()) TextButton(onClick = { onQ("") }) { Txt(L("إلغاء"), size = 14.sp, weight = FontWeight.Bold) }
+    Row(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(16.dp))
+        .background(if (t.dark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.94f))
+        .border(1.dp, t.fg.copy(alpha = if (t.dark) 0.14f else 0.08f), RoundedCornerShape(16.dp))
+        .then(clickMod(onOpen)).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PIcon("magnifying-glass", t.fg.copy(alpha = 0.55f), 18.dp)
+        Txt(L("ابحث عن زر…"), size = 15.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.55f))
+    }
+}
+
+/** b88: the search page itself — field pinned at the top, keyboard ready,
+ *  suggestions underneath, clear cancel in the corner; swipe down closes. */
+@Composable
+private fun HomeSearchPage() {
+    var q by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(300); runCatching { focus.requestFocus() } }
+    Column(Modifier.fillMaxWidth().heightIn(min = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(q, { q = it }, Modifier.weight(1f).focusRequester(focus), singleLine = true,
+                placeholder = { Txt(L("ابحث عن زر…"), size = 14.sp) },
+                leadingIcon = { PIcon("magnifying-glass", tt().fg.copy(alpha = 0.55f), 18.dp) },
+                trailingIcon = if (q.isNotEmpty()) {
+                    { Box(Modifier.clickable { q = "" }.padding(6.dp)) { PIcon("x-circle", tt().fg.copy(alpha = 0.45f), 18.dp) } }
+                } else null,
+                shape = RoundedCornerShape(16.dp))
+            TextButton(onClick = { Sheets.close() }) { Txt(L("إلغاء"), size = 15.sp, weight = FontWeight.Bold) }
+        }
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (q.isBlank()) {
+                Txt(L("ابحث عن زر…"), Modifier.fillMaxWidth().padding(top = 24.dp),
+                    size = 14.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
+            } else {
+                HomeSearchSuggestions(q, onDone = { Sheets.close() })
+            }
+        }
     }
 }
 
@@ -763,7 +791,7 @@ private fun RamadanButton(title: String, icon: String, modifier: Modifier, onCli
 /** b86: favorites (star) pinned on top, then last opened — same tiles, same destinations. */
 @Composable
 private fun TopSections(visible: List<String>, tileCell: @Composable (String) -> Unit) {
-    val fav = HomeLayout.favTiles.filter { it in visible }
+    val fav = HomeLayout.favTiles.distinct().filter { it in visible }   // b88: never twice
     if (fav.isNotEmpty()) {
         HomeSectionLabel(L("المفضلة"), "star")
         for (row in fav.chunked(2)) {
@@ -774,7 +802,7 @@ private fun TopSections(visible: List<String>, tileCell: @Composable (String) ->
         }
     }
     if (HomeLayout.showRecent) {
-        val recent = HomeLayout.recentTiles.filter { it in visible && it !in fav }.take(4)
+        val recent = HomeLayout.recentTiles.distinct().filter { it in visible && it !in fav }.take(4)
         if (recent.isNotEmpty()) {
             HomeSectionLabel(L("آخر أزرار فُتحت"), "clock-counter-clockwise")
             for (row in recent.chunked(2)) {
@@ -817,7 +845,9 @@ internal fun FeatureGridBody() {
         // b85: one snapshot per recompose (no repeated ordered()/JSON walks per category),
         // so a panel change reflects on Home immediately.
         val visibleAll = HomeLayout.visibleTiles()
-        val visible = visibleAll.filter { it !in HomeLayout.favTiles }   // b86: favorites on top, not twice
+        val topIds = HomeLayout.favTiles.toSet() + if (HomeLayout.showRecent)
+            HomeLayout.recentTiles.distinct().filter { it in visibleAll && it !in HomeLayout.favTiles }.take(4) else emptyList()
+        val visible = visibleAll.filter { it !in topIds }   // b88: favorites/recent on top only, never twice
         val hiddenCats = HomeLayout.hiddenCats
         val cats = HomeLayout.orderedCategories().mapNotNull { c ->
             if (c.id in hiddenCats) null
@@ -858,7 +888,9 @@ internal fun FeatureGridBody() {
         val visibleAll = HomeLayout.visibleTiles()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopSections(visibleAll) { id -> tileCell(id, Modifier.weight(1f)) }
-            for (row in visibleAll.filter { it !in HomeLayout.favTiles }.chunked(2)) {
+            val topIds = HomeLayout.favTiles.toSet() + if (HomeLayout.showRecent)
+                HomeLayout.recentTiles.distinct().filter { it in visibleAll && it !in HomeLayout.favTiles }.take(4) else emptyList()
+            for (row in visibleAll.filter { it !in topIds }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (id in row) tileCell(id, Modifier.weight(1f))
                     if (row.size == 1) Spacer(Modifier.weight(1f))

@@ -357,17 +357,16 @@ struct FeatureGrid: View {
     @AppStorage("cat.open") private var openCatId = "quran"   // b77: accordion, last open category
     @StateObject private var searchQ = Box("")                  // b84: home search (Marco)
     @StateObject private var quranResults = Box<[Int]>([])      // b87: home search reaches the Qur'an
+    @StateObject private var showSearchPage = Box(false)        // b88: search opens its own page (Marco)
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         VStack(spacing: 10) {
             if layout.ramadanEffective { ramadanCard }
             if layout.showSearch { searchBar }
-            if !searchQ.v.trimmingCharacters(in: .whitespaces).isEmpty {
-                searchSuggestions
-            } else {
-                gridBody
-            }
+            gridBody
         }
+        .sheet(isPresented: $showSearchPage.v) { searchPage }
         .onAppear { layout.ramadanCheck(remote) }
         .task(id: searchQ.v) {
             let q = searchQ.v.trimmingCharacters(in: .whitespaces)
@@ -482,29 +481,81 @@ struct FeatureGrid: View {
     /// suggestions from the first letter, tap opens the tile directly.
     private var searchBar: some View {
         let fg = Palette.fg(dark: scheme == .dark)
-        return HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).opacity(0.55)
-            TextField(L("ابحث عن زر…"), text: Binding(get: { searchQ.v }, set: { searchQ.v = $0 }))
-                .font(.system(size: 15, weight: .semibold))
-                .autocorrectionDisabled()
-            if !searchQ.v.isEmpty {
-                Button { searchQ.v = "" } label: {
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 16)).opacity(0.45)
+        return Button { searchQ.v = ""; showSearchPage.v = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).opacity(0.55)
+                Text(verbatim: L("ابحث عن زر…")).font(.system(size: 15, weight: .semibold)).opacity(0.55)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(fg)
+            .padding(.horizontal, 14).frame(height: 50)
+            .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.14 : 0.08), lineWidth: 1))
+        }
+        .buttonStyle(PressableStyle())
+    }
+
+    /// b88 (Marco): tapping Home search opens its own page — bar pinned at the top,
+    /// keyboard ready, suggestions underneath, clear cancel in the corner and
+    /// swipe-down to close back to Home, like the other sheets. No bottom-bar overlap.
+    private var searchPage: some View {
+        let fg = Palette.fg(dark: scheme == .dark)
+        return VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).opacity(0.55)
+                    TextField(L("ابحث عن زر…"), text: Binding(get: { searchQ.v }, set: { searchQ.v = $0 }))
+                        .font(.system(size: 15, weight: .semibold))
+                        .autocorrectionDisabled()
+                        .focused($searchFocused)
+                        .submitLabel(.search)
+                    if !searchQ.v.isEmpty {
+                        Button { searchQ.v = "" } label: {
+                            Image(systemName: "xmark.circle.fill").font(.system(size: 16)).opacity(0.45)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(L("مسح"))
+                    }
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(L("مسح"))
-                Button { searchQ.v = "" } label: {
-                    Text(verbatim: L("إلغاء")).font(.system(size: 14, weight: .bold))
+                .padding(.horizontal, 14).frame(height: 50)
+                .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.14 : 0.08), lineWidth: 1))
+                Button { closeSearch() } label: {
+                    Text(verbatim: L("إلغاء")).font(.system(size: 15, weight: .bold))
+                        .padding(.horizontal, 6).frame(height: 50)
                 }
                 .buttonStyle(.borderless)
             }
+            .foregroundStyle(fg)
+            ScrollView(showsIndicators: false) {
+                if searchQ.v.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text(verbatim: L("ابحث عن زر…")).font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.top, 24)
+                } else {
+                    searchSuggestions
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
         }
-        .foregroundStyle(fg)
-        .padding(.horizontal, 14).frame(height: 50)
-        .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.14 : 0.08), lineWidth: 1))
+        .padding(.horizontal, 18).padding(.top, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(HomeBackgroundView(category: store.current.category))
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { searchFocused = true }
+        }
+        .onDisappear { searchQ.v = ""; quranResults.v = [] }
+    }
+
+    private func closeSearch() {
+        searchFocused = false
+        searchQ.v = ""
+        showSearchPage.v = false
     }
 
     private static let searchKeywords: [String: String] = [
@@ -559,7 +610,7 @@ struct FeatureGrid: View {
                     Button {
                         layout.grouped = true
                         withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { openCatId = c.id }
-                        searchQ.v = ""
+                        closeSearch()
                     } label: {
                         HStack(spacing: 10) {
                             SafeSymbol56(name: c.icon, size: 17).frame(width: 34, height: 34)
@@ -575,7 +626,7 @@ struct FeatureGrid: View {
                     .buttonStyle(PressableStyle())
                 }
                 ForEach(tiles, id: \.self) { id in
-                    tileView(id, plain: true, wrap: { action in searchQ.v = ""; action() })
+                    tileView(id, plain: true, wrap: { action in closeSearch(); action() })
                 }
                 // b87 (Marco): surah name or a word from an ayah → tap opens that ayah in the Mushaf.
                 if !ayat.isEmpty {
@@ -583,7 +634,7 @@ struct FeatureGrid: View {
                     ForEach(ayat, id: \.self) { g in
                         Button {
                             let (s, _) = MushafData.shared.locate(g)
-                            searchQ.v = ""
+                            closeSearch()
                             store.go(.mushafRead(MushafRange(kind: .surah, n: s, focus: g)))
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
@@ -610,7 +661,7 @@ struct FeatureGrid: View {
 
     /// b86: favorites (star) pinned on top, then last opened — same tiles, same destinations.
     @ViewBuilder private func topSections(_ visible: [String], _ cols: [GridItem]) -> some View {
-        let fav = layout.favTiles.filter { visible.contains($0) }
+        let fav = Array(NSOrderedSet(array: layout.favTiles.filter { visible.contains($0) })) as! [String]   // b88: never twice
         if !fav.isEmpty {
             sectionLabel(L("المفضلة"), "star.fill", .yellow)
             LazyVGrid(columns: cols, spacing: 10) {
@@ -618,7 +669,7 @@ struct FeatureGrid: View {
             }
         }
         if layout.showRecent {
-            let recent = Array(layout.recentTiles.filter { visible.contains($0) && !fav.contains($0) }.prefix(4))
+            let recent = Array((Array(NSOrderedSet(array: layout.recentTiles)) as! [String]).filter { visible.contains($0) && !fav.contains($0) }.prefix(4))
             if !recent.isEmpty {
                 sectionLabel(L("آخر أزرار فُتحت"), "clock.arrow.circlepath", .gray)
                 LazyVGrid(columns: cols, spacing: 10) {
@@ -645,7 +696,8 @@ struct FeatureGrid: View {
             // b85: one snapshot of the visible tiles per render (no repeated ordered() walks),
             // so a panel change reflects on Home in the same frame.
             let visibleAll = layout.visibleTiles(remote)
-            let visible = visibleAll.filter { !layout.favTiles.contains($0) }   // b86: favorites sit on top, not twice
+            let topIds = Set(layout.favTiles).union(layout.showRecent ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
+            let visible = visibleAll.filter { !topIds.contains($0) }   // b88: favorites/recent on top only, never twice (المصحف)
             let pinned = visible.filter { HomeCategory.pinned.contains($0) }
             let cats: [(HomeCategory, [String])] = layout.orderedCategories().compactMap { c in
                 guard SafeMode.active || !layout.hiddenCats.contains(c.id) else { return nil }
@@ -690,7 +742,8 @@ struct FeatureGrid: View {
             .animation(.spring(response: 0.45, dampingFraction: 0.82), value: openCatId)
         } else {
             let visibleAll = layout.visibleTiles(remote)
-            let rest = visibleAll.filter { !layout.favTiles.contains($0) }
+            let topIds = Set(layout.favTiles).union(layout.showRecent ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
+            let rest = visibleAll.filter { !topIds.contains($0) }   // b88: no duplicate under favorites/recent
             VStack(spacing: 10) {
                 topSections(visibleAll, cols)
                 LazyVGrid(columns: cols, spacing: 10) {
