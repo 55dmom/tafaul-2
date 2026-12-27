@@ -51,6 +51,7 @@ fun RouteScreen(r: Route) = when (r.name) {
     "poems" -> PoemsScreen(r)
     "occasions" -> OccasionsScreen(r)
     "calendar" -> CalendarScreen(r)
+    "story_card" -> StoryCardScreen(r)
     "home_bg" -> HomeBgScreen(r)
     "notes" -> NotesScreen(r)
     "sources" -> SourcesScreen(r)

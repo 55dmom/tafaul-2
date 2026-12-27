@@ -232,6 +232,14 @@ fun CalendarScreen(r: Route) {
     val t = tt()
     val accent = t.accent
     var share by remember { mutableStateOf(false) }
+    if (share) {
+        // b91 (Marco): calendar sharing is a full page, not a popup sheet.
+        androidx.activity.compose.BackHandler { share = false }
+        Screen(L("مشاركة التقويم"), icon = "calendar-blank", iconColor = "teal", back = false) {
+            CalendarShareContent(info)
+        }
+        return
+    }
     Screen(L("التقويم"), icon = "calendar-blank", iconColor = "teal") {
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -301,14 +309,12 @@ fun CalendarScreen(r: Route) {
             }
         }
     }
-    if (share) CalendarShareSheet(info) { share = false }
 }
 
 // MARK: - «مشاركة التقويم» (image; calm editorial, no glass)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
+private fun CalendarShareContent(info: CalendarInfo) {
     Prefs.watch()
     var square by remember { mutableStateOf(Prefs.bool("calcard.square")) }
     var extraKind by remember { mutableIntStateOf(Prefs.int("calcard.extra")) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry, 4 ayah
@@ -343,21 +349,26 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
     val colors = if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true)
     val ayahOverride = if (extraKind == 4 && ayahG < MushafData.ayat.size)
         MushafData.split(ayahG).second to Mushaf.place(ayahG) else null
-    val preview = remember(info, square, presetIdx, extra, opt, ayahOverride) {
-        CalendarCardBitmap.render(info, square, colors, t.accent,
-            if (extraKind == 4) null else extra, opt, ayahOverride)
+    // b91: render the 1080-wide card off the main thread (was freezing the UI).
+    val previewState = produceState<Bitmap?>(null, info, square, presetIdx, extra, opt, ayahOverride) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                CalendarCardBitmap.render(info, square, colors, t.accent,
+                    if (extraKind == 4) null else extra, opt, ayahOverride)
+            }.getOrNull()
+        }
     }
+    val preview = previewState.value
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)
-            .verticalScroll(rememberScrollState()),
+        Column(Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Txt(L("مشاركة التقويم"), size = 18.sp, weight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!square, { square = false; Prefs.setBool("calcard.square", false) }, { Txt(L("ستوري 9:16"), size = 13.sp) })
                 FilterChip(square, { square = true; Prefs.setBool("calcard.square", true) }, { Txt(L("مربع 1:1"), size = 13.sp) })
             }
-            Image(preview.asImageBitmap(), null,
+            if (preview == null) Txt(L("جارٍ تجهيز المعاينة…"), size = 13.sp)
+            else Image(preview.asImageBitmap(), null,
                 Modifier.fillMaxWidth(if (square) 0.82f else 0.62f)
                     .aspectRatio(if (square) 1f else 9f / 16f)
                     .align(Alignment.CenterHorizontally)
@@ -427,12 +438,11 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
                     Modifier.weight(1f), valueRange = 85f..120f, steps = 6)
                 Txt(Lang.num(Prefs.int("calcard.font", 100)) + "٪", size = 12.sp, weight = FontWeight.Bold)
             }
-            Button(onClick = { ShareHub.image(preview) }, modifier = Modifier.fillMaxWidth(),
+            Button(onClick = { preview?.let { ShareHub.image(it) } }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
                 Txt(L("مشاركة الصورة"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
             }
         }
-    }
 }
 
 object CalendarCardBitmap {

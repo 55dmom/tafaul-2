@@ -12,6 +12,19 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Stable release signing (b91): CI used to generate a NEW keystore every build,
+// so Android refused to install each APK over the previous one. The keystore is
+// committed base64-encoded and decoded here; every build now shares one signature.
+val stableKeystore: File = run {
+    val b64 = layout.projectDirectory.file("tafaul-release.keystore.b64").asFile
+    val out = layout.buildDirectory.file("stable-signing/tafaul-release.keystore").get().asFile
+    if (b64.exists()) {
+        out.parentFile.mkdirs()
+        out.writeBytes(java.util.Base64.getMimeDecoder().decode(b64.readText()))
+    }
+    out
+}
+
 android {
     namespace = "com.alsalmi.tafaul"
     compileSdk = 35
@@ -19,16 +32,16 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 100
+        versionCode = 101
         versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
     signingConfigs {
         create("release") {
-            storeFile = file(System.getenv("TAFAUL_KS_FILE") ?: "tafaul-android.keystore")
-            storePassword = System.getenv("TAFAUL_KS_PASS") ?: ""
+            storeFile = stableKeystore
+            storePassword = "Tafaul2Release#2026"
             keyAlias = "tafaul"
-            keyPassword = System.getenv("TAFAUL_KS_PASS") ?: ""
+            keyPassword = "Tafaul2Release#2026"
         }
     }
     buildTypes {

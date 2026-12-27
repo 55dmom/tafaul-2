@@ -109,7 +109,11 @@ data class StoryCardPayload(
     val ayah: Int? = null,               // v5.4: global ayah index (recitation in the story video)
 ) {
     companion object {
-        fun fromAyah(globalAyah: Int, kind: TafsirKind = TafsirStore.selected): StoryCardPayload {
+        fun fromAyah(globalAyahIn: Int, kind: TafsirKind = TafsirStore.selected): StoryCardPayload {
+            // b91: entering the story before the Mushaf data loaded crashed the app
+            // (ayat[g] on an empty list). Load first and clamp the index.
+            MushafData.load()
+            val globalAyah = globalAyahIn.coerceIn(0, MushafMeta.total - 1)
             val (s, a) = MushafData.locate(globalAyah)
             val txt = MushafData.split(globalAyah).second
             val taf = TafsirStore.text(kind, s, a)?.let { raw ->
@@ -425,8 +429,25 @@ object StoryCardRenderer {
     }.getOrDefault(false)
 }
 
+// b91 (Marco): the story studio opens as a full page, not a popup sheet.
+object StoryPage { var payload: StoryCardPayload? = null }
+
 fun showStoryCardSheet(payload: StoryCardPayload) {
-    Sheets.show { StoryCardSheetContent(payload) }
+    StoryPage.payload = payload
+    Sheets.close()
+    Nav.push("story_card")
+}
+
+@Composable
+fun StoryCardScreen(r: Route) {
+    val payload = StoryPage.payload ?: runCatching {
+        MushafMarks.ensure()
+        StoryCardPayload.fromAyah(MushafMarks.last.value ?: 0)
+    }.getOrNull()
+    Screen(L("الستوري القرآني"), icon = "sparkle", iconColor = "purple") {
+        if (payload != null) StoryCardSheetContent(payload)
+        else EmptyState("sparkle", "purple", L("الستوري القرآني"))
+    }
 }
 
 @Composable
@@ -460,14 +481,21 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             subtitle = null, tafsirSnippet = null, tafsirLabel = null,
         )
     } else payload
-    val previewBitmap = remember(staticPayload, theme, aspect, includeTafsir, storyFont, overlayDim, ses.multi, ses.items.map { it.payload.ayah }) {
-        StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
+    // b91: render the 1080-wide preview off the main thread — doing it in
+    // composition froze/hung the app on entry and on every option change.
+    val previewState = produceState<Bitmap?>(null, staticPayload, theme, aspect, includeTafsir, storyFont, overlayDim, ses.multi, ses.items.map { it.payload.ayah }) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                StoryCardRenderer.render(staticPayload, theme, aspect, includeTafsir, font = storyFont, overlayDim = overlayDim)
+            }.getOrNull()
+        }
     }
+    val previewBitmap = previewState.value
 
     // b73 white elegant base; b78 (Marco): studio colours follow the app theme.
     val studio = t.accent
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
@@ -556,7 +584,10 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             if (theme == StoryTheme.VIDEO && pf != null) {
                 StoryVideoPlayer(pf, aspect) { ses.previewFile = null }
             } else if (theme == StoryTheme.VIDEO) {
-                StoryVideoLivePreview(previewBitmap, aspect, ses.sceneShown())
+                previewBitmap?.let { StoryVideoLivePreview(it, aspect, ses.sceneShown()) }
+                    ?: Txt(L("جارٍ تجهيز المعاينة…"), size = 13.sp, color = t.sub)
+            } else if (previewBitmap == null) {
+                Txt(L("جارٍ تجهيز المعاينة…"), size = 13.sp, color = t.sub)
             } else Image(
                 bitmap = previewBitmap.asImageBitmap(),
                 contentDescription = payload.badge,
@@ -646,7 +677,7 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             SecondaryButton(
                 if (saved) L("تم الحفظ") else L("حفظ بالصور"),
                 {
-                    if (StoryCardRenderer.saveToGallery(previewBitmap)) {
+                    if (previewBitmap != null && StoryCardRenderer.saveToGallery(previewBitmap)) {
                         saved = true
                         Sheets.toast.value = L("تم حفظ البطاقة في ألبوم الصور")
                     }
@@ -656,7 +687,7 @@ fun StoryCardSheetContent(initial: StoryCardPayload) {
             )
             PrimaryButton(
                 L("مشاركة البطاقة"),
-                { ShareHub.image(previewBitmap, null) },
+                { previewBitmap?.let { ShareHub.image(it, null) } },
                 Modifier.weight(1.25f),
                 icon = "share-network",
             )
