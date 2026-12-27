@@ -3241,5 +3241,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Botões extras</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>Cada botão aqui aparece ou some na tela inicial na hora, e a ordem vale imediatamente.</string>
+	<key>أوضاع جاهزة</key>
+	<string>Modos prontos</string>
+	<key>التصنيفات كاملة</key>
+	<string>Todas as categorias</string>
+	<key>بسيط</key>
+	<string>Simples</string>
+	<key>رجوع للافتراضي</key>
+	<string>Voltar ao padrão</string>
+	<key>معاينة حية</key>
+	<string>Pré-visualização ao vivo</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>Abertos recentemente</string>
+	<key>تثبيت في المفضلة</key>
+	<string>Fixar nos favoritos</string>
 </dict>
 </plist>

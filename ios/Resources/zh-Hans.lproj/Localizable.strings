@@ -3227,5 +3227,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>更多按钮</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>这里的每个按钮都会立即在主页上显示或隐藏，其顺序也会立即生效。</string>
+	<key>أوضاع جاهزة</key>
+	<string>预设模式</string>
+	<key>التصنيفات كاملة</key>
+	<string>全部类别</string>
+	<key>بسيط</key>
+	<string>简洁</string>
+	<key>رجوع للافتراضي</key>
+	<string>恢复默认</string>
+	<key>معاينة حية</key>
+	<string>实时预览</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>最近打开</string>
+	<key>تثبيت في المفضلة</key>
+	<string>固定到收藏</string>
 </dict>
 </plist>

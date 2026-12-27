@@ -108,6 +108,32 @@ object HomeLayout {
     val categorized: Set<String> get() = (pinned + categories.flatMap { it.tiles }).toSet()
     var grouped: Boolean get() = Prefs.bool("home.grouped", true); set(v) = Prefs.setBool("home.grouped", v)
     var showSearch: Boolean get() = Prefs.bool("home.showSearch", true); set(v) = Prefs.setBool("home.showSearch", v)   // b84
+    var favTiles: List<String> get() = Prefs.strList("home.favTiles"); set(v) = Prefs.setStrList("home.favTiles", v)          // b86 star-pinned
+    var recentTiles: List<String> get() = Prefs.strList("home.recentTiles"); set(v) = Prefs.setStrList("home.recentTiles", v) // b86 last opened
+    var showRecent: Boolean get() = Prefs.bool("home.showRecent", true); set(v) = Prefs.setBool("home.showRecent", v)
+    fun toggleFav(id: String) { favTiles = favTiles.toMutableList().apply { if (!remove(id)) add(id) } }
+    fun recordRecent(id: String) { if (recentTiles.firstOrNull() != id) recentTiles = (listOf(id) + recentTiles.filter { it != id }).take(6) }
+    /** b86 «التصنيفات كاملة»: every category + tile + pinned + search, original order. */
+    fun presetFull() { grouped = true; hidden = emptySet(); hiddenCats = emptySet(); order = emptyList(); catOrder = emptyList(); showSearch = true }
+    /** b86 «عرض كل الأزرار بدون تصنيفات»: every tile flat, original order. */
+    fun presetFlat() { grouped = false; hidden = emptySet(); hiddenCats = emptySet(); order = emptyList(); catOrder = emptyList(); showSearch = true }
+    /** b86 «بسيط»: only the most important buttons. */
+    fun presetSimple() {
+        val keep = listOf("mushaf", "story", "tasbeeh", "asma", "prayer", "adhkar")
+        grouped = false; showSearch = true; hiddenCats = emptySet()
+        hidden = available().toSet() - keep.toSet(); order = keep
+    }
+    /** b86 «رمضان»: Mushaf, adhkar and prayer times up front; the rest tucked away. */
+    fun presetRamadan() {
+        val frontCats = listOf("prayer_time", "quran", "adhkar_dua")
+        val others = categories.filter { it.id !in frontCats }
+        grouped = true; showSearch = true
+        hiddenCats = others.map { it.id }.toSet()
+        hidden = others.flatMap { it.tiles }.toSet()
+        catOrder = frontCats + others.map { it.id }
+        val front = listOf("mushaf", "tasbeeh", "asma", "story", "prayer", "adhkar")
+        order = front + available().filter { it !in front }
+    }
     var catOrder: List<String> get() = Prefs.strList("home.catOrder"); set(v) = Prefs.setStrList("home.catOrder", v)
     var hiddenCats: Set<String> get() = Prefs.strList("home.hiddenCats").toSet(); set(v) = Prefs.setStrList("home.hiddenCats", v.toList())
     fun orderedCategories(): List<HomeCategory> {
@@ -195,7 +221,7 @@ object HomeLayout {
         topCard?.let { t -> if (l.remove(t)) l.add(0, t) }
         return l
     }
-    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard"); remove("home.grouped"); remove("home.catOrder"); remove("home.hiddenCats"); remove("home.showSearch") }) }
+    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard"); remove("home.grouped"); remove("home.catOrder"); remove("home.hiddenCats"); remove("home.showSearch"); remove("home.favTiles"); remove("home.recentTiles"); remove("home.showRecent") }) }
 
     fun open(id: String) {
         when (id) {
@@ -514,6 +540,42 @@ private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
     }
 }
 
+/** b86: favorites (star) pinned on top, then last opened — same tiles, same destinations. */
+@Composable
+private fun TopSections(visible: List<String>, tileCell: @Composable (String) -> Unit) {
+    val fav = HomeLayout.favTiles.filter { it in visible }
+    if (fav.isNotEmpty()) {
+        HomeSectionLabel(L("المفضلة"), "star")
+        for (row in fav.chunked(2)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (id in row) tileCell(id)
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+    if (HomeLayout.showRecent) {
+        val recent = HomeLayout.recentTiles.filter { it in visible && it !in fav }.take(4)
+        if (recent.isNotEmpty()) {
+            HomeSectionLabel(L("آخر أزرار فُتحت"), "clock-counter-clockwise")
+            for (row in recent.chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (id in row) tileCell(id)
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeSectionLabel(title: String, icon: String) {
+    val t = tt()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        PIcon(icon, t.accent, 14.dp)
+        Txt(title, size = 13.sp, weight = FontWeight.Bold, color = t.fg.copy(alpha = 0.75f))
+    }
+}
+
 @Composable
 internal fun FeatureGridBody() {
     val packs = HomeLayout.packTiles().associateBy { it.id }
@@ -534,13 +596,15 @@ internal fun FeatureGridBody() {
         val openCat = Prefs.str("cat.open", "quran") ?: "quran"
         // b85: one snapshot per recompose (no repeated ordered()/JSON walks per category),
         // so a panel change reflects on Home immediately.
-        val visible = HomeLayout.visibleTiles()
+        val visibleAll = HomeLayout.visibleTiles()
+        val visible = visibleAll.filter { it !in HomeLayout.favTiles }   // b86: favorites on top, not twice
         val hiddenCats = HomeLayout.hiddenCats
         val cats = HomeLayout.orderedCategories().mapNotNull { c ->
             if (c.id in hiddenCats) null
             else visible.filter { it in c.tiles }.takeIf { it.isNotEmpty() }?.let { c to it }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TopSections(visibleAll) { id -> tileCell(id, Modifier.weight(1f)) }
             for (row in visible.filter { it in HomeLayout.pinned }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (id in row) tileCell(id, Modifier.weight(1f))
@@ -571,8 +635,10 @@ internal fun FeatureGridBody() {
             }
         }
     } else {
+        val visibleAll = HomeLayout.visibleTiles()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (row in HomeLayout.visibleTiles().chunked(2)) {
+            TopSections(visibleAll) { id -> tileCell(id, Modifier.weight(1f)) }
+            for (row in visibleAll.filter { it !in HomeLayout.favTiles }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (id in row) tileCell(id, Modifier.weight(1f))
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -635,10 +701,12 @@ private fun HomeTile(id: String, title: String, icon: String, color: String, sub
     val nt = Remote.newTiles                                        // v5.2 vc67: «جديد» pill
     val isNew = NewBadges.shows(id, nt, Remote.newTilesDays)                             // reads NewBadges.seen (state) → recomposes when opened
     Box(modifier) {
-    GCard(Modifier.fillMaxWidth().height(64.dp), onClick = { NewBadges.opened(id, nt); onClick() }, onLongClick = {
+    GCard(Modifier.fillMaxWidth().height(64.dp), onClick = { NewBadges.opened(id, nt); HomeLayout.recordRecent(id); onClick() }, onLongClick = {
         Sheets.show {
             SectionTitle(title)
             ListRow(L("تخصيص الشاشة الرئيسية"), "squares-four", "teal", onClick = { Sheets.close(); Nav.go("home_customize") })
+            ListRow(if (id in HomeLayout.favTiles) L("إزالة من المفضلة") else L("تثبيت في المفضلة"), "star", "gold",
+                onClick = { Sheets.close(); HomeLayout.toggleFav(id) })
             ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })   // b85: every tile hideable, settings included
         }
     }, padding = PaddingValues(horizontal = if (capsule) 16.dp else 12.dp), corner = if (capsule) 32.dp else 18.dp) {   // b76: separate liquid capsule

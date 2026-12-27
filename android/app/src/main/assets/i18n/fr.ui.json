@@ -1606,5 +1606,12 @@
  "مضى {0} يوم · باقي {1} يوم": "{0} jours écoulés · {1} restants",
  "الأزرار البارزة": "Boutons en avant",
  "أزرار إضافية": "Boutons supplémentaires",
- "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Chaque bouton ici s'affiche ou se masque aussitôt sur l'accueil, et son ordre s'y applique immédiatement."
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Chaque bouton ici s'affiche ou se masque aussitôt sur l'accueil, et son ordre s'y applique immédiatement.",
+ "أوضاع جاهزة": "Modes prêts",
+ "التصنيفات كاملة": "Toutes les catégories",
+ "بسيط": "Simple",
+ "رجوع للافتراضي": "Revenir par défaut",
+ "معاينة حية": "Aperçu en direct",
+ "آخر أزرار فُتحت": "Ouverts récemment",
+ "تثبيت في المفضلة": "Épingler aux favoris"
 }

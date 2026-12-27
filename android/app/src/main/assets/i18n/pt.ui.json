@@ -1606,5 +1606,12 @@
  "مضى {0} يوم · باقي {1} يوم": "Passaram {0} dias · faltam {1}",
  "الأزرار البارزة": "Botões em destaque",
  "أزرار إضافية": "Botões extras",
- "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Cada botão aqui aparece ou some na tela inicial na hora, e a ordem vale imediatamente."
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Cada botão aqui aparece ou some na tela inicial na hora, e a ordem vale imediatamente.",
+ "أوضاع جاهزة": "Modos prontos",
+ "التصنيفات كاملة": "Todas as categorias",
+ "بسيط": "Simples",
+ "رجوع للافتراضي": "Voltar ao padrão",
+ "معاينة حية": "Pré-visualização ao vivo",
+ "آخر أزرار فُتحت": "Abertos recentemente",
+ "تثبيت في المفضلة": "Fixar nos favoritos"
 }

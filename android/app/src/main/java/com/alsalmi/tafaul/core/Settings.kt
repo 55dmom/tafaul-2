@@ -325,14 +325,25 @@ fun LanguageScreen() {
 // ───────────────────────────── تخصيص الشاشة الرئيسية ─────────────────────────────
 
 @Composable
+private fun PreviewLine(icon: String, color: String, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemedTile(icon, color, 24.dp)
+        Txt(text, Modifier.weight(1f), size = 13.sp, weight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
 private fun CustomizeTileRow(id: String, title: String, icon: String, color: String, hidden: Boolean,
-                             canUp: Boolean, canDown: Boolean, onMove: (Int) -> Unit) {
+                             canUp: Boolean, canDown: Boolean, isFav: Boolean = false, onMove: (Int) -> Unit) {
     val t = tt()
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         ThemedTile(icon, color, 34.dp, tileId = id)
         Spacer(Modifier.width(10.dp))
         Txt(title, Modifier.weight(1f), size = 15.sp, weight = FontWeight.SemiBold,
             color = if (hidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // b86: star pins the tile on top of Home.
+        RoundIconButton("star", { HomeLayout.toggleFav(id) }, size = 32.dp, tint = if (isFav) IcoColors.fg("gold", t.dark) else t.sub.copy(alpha = 0.45f))
+        Spacer(Modifier.width(4.dp))
         RoundIconButton("caret-up", { onMove(-1) }, size = 32.dp, tint = if (!canUp) t.sub.copy(alpha = 0.3f) else t.fg)
         Spacer(Modifier.width(4.dp))
         RoundIconButton("caret-down", { onMove(1) }, size = 32.dp, tint = if (!canDown) t.sub.copy(alpha = 0.3f) else t.fg)
@@ -352,6 +363,7 @@ fun HomeCustomizeScreen() {
     val hiddenCards = HomeLayout.hiddenCards
     val hiddenCats = HomeLayout.hiddenCats
     val orderedAll = HomeLayout.ordered()
+    val favTiles = HomeLayout.favTiles
     val packs = HomeLayout.packTiles().associateBy { it.id }
     fun tileTitle(id: String): String {
         val b = HomeLayout.builtin(id)
@@ -364,11 +376,50 @@ fun HomeCustomizeScreen() {
                 if (i > 0) Hr()
                 val b = HomeLayout.builtin(id); val pk = packs[id]
                 CustomizeTileRow(id, tileTitle(id), b?.icon ?: pk?.icon ?: "square", b?.color ?: pk?.color ?: "slate",
-                    id in hidden, i > 0, i < list.lastIndex) { d -> onMove(id, d) }
+                    id in hidden, i > 0, i < list.lastIndex, id in favTiles) { d -> onMove(id, d) }
             }
         }
     }
     Screen(L("تخصيص الشاشة الرئيسية"), icon = "layout", iconColor = "teal") {
+        // b86: live preview — reflects every change below in the same instant.
+        SectionTitle(L("معاينة حية"))
+        SettingsCard {
+            val visible = orderedAll.filter { it !in hidden }
+            val fav = favTiles.filter { it in visible }
+            val rest = visible.filter { it !in fav }
+            Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (HomeLayout.showSearch) PreviewLine("magnifying-glass", "teal", L("ابحث عن زر…"))
+                if (fav.isNotEmpty()) PreviewLine("star", "gold", L("المفضلة") + ": " + fav.joinToString(" · ") { tileTitle(it) })
+                if (HomeLayout.showRecent) {
+                    val recent = HomeLayout.recentTiles.filter { it in visible && it !in fav }.take(4)
+                    if (recent.isNotEmpty()) PreviewLine("clock-counter-clockwise", "slate", L("آخر أزرار فُتحت") + ": " + recent.joinToString(" · ") { tileTitle(it) })
+                }
+                if (HomeLayout.grouped) {
+                    val pinned = rest.filter { it in HomeLayout.pinned }
+                    if (pinned.isNotEmpty()) PreviewLine("push-pin", "orange", pinned.joinToString(" · ") { tileTitle(it) })
+                    for (c in HomeLayout.orderedCategories()) {
+                        if (c.id in hiddenCats) continue
+                        val n = rest.count { it in c.tiles }
+                        if (n > 0) PreviewLine(c.icon, c.color, L(c.titleKey) + " · " + L("{0} أزرار", Lang.num(n)))
+                    }
+                } else {
+                    PreviewLine("squares-four", "blue", L("{0} أزرار", Lang.num(rest.size)))
+                }
+            }
+        }
+        // b86: ready presets (Marco) — one tap, applied on Home immediately.
+        SectionTitle(L("أوضاع جاهزة"))
+        SettingsCard {
+            ListRow(L("التصنيفات كاملة"), "squares-four", "teal", onClick = { HomeLayout.presetFull() })
+            Hr()
+            ListRow(L("بسيط"), "sparkle", "orange", onClick = { HomeLayout.presetSimple() })
+            Hr()
+            ListRow(L("رمضان"), "moon-stars", "indigo", onClick = { HomeLayout.presetRamadan() })
+            Hr()
+            ListRow(L("عرض كل الأزرار بدون تصنيفات"), "layout", "blue", onClick = { HomeLayout.presetFlat() })
+            Hr()
+            ListRow(L("رجوع للافتراضي"), "arrow-counter-clockwise", "red", onClick = { HomeLayout.reset() })
+        }
         SectionTitle(L("البطاقة العلوية"))
         SettingsCard {
             val cards = HomeLayout.availableCards()
@@ -394,6 +445,8 @@ fun HomeCustomizeScreen() {
             ToggleRow(L("شريط بحث الأزرار"), HomeLayout.showSearch, { HomeLayout.showSearch = it }, icon = "magnifying-glass", iconColor = "teal")
             Hr()
             ToggleRow(L("عرض كل الأزرار بدون تصنيفات"), !HomeLayout.grouped, { HomeLayout.grouped = !it }, icon = "squares-four", iconColor = "teal")
+            Hr()
+            ToggleRow(L("آخر أزرار فُتحت"), HomeLayout.showRecent, { HomeLayout.showRecent = it }, icon = "clock-counter-clockwise", iconColor = "teal")
         }
         Footnote(L("كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة."))
         if (HomeLayout.grouped) {

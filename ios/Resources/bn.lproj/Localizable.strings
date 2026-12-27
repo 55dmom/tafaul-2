@@ -3227,5 +3227,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>অতিরিক্ত বোতাম</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>এখানকার প্রতিটি বোতাম হোমে সঙ্গে সঙ্গে দেখা যায় বা লুকিয়ে যায়, আর এর ক্রমও তৎক্ষণাৎ প্রযোজ্য হয়।</string>
+	<key>أوضاع جاهزة</key>
+	<string>প্রস্তুত মোড</string>
+	<key>التصنيفات كاملة</key>
+	<string>সব বিভাগ</string>
+	<key>بسيط</key>
+	<string>সরল</string>
+	<key>رجوع للافتراضي</key>
+	<string>ডিফল্টে ফিরুন</string>
+	<key>معاينة حية</key>
+	<string>লাইভ প্রিভিউ</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>সম্প্রতি খোলা</string>
+	<key>تثبيت في المفضلة</key>
+	<string>প্রিয়তে পিন করুন</string>
 </dict>
 </plist>

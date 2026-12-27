@@ -1719,5 +1719,12 @@
  "مضى {0} يوم · باقي {1} يوم": "{0} days passed · {1} left",
  "الأزرار البارزة": "Prominent buttons",
  "أزرار إضافية": "Extra buttons",
- "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Every button here shows or hides on Home instantly, and its order applies there right away."
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Every button here shows or hides on Home instantly, and its order applies there right away.",
+ "أوضاع جاهزة": "Ready presets",
+ "التصنيفات كاملة": "All categories",
+ "بسيط": "Simple",
+ "رجوع للافتراضي": "Back to default",
+ "معاينة حية": "Live preview",
+ "آخر أزرار فُتحت": "Recently opened",
+ "تثبيت في المفضلة": "Pin to favorites"
 }

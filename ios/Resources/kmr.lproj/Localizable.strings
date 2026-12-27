@@ -3467,5 +3467,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Bişkokên zêde</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>Her bişkokek li vir tavilê li ser Rûpela Sereke xuya dibe an vedişêre, û rêza wê jî tavilê tê sepandin.</string>
+	<key>أوضاع جاهزة</key>
+	<string>Modên amade</string>
+	<key>التصنيفات كاملة</key>
+	<string>Hemû kategorî</string>
+	<key>بسيط</key>
+	<string>Hêsan</string>
+	<key>رجوع للافتراضي</key>
+	<string>Vegere xwerû</string>
+	<key>معاينة حية</key>
+	<string>Pêşdîtina zindî</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>Yên dawî vebûyî</string>
+	<key>تثبيت في المفضلة</key>
+	<string>Li bijarteyan biçespîne</string>
 </dict>
 </plist>

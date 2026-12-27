@@ -3227,5 +3227,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>अतिरिक्त बटन</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>यहाँ हर बटन होम पर तुरंत दिखता या छिपता है, और उसका क्रम भी तुरंत लागू होता है।</string>
+	<key>أوضاع جاهزة</key>
+	<string>तैयार मोड</string>
+	<key>التصنيفات كاملة</key>
+	<string>सभी श्रेणियाँ</string>
+	<key>بسيط</key>
+	<string>सरल</string>
+	<key>رجوع للافتراضي</key>
+	<string>डिफ़ॉल्ट पर वापस</string>
+	<key>معاينة حية</key>
+	<string>लाइव झलक</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>हाल में खोले गए</string>
+	<key>تثبيت في المفضلة</key>
+	<string>पसंदीदा में पिन करें</string>
 </dict>
 </plist>

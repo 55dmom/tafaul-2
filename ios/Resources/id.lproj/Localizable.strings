@@ -3227,5 +3227,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Tombol tambahan</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>Setiap tombol di sini langsung tampil atau tersembunyi di Beranda, dan urutannya langsung berlaku.</string>
+	<key>أوضاع جاهزة</key>
+	<string>Mode siap pakai</string>
+	<key>التصنيفات كاملة</key>
+	<string>Semua kategori</string>
+	<key>بسيط</key>
+	<string>Sederhana</string>
+	<key>رجوع للافتراضي</key>
+	<string>Kembali ke bawaan</string>
+	<key>معاينة حية</key>
+	<string>Pratinjau langsung</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>Terakhir dibuka</string>
+	<key>تثبيت في المفضلة</key>
+	<string>Sematkan ke favorit</string>
 </dict>
 </plist>

@@ -1599,5 +1599,12 @@
  "مضى {0} يوم · باقي {1} يوم": "{0} hari berlalu · {1} tersisa",
  "الأزرار البارزة": "Tombol utama",
  "أزرار إضافية": "Tombol tambahan",
- "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Setiap tombol di sini langsung tampil atau tersembunyi di Beranda, dan urutannya langsung berlaku."
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Setiap tombol di sini langsung tampil atau tersembunyi di Beranda, dan urutannya langsung berlaku.",
+ "أوضاع جاهزة": "Mode siap pakai",
+ "التصنيفات كاملة": "Semua kategori",
+ "بسيط": "Sederhana",
+ "رجوع للافتراضي": "Kembali ke bawaan",
+ "معاينة حية": "Pratinjau langsung",
+ "آخر أزرار فُتحت": "Terakhir dibuka",
+ "تثبيت في المفضلة": "Sematkan ke favorit"
 }

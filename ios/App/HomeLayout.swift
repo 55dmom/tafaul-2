@@ -125,6 +125,9 @@ final class HomeLayout: ObservableObject {
     @Published var catOrder: [String] { didSet { d.set(catOrder, forKey: "home.catOrder") } }
     @Published var hiddenCats: Set<String> { didSet { d.set(Array(hiddenCats), forKey: "home.hiddenCats") } }
     @Published var showSearch: Bool { didSet { d.set(showSearch, forKey: "home.showSearch") } }   // b84 home search bar
+    @Published var favTiles: [String] { didSet { d.set(favTiles, forKey: "home.favTiles") } }        // b86 star-pinned on top of Home
+    @Published var recentTiles: [String] { didSet { d.set(recentTiles, forKey: "home.recentTiles") } } // b86 last opened
+    @Published var showRecent: Bool { didSet { d.set(showRecent, forKey: "home.showRecent") } }
 
     init() {
         order = (d.array(forKey: "home.order") as? [String]) ?? []
@@ -136,6 +139,9 @@ final class HomeLayout: ObservableObject {
         catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
         hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
         showSearch = d.object(forKey: "home.showSearch") as? Bool ?? true
+        favTiles = (d.array(forKey: "home.favTiles") as? [String]) ?? []
+        recentTiles = (d.array(forKey: "home.recentTiles") as? [String]) ?? []
+        showRecent = d.object(forKey: "home.showRecent") as? Bool ?? true
     }
 
     /// v3.8: after a settings restore from the account.
@@ -149,6 +155,9 @@ final class HomeLayout: ObservableObject {
         catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
         hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
         showSearch = d.object(forKey: "home.showSearch") as? Bool ?? true
+        favTiles = (d.array(forKey: "home.favTiles") as? [String]) ?? []
+        recentTiles = (d.array(forKey: "home.recentTiles") as? [String]) ?? []
+        showRecent = d.object(forKey: "home.showRecent") as? Bool ?? true
     }
 
     /// Every tile available in this build + downloaded content, in default order (flags can switch built-ins off).
@@ -279,6 +288,42 @@ final class HomeLayout: ObservableObject {
     func reset() {
         order = []; hidden = []; hiddenCards = []; topCard = nil
         grouped = true; catOrder = []; hiddenCats = []; showSearch = true
+        favTiles = []; recentTiles = []; showRecent = true
+    }
+
+    // MARK: b86 presets + favorites + recent (Marco) — all instant, destinations untouched
+    func toggleFav(_ id: String) {
+        if let i = favTiles.firstIndex(of: id) { favTiles.remove(at: i) } else { favTiles.append(id) }
+    }
+    func recordRecent(_ id: String) {
+        guard recentTiles.first != id else { return }
+        recentTiles = Array(([id] + recentTiles.filter { $0 != id }).prefix(6))
+    }
+    /// «التصنيفات كاملة»: every category + tile + pinned + search, original order.
+    func presetFull() {
+        grouped = true; hidden = []; hiddenCats = []; order = []; catOrder = []; showSearch = true
+    }
+    /// «عرض كل الأزرار بدون تصنيفات»: every tile flat, original order.
+    func presetFlat() {
+        grouped = false; hidden = []; hiddenCats = []; order = []; catOrder = []; showSearch = true
+    }
+    /// «بسيط»: only the most important buttons.
+    func presetSimple(_ r: Remote) {
+        let keep = ["mushaf", "story", "tasbeeh", "asma", "prayer", "adhkar"]
+        grouped = false; showSearch = true; hiddenCats = []
+        hidden = Set(available(r)).subtracting(keep)
+        order = keep
+    }
+    /// «رمضان»: Mushaf, adhkar and prayer times up front; the rest tucked away.
+    func presetRamadan(_ r: Remote) {
+        let frontCats = ["prayer_time", "quran", "adhkar_dua"]
+        let otherCats = HomeCategory.all.filter { !frontCats.contains($0.id) }
+        grouped = true; showSearch = true
+        hiddenCats = Set(otherCats.map(\.id))
+        hidden = Set(otherCats.flatMap(\.tiles))
+        catOrder = frontCats + otherCats.map(\.id)
+        let front = ["mushaf", "tasbeeh", "asma", "story", "prayer", "adhkar"]
+        order = front + available(r).filter { !front.contains($0) }
     }
 }
 
@@ -289,6 +334,20 @@ struct HomeCustomizeView: View {
 
     var body: some View {
         List {
+            // b86: live preview — reflects every change below in the same instant.
+            Section {
+                preview
+            } header: { Text(L("معاينة حية")) }
+
+            // b86: ready presets (Marco) — one tap, applied on Home immediately.
+            Section {
+                presetRow(L("التصنيفات كاملة"), "square.grid.2x2.fill", .teal) { layout.presetFull() }
+                presetRow(L("بسيط"), "sparkles", .orange) { layout.presetSimple(remote) }
+                presetRow(L("رمضان"), "moon.stars.fill", .indigo) { layout.presetRamadan(remote) }
+                presetRow(L("عرض كل الأزرار بدون تصنيفات"), "rectangle.grid.1x2.fill", .blue) { layout.presetFlat() }
+                presetRow(L("رجوع للافتراضي"), "arrow.counterclockwise", .red) { layout.reset() }
+            } header: { Text(L("أوضاع جاهزة")) }
+
             Section {
                 Picker(L("البطاقة العلوية"), selection: Binding(get: { layout.topCard ?? "" }, set: { layout.topCard = $0.isEmpty ? nil : $0 })) {
                     Text(L("الافتراضي")).tag("")
@@ -308,6 +367,7 @@ struct HomeCustomizeView: View {
             Section {
                 Toggle(L("شريط بحث الأزرار"), isOn: Binding(get: { layout.showSearch }, set: { layout.showSearch = $0 }))
                 Toggle(L("عرض كل الأزرار بدون تصنيفات"), isOn: Binding(get: { !layout.grouped }, set: { layout.grouped = !$0 }))
+                Toggle(L("آخر أزرار فُتحت"), isOn: Binding(get: { layout.showRecent }, set: { layout.showRecent = $0 }))
             } footer: { Text(L("كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.")) }
 
             if layout.grouped {
@@ -316,7 +376,7 @@ struct HomeCustomizeView: View {
                     let pinned = layout.pinnedForCustomize(remote)
                     ForEach(pinned, id: \.self) { id in
                         let t = tileInfo(id)
-                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id), favId: id) { layout.toggle(id) }
                     }
                     .onMove { from, to in layout.moveWithin(pinned, remote, from: from, to: to) }
                 } header: { Text(L("الأزرار البارزة")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
@@ -333,7 +393,7 @@ struct HomeCustomizeView: View {
                         let tiles = layout.categoryTiles(c, remote)
                         ForEach(tiles, id: \.self) { id in
                             let t = tileInfo(id)
-                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id), favId: id) { layout.toggle(id) }
                         }
                         .onMove { from, to in layout.moveWithin(tiles, remote, from: from, to: to) }
                     } header: { Text(verbatim: c.title) }
@@ -345,7 +405,7 @@ struct HomeCustomizeView: View {
                     Section {
                         ForEach(loose, id: \.self) { id in
                             let t = tileInfo(id)
-                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id), favId: id) { layout.toggle(id) }
                         }
                         .onMove { from, to in layout.moveWithin(loose, remote, from: from, to: to) }
                     } header: { Text(L("أزرار إضافية")) }
@@ -354,7 +414,7 @@ struct HomeCustomizeView: View {
                 Section {
                     ForEach(layout.ordered(remote), id: \.self) { id in
                         let t = tileInfo(id)
-                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id), favId: id) { layout.toggle(id) }
                     }
                     .onMove { from, to in layout.move(remote, from: from, to: to) }
                 } header: { Text(L("المربعات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
@@ -380,7 +440,68 @@ struct HomeCustomizeView: View {
         return (id, "square", .gray)
     }
 
-    private func rowView(icon: String, color: Color, title: String, hidden: Bool, toggle: @escaping () -> Void) -> some View {
+    private func presetRow(_ title: String, _ icon: String, _ color: Color, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                SafeSymbol56(name: icon, size: 14).frame(width: 30, height: 30).tileStyle56(color, radius: 8)
+                Text(verbatim: title).foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    /// b86 live preview: search, favorites, pinned and categories exactly as Home shows them now.
+    private var preview: some View {
+        let visible = layout.visibleTiles(remote)
+        let fav = layout.favTiles.filter { visible.contains($0) }
+        let rest = visible.filter { !fav.contains($0) }
+        let pinned = rest.filter { HomeCategory.pinned.contains($0) }
+        let cats: [(HomeCategory, Int)] = layout.orderedCategories().compactMap { c in
+            guard !layout.hiddenCats.contains(c.id) else { return nil }
+            let n = rest.filter { c.tiles.contains($0) }.count
+            return n == 0 ? nil : (c, n)
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            if layout.showSearch {
+                Label(L("ابحث عن زر…"), systemImage: "magnifyingglass")
+                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 10).frame(height: 34).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            if !fav.isEmpty {
+                previewLine("star.fill", .yellow, L("المفضلة") + ": " + fav.map { tileInfo($0).title }.joined(separator: " · "))
+            }
+            if layout.showRecent {
+                let recent = layout.recentTiles.filter { visible.contains($0) && !fav.contains($0) }.prefix(4)
+                if !recent.isEmpty {
+                    previewLine("clock.arrow.circlepath", .gray, L("آخر أزرار فُتحت") + ": " + recent.map { tileInfo($0).title }.joined(separator: " · "))
+                }
+            }
+            if layout.grouped {
+                if !pinned.isEmpty {
+                    previewLine("pin.fill", .orange, pinned.map { tileInfo($0).title }.joined(separator: " · "))
+                }
+                ForEach(cats, id: \.0.id) { c, n in
+                    previewLine(c.icon, c.color, c.title + " · " + L("{0} أزرار", n.ar))
+                }
+            } else {
+                previewLine("rectangle.grid.1x2.fill", .blue, L("{0} أزرار", rest.count.ar))
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func previewLine(_ icon: String, _ color: Color, _ text: String) -> some View {
+        HStack(spacing: 8) {
+            SafeSymbol56(name: icon, size: 12).frame(width: 24, height: 24).tileStyle56(color, radius: 6)
+            Text(verbatim: text).font(.system(size: 13, weight: .semibold)).lineLimit(2)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func rowView(icon: String, color: Color, title: String, hidden: Bool, favId: String? = nil, toggle: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             SafeSymbol56(name: icon, size: 14)     // v4.9.6 star rule
                 .frame(width: 30, height: 30)
@@ -388,6 +509,16 @@ struct HomeCustomizeView: View {
                 .opacity(hidden ? 0.4 : 1)
             Text(verbatim: title).foregroundStyle(hidden ? .secondary : .primary)
             Spacer()
+            if let favId {
+                let isFav = layout.favTiles.contains(favId)
+                Button { layout.toggleFav(favId) } label: {
+                    Image(systemName: isFav ? "star.fill" : "star").font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(isFav ? Color.yellow : Color.secondary)
+                        .frame(width: 36, height: 32)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(isFav ? L("إزالة من المفضلة") : L("تثبيت في المفضلة"))
+            }
             Button(action: toggle) {
                 Image(systemName: hidden ? "eye.slash" : "eye").font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(hidden ? Color.secondary : Color.accentColor)

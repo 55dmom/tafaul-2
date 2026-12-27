@@ -470,6 +470,35 @@ struct FeatureGrid: View {
         }
     }
 
+    /// b86: favorites (star) pinned on top, then last opened — same tiles, same destinations.
+    @ViewBuilder private func topSections(_ visible: [String], _ cols: [GridItem]) -> some View {
+        let fav = layout.favTiles.filter { visible.contains($0) }
+        if !fav.isEmpty {
+            sectionLabel(L("المفضلة"), "star.fill", .yellow)
+            LazyVGrid(columns: cols, spacing: 10) {
+                ForEach(fav, id: \.self) { id in tileView(id).contextMenu { tileMenu(id) } }
+            }
+        }
+        if layout.showRecent {
+            let recent = Array(layout.recentTiles.filter { visible.contains($0) && !fav.contains($0) }.prefix(4))
+            if !recent.isEmpty {
+                sectionLabel(L("آخر أزرار فُتحت"), "clock.arrow.circlepath", .gray)
+                LazyVGrid(columns: cols, spacing: 10) {
+                    ForEach(recent, id: \.self) { id in tileView(id).contextMenu { tileMenu(id) } }
+                }
+            }
+        }
+    }
+
+    private func sectionLabel(_ title: String, _ icon: String, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 12, weight: .bold)).foregroundStyle(color)
+            Text(verbatim: title).font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.fg(dark: scheme == .dark).opacity(0.75))
+            Spacer(minLength: 0)
+        }
+    }
+
     @ViewBuilder private var gridBody: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         if layout.grouped {
@@ -477,7 +506,8 @@ struct FeatureGrid: View {
             // tapping it opens its tiles underneath, one category open at a time.
             // b85: one snapshot of the visible tiles per render (no repeated ordered() walks),
             // so a panel change reflects on Home in the same frame.
-            let visible = layout.visibleTiles(remote)
+            let visibleAll = layout.visibleTiles(remote)
+            let visible = visibleAll.filter { !layout.favTiles.contains($0) }   // b86: favorites sit on top, not twice
             let pinned = visible.filter { HomeCategory.pinned.contains($0) }
             let cats: [(HomeCategory, [String])] = layout.orderedCategories().compactMap { c in
                 guard SafeMode.active || !layout.hiddenCats.contains(c.id) else { return nil }
@@ -486,6 +516,7 @@ struct FeatureGrid: View {
             }
             let loose = visible.filter { !HomeCategory.categorized.contains($0) }
             VStack(spacing: 10) {
+                topSections(visibleAll, cols)
                 LazyVGrid(columns: cols, spacing: 10) {
                     ForEach(Array(pinned.enumerated()), id: \.element) { idx, id in
                         tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
@@ -520,9 +551,14 @@ struct FeatureGrid: View {
             }
             .animation(.spring(response: 0.45, dampingFraction: 0.82), value: openCatId)
         } else {
-            LazyVGrid(columns: cols, spacing: 10) {
-                ForEach(Array(layout.visibleTiles(remote).enumerated()), id: \.element) { idx, id in
-                    tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+            let visibleAll = layout.visibleTiles(remote)
+            let rest = visibleAll.filter { !layout.favTiles.contains($0) }
+            VStack(spacing: 10) {
+                topSections(visibleAll, cols)
+                LazyVGrid(columns: cols, spacing: 10) {
+                    ForEach(Array(rest.enumerated()), id: \.element) { idx, id in
+                        tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
+                    }
                 }
             }
         }
@@ -530,6 +566,10 @@ struct FeatureGrid: View {
 
     @ViewBuilder private func tileMenu(_ id: String) -> some View {
         Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
+        Button { layout.toggleFav(id) } label: {
+            Label(layout.favTiles.contains(id) ? L("إزالة من المفضلة") : L("تثبيت في المفضلة"),
+                  systemImage: layout.favTiles.contains(id) ? "star.slash" : "star.fill")
+        }
         Button { layout.toggle(id) } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }   // b85: every tile hideable, settings included
     }
 
@@ -630,7 +670,7 @@ struct FeatureGrid: View {
     private func tile(_ id: String, _ plain: Bool, _ wrap: @escaping (@escaping () -> Void) -> Void, _ title: String, _ icon: String, _ color: Color, _ sub: String?, _ action: @escaping () -> Void) -> some View {
         let fg = Palette.fg(dark: scheme == .dark)
         let nt = remote.config.newTiles                                   // v5.2 b53
-        return Button(action: { newB.opened(id, in: nt); wrap(action) }) {
+        return Button(action: { newB.opened(id, in: nt); layout.recordRecent(id); wrap(action) }) {   // b86: last opened
             HStack(spacing: 10) {
                 TileIcon(tileId: id, fallback: icon)      // v3.10: theme icon override
                     .frame(width: 34, height: 34)

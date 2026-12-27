@@ -3227,5 +3227,19 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>اضافی بٹن</string>
 	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
 	<string>یہاں ہر بٹن ہوم پر فوراً ظاہر یا غائب ہوتا ہے، اور اس کی ترتیب بھی فوراً لاگو ہوتی ہے۔</string>
+	<key>أوضاع جاهزة</key>
+	<string>تیار موڈز</string>
+	<key>التصنيفات كاملة</key>
+	<string>تمام زمرے</string>
+	<key>بسيط</key>
+	<string>سادہ</string>
+	<key>رجوع للافتراضي</key>
+	<string>ڈیفالٹ پر واپس</string>
+	<key>معاينة حية</key>
+	<string>لائیو جھلک</string>
+	<key>آخر أزرار فُتحت</key>
+	<string>حال ہی میں کھولے گئے</string>
+	<key>تثبيت في المفضلة</key>
+	<string>پسندیدہ میں پن کریں</string>
 </dict>
 </plist>
