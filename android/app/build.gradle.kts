@@ -1,4 +1,5 @@
 import java.io.File
+import java.util.Base64
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
@@ -20,7 +21,7 @@ val stableKeystore: File = run {
     val out = layout.buildDirectory.file("stable-signing/tafaul-release.keystore").get().asFile
     if (b64.exists()) {
         out.parentFile.mkdirs()
-        out.writeBytes(java.util.Base64.getMimeDecoder().decode(b64.readText()))
+        out.writeBytes(Base64.getMimeDecoder().decode(b64.readText()))
     }
     out
 }
