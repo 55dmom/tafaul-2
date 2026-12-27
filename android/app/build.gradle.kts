@@ -17,7 +17,7 @@ plugins {
 // so Android refused to install each APK over the previous one. The keystore is
 // committed base64-encoded and decoded here; every build now shares one signature.
 val stableKeystore: File = run {
-    val b64 = layout.projectDirectory.file("tafaul-release.keystore.b64").asFile
+    val b64 = layout.projectDirectory.file("../tafaul-release.keystore.b64").asFile
     val out = layout.buildDirectory.file("stable-signing/tafaul-release.keystore").get().asFile
     if (b64.exists()) {
         out.parentFile.mkdirs()
