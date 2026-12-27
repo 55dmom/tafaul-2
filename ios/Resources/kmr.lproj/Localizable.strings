@@ -3461,5 +3461,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ل {0} دەست پێدکەت</string>
 	<key>مضى {0} يوم · باقي {1} يوم</key>
 	<string>{0} ڕۆژ چوون · {1} مایە</string>
+	<key>الأزرار البارزة</key>
+	<string>Bişkokên sereke</string>
+	<key>أزرار إضافية</key>
+	<string>Bişkokên zêde</string>
+	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
+	<string>Her bişkokek li vir tavilê li ser Rûpela Sereke xuya dibe an vedişêre, û rêza wê jî tavilê tê sepandin.</string>
 </dict>
 </plist>

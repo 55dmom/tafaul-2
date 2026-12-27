@@ -126,8 +126,14 @@ object HomeLayout {
     }
     fun toggleCategory(id: String) { hiddenCats = hiddenCats.toMutableSet().apply { if (!add(id)) remove(id) } }
     /** Reorder inside one category (swap with the neighbour in that category), keeping other tiles in place. */
-    fun moveInCategory(c: HomeCategory, id: String, delta: Int) {
-        val mine = categoryTiles(c); val i = mine.indexOf(id); val j = i + delta
+    fun moveInCategory(c: HomeCategory, id: String, delta: Int) = moveAmong(categoryTiles(c), id, delta)
+    /** b85: the four pinned tiles for the panel (hidden ones included, user order). */
+    fun pinnedForCustomize(): List<String> = ordered().filter { it in pinned }
+    /** b85: server/pack tiles for the panel (hidden ones included, user order). */
+    fun uncategorizedForCustomize(): List<String> = ordered().filter { it !in categorized }
+    /** b85: reorder inside one group (pinned / a category / loose tiles), keeping other tiles in place. */
+    fun moveAmong(mine: List<String>, id: String, delta: Int) {
+        val i = mine.indexOf(id); val j = i + delta
         if (i < 0 || j !in mine.indices) return
         val other = mine[j]
         val global = ordered().map { if (it == id) other else if (it == other) id else it }
@@ -169,9 +175,10 @@ object HomeLayout {
         return out
     }
     fun visibleTiles(): List<String> {
+        // b85 (Marco): hiding every tile really hides them all (no resurrection fallback);
+        // the panel stays reachable by long-pressing the Home title.
         val h = hidden
-        val l = ordered().filter { it !in h }
-        return l.ifEmpty { builtins.map { it.id }.filter { flagDefault(it) } }
+        return ordered().filter { it !in h }
     }
     fun move(id: String, delta: Int) {
         val l = ordered().toMutableList(); val i = l.indexOf(id); val j = i + delta
@@ -492,7 +499,7 @@ private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (c in cats) CategoryHeader(c, false) {
+        for (c in cats) CategoryHeader(c, false, HomeLayout.visibleCategoryTiles(c).size) {
             HomeLayout.grouped = true; Prefs.setStr("cat.open", c.id); onDone()
         }
         for (id in tiles) {
@@ -525,21 +532,29 @@ internal fun FeatureGridBody() {
     if (HomeLayout.grouped) {
         Prefs.watch()
         val openCat = Prefs.str("cat.open", "quran") ?: "quran"
+        // b85: one snapshot per recompose (no repeated ordered()/JSON walks per category),
+        // so a panel change reflects on Home immediately.
+        val visible = HomeLayout.visibleTiles()
+        val hiddenCats = HomeLayout.hiddenCats
+        val cats = HomeLayout.orderedCategories().mapNotNull { c ->
+            if (c.id in hiddenCats) null
+            else visible.filter { it in c.tiles }.takeIf { it.isNotEmpty() }?.let { c to it }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (row in HomeLayout.pinnedTiles().chunked(2)) {
+            for (row in visible.filter { it in HomeLayout.pinned }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (id in row) tileCell(id, Modifier.weight(1f))
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            for (c in HomeLayout.visibleCategories()) {
+            for ((c, catTiles) in cats) {
                 val open = openCat == c.id
-                CategoryHeader(c, open) { Prefs.setStr("cat.open", if (open) "" else c.id) }
+                CategoryHeader(c, open, catTiles.size) { Prefs.setStr("cat.open", if (open) "" else c.id) }
                 AnimatedVisibility(visible = open,
                     enter = expandVertically(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
                     exit = shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)) + fadeOut()) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (row in HomeLayout.visibleCategoryTiles(c).chunked(2)) {
+                        for (row in catTiles.chunked(2)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 for (id in row) tileCell(id, Modifier.weight(1f))
                                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -548,7 +563,7 @@ internal fun FeatureGridBody() {
                     }
                 }
             }
-            for (row in HomeLayout.uncategorizedTiles().chunked(2)) {
+            for (row in visible.filter { it !in HomeLayout.categorized }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (id in row) tileCell(id, Modifier.weight(1f))
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -569,9 +584,8 @@ internal fun FeatureGridBody() {
 
 /** b77: category strip (icon + name + count); tapping opens/closes its accordion. */
 @Composable
-private fun CategoryHeader(c: HomeLayout.HomeCategory, open: Boolean, onClick: () -> Unit) {
+private fun CategoryHeader(c: HomeLayout.HomeCategory, open: Boolean, n: Int, onClick: () -> Unit) {
     val t = tt()
-    val n = HomeLayout.visibleCategoryTiles(c).size
     val rot by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "catChevron")
     Box(
         Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(18.dp))
@@ -625,7 +639,7 @@ private fun HomeTile(id: String, title: String, icon: String, color: String, sub
         Sheets.show {
             SectionTitle(title)
             ListRow(L("تخصيص الشاشة الرئيسية"), "squares-four", "teal", onClick = { Sheets.close(); Nav.go("home_customize") })
-            if (id != "settings") ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })
+            ListRow(L("إخفاء هذا المربع"), "eye-slash", "slate", onClick = { Sheets.close(); HomeLayout.toggle(id) })   // b85: every tile hideable, settings included
         }
     }, padding = PaddingValues(horizontal = if (capsule) 16.dp else 12.dp), corner = if (capsule) 32.dp else 18.dp) {   // b76: separate liquid capsule
         Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {

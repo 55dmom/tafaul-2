@@ -3235,5 +3235,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Começa em {0}</string>
 	<key>مضى {0} يوم · باقي {1} يوم</key>
 	<string>Passaram {0} dias · faltam {1}</string>
+	<key>الأزرار البارزة</key>
+	<string>Botões em destaque</string>
+	<key>أزرار إضافية</key>
+	<string>Botões extras</string>
+	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
+	<string>Cada botão aqui aparece ou some na tela inicial na hora, e a ordem vale imediatamente.</string>
 </dict>
 </plist>

@@ -1603,5 +1603,8 @@
  "باقي لشتاء الحميري": "Avant l'hiver himyarite",
  "باقي للفصول الحميرية": "Avant les saisons himyarites",
  "يبدأ {0}": "Commence le {0}",
- "مضى {0} يوم · باقي {1} يوم": "{0} jours écoulés · {1} restants"
+ "مضى {0} يوم · باقي {1} يوم": "{0} jours écoulés · {1} restants",
+ "الأزرار البارزة": "Boutons en avant",
+ "أزرار إضافية": "Boutons supplémentaires",
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Chaque bouton ici s'affiche ou se masque aussitôt sur l'accueil, et son ordre s'y applique immédiatement."
 }

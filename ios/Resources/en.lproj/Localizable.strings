@@ -3461,5 +3461,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Starts {0}</string>
 	<key>مضى {0} يوم · باقي {1} يوم</key>
 	<string>{0} days passed · {1} left</string>
+	<key>الأزرار البارزة</key>
+	<string>Prominent buttons</string>
+	<key>أزرار إضافية</key>
+	<string>Extra buttons</string>
+	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
+	<string>Every button here shows or hides on Home instantly, and its order applies there right away.</string>
 </dict>
 </plist>

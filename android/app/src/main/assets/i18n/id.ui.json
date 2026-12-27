@@ -1596,5 +1596,8 @@
  "باقي لشتاء الحميري": "Menuju musim dingin Himyar",
  "باقي للفصول الحميرية": "Menuju musim-musim Himyar",
  "يبدأ {0}": "Mulai {0}",
- "مضى {0} يوم · باقي {1} يوم": "{0} hari berlalu · {1} tersisa"
+ "مضى {0} يوم · باقي {1} يوم": "{0} hari berlalu · {1} tersisa",
+ "الأزرار البارزة": "Tombol utama",
+ "أزرار إضافية": "Tombol tambahan",
+ "كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.": "Setiap tombol di sini langsung tampil atau tersembunyi di Beranda, dan urutannya langsung berlaku."
 }

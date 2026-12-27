@@ -190,8 +190,9 @@ final class HomeLayout: ObservableObject {
         return HomeLayout.merge(listed, all)       // v4.9.7: a tile the dashboard does not list yet lands beside its group (asma → after tasbeeh)
     }
     func visibleTiles(_ r: Remote) -> [String] {
-        let list = ordered(r).filter { SafeMode.active || !hidden.contains($0) }
-        return list.isEmpty ? BuiltinTile.all.map(\.id).filter { BuiltinTile.flagDefault($0) } : list      // never an empty home
+        // b85 (Marco): hiding every tile really hides them all (no resurrection fallback);
+        // the panel stays reachable by long-pressing the Home title.
+        ordered(r).filter { SafeMode.active || !hidden.contains($0) }
     }
 
     func move(_ r: Remote, from: IndexSet, to: Int) {
@@ -243,6 +244,23 @@ final class HomeLayout: ObservableObject {
     func uncategorizedTiles(_ r: Remote) -> [String] {
         visibleTiles(r).filter { !HomeCategory.categorized.contains($0) }
     }
+    /// b85: the four pinned tiles for the panel (hidden ones included, user order).
+    func pinnedForCustomize(_ r: Remote) -> [String] {
+        ordered(r).filter { HomeCategory.pinned.contains($0) }
+    }
+    /// b85: server/downloaded tiles for the panel (hidden ones included, user order).
+    func uncategorizedForCustomize(_ r: Remote) -> [String] {
+        ordered(r).filter { !HomeCategory.categorized.contains($0) }
+    }
+    /// b85: reorder inside one group (pinned / a category / loose tiles), keeping every other tile's place.
+    func moveWithin(_ ids: [String], _ r: Remote, from: IndexSet, to: Int) {
+        var mine = ids
+        mine.move(fromOffsets: from, toOffset: to)
+        let set = Set(ids)
+        var it = mine.makeIterator()
+        let global = ordered(r).map { set.contains($0) ? (it.next() ?? $0) : $0 }
+        order = global + order.filter { !global.contains($0) }
+    }
     func moveCategory(from: IndexSet, to: Int) {
         var list = orderedCategories().map(\.id)
         list.move(fromOffsets: from, toOffset: to)
@@ -283,37 +301,60 @@ struct HomeCustomizeView: View {
             Section {
                 ForEach(layout.availableCards(remote), id: \.self) { id in
                     rowView(icon: HomeCards.icon(id, remote), color: .accentColor, title: HomeCards.title(id, remote),
-                            hidden: layout.hiddenCards.contains(id)) { withAnimation { layout.toggleCard(id) } }
+                            hidden: layout.hiddenCards.contains(id)) { layout.toggleCard(id) }
                 }
             } header: { Text(L("البطاقات")) }
 
             Section {
                 Toggle(L("شريط بحث الأزرار"), isOn: Binding(get: { layout.showSearch }, set: { layout.showSearch = $0 }))
                 Toggle(L("عرض كل الأزرار بدون تصنيفات"), isOn: Binding(get: { !layout.grouped }, set: { layout.grouped = !$0 }))
-            } footer: { Text(L("المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.")) }
+            } footer: { Text(L("كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.")) }
 
             if layout.grouped {
+                // b85 (Marco): the four prominent tiles are in the panel too — hide/show + reorder.
+                Section {
+                    let pinned = layout.pinnedForCustomize(remote)
+                    ForEach(pinned, id: \.self) { id in
+                        let t = tileInfo(id)
+                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                    }
+                    .onMove { from, to in layout.moveWithin(pinned, remote, from: from, to: to) }
+                } header: { Text(L("الأزرار البارزة")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
+
                 Section {
                     ForEach(layout.orderedCategories()) { c in
-                        rowView(icon: c.icon, color: c.color, title: c.title, hidden: layout.hiddenCats.contains(c.id)) { withAnimation { layout.toggleCategory(c.id) } }
+                        rowView(icon: c.icon, color: c.color, title: c.title, hidden: layout.hiddenCats.contains(c.id)) { layout.toggleCategory(c.id) }
                     }
                     .onMove { from, to in layout.moveCategory(from: from, to: to) }
                 } header: { Text(L("التصنيفات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
 
                 ForEach(layout.orderedCategories()) { c in
                     Section {
-                        ForEach(layout.categoryTiles(c, remote), id: \.self) { id in
+                        let tiles = layout.categoryTiles(c, remote)
+                        ForEach(tiles, id: \.self) { id in
                             let t = tileInfo(id)
-                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { withAnimation { layout.toggle(id) } }
+                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
                         }
-                        .onMove { from, to in layout.moveInCategory(c, remote, from: from, to: to) }
+                        .onMove { from, to in layout.moveWithin(tiles, remote, from: from, to: to) }
                     } header: { Text(verbatim: c.title) }
+                }
+
+                // b85: downloaded/server tiles (outside every category) are in the panel too.
+                let loose = layout.uncategorizedForCustomize(remote)
+                if !loose.isEmpty {
+                    Section {
+                        ForEach(loose, id: \.self) { id in
+                            let t = tileInfo(id)
+                            rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
+                        }
+                        .onMove { from, to in layout.moveWithin(loose, remote, from: from, to: to) }
+                    } header: { Text(L("أزرار إضافية")) }
                 }
             } else {
                 Section {
                     ForEach(layout.ordered(remote), id: \.self) { id in
                         let t = tileInfo(id)
-                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { withAnimation { layout.toggle(id) } }
+                        rowView(icon: t.icon, color: t.color, title: t.title, hidden: layout.hidden.contains(id)) { layout.toggle(id) }
                     }
                     .onMove { from, to in layout.move(remote, from: from, to: to) }
                 } header: { Text(L("المربعات")) } footer: { Text(L("اسحب ☰ لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.")) }
@@ -328,7 +369,7 @@ struct HomeCustomizeView: View {
         .environment(\.editMode, .constant(.active))
         .navigationTitle(L("تخصيص الشاشة الرئيسية"))
         .confirmationDialog(L("استعادة الافتراضي"), isPresented: $confirm.v, titleVisibility: .visible) {
-            Button(L("استعادة الافتراضي"), role: .destructive) { withAnimation { layout.reset() } }
+            Button(L("استعادة الافتراضي"), role: .destructive) { layout.reset() }
             Button(L("إلغاء"), role: .cancel) {}
         } message: { Text(L("يرجع ترتيب المربعات والبطاقات كما كان في البداية.")) }
     }

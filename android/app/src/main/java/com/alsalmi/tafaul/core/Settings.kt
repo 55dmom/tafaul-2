@@ -325,9 +325,49 @@ fun LanguageScreen() {
 // ───────────────────────────── تخصيص الشاشة الرئيسية ─────────────────────────────
 
 @Composable
+private fun CustomizeTileRow(id: String, title: String, icon: String, color: String, hidden: Boolean,
+                             canUp: Boolean, canDown: Boolean, onMove: (Int) -> Unit) {
+    val t = tt()
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        ThemedTile(icon, color, 34.dp, tileId = id)
+        Spacer(Modifier.width(10.dp))
+        Txt(title, Modifier.weight(1f), size = 15.sp, weight = FontWeight.SemiBold,
+            color = if (hidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        RoundIconButton("caret-up", { onMove(-1) }, size = 32.dp, tint = if (!canUp) t.sub.copy(alpha = 0.3f) else t.fg)
+        Spacer(Modifier.width(4.dp))
+        RoundIconButton("caret-down", { onMove(1) }, size = 32.dp, tint = if (!canDown) t.sub.copy(alpha = 0.3f) else t.fg)
+        Spacer(Modifier.width(4.dp))
+        // b85 (Marco): every tile hideable/showable from the panel, settings included.
+        RoundIconButton(if (hidden) "eye-slash" else "eye", { HomeLayout.toggle(id) }, size = 32.dp, tint = if (hidden) t.sub else t.accent)
+    }
+}
+
+@Composable
 fun HomeCustomizeScreen() {
     Prefs.watch()
     val t = tt()
+    // b85: snapshot every list/set once per recompose — reading HomeLayout.hidden etc.
+    // per row re-parsed JSON each time and made taps feel delayed.
+    val hidden = HomeLayout.hidden
+    val hiddenCards = HomeLayout.hiddenCards
+    val hiddenCats = HomeLayout.hiddenCats
+    val orderedAll = HomeLayout.ordered()
+    val packs = HomeLayout.packTiles().associateBy { it.id }
+    fun tileTitle(id: String): String {
+        val b = HomeLayout.builtin(id)
+        return b?.let { if (it.id == "contact") NavCfg.contactTitle() else L(it.titleKey) } ?: packs[id]?.title ?: id
+    }
+    @Composable
+    fun tileRows(list: List<String>, onMove: (String, Int) -> Unit) {
+        SettingsCard {
+            list.forEachIndexed { i, id ->
+                if (i > 0) Hr()
+                val b = HomeLayout.builtin(id); val pk = packs[id]
+                CustomizeTileRow(id, tileTitle(id), b?.icon ?: pk?.icon ?: "square", b?.color ?: pk?.color ?: "slate",
+                    id in hidden, i > 0, i < list.lastIndex) { d -> onMove(id, d) }
+            }
+        }
+    }
     Screen(L("تخصيص الشاشة الرئيسية"), icon = "layout", iconColor = "teal") {
         SectionTitle(L("البطاقة العلوية"))
         SettingsCard {
@@ -344,9 +384,9 @@ fun HomeCustomizeScreen() {
         SettingsCard {
             HomeLayout.availableCards().forEachIndexed { i, id ->
                 if (i > 0) Hr()
-                val hidden = id in HomeLayout.hiddenCards
+                val isHidden = id in hiddenCards
                 ListRow(HomeLayout.cardTitle(id), HomeLayout.cardIcon(id), "teal", onClick = { HomeLayout.toggleCard(id) },
-                    trailing = { PIcon(if (hidden) "eye-slash" else "eye", if (hidden) t.sub else t.accent, 22.dp) })
+                    trailing = { PIcon(if (isHidden) "eye-slash" else "eye", if (isHidden) t.sub else t.accent, 22.dp) })
             }
         }
         SectionTitle(L("التصنيفات"))
@@ -355,70 +395,45 @@ fun HomeCustomizeScreen() {
             Hr()
             ToggleRow(L("عرض كل الأزرار بدون تصنيفات"), !HomeLayout.grouped, { HomeLayout.grouped = !it }, icon = "squares-four", iconColor = "teal")
         }
-        Footnote(L("المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها."))
+        Footnote(L("كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة."))
         if (HomeLayout.grouped) {
+            // b85 (Marco): the four prominent tiles are in the panel too — hide/show + reorder.
+            val pinned = orderedAll.filter { it in HomeLayout.pinned }
+            SectionTitle(L("الأزرار البارزة"))
+            tileRows(pinned) { id, d -> HomeLayout.moveAmong(pinned, id, d) }
+            SectionTitle(L("التصنيفات"))
             SettingsCard {
                 val cats = HomeLayout.orderedCategories()
                 cats.forEachIndexed { i, c ->
                     if (i > 0) Hr()
-                    val hidden = c.id in HomeLayout.hiddenCats
+                    val isHidden = c.id in hiddenCats
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         ThemedTile(c.icon, c.color, 34.dp, tileId = "cat_" + c.id)
                         Spacer(Modifier.width(10.dp))
                         Txt(L(c.titleKey), Modifier.weight(1f), size = 15.sp, weight = FontWeight.SemiBold,
-                            color = if (hidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            color = if (isHidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         RoundIconButton("caret-up", { HomeLayout.moveCategory(c.id, -1) }, size = 32.dp, tint = if (i == 0) t.sub.copy(alpha = 0.3f) else t.fg)
                         Spacer(Modifier.width(4.dp))
                         RoundIconButton("caret-down", { HomeLayout.moveCategory(c.id, 1) }, size = 32.dp, tint = if (i == cats.lastIndex) t.sub.copy(alpha = 0.3f) else t.fg)
                         Spacer(Modifier.width(4.dp))
-                        RoundIconButton(if (hidden) "eye-slash" else "eye", { HomeLayout.toggleCategory(c.id) }, size = 32.dp, tint = if (hidden) t.sub else t.accent)
+                        RoundIconButton(if (isHidden) "eye-slash" else "eye", { HomeLayout.toggleCategory(c.id) }, size = 32.dp, tint = if (isHidden) t.sub else t.accent)
                     }
                 }
             }
             for (c in HomeLayout.orderedCategories()) {
+                val list = orderedAll.filter { it in c.tiles }
                 SectionTitle(L(c.titleKey))
-                SettingsCard {
-                    val list = HomeLayout.categoryTiles(c)
-                    list.forEachIndexed { i, id ->
-                        if (i > 0) Hr()
-                        val b = HomeLayout.builtin(id)
-                        val hidden = id in HomeLayout.hidden
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ThemedTile(b?.icon ?: "square", b?.color ?: "slate", 34.dp, tileId = id)
-                            Spacer(Modifier.width(10.dp))
-                            Txt(b?.let { if (it.id == "contact") NavCfg.contactTitle() else L(it.titleKey) } ?: id, Modifier.weight(1f), size = 15.sp, weight = FontWeight.SemiBold,
-                                color = if (hidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            RoundIconButton("caret-up", { HomeLayout.moveInCategory(c, id, -1) }, size = 32.dp, tint = if (i == 0) t.sub.copy(alpha = 0.3f) else t.fg)
-                            Spacer(Modifier.width(4.dp))
-                            RoundIconButton("caret-down", { HomeLayout.moveInCategory(c, id, 1) }, size = 32.dp, tint = if (i == list.lastIndex) t.sub.copy(alpha = 0.3f) else t.fg)
-                            Spacer(Modifier.width(4.dp))
-                            RoundIconButton(if (hidden) "eye-slash" else "eye", { if (id != "settings" || hidden) HomeLayout.toggle(id) }, size = 32.dp, tint = if (hidden) t.sub else t.accent)
-                        }
-                    }
-                }
+                tileRows(list) { id, d -> HomeLayout.moveAmong(list, id, d) }
+            }
+            // b85: downloaded/server tiles (outside every category) are in the panel too.
+            val loose = orderedAll.filter { it !in HomeLayout.categorized }
+            if (loose.isNotEmpty()) {
+                SectionTitle(L("أزرار إضافية"))
+                tileRows(loose) { id, d -> HomeLayout.moveAmong(loose, id, d) }
             }
         } else {
             SectionTitle(L("المربعات"))
-            SettingsCard {
-                val list = HomeLayout.ordered()
-                val packs = HomeLayout.packTiles().associateBy { it.id }
-                list.forEachIndexed { i, id ->
-                    if (i > 0) Hr()
-                    val b = HomeLayout.builtin(id); val pk = packs[id]
-                    val hidden = id in HomeLayout.hidden
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ThemedTile(b?.icon ?: pk?.icon ?: "square", b?.color ?: pk?.color ?: "slate", 34.dp, tileId = id)
-                        Spacer(Modifier.width(10.dp))
-                        Txt(b?.let { if (it.id == "contact") NavCfg.contactTitle() else L(it.titleKey) } ?: pk?.title ?: id, Modifier.weight(1f), size = 15.sp, weight = FontWeight.SemiBold,
-                            color = if (hidden) t.sub else t.fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        RoundIconButton("caret-up", { HomeLayout.move(id, -1) }, size = 32.dp, tint = if (i == 0) t.sub.copy(alpha = 0.3f) else t.fg)
-                        Spacer(Modifier.width(4.dp))
-                        RoundIconButton("caret-down", { HomeLayout.move(id, 1) }, size = 32.dp, tint = if (i == list.lastIndex) t.sub.copy(alpha = 0.3f) else t.fg)
-                        Spacer(Modifier.width(4.dp))
-                        RoundIconButton(if (hidden) "eye-slash" else "eye", { if (id != "settings" || hidden) HomeLayout.toggle(id) }, size = 32.dp, tint = if (hidden) t.sub else t.accent)
-                    }
-                }
-            }
+            tileRows(orderedAll) { id, d -> HomeLayout.move(id, d) }
         }
         Footnote(LX("استخدم الأسهم لتغيير الترتيب، واضغط العين للإظهار أو الإخفاء.", "HOME_CUSTOMIZE_FOOTER_ANDROID"))
         SettingsCard {

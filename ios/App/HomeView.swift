@@ -475,22 +475,32 @@ struct FeatureGrid: View {
         if layout.grouped {
             // b77 accordion (Marco): pinned tiles, then each category a full-width strip;
             // tapping it opens its tiles underneath, one category open at a time.
+            // b85: one snapshot of the visible tiles per render (no repeated ordered() walks),
+            // so a panel change reflects on Home in the same frame.
+            let visible = layout.visibleTiles(remote)
+            let pinned = visible.filter { HomeCategory.pinned.contains($0) }
+            let cats: [(HomeCategory, [String])] = layout.orderedCategories().compactMap { c in
+                guard SafeMode.active || !layout.hiddenCats.contains(c.id) else { return nil }
+                let tiles = visible.filter { c.tiles.contains($0) }
+                return tiles.isEmpty ? nil : (c, tiles)
+            }
+            let loose = visible.filter { !HomeCategory.categorized.contains($0) }
             VStack(spacing: 10) {
                 LazyVGrid(columns: cols, spacing: 10) {
-                    ForEach(Array(layout.pinnedTiles(remote).enumerated()), id: \.element) { idx, id in
+                    ForEach(Array(pinned.enumerated()), id: \.element) { idx, id in
                         tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
                     }
                 }
-                ForEach(layout.visibleCategories(remote)) { c in
+                ForEach(cats, id: \.0.id) { c, catTiles in
                     VStack(spacing: 10) {
-                        categoryHeader(c)
+                        categoryHeader(c, count: catTiles.count)
                             .contextMenu {
                                 Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
                                 Button { withAnimation { layout.toggleCategory(c.id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
                             }
                         if openCatId == c.id {
                             LazyVGrid(columns: cols, spacing: 10) {
-                                ForEach(Array(layout.visibleCategoryTiles(c, remote).enumerated()), id: \.element) { idx, id in
+                                ForEach(Array(catTiles.enumerated()), id: \.element) { idx, id in
                                     tileView(id).riseIn(idx).contextMenu { tileMenu(id) }
                                 }
                             }
@@ -500,7 +510,6 @@ struct FeatureGrid: View {
                         }
                     }
                 }
-                let loose = layout.uncategorizedTiles(remote)
                 if !loose.isEmpty {
                     LazyVGrid(columns: cols, spacing: 10) {
                         ForEach(loose, id: \.self) { id in
@@ -521,16 +530,13 @@ struct FeatureGrid: View {
 
     @ViewBuilder private func tileMenu(_ id: String) -> some View {
         Button { store.go(.homeCustomize) } label: { Label(L("تخصيص الشاشة الرئيسية"), systemImage: "square.grid.2x2") }
-        if id != "settings" {
-            Button { withAnimation { layout.toggle(id) } } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }
-        }
+        Button { layout.toggle(id) } label: { Label(L("إخفاء هذا المربع"), systemImage: "eye.slash") }   // b85: every tile hideable, settings included
     }
 
     /// b77: category strip (icon + name + count); tapping opens/closes its accordion.
-    private func categoryHeader(_ c: HomeCategory) -> some View {
+    private func categoryHeader(_ c: HomeCategory, count n: Int) -> some View {
         let dark = scheme == .dark
         let fg = Palette.fg(dark: dark)
-        let n = layout.visibleCategoryTiles(c, remote).count
         let open = openCatId == c.id
         return Button {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {

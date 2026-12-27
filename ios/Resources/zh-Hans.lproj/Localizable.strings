@@ -3221,5 +3221,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>始于 {0}</string>
 	<key>مضى {0} يوم · باقي {1} يوم</key>
 	<string>已过 {0} 天 · 还剩 {1} 天</string>
+	<key>الأزرار البارزة</key>
+	<string>突出按钮</string>
+	<key>أزرار إضافية</key>
+	<string>更多按钮</string>
+	<key>كل زر هنا يظهر أو يختفي فوراً من الرئيسية، وترتيبه ينعكس عليها مباشرة.</key>
+	<string>这里的每个按钮都会立即在主页上显示或隐藏，其顺序也会立即生效。</string>
 </dict>
 </plist>
