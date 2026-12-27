@@ -3255,5 +3255,71 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Abertos recentemente</string>
 	<key>تثبيت في المفضلة</key>
 	<string>Fixar nos favoritos</string>
+	<key>إنهاء تجربة وضع رمضان</key>
+	<string>Encerrar prévia do modo Ramadã</string>
+	<key>استعادة الإعدادات</key>
+	<string>Restaurar configurações</string>
+	<key>استُعيدت إعداداتك</key>
+	<string>Suas configurações foram restauradas</string>
+	<key>الإفطار (المغرب)</key>
+	<string>Iftar (Maghrib)</string>
+	<key>الإمساك (الفجر)</key>
+	<string>Imsak (Fajr)</string>
+	<key>السحور</key>
+	<string>Suhur</string>
+	<key>الصق النسخة الاحتياطية هنا للاستعادة</key>
+	<string>Cole o backup aqui para restaurar</string>
+	<key>النسخ الاحتياطي للإعدادات</key>
+	<string>Backup das configurações</string>
+	<key>النص الملصق ليس نسخة احتياطية صحيحة</key>
+	<string>O texto colado não é um backup válido</string>
+	<key>اليوم {0} من رمضان</key>
+	<string>Dia {0} do Ramadã</string>
+	<key>باقي على الإفطار</key>
+	<string>Até o iftar</string>
+	<key>باقي على الإمساك (الفجر)</key>
+	<string>Até o imsak (Fajr)</string>
+	<key>باقي على السحور</key>
+	<string>Até o suhur</string>
+	<key>تجربة وضع رمضان الآن</key>
+	<string>Experimentar o modo Ramadã agora</string>
+	<key>تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.</key>
+	<string>Faça o suhur, pois há bênção no suhur. Faltam {0} minutos para o imsak (Fajr).</string>
+	<key>تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم.</key>
+	<string>Inclui tema, ordem da tela inicial, favoritos e personalização. Compartilhe e guarde onde quiser, sem conta nem servidor.</string>
+	<key>تنبيه السحور</key>
+	<string>Alerta de suhur</string>
+	<key>ختمة رمضان</key>
+	<string>Khatma do Ramadã</string>
+	<key>رمضان مبارك</key>
+	<string>Ramadã Mubarak</string>
+	<key>رمضان والسحور</key>
+	<string>Ramadã e suhur</string>
+	<key>صامت</key>
+	<string>Silencioso</string>
+	<key>صوت التنبيه</key>
+	<string>Som do alerta</string>
+	<key>صوت تنبيه السحور</key>
+	<string>Som do alerta de suhur</string>
+	<key>قيام الليل</key>
+	<string>Oração da noite (qiyam)</string>
+	<key>مشاركة نسخة الإعدادات</key>
+	<string>Compartilhar backup das configurações</string>
+	<key>معاينة وضع رمضان</key>
+	<string>Prévia do modo Ramadã</string>
+	<key>من القرآن</key>
+	<string>Do Alcorão</string>
+	<key>نسخ النسخة الاحتياطية</key>
+	<string>Copiar o backup</string>
+	<key>نُسخت النسخة الاحتياطية</key>
+	<string>Backup copiado</string>
+	<key>وضع رمضان تلقائياً</key>
+	<string>Modo Ramadã automático</string>
+	<key>وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي.</key>
+	<string>O modo Ramadã e o alerta de suhur funcionam só no Ramadã; depois seu layout usual volta automaticamente. A prévia mostra o modo agora, sem notificação real.</string>
+	<key>وقت السحور</key>
+	<string>Hora do suhur</string>
+	<key>وقت السحور قبل الفجر</key>
+	<string>Hora do suhur antes do Fajr</string>
 </dict>
 </plist>

@@ -448,6 +448,7 @@ enum Notifications {
     static var anyOn: Bool {
         let r = Reminders.shared
         return AdhanSettings.on || PrayerStore.shared.checkReminders || r.morningOn || r.eveningOn || r.nightOn || r.fridayOn
+            || (HomeLayout.shared.suhurOn && Hijri.isRamadan(Date()))
             || PrayerStore.shared.fastReminders || HabitStore.shared.remindOn
             || (KhatmaStore.shared.remindOn && KhatmaStore.shared.active) || GratitudeStore.shared.remindOn || DailyGoalsStore.shared.remindOn
     }
@@ -668,6 +669,30 @@ enum Notifications {
                     repeating += 1
                     n += 1
                 }
+            }
+        }
+
+        // b87 (Marco): suhur has its own time before Fajr — Ramadan days only, never outside Ramadan
+        // (preview does not schedule a real notification). Next 14 Ramadan days, counted in the budget.
+        if HomeLayout.shared.suhurOn {
+            var n = 0
+            for day in 0..<32 where n < 14 {
+                guard let date = cal.date(byAdding: .day, value: day, to: today),
+                      Hijri.isRamadan(date), let t = ps.times(date) else { continue }
+                let fire = t.fajr.addingTimeInterval(-Double(HomeLayout.shared.suhurMinutes) * 60)
+                guard fire > now else { continue }
+                let c = content(L("وقت السحور"), L("تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.", HomeLayout.shared.suhurMinutes.ar), open: nil)
+                switch HomeLayout.shared.suhurSound {
+                case "adhan": c.sound = UNNotificationSound(named: UNNotificationSoundName(AdhanSettings.fajrVoice.soundName))
+                case "silent": c.sound = nil
+                default: c.sound = .default
+                }
+                c.interruptionLevel = .timeSensitive
+                let dc = comps([.year, .month, .day, .hour, .minute, .second], from: fire)
+                add(UNNotificationRequest(identifier: "suhur.\(DayKey.of(date))", content: c,
+                                          trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: false)))
+                repeating += 1
+                n += 1
             }
         }
 

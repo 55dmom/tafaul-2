@@ -356,9 +356,11 @@ struct FeatureGrid: View {
 
     @AppStorage("cat.open") private var openCatId = "quran"   // b77: accordion, last open category
     @StateObject private var searchQ = Box("")                  // b84: home search (Marco)
+    @StateObject private var quranResults = Box<[Int]>([])      // b87: home search reaches the Qur'an
 
     var body: some View {
         VStack(spacing: 10) {
+            if layout.ramadanEffective { ramadanCard }
             if layout.showSearch { searchBar }
             if !searchQ.v.trimmingCharacters(in: .whitespaces).isEmpty {
                 searchSuggestions
@@ -366,6 +368,114 @@ struct FeatureGrid: View {
                 gridBody
             }
         }
+        .onAppear { layout.ramadanCheck(remote) }
+        .task(id: searchQ.v) {
+            let q = searchQ.v.trimmingCharacters(in: .whitespaces)
+            guard q.count >= 2 else { quranResults.v = []; return }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            if Task.isCancelled { return }
+            let r = await Task.detached(priority: .userInitiated) { Array(CalendarAyahPicker.search(q).prefix(6)) }.value
+            if !Task.isCancelled { quranResults.v = r }
+        }
+    }
+
+    /// b87 (Marco): the Ramadan experience card — crescent, day counter, iftar/suhur/imsak
+    /// countdown from his city's prayer times, khatma + wird, adhkar and qiyam. No music.
+    private var ramadanCard: some View {
+        let dark = scheme == .dark
+        let fg = Palette.fg(dark: dark)
+        let accent = theme.palette.accent(dark: dark)
+        return TimelineView(.periodic(from: .now, by: 1)) { tl in
+            let now = tl.date
+            let today = ps.times(now)
+            let tomorrow = ps.times(now.addingTimeInterval(86400))
+            let suhurToday = today.map { $0.fajr.addingTimeInterval(-Double(layout.suhurMinutes) * 60) }
+            let suhurTomorrow = tomorrow.map { $0.fajr.addingTimeInterval(-Double(layout.suhurMinutes) * 60) }
+            let phase: (String, Date?) = {
+                guard let t = today else { return (L("باقي على الإفطار"), nil) }
+                if now < (suhurToday ?? t.fajr) { return (L("باقي على السحور"), suhurToday) }
+                if now < t.fajr { return (L("باقي على الإمساك (الفجر)"), t.fajr) }
+                if now < t.maghrib { return (L("باقي على الإفطار"), t.maghrib) }
+                return (L("باقي على السحور"), suhurTomorrow)
+            }()
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "moon.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: layout.isRamadanNow ? L("رمضان مبارك") : L("معاينة وضع رمضان"))
+                            .font(.system(size: 17, weight: .heavy))
+                        Text(verbatim: layout.isRamadanNow
+                             ? L("اليوم {0} من رمضان", layout.ramadanDay.ar) + " · " + ps.location.name
+                             : ps.location.name)
+                            .font(.system(size: 12, weight: .semibold)).opacity(0.75)
+                    }
+                    Spacer(minLength: 0)
+                    if let target = phase.1 {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(verbatim: phase.0).font(.system(size: 12, weight: .bold)).opacity(0.8)
+                            Text(verbatim: Self.countdown(to: target, from: now))
+                                .font(.system(size: 20, weight: .heavy).monospacedDigit())
+                        }
+                    }
+                }
+                if let t = today, let suhur = (now < t.maghrib ? suhurToday : suhurTomorrow) {
+                    HStack(spacing: 6) {
+                        ramadanChip(L("السحور"), ps.timeString(suhur))
+                        ramadanChip(L("الإمساك (الفجر)"), ps.timeString(now < t.fajr ? t.fajr : (tomorrow?.fajr ?? t.fajr)))
+                        ramadanChip(L("الإفطار (المغرب)"), ps.timeString(t.maghrib))
+                    }
+                }
+                if let s = KhatmaStore.shared.status {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: L("ختمة رمضان") + " · " + (s.todayDone && !s.notStarted
+                             ? L("أتممت وردك اليوم ✅") : L("ورد اليوم {0} صفحة", s.duePages.count.ar)))
+                            .font(.system(size: 13, weight: .bold))
+                        ProgressView(value: s.progress).tint(accent)
+                    }
+                } else if WirdStore.shared.isSet {
+                    Text(verbatim: L("ورد اليوم") + " · " + (WirdStore.shared.metToday()
+                         ? L("أتممت وردك اليوم ✅")
+                         : L("باقي {0} صفحات", max(0, WirdStore.shared.pages - WirdStore.shared.readToday()).ar)))
+                        .font(.system(size: 13, weight: .bold))
+                }
+                HStack(spacing: 6) {
+                    ramadanButton(L("ختمتي"), "book.circle.fill") { store.go(.khatma) }
+                    ramadanButton(L("الورد اليومي"), "text.book.closed.fill") { store.go(.wird) }
+                    ramadanButton(L("الأذكار"), "book.closed.fill") { store.go(.adhkar) }
+                    ramadanButton(L("قيام الليل"), "moon.fill") { store.go(.mushaf) }
+                }
+            }
+            .foregroundStyle(fg)
+            .padding(14)
+            .glassCard(22, interactive: true)
+            .onChange(of: Calendar.current.component(.day, from: now)) { _ in layout.ramadanCheck(remote) }
+        }
+    }
+
+    private func ramadanChip(_ title: String, _ time: String) -> some View {
+        VStack(spacing: 1) {
+            Text(verbatim: title).font(.system(size: 11, weight: .bold)).opacity(0.75).lineLimit(1).minimumScaleFactor(0.7)
+            Text(verbatim: time).font(.system(size: 13, weight: .heavy)).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 6)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private func ramadanButton(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: icon).font(.system(size: 15, weight: .bold))
+                Text(verbatim: title).font(.system(size: 11, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 8)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(PressableStyle())
+    }
+
+    static func countdown(to target: Date, from now: Date) -> String {
+        let s = max(0, Int(target.timeIntervalSince(now)))
+        return String(format: "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
     }
 
     /// b84 (Marco): instant search over every tile + category (hidden ones too),
@@ -439,7 +549,8 @@ struct FeatureGrid: View {
     @ViewBuilder private var searchSuggestions: some View {
         let tiles = searchTileResults
         let cats = searchCatResults
-        if tiles.isEmpty && cats.isEmpty {
+        let ayat = quranResults.v
+        if tiles.isEmpty && cats.isEmpty && ayat.isEmpty {
             Text(verbatim: L("لا توجد نتائج")).font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 14)
         } else {
@@ -465,6 +576,33 @@ struct FeatureGrid: View {
                 }
                 ForEach(tiles, id: \.self) { id in
                     tileView(id, plain: true, wrap: { action in searchQ.v = ""; action() })
+                }
+                // b87 (Marco): surah name or a word from an ayah → tap opens that ayah in the Mushaf.
+                if !ayat.isEmpty {
+                    sectionLabel(L("من القرآن"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33))
+                    ForEach(ayat, id: \.self) { g in
+                        Button {
+                            let (s, _) = MushafData.shared.locate(g)
+                            searchQ.v = ""
+                            store.go(.mushafRead(MushafRange(kind: .surah, n: s, focus: g)))
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(verbatim: Mushaf.place(g)).font(.system(size: 13, weight: .bold))
+                                if g < MushafData.shared.ayat.count {
+                                    Text(verbatim: MushafData.shared.ayat[g])
+                                        .font(.custom("Amiri-Regular", size: 16)).lineLimit(2)
+                                        .multilineTextAlignment(.leading)
+                                        .environment(\.layoutDirection, .rightToLeft)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                            .foregroundStyle(Palette.fg(dark: scheme == .dark))
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .glassCapsule(interactive: true)
+                        }
+                        .buttonStyle(PressableStyle())
+                    }
                 }
             }
         }

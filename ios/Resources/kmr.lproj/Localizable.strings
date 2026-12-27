@@ -3481,5 +3481,71 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Yên dawî vebûyî</string>
 	<key>تثبيت في المفضلة</key>
 	<string>Li bijarteyan biçespîne</string>
+	<key>إنهاء تجربة وضع رمضان</key>
+	<string>Pêşdîtina moda Remezanê biqedîne</string>
+	<key>استعادة الإعدادات</key>
+	<string>Mîhengan vegerîne</string>
+	<key>استُعيدت إعداداتك</key>
+	<string>Mîhengên te hatin vegerandin</string>
+	<key>الإفطار (المغرب)</key>
+	<string>Îftar (Mexrib)</string>
+	<key>الإمساك (الفجر)</key>
+	<string>Îmsak (Fecr)</string>
+	<key>السحور</key>
+	<string>Paşîv</string>
+	<key>الصق النسخة الاحتياطية هنا للاستعادة</key>
+	<string>Ji bo vegerandinê hilanînê li vir biçespîne</string>
+	<key>النسخ الاحتياطي للإعدادات</key>
+	<string>Hilanîna mîhengan</string>
+	<key>النص الملصق ليس نسخة احتياطية صحيحة</key>
+	<string>Nivîsa çespandî hilanîneke derbasdar nîne</string>
+	<key>اليوم {0} من رمضان</key>
+	<string>Roja {0} a Remezanê</string>
+	<key>باقي على الإفطار</key>
+	<string>Ji bo îftarê ma</string>
+	<key>باقي على الإمساك (الفجر)</key>
+	<string>Ji bo îmsakê (Fecr) ma</string>
+	<key>باقي على السحور</key>
+	<string>Ji bo paşîvê ma</string>
+	<key>تجربة وضع رمضان الآن</key>
+	<string>Niha moda Remezanê biceribîne</string>
+	<key>تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.</key>
+	<string>Paşîvê bikin, di paşîvê de bereket heye. {0} deqîqe man ji bo îmsakê (Fecr).</string>
+	<key>تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم.</key>
+	<string>Têm, rêza Rûpela Sereke, bijarte û xweşkirinê dihewîne. Bi xwe parve bike û li ku bixwazî hilîne — bê hesab, bê server.</string>
+	<key>تنبيه السحور</key>
+	<string>Hişyariya paşîvê</string>
+	<key>ختمة رمضان</key>
+	<string>Xetma Remezanê</string>
+	<key>رمضان مبارك</key>
+	<string>Remezan pîroz be</string>
+	<key>رمضان والسحور</key>
+	<string>Remezan û paşîv</string>
+	<key>صامت</key>
+	<string>Bêdeng</string>
+	<key>صوت التنبيه</key>
+	<string>Dengê hişyariyê</string>
+	<key>صوت تنبيه السحور</key>
+	<string>Dengê hişyariya paşîvê</string>
+	<key>قيام الليل</key>
+	<string>Nimêja şevê (qiyam)</string>
+	<key>مشاركة نسخة الإعدادات</key>
+	<string>Hilanîna mîhengan parve bike</string>
+	<key>معاينة وضع رمضان</key>
+	<string>Pêşdîtina moda Remezanê</string>
+	<key>من القرآن</key>
+	<string>Ji Qur'anê</string>
+	<key>نسخ النسخة الاحتياطية</key>
+	<string>Hilanînê kopî bike</string>
+	<key>نُسخت النسخة الاحتياطية</key>
+	<string>Hilanîn hat kopîkirin</string>
+	<key>وضع رمضان تلقائياً</key>
+	<string>Moda Remezanê bixweber</string>
+	<key>وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي.</key>
+	<string>Moda Remezanê û hişyariya paşîvê tenê di Remezanê de dixebitin; piştre rêza te ya asayî bixweber vedigere. Pêşdîtin niha modê nîşan dide, bê agahdariya rastîn.</string>
+	<key>وقت السحور</key>
+	<string>Dema paşîvê</string>
+	<key>وقت السحور قبل الفجر</key>
+	<string>Dema paşîvê berî Fecrê</string>
 </dict>
 </plist>

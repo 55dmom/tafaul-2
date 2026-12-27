@@ -3241,5 +3241,71 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Terakhir dibuka</string>
 	<key>تثبيت في المفضلة</key>
 	<string>Sematkan ke favorit</string>
+	<key>إنهاء تجربة وضع رمضان</key>
+	<string>Akhiri pratinjau mode Ramadan</string>
+	<key>استعادة الإعدادات</key>
+	<string>Pulihkan pengaturan</string>
+	<key>استُعيدت إعداداتك</key>
+	<string>Pengaturan Anda dipulihkan</string>
+	<key>الإفطار (المغرب)</key>
+	<string>Iftar (Magrib)</string>
+	<key>الإمساك (الفجر)</key>
+	<string>Imsak (Subuh)</string>
+	<key>السحور</key>
+	<string>Sahur</string>
+	<key>الصق النسخة الاحتياطية هنا للاستعادة</key>
+	<string>Tempel cadangan di sini untuk memulihkan</string>
+	<key>النسخ الاحتياطي للإعدادات</key>
+	<string>Cadangan pengaturan</string>
+	<key>النص الملصق ليس نسخة احتياطية صحيحة</key>
+	<string>Teks yang ditempel bukan cadangan yang valid</string>
+	<key>اليوم {0} من رمضان</key>
+	<string>Hari ke-{0} Ramadan</string>
+	<key>باقي على الإفطار</key>
+	<string>Menuju iftar</string>
+	<key>باقي على الإمساك (الفجر)</key>
+	<string>Menuju imsak (Subuh)</string>
+	<key>باقي على السحور</key>
+	<string>Menuju sahur</string>
+	<key>تجربة وضع رمضان الآن</key>
+	<string>Coba mode Ramadan sekarang</string>
+	<key>تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.</key>
+	<string>Makanlah sahur, karena dalam sahur ada berkah. {0} menit menuju imsak (Subuh).</string>
+	<key>تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم.</key>
+	<string>Termasuk tema, urutan Beranda, favorit, dan penyesuaian. Bagikan dan simpan di mana saja — tanpa akun, tanpa server.</string>
+	<key>تنبيه السحور</key>
+	<string>Peringatan sahur</string>
+	<key>ختمة رمضان</key>
+	<string>Khatma Ramadan</string>
+	<key>رمضان مبارك</key>
+	<string>Ramadan Mubarak</string>
+	<key>رمضان والسحور</key>
+	<string>Ramadan &amp; sahur</string>
+	<key>صامت</key>
+	<string>Senyap</string>
+	<key>صوت التنبيه</key>
+	<string>Suara peringatan</string>
+	<key>صوت تنبيه السحور</key>
+	<string>Suara peringatan sahur</string>
+	<key>قيام الليل</key>
+	<string>Salat malam (qiyam)</string>
+	<key>مشاركة نسخة الإعدادات</key>
+	<string>Bagikan cadangan pengaturan</string>
+	<key>معاينة وضع رمضان</key>
+	<string>Pratinjau mode Ramadan</string>
+	<key>من القرآن</key>
+	<string>Dari Al-Qur'an</string>
+	<key>نسخ النسخة الاحتياطية</key>
+	<string>Salin cadangan</string>
+	<key>نُسخت النسخة الاحتياطية</key>
+	<string>Cadangan disalin</string>
+	<key>وضع رمضان تلقائياً</key>
+	<string>Mode Ramadan otomatis</string>
+	<key>وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي.</key>
+	<string>Mode Ramadan dan peringatan sahur hanya bekerja di bulan Ramadan; setelahnya tata letak biasa Anda kembali otomatis. Pratinjau menampilkan mode sekarang tanpa notifikasi nyata.</string>
+	<key>وقت السحور</key>
+	<string>Waktu sahur</string>
+	<key>وقت السحور قبل الفجر</key>
+	<string>Waktu sahur sebelum Subuh</string>
 </dict>
 </plist>

@@ -325,12 +325,95 @@ final class HomeLayout: ObservableObject {
         let front = ["mushaf", "tasbeeh", "asma", "story", "prayer", "adhkar"]
         order = front + available(r).filter { !front.contains($0) }
     }
+
+    // MARK: b87 Ramadan mode (Marco): auto in Hijri Ramadan only, preview anytime,
+    // user's own layout restored afterwards; suhur has its own time before Fajr.
+    @Published var ramadanAuto: Bool = UserDefaults.standard.object(forKey: "ramadan.auto") as? Bool ?? true {
+        didSet { d.set(ramadanAuto, forKey: "ramadan.auto"); Notifications.reschedule() }
+    }
+    @Published var ramadanPreview: Bool = UserDefaults.standard.bool(forKey: "ramadan.preview") {
+        didSet { d.set(ramadanPreview, forKey: "ramadan.preview") }
+    }
+    @Published var suhurOn: Bool = UserDefaults.standard.object(forKey: "suhur.on") as? Bool ?? true {
+        didSet { d.set(suhurOn, forKey: "suhur.on"); Notifications.reschedule() }
+    }
+    @Published var suhurMinutes: Int = { let v = UserDefaults.standard.integer(forKey: "suhur.minutes"); return v == 0 ? 60 : v }() {
+        didSet { d.set(suhurMinutes, forKey: "suhur.minutes"); Notifications.reschedule() }
+    }
+    /// "default" | "adhan" | "silent"
+    @Published var suhurSound: String = UserDefaults.standard.string(forKey: "suhur.sound") ?? "default" {
+        didSet { d.set(suhurSound, forKey: "suhur.sound"); Notifications.reschedule() }
+    }
+    var isRamadanNow: Bool { Hijri.isRamadan(Date()) }
+    var ramadanEffective: Bool { ramadanPreview || (ramadanAuto && isRamadanNow) }
+    var ramadanDay: Int { Hijri.calendar().component(.day, from: Date()) }
+
+    /// Applies/restores the Ramadan layout. Safe to call on every Home/panel appearance:
+    /// it only writes when the effective state actually changed since last time.
+    func ramadanCheck(_ r: Remote) {
+        let applied = d.bool(forKey: "ramadan.applied")
+        if ramadanEffective && !applied {
+            let snap: [String: Any] = ["order": order, "hidden": Array(hidden), "hiddenCats": Array(hiddenCats),
+                                       "catOrder": catOrder, "grouped": grouped, "showSearch": showSearch]
+            d.set(snap, forKey: "ramadan.savedLayout")
+            d.set(true, forKey: "ramadan.applied")
+            presetRamadan(r)
+            Notifications.reschedule()
+        } else if !ramadanEffective && applied {
+            if let snap = d.dictionary(forKey: "ramadan.savedLayout") {
+                order = snap["order"] as? [String] ?? []
+                hidden = Set(snap["hidden"] as? [String] ?? [])
+                hiddenCats = Set(snap["hiddenCats"] as? [String] ?? [])
+                catOrder = snap["catOrder"] as? [String] ?? []
+                grouped = snap["grouped"] as? Bool ?? true
+                showSearch = snap["showSearch"] as? Bool ?? true
+            }
+            d.removeObject(forKey: "ramadan.savedLayout")
+            d.set(false, forKey: "ramadan.applied")
+            Notifications.reschedule()
+        }
+    }
+
+    // MARK: b87 settings backup (Marco): share/restore as text, no account, no server.
+    static let backupKeys = ["home.order", "home.hidden", "home.hiddenCards", "home.topCard", "home.grouped",
+                             "home.catOrder", "home.hiddenCats", "home.showSearch", "home.favTiles",
+                             "home.recentTiles", "home.showRecent", "theme.choice", "appearance",
+                             "palette.manual", "ramadan.auto", "suhur.on", "suhur.minutes", "suhur.sound"]
+    func backupText() -> String {
+        var keys: [String: Any] = [:]
+        for k in Self.backupKeys { if let v = d.object(forKey: k) { keys[k] = v } }
+        if let pal = d.string(forKey: "palette") { keys["palette"] = pal }
+        let obj: [String: Any] = ["app": "tafaul", "v": 1, "keys": keys]
+        let data = (try? JSONSerialization.data(withJSONObject: obj)) ?? Data()
+        return "TAFAUL-BACKUP-1:" + data.base64EncodedString()
+    }
+    @discardableResult func restoreBackup(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard t.hasPrefix("TAFAUL-BACKUP-1:"),
+              let data = Data(base64Encoded: String(t.dropFirst("TAFAUL-BACKUP-1:".count))),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              obj["app"] as? String == "tafaul",
+              let keys = obj["keys"] as? [String: Any] else { return false }
+        for k in Self.backupKeys + ["palette"] {
+            if let v = keys[k] { d.set(v, forKey: k) } else { d.removeObject(forKey: k) }
+        }
+        reload()
+        ramadanAuto = d.object(forKey: "ramadan.auto") as? Bool ?? true
+        suhurOn = d.object(forKey: "suhur.on") as? Bool ?? true
+        suhurMinutes = { let v = d.integer(forKey: "suhur.minutes"); return v == 0 ? 60 : v }()
+        suhurSound = d.string(forKey: "suhur.sound") ?? "default"
+        ThemeStore.shared.reloadSynced()
+        Notifications.reschedule()
+        return true
+    }
 }
 
 struct HomeCustomizeView: View {
     @EnvironmentObject var remote: Remote
     @EnvironmentObject var layout: HomeLayout
     @StateObject private var confirm = Box(false)
+    @StateObject private var importText = Box("")
+    @StateObject private var importNote = Box<String?>(nil)
 
     var body: some View {
         List {
@@ -347,6 +430,54 @@ struct HomeCustomizeView: View {
                 presetRow(L("عرض كل الأزرار بدون تصنيفات"), "rectangle.grid.1x2.fill", .blue) { layout.presetFlat() }
                 presetRow(L("رجوع للافتراضي"), "arrow.counterclockwise", .red) { layout.reset() }
             } header: { Text(L("أوضاع جاهزة")) }
+
+            // b87 (Marco): Ramadan mode + its own suhur time (Ramadan only; preview shows the card, no notification).
+            Section {
+                Toggle(L("وضع رمضان تلقائياً"), isOn: Binding(get: { layout.ramadanAuto },
+                    set: { layout.ramadanAuto = $0; layout.ramadanCheck(remote) }))
+                Button {
+                    layout.ramadanPreview.toggle()
+                    layout.ramadanCheck(remote)
+                } label: {
+                    Label(layout.ramadanPreview ? L("إنهاء تجربة وضع رمضان") : L("تجربة وضع رمضان الآن"),
+                          systemImage: "moon.fill")
+                }
+                Toggle(L("تنبيه السحور"), isOn: Binding(get: { layout.suhurOn }, set: { layout.suhurOn = $0 }))
+                Picker(L("وقت السحور قبل الفجر"), selection: Binding(get: { layout.suhurMinutes }, set: { layout.suhurMinutes = $0 })) {
+                    ForEach([15, 30, 45, 60, 90, 120], id: \.self) { m in
+                        Text(verbatim: L("{0} دقيقة", m.ar)).tag(m)
+                    }
+                }
+                Picker(L("صوت تنبيه السحور"), selection: Binding(get: { layout.suhurSound }, set: { layout.suhurSound = $0 })) {
+                    Text(L("صوت التنبيه")).tag("default")
+                    Text(L("أذان الفجر")).tag("adhan")
+                    Text(L("صامت")).tag("silent")
+                }
+            } header: { Text(L("رمضان والسحور")) } footer: {
+                Text(L("وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي."))
+            }
+
+            // b87 (Marco): settings backup as shareable text — no account, no server.
+            Section {
+                ShareLink(item: layout.backupText()) {
+                    Label(L("مشاركة نسخة الإعدادات"), systemImage: "square.and.arrow.up")
+                }
+                Button {
+                    UIPasteboard.general.string = layout.backupText()
+                    importNote.v = L("نُسخت النسخة الاحتياطية")
+                } label: { Label(L("نسخ النسخة الاحتياطية"), systemImage: "doc.on.doc") }
+                TextField(L("الصق النسخة الاحتياطية هنا للاستعادة"), text: Binding(get: { importText.v }, set: { importText.v = $0 }), axis: .vertical)
+                    .lineLimit(2...4)
+                Button {
+                    importNote.v = layout.restoreBackup(importText.v) ? L("استُعيدت إعداداتك") : L("النص الملصق ليس نسخة احتياطية صحيحة")
+                    if importNote.v == L("استُعيدت إعداداتك") { importText.v = "" }
+                } label: { Label(L("استعادة الإعدادات"), systemImage: "arrow.down.doc") }
+                if let note = importNote.v {
+                    Text(verbatim: note).font(.footnote).foregroundStyle(.secondary)
+                }
+            } header: { Text(L("النسخ الاحتياطي للإعدادات")) } footer: {
+                Text(L("تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم."))
+            }
 
             Section {
                 Picker(L("البطاقة العلوية"), selection: Binding(get: { layout.topCard ?? "" }, set: { layout.topCard = $0.isEmpty ? nil : $0 })) {
@@ -427,6 +558,7 @@ struct HomeCustomizeView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
+        .onAppear { layout.ramadanCheck(remote) }
         .navigationTitle(L("تخصيص الشاشة الرئيسية"))
         .confirmationDialog(L("استعادة الافتراضي"), isPresented: $confirm.v, titleVisibility: .visible) {
             Button(L("استعادة الافتراضي"), role: .destructive) { layout.reset() }

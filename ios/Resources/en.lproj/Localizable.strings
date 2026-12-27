@@ -3481,5 +3481,71 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Recently opened</string>
 	<key>تثبيت في المفضلة</key>
 	<string>Pin to favorites</string>
+	<key>إنهاء تجربة وضع رمضان</key>
+	<string>End Ramadan mode preview</string>
+	<key>استعادة الإعدادات</key>
+	<string>Restore settings</string>
+	<key>استُعيدت إعداداتك</key>
+	<string>Your settings were restored</string>
+	<key>الإفطار (المغرب)</key>
+	<string>Iftar (Maghrib)</string>
+	<key>الإمساك (الفجر)</key>
+	<string>Imsak (Fajr)</string>
+	<key>السحور</key>
+	<string>Suhur</string>
+	<key>الصق النسخة الاحتياطية هنا للاستعادة</key>
+	<string>Paste the backup here to restore</string>
+	<key>النسخ الاحتياطي للإعدادات</key>
+	<string>Settings backup</string>
+	<key>النص الملصق ليس نسخة احتياطية صحيحة</key>
+	<string>The pasted text is not a valid backup</string>
+	<key>اليوم {0} من رمضان</key>
+	<string>Day {0} of Ramadan</string>
+	<key>باقي على الإفطار</key>
+	<string>Until iftar</string>
+	<key>باقي على الإمساك (الفجر)</key>
+	<string>Until imsak (Fajr)</string>
+	<key>باقي على السحور</key>
+	<string>Until suhur</string>
+	<key>تجربة وضع رمضان الآن</key>
+	<string>Preview Ramadan mode now</string>
+	<key>تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.</key>
+	<string>Have suhur, for in suhur there is blessing. {0} minutes until imsak (Fajr).</string>
+	<key>تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم.</key>
+	<string>Includes theme, Home order, favorites and customization. Share and keep it wherever you like — no account, no server.</string>
+	<key>تنبيه السحور</key>
+	<string>Suhur alert</string>
+	<key>ختمة رمضان</key>
+	<string>Ramadan khatma</string>
+	<key>رمضان مبارك</key>
+	<string>Ramadan Mubarak</string>
+	<key>رمضان والسحور</key>
+	<string>Ramadan &amp; suhur</string>
+	<key>صامت</key>
+	<string>Silent</string>
+	<key>صوت التنبيه</key>
+	<string>Alert sound</string>
+	<key>صوت تنبيه السحور</key>
+	<string>Suhur alert sound</string>
+	<key>قيام الليل</key>
+	<string>Night prayer (qiyam)</string>
+	<key>مشاركة نسخة الإعدادات</key>
+	<string>Share settings backup</string>
+	<key>معاينة وضع رمضان</key>
+	<string>Ramadan mode preview</string>
+	<key>من القرآن</key>
+	<string>From the Qur'an</string>
+	<key>نسخ النسخة الاحتياطية</key>
+	<string>Copy the backup</string>
+	<key>نُسخت النسخة الاحتياطية</key>
+	<string>Backup copied</string>
+	<key>وضع رمضان تلقائياً</key>
+	<string>Ramadan mode automatically</string>
+	<key>وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي.</key>
+	<string>Ramadan mode and the suhur alert work in Ramadan only; afterwards your usual layout returns automatically. Preview shows the mode now with no real notification.</string>
+	<key>وقت السحور</key>
+	<string>Suhur time</string>
+	<key>وقت السحور قبل الفجر</key>
+	<string>Suhur time before Fajr</string>
 </dict>
 </plist>

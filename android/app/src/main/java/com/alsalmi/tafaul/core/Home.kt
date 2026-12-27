@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.sin
@@ -231,6 +233,108 @@ object HomeLayout {
             else -> if (builtin(id) != null) Nav.go(id) else packTiles().firstOrNull { it.id == id }?.onClick?.invoke()
         }
     }
+}
+
+/**
+ * b87 (Marco): Ramadan mode — auto in Hijri Ramadan only, preview anytime (card only,
+ * no real suhur notification in preview), user's own layout restored afterwards.
+ * Suhur has its own time before Fajr, adjustable, with its own sound choice.
+ */
+object Ramadan87 {
+    var auto: Boolean get() = Prefs.bool("ramadan.auto", true); set(v) { Prefs.setBool("ramadan.auto", v); scheduleSuhur() }
+    var preview: Boolean get() = Prefs.bool("ramadan.preview"); set(v) = Prefs.setBool("ramadan.preview", v)
+    var suhurOn: Boolean get() = Prefs.bool("suhur.on", true); set(v) { Prefs.setBool("suhur.on", v); scheduleSuhur() }
+    var suhurMinutes: Int get() = Prefs.int("suhur.minutes", 60).takeIf { it > 0 } ?: 60
+        set(v) { Prefs.setInt("suhur.minutes", v); scheduleSuhur() }
+    /** "default" | "adhan" | "silent" */
+    var suhurSound: String get() = Prefs.str("suhur.sound") ?: "default"; set(v) { Prefs.setStr("suhur.sound", v); scheduleSuhur() }
+    fun isRamadan(now: Long = System.currentTimeMillis()) = PrayerApi.hijri(now).second == 9
+    fun ramadanDay(now: Long = System.currentTimeMillis()) = PrayerApi.hijri(now).third
+    val effective: Boolean get() = preview || (auto && isRamadan())
+
+    /** Applies/restores the Ramadan layout; only writes when the effective state changed. */
+    fun check() {
+        val applied = Prefs.bool("ramadan.applied")
+        if (effective && !applied) {
+            val snap = org.json.JSONObject()
+                .put("order", org.json.JSONArray(HomeLayout.order))
+                .put("hidden", org.json.JSONArray(HomeLayout.hidden.toList()))
+                .put("hiddenCats", org.json.JSONArray(HomeLayout.hiddenCats.toList()))
+                .put("catOrder", org.json.JSONArray(HomeLayout.catOrder))
+                .put("grouped", HomeLayout.grouped).put("showSearch", HomeLayout.showSearch)
+            Prefs.setStr("ramadan.savedLayout", snap.toString())
+            Prefs.setBool("ramadan.applied", true)
+            HomeLayout.presetRamadan()
+            scheduleSuhur()
+        } else if (!effective && applied) {
+            runCatching {
+                val snap = org.json.JSONObject(Prefs.str("ramadan.savedLayout") ?: "{}")
+                fun list(k: String) = snap.optJSONArray(k)?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
+                HomeLayout.order = list("order"); HomeLayout.hidden = list("hidden").toSet()
+                HomeLayout.hiddenCats = list("hiddenCats").toSet(); HomeLayout.catOrder = list("catOrder")
+                HomeLayout.grouped = snap.optBoolean("grouped", true)
+                HomeLayout.showSearch = snap.optBoolean("showSearch", true)
+            }
+            Prefs.setStr("ramadan.savedLayout", null)
+            Prefs.setBool("ramadan.applied", false)
+            scheduleSuhur()
+        }
+    }
+
+    /** Suhur notifications: Ramadan days only (next 30), never outside Ramadan, never for preview. */
+    fun scheduleSuhur() {
+        runCatching {
+            Reminders.cancelPrefix("suhur.")
+            if (!suhurOn) return
+            val now = System.currentTimeMillis()
+            var n = 0
+            for (day in 0..32) {
+                if (n >= 30) break
+                val date = now + day * 86_400_000L
+                if (!isRamadan(date)) continue
+                val fajr = PrayerApi.day(date).firstOrNull { it.key == "fajr" }?.time ?: continue
+                val fire = fajr - suhurMinutes * 60_000L
+                if (fire <= now) continue
+                Reminders.at("suhur.$day", fire, L("وقت السحور"),
+                    L("تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.", Lang.num(suhurMinutes)),
+                    "home", null, extra = "suhur:$suhurSound")
+                n++
+            }
+        }
+    }
+
+    // b87 settings backup: share/restore as text, no account, no server.
+    val backupKeys = listOf("home.order", "home.hidden", "home.hiddenCards", "home.topCard", "home.grouped",
+        "home.catOrder", "home.hiddenCats", "home.showSearch", "home.favTiles", "home.recentTiles",
+        "home.showRecent", "theme.choice", "appearance", "palette", "palette.manual",
+        "ramadan.auto", "suhur.on", "suhur.minutes", "suhur.sound")
+    fun backupText(): String {
+        val keys = org.json.JSONObject()
+        for (k in backupKeys) Prefs.raw(k)?.let { keys.put(k, it) }
+        val obj = org.json.JSONObject().put("app", "tafaul").put("v", 1).put("keys", keys)
+        return "TAFAUL-BACKUP-1:" + android.util.Base64.encodeToString(obj.toString().toByteArray(), android.util.Base64.NO_WRAP)
+    }
+    fun restoreBackup(text: String): Boolean = runCatching {
+        val t = text.trim()
+        require(t.startsWith("TAFAUL-BACKUP-1:"))
+        val obj = org.json.JSONObject(String(android.util.Base64.decode(t.removePrefix("TAFAUL-BACKUP-1:"), android.util.Base64.DEFAULT)))
+        require(obj.optString("app") == "tafaul")
+        val keys = obj.getJSONObject("keys")
+        Prefs.batch({
+            for (k in backupKeys) {
+                if (!keys.has(k) || keys.isNull(k)) { remove(k); continue }
+                when (val v = keys.get(k)) {
+                    is Boolean -> putBoolean(k, v)
+                    is Int -> putInt(k, v)
+                    is Long -> putLong(k, v)
+                    is Double -> putFloat(k, v.toFloat())
+                    else -> putString(k, v.toString())
+                }
+            }
+        })
+        scheduleSuhur()
+        true
+    }.getOrDefault(false)
 }
 
 /** Deep-link args for Home (widgets): "phrase=<id>" shows that phrase, "moon" opens the moon sheet. */
@@ -459,7 +563,9 @@ fun verseFull() = Sheets.show {
 internal fun FeatureGrid() {
     Prefs.watch()
     var searchQ by remember { mutableStateOf("") }   // b84 (Marco): home search
+    LaunchedEffect(Unit) { Ramadan87.check() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (Ramadan87.effective) RamadanCard()
         if (HomeLayout.showSearch) HomeSearchBar(searchQ) { searchQ = it }
         if (searchQ.isNotBlank()) {
             HomeSearchSuggestions(searchQ, onDone = { searchQ = "" })
@@ -519,7 +625,15 @@ private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
             else -> 2
         }, idx, id)
     }.sortedWith(compareBy({ it.first }, { it.second })).take(8).map { it.third }
-    if (tiles.isEmpty() && cats.isEmpty()) {
+    // b87 (Marco): surah name or a word from an ayah → tap opens that ayah in the Mushaf.
+    var ayat by remember(q) { mutableStateOf<List<Int>>(emptyList()) }
+    LaunchedEffect(q) {
+        val query = q.trim()
+        if (query.length < 2) { ayat = emptyList(); return@LaunchedEffect }
+        delay(250)
+        ayat = withContext(Dispatchers.Default) { runCatching { calAyahSearch(query).take(6) }.getOrDefault(emptyList()) }
+    }
+    if (tiles.isEmpty() && cats.isEmpty() && ayat.isEmpty()) {
         Txt(L("لا توجد نتائج"), Modifier.fillMaxWidth().padding(vertical = 14.dp),
             size = 14.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
         return
@@ -537,6 +651,112 @@ private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
                     Modifier.fillMaxWidth()) { onDone(); pk.onClick() }
             }
         }
+        if (ayat.isNotEmpty()) {
+            HomeSectionLabel(L("من القرآن"), "book-open")
+            for (g in ayat) {
+                val (s, a) = MushafData.locate(g)
+                GCard(Modifier.fillMaxWidth(), onClick = { onDone(); Nav.go("mushaf", "sura=$s&ayah=$a") },
+                    padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), corner = 18.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Txt(Mushaf.place(g), size = 13.sp, weight = FontWeight.Bold)
+                        if (g < MushafData.ayat.size) Txt(MushafData.ayat[g], size = 16.sp, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** b87 (Marco): the Ramadan experience card — crescent, day counter, iftar/suhur/imsak countdown
+ *  from his city's prayer times, khatma + wird, adhkar and qiyam. No music, no hexagram. */
+@Composable
+private fun RamadanCard() {
+    val t = tt()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+    val today = PrayerApi.day(now).associateBy { it.key }
+    val tomorrow = PrayerApi.day(now + 86_400_000L).associateBy { it.key }
+    val fajr = today["fajr"]?.time; val maghrib = today["maghrib"]?.time
+    val suhurToday = fajr?.minus(Ramadan87.suhurMinutes * 60_000L)
+    val suhurTomorrow = tomorrow["fajr"]?.time?.minus(Ramadan87.suhurMinutes * 60_000L)
+    val (phaseTitle, target) = when {
+        fajr == null || maghrib == null -> L("باقي على الإفطار") to null
+        suhurToday != null && now < suhurToday -> L("باقي على السحور") to suhurToday
+        now < fajr -> L("باقي على الإمساك (الفجر)") to fajr
+        now < maghrib -> L("باقي على الإفطار") to maghrib
+        else -> L("باقي على السحور") to suhurTomorrow
+    }
+    fun countdown(to: Long): String {
+        val s = maxOf(0L, (to - now) / 1000)
+        return "%02d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+    }
+    GCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp), corner = 22.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PIcon("moon", t.accent, 24.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Txt(if (Ramadan87.isRamadan(now)) L("رمضان مبارك") else L("معاينة وضع رمضان"),
+                        size = 17.sp, weight = FontWeight.Black)
+                    Txt(if (Ramadan87.isRamadan(now))
+                            L("اليوم {0} من رمضان", Lang.num(Ramadan87.ramadanDay(now))) + " · " + PrayerApi.placeName()
+                        else PrayerApi.placeName(),
+                        size = 12.sp, weight = FontWeight.SemiBold, color = t.fg.copy(alpha = 0.75f))
+                }
+                if (target != null) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Txt(phaseTitle, size = 12.sp, weight = FontWeight.Bold, color = t.fg.copy(alpha = 0.8f))
+                    Txt(countdown(target), size = 20.sp, weight = FontWeight.Black)
+                }
+            }
+            if (fajr != null && maghrib != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RamadanChip(L("السحور"), PrayerApi.timeText((if (now < maghrib) suhurToday else suhurTomorrow) ?: fajr), Modifier.weight(1f))
+                    RamadanChip(L("الإمساك (الفجر)"), PrayerApi.timeText(if (now < fajr) fajr else tomorrow["fajr"]?.time ?: fajr), Modifier.weight(1f))
+                    RamadanChip(L("الإفطار (المغرب)"), PrayerApi.timeText(maghrib), Modifier.weight(1f))
+                }
+            }
+            val ks = runCatching { Khatma.ensure(); Khatma.status() }.getOrNull()
+            when {
+                ks != null -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Txt(L("ختمة رمضان") + " · " + if (ks.todayDone) L("أتممت وردك اليوم ✅")
+                        else L("ورد اليوم {0} صفحة", Lang.num(ks.duePages.size)), size = 13.sp, weight = FontWeight.Bold)
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(t.fg.copy(alpha = 0.12f))) {
+                        Box(Modifier.fillMaxWidth(ks.progress.coerceIn(0f, 1f)).fillMaxHeight()
+                            .clip(RoundedCornerShape(3.dp)).background(t.accent))
+                    }
+                }
+                Wird.isSet -> Txt(L("ورد اليوم") + " · " + if (Wird.metToday()) L("أتممت وردك اليوم ✅")
+                    else L("باقي {0} صفحات", Lang.num(maxOf(0, Wird.pages - Wird.readToday()))),
+                    size = 13.sp, weight = FontWeight.Bold)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                RamadanButton(L("ختمتي"), "book-open-text", Modifier.weight(1f)) { Nav.go("khatma") }
+                RamadanButton(L("الورد اليومي"), "book-bookmark", Modifier.weight(1f)) { Nav.go("wird") }
+                RamadanButton(L("الأذكار"), "book.closed.fill", Modifier.weight(1f)) { Nav.go("adhkar") }
+                RamadanButton(L("قيام الليل"), "moon", Modifier.weight(1f)) { Nav.go("mushaf") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RamadanChip(title: String, time: String, modifier: Modifier) {
+    val t = tt()
+    Column(modifier.clip(RoundedCornerShape(10.dp)).background(t.fg.copy(alpha = 0.06f)).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Txt(title, size = 11.sp, weight = FontWeight.Bold, color = t.fg.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Txt(time, size = 13.sp, weight = FontWeight.Black, maxLines = 1)
+    }
+}
+
+@Composable
+private fun RamadanButton(title: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
+    val t = tt()
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(t.fg.copy(alpha = 0.06f))
+        .then(clickMod(onClick)).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        PIcon(icon, t.accent, 16.dp)
+        Txt(title, size = 11.sp, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

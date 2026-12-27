@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -420,6 +421,63 @@ fun HomeCustomizeScreen() {
             Hr()
             ListRow(L("رجوع للافتراضي"), "arrow-counter-clockwise", "red", onClick = { HomeLayout.reset() })
         }
+        // b87 (Marco): Ramadan mode + its own suhur time (Ramadan only; preview = card only, no notification).
+        SectionTitle(L("رمضان والسحور"))
+        SettingsCard {
+            ToggleRow(L("وضع رمضان تلقائياً"), Ramadan87.auto, { Ramadan87.auto = it; Ramadan87.check() }, icon = "moon", iconColor = "indigo")
+            Hr()
+            ListRow(if (Ramadan87.preview) L("إنهاء تجربة وضع رمضان") else L("تجربة وضع رمضان الآن"), "moon", "indigo",
+                onClick = { Ramadan87.preview = !Ramadan87.preview; Ramadan87.check() })
+            Hr()
+            ToggleRow(L("تنبيه السحور"), Ramadan87.suhurOn, { Ramadan87.suhurOn = it }, icon = "bell", iconColor = "teal")
+            Hr()
+            Txt(L("وقت السحور قبل الفجر"), Modifier.padding(vertical = 6.dp, horizontal = 4.dp), size = 15.sp, weight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (m in listOf(15, 30, 45, 60, 90, 120)) {
+                    val on = Ramadan87.suhurMinutes == m
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                        .background(if (on) t.accent.copy(alpha = 0.3f) else t.fg.copy(alpha = 0.06f))
+                        .then(clickMod({ Ramadan87.suhurMinutes = m })).padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center) {
+                        Txt(Lang.num(m), size = 13.sp, weight = FontWeight.Bold)
+                    }
+                }
+            }
+            Txt(L("{0} دقيقة", Lang.num(Ramadan87.suhurMinutes)), Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
+                size = 12.sp, color = t.sub)
+            Hr()
+            Txt(L("صوت تنبيه السحور"), Modifier.padding(vertical = 6.dp, horizontal = 4.dp), size = 15.sp, weight = FontWeight.SemiBold)
+            for ((id, title) in listOf("default" to L("صوت التنبيه"), "adhan" to L("أذان الفجر"), "silent" to L("صامت"))) {
+                ListRow(title, if (id == "silent") "bell-slash" else "bell", "teal",
+                    onClick = { Ramadan87.suhurSound = id }, trailing = { CheckMark(Ramadan87.suhurSound == id) })
+            }
+        }
+        Footnote(L("وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي."))
+        // b87 (Marco): settings backup as shareable text — no account, no server.
+        SectionTitle(L("النسخ الاحتياطي للإعدادات"))
+        SettingsCard {
+            var importText by remember { mutableStateOf("") }
+            var importNote by remember { mutableStateOf<String?>(null) }
+            ListRow(L("مشاركة نسخة الإعدادات"), "share-network", "blue", onClick = { ShareHub.text(Ramadan87.backupText()) })
+            Hr()
+            ListRow(L("نسخ النسخة الاحتياطية"), "copy", "blue", onClick = {
+                runCatching {
+                    val cm = App.ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("tafaul", Ramadan87.backupText()))
+                }
+                importNote = L("نُسخت النسخة الاحتياطية")
+            })
+            Hr()
+            OutlinedTextField(importText, { importText = it }, Modifier.fillMaxWidth(),
+                placeholder = { Txt(L("الصق النسخة الاحتياطية هنا للاستعادة"), size = 14.sp) }, maxLines = 4)
+            ListRow(L("استعادة الإعدادات"), "download-simple", "teal", onClick = {
+                val ok = Ramadan87.restoreBackup(importText)
+                importNote = if (ok) L("استُعيدت إعداداتك") else L("النص الملصق ليس نسخة احتياطية صحيحة")
+                if (ok) importText = ""
+            })
+            importNote?.let { Footnote(it) }
+        }
+        Footnote(L("تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم."))
         SectionTitle(L("البطاقة العلوية"))
         SettingsCard {
             val cards = HomeLayout.availableCards()

@@ -3241,5 +3241,71 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>最近打开</string>
 	<key>تثبيت في المفضلة</key>
 	<string>固定到收藏</string>
+	<key>إنهاء تجربة وضع رمضان</key>
+	<string>结束斋月模式预览</string>
+	<key>استعادة الإعدادات</key>
+	<string>恢复设置</string>
+	<key>استُعيدت إعداداتك</key>
+	<string>您的设置已恢复</string>
+	<key>الإفطار (المغرب)</key>
+	<string>开斋（昏礼）</string>
+	<key>الإمساك (الفجر)</key>
+	<string>封斋（晨礼）</string>
+	<key>السحور</key>
+	<string>封斋饭</string>
+	<key>الصق النسخة الاحتياطية هنا للاستعادة</key>
+	<string>在此粘贴备份以恢复</string>
+	<key>النسخ الاحتياطي للإعدادات</key>
+	<string>设置备份</string>
+	<key>النص الملصق ليس نسخة احتياطية صحيحة</key>
+	<string>粘贴的文本不是有效的备份</string>
+	<key>اليوم {0} من رمضان</key>
+	<string>斋月第 {0} 天</string>
+	<key>باقي على الإفطار</key>
+	<string>距开斋</string>
+	<key>باقي على الإمساك (الفجر)</key>
+	<string>距封斋（晨礼）</string>
+	<key>باقي على السحور</key>
+	<string>距封斋饭</string>
+	<key>تجربة وضع رمضان الآن</key>
+	<string>立即预览斋月模式</string>
+	<key>تسحّروا، فإن في السحور بركة. باقي على الإمساك (الفجر) {0} دقيقة.</key>
+	<string>吃封斋饭吧，其中有吉庆。距封斋（晨礼）还有 {0} 分钟。</string>
+	<key>تشمل الثيم وترتيب الرئيسية والمفضلة والتخصيص. شاركها بنفسك واحفظها أين تريد، بلا حساب ولا خادم.</key>
+	<string>包括主题、主页顺序、收藏和自定义。自行分享并保存在任何地方——无需账号，无需服务器。</string>
+	<key>تنبيه السحور</key>
+	<string>封斋饭提醒</string>
+	<key>ختمة رمضان</key>
+	<string>斋月通读</string>
+	<key>رمضان مبارك</key>
+	<string>斋月吉祥</string>
+	<key>رمضان والسحور</key>
+	<string>斋月与封斋饭</string>
+	<key>صامت</key>
+	<string>静音</string>
+	<key>صوت التنبيه</key>
+	<string>提醒音</string>
+	<key>صوت تنبيه السحور</key>
+	<string>封斋饭提醒音</string>
+	<key>قيام الليل</key>
+	<string>夜间礼拜</string>
+	<key>مشاركة نسخة الإعدادات</key>
+	<string>分享设置备份</string>
+	<key>معاينة وضع رمضان</key>
+	<string>斋月模式预览</string>
+	<key>من القرآن</key>
+	<string>来自古兰经</string>
+	<key>نسخ النسخة الاحتياطية</key>
+	<string>复制备份</string>
+	<key>نُسخت النسخة الاحتياطية</key>
+	<string>备份已复制</string>
+	<key>وضع رمضان تلقائياً</key>
+	<string>自动斋月模式</string>
+	<key>وضع رمضان وتنبيه السحور يعملان في رمضان فقط، وبعده يرجع ترتيبك العادي تلقائياً. التجربة تعرض الوضع الآن دون تنبيه فعلي.</key>
+	<string>斋月模式和封斋饭提醒仅在斋月工作；之后您的常用布局会自动恢复。预览现在显示该模式，不发送真实通知。</string>
+	<key>وقت السحور</key>
+	<string>封斋饭时间</string>
+	<key>وقت السحور قبل الفجر</key>
+	<string>晨礼前的封斋饭时间</string>
 </dict>
 </plist>

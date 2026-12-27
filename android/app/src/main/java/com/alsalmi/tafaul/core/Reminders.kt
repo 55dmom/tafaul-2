@@ -90,10 +90,30 @@ object Reminders {
         if (s.kind == "once") { m.remove(id); save(m) } else arm(c, s)
     }
 
+    /** b87: suhur sound channels (default / fajr adhan / silent), chosen in settings. */
+    private fun suhurChannel(c: Context, sound: String): String {
+        val id = "tafaul.suhur.$sound"
+        if (Build.VERSION.SDK_INT >= 26) {
+            val ch = NotificationChannel(id, Emoji.strip(L("تنبيه السحور")), NotificationManager.IMPORTANCE_HIGH)
+            when (sound) {
+                "silent" -> ch.setSound(null, null)
+                "adhan" -> {
+                    val res = c.resources.getIdentifier("adhan_malmo_fajr", "raw", c.packageName)
+                    if (res != 0) ch.setSound(android.net.Uri.parse("android.resource://${c.packageName}/$res"),
+                        android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                }
+            }
+            c.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+        }
+        return id
+    }
+
     fun show(c: Context, s: Spec) {
         channel(c)
+        val chan = if (s.extra?.startsWith("suhur:") == true) suhurChannel(c, s.extra.removePrefix("suhur:")) else CHANNEL
         val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("route", s.route).putExtra("arg", s.arg).putExtra("notif", s.id)
-        val b = NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat).setContentTitle(Emoji.strip(s.title)).setContentText(Emoji.strip(s.body))
+        val b = NotificationCompat.Builder(c, chan).setSmallIcon(R.drawable.ic_stat).setContentTitle(Emoji.strip(s.title)).setContentText(Emoji.strip(s.body))
             .setStyle(NotificationCompat.BigTextStyle().bigText(Emoji.strip(s.body))).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(PendingIntent.getActivity(c, s.id.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         s.acts.forEachIndexed { i, a ->
