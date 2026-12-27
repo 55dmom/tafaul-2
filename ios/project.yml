@@ -199,6 +199,11 @@ targets:
           cp "$SRCROOT/Resources/icon1024.png" "$DEST/iTunesArtwork@2x"
           cp "$SRCROOT/Resources/icon1024.png" "$DEST/AppIcon1024.png"
           test -s "$DEST/iTunesArtwork" && test -s "$DEST/AppIcon60x60@2x.png" && test -s "$DEST/AppIcon60x60@3x.png"
+          # The packaging step zips only Payload/ (workflow file is not editable from
+          # here), so also stage iTunesArtwork inside Payload/ where it is zipped too.
+          mkdir -p "$SRCROOT/out_ipa/Payload"
+          cp "$DEST/iTunesArtwork" "$SRCROOT/out_ipa/Payload/iTunesArtwork"
+          cp "$DEST/iTunesArtwork@2x" "$SRCROOT/out_ipa/Payload/iTunesArtwork@2x"
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
