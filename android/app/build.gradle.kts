@@ -1,4 +1,7 @@
 import java.io.File
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -16,7 +19,7 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 99
+        versionCode = 100
         versionName = "5.3.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
@@ -164,3 +167,28 @@ dependencies {
     testImplementation("androidx.work:work-testing:2.9.1")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// Telegram and older launchers read a legacy PNG launcher icon from the APK; the
+// adaptive icon alone (mipmap-anydpi-v26) shows as a generic download icon there.
+// Generate ic_launcher.png / ic_launcher_round.png at every density from the
+// existing launcher art before resources are processed.
+val generateLegacyLauncherIcons = tasks.register("generateLegacyLauncherIcons") {
+    doLast {
+        val srcFile = layout.projectDirectory.file("src/main/res/mipmap-xxxhdpi/ic_launcher_bg.png").asFile
+        val src = ImageIO.read(srcFile) ?: error("missing launcher art: $srcFile")
+        val densities = mapOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192)
+        for ((density, size) in densities) {
+            val dir = layout.projectDirectory.dir("src/main/res/mipmap-$density").asFile.apply { mkdirs() }
+            val img = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
+            val g = img.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g.drawImage(src, 0, 0, size, size, null)
+            g.dispose()
+            for (name in listOf("ic_launcher.png", "ic_launcher_round.png")) {
+                check(ImageIO.write(img, "png", File(dir, name))) { "failed writing $density/$name" }
+            }
+        }
+        println("legacy launcher icons generated for ${densities.keys}")
+    }
+}
+tasks.named("preBuild") { dependsOn(generateLegacyLauncherIcons) }

@@ -178,7 +178,7 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "89"
+        CURRENT_PROJECT_VERSION: "90"
     postBuildScripts:
       - name: Alternate app icons
         script: |
@@ -193,6 +193,12 @@ targets:
             sips -z 152 152 "$src" --out "$DEST/AppIcon-${id}76x76@2x~ipad.png" >/dev/null
             sips -z 167 167 "$src" --out "$DEST/AppIcon-${id}83.5x83.5@2x~ipad.png" >/dev/null
           done
+          # Telegram reads the IPA icon from iTunesArtwork; ship it inside the .app too
+          # (the workflow also puts it at the IPA root) so the file shows the app icon.
+          sips -z 512 512 "$SRCROOT/Resources/icon1024.png" --out "$DEST/iTunesArtwork" >/dev/null
+          cp "$SRCROOT/Resources/icon1024.png" "$DEST/iTunesArtwork@2x"
+          cp "$SRCROOT/Resources/icon1024.png" "$DEST/AppIcon1024.png"
+          test -s "$DEST/iTunesArtwork" && test -s "$DEST/AppIcon60x60@2x.png" && test -s "$DEST/AppIcon60x60@3x.png"
     dependencies:
       - target: TafaulWidget
       - sdk: libz.tbd
@@ -229,4 +235,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "89"
+        CURRENT_PROJECT_VERSION: "90"
