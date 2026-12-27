@@ -42,6 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
 import java.util.Date
@@ -247,11 +251,20 @@ fun CalendarScreen(r: Route) {
 private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
     Prefs.watch()
     var square by remember { mutableStateOf(Prefs.bool("calcard.square")) }
-    var extraKind by remember { mutableIntStateOf(Prefs.int("calcard.extra")) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry
+    var extraKind by remember { mutableIntStateOf(Prefs.int("calcard.extra")) }   // 0 none, 1 dhikr, 2 hikma, 3 poetry, 4 ayah
+    // b84 (Marco): his own chosen ayah + reciter, saved
+    var chosenAyah by remember { mutableIntStateOf(Prefs.int("calcard.ayah", -1)) }
+    var reciterId by remember { mutableStateOf(Prefs.str("calcard.reciter") ?: "") }
+    var showAyahPicker by remember { mutableStateOf(false) }
+    var reciterMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { MushafData.loadAsync(); MushafMarks.ensure() }
+    val ayahG = if (chosenAyah in 0 until MushafMeta.total) chosenAyah else (MushafMarks.last.value ?: 0)
+    val reciter = Recite.allReciters.firstOrNull { it.id == reciterId }
+        ?: Recite.reciterById(Prefs.str("story.reciter"))
     var extraIdx by remember { mutableIntStateOf(0) }
     var presetIdx by remember { mutableIntStateOf(Prefs.int("calcard.preset", -1)) }   // -1 = app theme colours
     val t = tt()
-    val kinds = listOf("بدون نص إضافي", "ذكر", "حكمة", "شعر وتحفيز")
+    val kinds = listOf("بدون نص إضافي", "ذكر", "حكمة", "شعر وتحفيز", "آية قرآنية")
     val extra: Phrase? = when (extraKind) {
         1 -> Phrases.all.filter { it.kind == Kind.dhikr || it.kind == Kind.dua }
         2 -> Phrases.all.filter { it.category == Category.hikma }
@@ -266,8 +279,11 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
         remaining = Prefs.bool("calcard.remaining", true), telegram = Prefs.bool("calcard.telegram", true),
         fontScale = Prefs.int("calcard.font", 100) / 100f)
     val colors = if (presetIdx >= 0) HomeBg.presets[presetIdx].second else t.palette.colors(true)
-    val preview = remember(info, square, presetIdx, extra, opt) {
-        CalendarCardBitmap.render(info, square, colors, t.accent, extra, opt)
+    val ayahOverride = if (extraKind == 4 && ayahG < MushafData.ayat.size)
+        MushafData.split(ayahG).second to Mushaf.place(ayahG) else null
+    val preview = remember(info, square, presetIdx, extra, opt, ayahOverride) {
+        CalendarCardBitmap.render(info, square, colors, t.accent,
+            if (extraKind == 4) null else extra, opt, ayahOverride)
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -302,7 +318,27 @@ private fun CalendarShareSheet(info: CalendarInfo, onDismiss: () -> Unit) {
                 kinds.forEachIndexed { i, k ->
                     FilterChip(extraKind == i, { extraKind = i; extraIdx = 0; Prefs.setInt("calcard.extra", i) }, { Txt(L(k), size = 13.sp) })
                 }
-                if (extraKind != 0) OutlinedButton(onClick = { extraIdx++ }) { Txt(L("تغيير النص"), size = 13.sp) }
+                if (extraKind != 0 && extraKind != 4) OutlinedButton(onClick = { extraIdx++ }) { Txt(L("تغيير النص"), size = 13.sp) }
+            }
+            if (extraKind == 4) {
+                OutlinedButton(onClick = { showAyahPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                    Txt(L("الآية المختارة") + ": " + Mushaf.place(ayahG), size = 13.sp, weight = FontWeight.SemiBold)
+                }
+                Box {
+                    OutlinedButton(onClick = { reciterMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        Txt(L("القارئ المختار") + ": " + reciter.nameAr, size = 13.sp, weight = FontWeight.SemiBold)
+                    }
+                    DropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
+                        Recite.allReciters.forEach { r ->
+                            DropdownMenuItem(
+                                text = { Txt((if (r.id == reciter.id) "✓ " else "") + r.nameAr, size = 14.sp) },
+                                onClick = { reciterId = r.id; Prefs.setStr("calcard.reciter", r.id); reciterMenu = false })
+                        }
+                    }
+                }
+            }
+            if (showAyahPicker) CalendarAyahPickerDialog(ayahG, onDismiss = { showAyahPicker = false }) { g ->
+                chosenAyah = g; Prefs.setInt("calcard.ayah", g); showAyahPicker = false
             }
             Txt(L("تخصيص البطاقة"), size = 14.sp, weight = FontWeight.Bold)
             val toggles = listOf(
@@ -341,7 +377,8 @@ object CalendarCardBitmap {
                   val remaining: Boolean = true, val telegram: Boolean = true, val fontScale: Float = 1f)
 
     fun render(info: CalendarInfo, square: Boolean, colors: List<Color>, accent: Color,
-               extra: Phrase?, opt: Options = Options()): Bitmap {
+               extra: Phrase?, opt: Options = Options(),
+               extraOverride: Pair<String, String>? = null): Bitmap {
         val w = 1080; val h = if (square) 1080 else 1920
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -352,7 +389,7 @@ object CalendarCardBitmap {
             Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) })
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
 
-        var fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null) 1f else 0.90f)
+        var fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null && extraOverride == null) 1f else 0.90f)
         val margin = 54f; val gap = 24f; val colW = (w - margin * 2 - gap) / 2
         fun layout(text: String, size: Float, bold: Boolean, width: Float, maxLines: Int = 4): StaticLayout {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -365,13 +402,15 @@ object CalendarCardBitmap {
         }
         // One neat box: accent icon circle + title + lines. Returns its height.
         fun box(x: Float, y: Float, width: Float, icon: String, title: String?,
-                lines: List<Triple<String, Float, Boolean>>, forcedH: Float = 0f): Float {
+                lines: List<Triple<String, Float, Boolean>>, forcedH: Float = 0f,
+                progress: Float = -1f, progressAfter: Int = -1): Float {
             val pad = 26f; val inner = width - pad * 2
             val titleL = title?.let { layout(it, 34f, true, inner, 1) }
             val ls = lines.map { layout(it.first, it.second, it.third, inner) }
             val iconD = 84f * fs
+            val barH = if (progress >= 0f) 18f * fs + 26f else 0f
             val natural = pad * 2 + iconD + (titleL?.let { it.height + 14 } ?: 0) +
-                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12
+                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12 + barH
             val height = maxOf(natural, forcedH)
             val rect = RectF(x, y, x + width, y + height)
             c.drawRoundRect(rect, 44f, 44f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -388,17 +427,31 @@ object CalendarCardBitmap {
             c.drawText(icon, cx, ly + iconD / 2 + 16f * fs, ip)
             ly += iconD + 14
             titleL?.let { c.save(); c.translate(x + pad, ly); it.draw(c); c.restore(); ly += it.height + 12 }
-            for (l in ls) {
+            ls.forEachIndexed { li, l ->
                 c.save(); c.translate(x + pad, ly); l.draw(c); c.restore(); ly += l.height + 12
+                if (li == progressAfter && progress >= 0f) {
+                    // b84: season progress bar, clear of the text above/below it
+                    ly += 8f
+                    val bh = 18f * fs
+                    val track = RectF(x + pad, ly, x + width - pad, ly + bh)
+                    c.drawRoundRect(track, bh / 2, bh / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = android.graphics.Color.argb(56, 255, 255, 255) })
+                    val fw = maxOf(bh, (width - pad * 2) * progress.coerceIn(0f, 1f))
+                    c.drawRoundRect(RectF(x + pad, ly, x + pad + fw, ly + bh), bh / 2, bh / 2,
+                        Paint(Paint.ANTI_ALIAS_FLAG).apply { color = argb(accent) })
+                    ly += bh + 6f
+                }
             }
             return height
         }
-        fun measureBox(width: Float, title: String?, lines: List<Triple<String, Float, Boolean>>): Float {
+        fun measureBox(width: Float, title: String?, lines: List<Triple<String, Float, Boolean>>,
+                       progress: Float = -1f): Float {
             val pad = 26f; val inner = width - pad * 2
             val titleL = title?.let { layout(it, 34f, true, inner, 1) }
             val ls = lines.map { layout(it.first, it.second, it.third, inner) }
             return pad * 2 + 84f * fs + (titleL?.let { it.height + 14 } ?: 0) +
-                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12
+                ls.sumOf { it.height } + maxOf(0, ls.size - 1) * 12 +
+                if (progress >= 0f) 18f * fs + 26f else 0f
         }
         fun row(y: Float, left: (() -> Float)?, right: (() -> Float)?): Float {
             // RTL: first box on the right
@@ -411,7 +464,8 @@ object CalendarCardBitmap {
         // b82 (Marco): measure first, shrink type if needed, stretch rows to fill
         // the card — every enabled box complete, no clipping, no empty bottom.
         class Spec(val x: Float, val width: Float, val icon: String, val title: String?,
-                   val lines: List<Triple<String, Float, Boolean>>)
+                   val lines: List<Triple<String, Float, Boolean>>,
+                   val progress: Float = -1f, val progressAfter: Int = -1)
         val rows = mutableListOf<List<Spec>>()
         val df = java.text.SimpleDateFormat("d MMMM", Lang.numberLocale())
         val seasonDates = df.format(Date(info.him.seasonStart)) + " – " + df.format(Date(info.him.seasonEnd))
@@ -425,9 +479,12 @@ object CalendarCardBitmap {
                 Triple(info.himyariteLine, 46f, true), Triple(info.himyariteYearsLine, 34f, false),
                 Triple(L(Himyarite.months[info.him.monthIndex].second), 32f, false))) else null,
             if (opt.season) Spec(margin, colW, "❧", L("الموسم الحالي"), listOf(
-                Triple(info.seasonLine, 46f, true), Triple(seasonDates, 34f, false),
+                Triple(info.seasonLine, 44f, true), Triple(seasonDates, 32f, false),
                 Triple(L("مضى من الفصل") + ": " + L("{0} يوم", Lang.num(info.him.seasonElapsed)) + " · " +
-                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 32f, false))) else null))
+                    L("باقي للفصل التالي") + ": " + L("{0} يوم", Lang.num(info.him.seasonRemaining)), 30f, false)),
+                progress = info.him.seasonElapsed.toFloat() /
+                    maxOf(1, info.him.seasonElapsed + info.him.seasonRemaining),
+                progressAfter = 1) else null))
         if (opt.hadith) info.hadith?.let { hd ->
             val lines = mutableListOf(Triple((hd.prefix?.plus(" ") ?: "") + hd.text, 48f, false))
             Tr.text(hd.trKey)?.let { tr ->
@@ -444,6 +501,11 @@ object CalendarCardBitmap {
             if (opt.remaining) Spec(margin, colW, "☀", L("باقي للصيف"), listOf(
                 Triple(L("{0} يوم", Lang.num(info.him.daysToSummer)), 52f, true),
                 Triple(L("باقي للشتاء") + ": " + L("{0} يوم", Lang.num(info.him.daysToWinter)), 36f, false))) else null))
+        if (extraOverride != null) {
+            rows.add(listOf(Spec(margin, w - margin * 2, "✦", null, listOf(
+                Triple(extraOverride.first, 48f, false),
+                Triple(extraOverride.second, 34f, true)))))
+        }
         extra?.let { e ->
             val lines = mutableListOf(Triple(e.text, 48f, false))
             Tr.text(e.trKey)?.let { tr ->
@@ -458,7 +520,7 @@ object CalendarCardBitmap {
         val telegramH = if (opt.telegram) (if (square) 92f else 112f) else 0f
         fun headerH(): Float = (layout(L("التقويم"), 36f, true, w - margin * 2, 1).height + 8 +
             layout(info.weekday, 76f, true, w - margin * 2, 1).height + 22).toFloat()
-        fun naturalRows(): List<Float> = rows.map { r -> r.maxOf { measureBox(it.width, it.title, it.lines) } }
+        fun naturalRows(): List<Float> = rows.map { r -> r.maxOf { measureBox(it.width, it.title, it.lines, it.progress) } }
         var avail = h - topPad - bottomPad - telegramH - headerH() - gap * rows.size
         var nat = naturalRows()
         if (nat.sum() > avail && nat.sum() > 0) {
@@ -477,7 +539,7 @@ object CalendarCardBitmap {
         y += 14
         rows.forEachIndexed { idx, r ->
             val rh = nat[idx] * stretch
-            r.forEach { sp -> box(sp.x, y, sp.width, sp.icon, sp.title, sp.lines, rh) }
+            r.forEach { sp -> box(sp.x, y, sp.width, sp.icon, sp.title, sp.lines, rh, sp.progress, sp.progressAfter) }
             y += rh + gap
         }
         if (opt.telegram) {
@@ -648,5 +710,84 @@ private fun SceneCell(s: TsbMedia.Bg, animated: Boolean, onNote: (String?) -> Un
             PIcon(if (animated) "play-circle" else "image", Color.White, 26.dp)
         }
         Txt(s.title, size = 12.sp, weight = if (selected) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+    }
+}
+
+/** b84 (Marco): choose the calendar card's ayah himself — search by surah name,
+ *  ayah number («البقرة 255» / «2:255») or ayah text; browse surahs when empty. */
+fun calAyahSearch(q: String): List<Int> {
+    MushafData.load()
+    val ascii = q.map { c -> if (c in '٠'..'٩') '0' + (c - '٠') else c }.joinToString("")
+    val numbers = ascii.split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
+    val letters = ascii.filter { !it.isDigit() && it != ':' }.trim()
+    val nq = MushafSearch.norm(letters)
+    val surahHits = if (nq.length >= 2) MushafMeta.surahs.mapIndexedNotNull { i, s ->
+        if (MushafSearch.norm(s.name).contains(nq) || s.tname.lowercase().contains(letters.lowercase())) i + 1 else null
+    } else emptyList()
+    val out = mutableListOf<Int>()
+    fun add(g: Int) { if (g in 0 until MushafMeta.total && g !in out) out.add(g) }
+    if (numbers.size >= 2 && numbers[0] in 1..114 &&
+        numbers[1] in 1..MushafMeta.surahs[numbers[0] - 1].ayas)
+        add(MushafData.global(numbers[0], numbers[1]))
+    if (numbers.size == 1 && surahHits.isNotEmpty() &&
+        numbers[0] in 1..MushafMeta.surahs[surahHits[0] - 1].ayas)
+        add(MushafData.global(surahHits[0], numbers[0]))
+    if (numbers.size == 1 && surahHits.isEmpty() && numbers[0] >= 1) {
+        for ((i, s) in MushafMeta.surahs.withIndex()) {
+            if (s.ayas >= numbers[0]) add(MushafData.global(i + 1, numbers[0]))
+            if (out.size >= 40) break
+        }
+    }
+    surahHits.take(2).forEach { s -> MushafData.surahRange(s).forEach { add(it) } }
+    if (letters.length >= 2) MushafSearch.search(letters).take(80).forEach { add(it) }
+    return out
+}
+
+@Composable
+private fun CalendarAyahPickerDialog(current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Int>>(emptyList()) }
+    LaunchedEffect(query) {
+        if (query.isBlank()) { results = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(250)
+        results = withContext(Dispatchers.IO) { calAyahSearch(query) }
+    }
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Txt(L("اختر آية"), size = 16.sp, weight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Txt(L("ابحث بالسورة أو رقم الآية أو نصها"), size = 13.sp) })
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    if (query.isBlank()) {
+                        item {
+                            Txt(L("الآية المختارة"), size = 13.sp, weight = FontWeight.Bold)
+                            CalAyahRow(current, current, onPick)
+                        }
+                        items(MushafMeta.surahs.indices.toList()) { i ->
+                            Row(Modifier.fillMaxWidth().clickable { query = MushafMeta.surahs[i].name }
+                                .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Txt(Lang.num(i + 1), Modifier.width(36.dp), size = 12.sp)
+                                Txt(L("سورة {0}", Mushaf.surahName(i + 1)), Modifier.weight(1f), size = 14.sp)
+                                Txt(L("آياتها {0}", Lang.num(MushafMeta.surahs[i].ayas)), size = 12.sp)
+                            }
+                        }
+                    } else if (results.isEmpty()) {
+                        item { Txt(L("لا توجد نتائج"), size = 13.sp) }
+                    } else {
+                        items(results.take(200)) { g -> CalAyahRow(g, current, onPick) }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Txt(L("إغلاق"), size = 14.sp) } })
+}
+
+@Composable
+private fun CalAyahRow(g: Int, current: Int, onPick: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable { onPick(g) }.padding(vertical = 8.dp)) {
+        Txt((if (g == current) "✓ " else "") + Mushaf.place(g), size = 12.sp, weight = FontWeight.Bold)
+        if (g < MushafData.ayat.size) Txt(MushafData.ayat[g], size = 15.sp, maxLines = 2)
     }
 }

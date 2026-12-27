@@ -3175,5 +3175,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Настройка карточки</string>
 	<key>سطر Telegram</key>
 	<string>Строка Telegram</string>
+	<key>الآية المختارة</key>
+	<string>Выбранный аят</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>Поиск по суре, номеру аята или тексту</string>
+	<key>اختر آية</key>
+	<string>Выберите аят</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>В видео аят читает выбранный чтец.</string>
 </dict>
 </plist>

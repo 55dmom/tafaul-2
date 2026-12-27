@@ -3415,5 +3415,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Kartê xweş bike</string>
 	<key>سطر Telegram</key>
 	<string>Rêza Telegram</string>
+	<key>الآية المختارة</key>
+	<string>Ayeta hilbijartî</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>Bi sûre, hejmara ayetê an nivîsê bigere</string>
+	<key>اختر آية</key>
+	<string>Ayetekê hilbijêre</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>Di vîdyoyê de ayet bi dengê xwendevanê hilbijartî tê xwendin.</string>
 </dict>
 </plist>

@@ -3175,5 +3175,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Sesuaikan kartu</string>
 	<key>سطر Telegram</key>
 	<string>Baris Telegram</string>
+	<key>الآية المختارة</key>
+	<string>Ayat pilihan</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>Cari berdasarkan surah, nomor ayat, atau teks</string>
+	<key>اختر آية</key>
+	<string>Pilih ayat</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>Di video, ayat dibacakan oleh qari pilihan.</string>
 </dict>
 </plist>

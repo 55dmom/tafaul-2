@@ -3175,5 +3175,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>কার্ড কাস্টমাইজ করুন</string>
 	<key>سطر Telegram</key>
 	<string>Telegram লাইন</string>
+	<key>الآية المختارة</key>
+	<string>নির্বাচিত আয়াত</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>সূরা, আয়াত নম্বর বা পাঠ দিয়ে খুঁজুন</string>
+	<key>اختر آية</key>
+	<string>আয়াত বেছে নিন</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>ভিডিওতে নির্বাচিত ক্বারীর কণ্ঠে আয়াতটি তিলাওয়াত করা হবে।</string>
 </dict>
 </plist>

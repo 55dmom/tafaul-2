@@ -3415,5 +3415,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>دەستکاری کارتی</string>
 	<key>سطر Telegram</key>
 	<string>هێڵی Telegram</string>
+	<key>الآية المختارة</key>
+	<string>ئایەتی هەڵبژێردراو</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>بە سوورەت، ژمارەی ئایەت یان دەق بگەڕێ</string>
+	<key>اختر آية</key>
+	<string>ئایەت هەڵبژێرە</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>لە ڤیدیۆکەدا ئایەتەکە بە دەنگی قورئانخوێنی هەڵبژێردراو دەخوێنرێتەوە.</string>
 </dict>
 </plist>

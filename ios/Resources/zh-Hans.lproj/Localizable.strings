@@ -3175,5 +3175,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>自定义卡片</string>
 	<key>سطر Telegram</key>
 	<string>Telegram 行</string>
+	<key>الآية المختارة</key>
+	<string>所选经文</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>按章节、节号或经文搜索</string>
+	<key>اختر آية</key>
+	<string>选择经文</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>视频中将由所选诵读者朗诵该经文。</string>
 </dict>
 </plist>

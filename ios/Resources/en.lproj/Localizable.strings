@@ -3415,5 +3415,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Customize card</string>
 	<key>سطر Telegram</key>
 	<string>Telegram line</string>
+	<key>الآية المختارة</key>
+	<string>Chosen Verse</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>Search by surah, verse number or text</string>
+	<key>اختر آية</key>
+	<string>Choose a Verse</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>In the video the verse is recited by the chosen reciter.</string>
 </dict>
 </plist>

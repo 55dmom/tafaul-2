@@ -3189,5 +3189,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Personnaliser la carte</string>
 	<key>سطر Telegram</key>
 	<string>Ligne Telegram</string>
+	<key>الآية المختارة</key>
+	<string>Verset choisi</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>Recherchez par sourate, numéro ou texte</string>
+	<key>اختر آية</key>
+	<string>Choisir un verset</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>Dans la vidéo, le verset est récité par le récitant choisi.</string>
 </dict>
 </plist>

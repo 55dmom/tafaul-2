@@ -3175,5 +3175,13 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>कार्ड अनुकूलित करें</string>
 	<key>سطر Telegram</key>
 	<string>Telegram पंक्ति</string>
+	<key>الآية المختارة</key>
+	<string>चुनी हुई आयत</string>
+	<key>ابحث بالسورة أو رقم الآية أو نصها</key>
+	<string>सूरह, आयत संख्या या पाठ से खोजें</string>
+	<key>اختر آية</key>
+	<string>आयत चुनें</string>
+	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
+	<string>वीडियो में आयत चुने हुए क़ारी की आवाज़ में पढ़ी जाएगी।</string>
 </dict>
 </plist>

@@ -187,7 +187,7 @@ struct CalendarView: View {
                     Text(verbatim: seasonDates(i)).font(.system(size: 13.5, weight: .semibold)).opacity(0.75)
                     ProgressView(value: Double(i.himyarite.seasonElapsed),
                                  total: Double(max(1, i.himyarite.seasonElapsed + i.himyarite.seasonRemaining)))
-                        .tint(accent)
+                        .tint(accent).padding(.vertical, 4)
                     HStack(spacing: 10) {
                         Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", i.himyarite.seasonElapsed.ar))
                         Spacer(minLength: 6)
@@ -319,16 +319,20 @@ struct CalendarCardGraphic: View {
         if extra != nil { n += 1 }
         return n
     }
+    /// b84 (Marco): all boxes + extra text is the densest card — the season box
+    /// overlapped its progress bar because the column overflowed the fixed frame
+    /// and SwiftUI compressed it. Dense cards get smaller type and tighter
+    /// chrome so nothing is squeezed, clipped or overlapped.
+    private var dense: Bool { rowCount >= 5 }
     private var fs: CGFloat {
-        // b82 (Marco): fit by row count so every enabled box shows complete in
-        // square and story, even at 120% font with extra text; fewer boxes = larger type.
         let base: CGFloat
         if story {
-            base = rowCount <= 3 ? 1.02 : rowCount == 4 ? 0.95 : 0.86
+            base = rowCount <= 3 ? 1.02 : rowCount == 4 ? 0.92 : 0.80
         } else {
-            base = rowCount <= 2 ? 0.92 : rowCount == 3 ? 0.80 : rowCount == 4 ? 0.70 : 0.62
+            base = rowCount <= 2 ? 0.92 : rowCount == 3 ? 0.78 : rowCount == 4 ? 0.66 : 0.56
         }
-        let cap: CGFloat = story ? (rowCount <= 3 ? 1.10 : 0.98) : (rowCount <= 3 ? 0.90 : rowCount == 4 ? 0.76 : 0.68)
+        let cap: CGFloat = story ? (rowCount <= 3 ? 1.10 : rowCount == 4 ? 0.98 : 0.86)
+                                 : (rowCount <= 3 ? 0.90 : rowCount == 4 ? 0.72 : 0.60)
         return min(CGFloat(options.fontScale) * base, cap)
     }
     private var light: Bool { scenePoster == nil && appColors == nil && theme == .warmSand && !transparent }
@@ -351,7 +355,7 @@ struct CalendarCardGraphic: View {
             } else {
                 LinearGradient(colors: theme.bgColors, startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-            VStack(spacing: story ? 9 : 7) {
+            VStack(spacing: dense ? 7 : (story ? 9 : 7)) {
                 // Header
                 if !story && rowCount >= 5 {
                     Text(verbatim: L("التقويم") + " · " + info.weekday)
@@ -361,7 +365,7 @@ struct CalendarCardGraphic: View {
                     VStack(spacing: 2) {
                         Text(verbatim: L("التقويم")).font(.system(size: 12 * fs, weight: .bold)).opacity(0.9)
                         Text(verbatim: info.weekday)
-                            .font(.system(size: (story ? 26 : 20) * fs, weight: .heavy))
+                            .font(.system(size: (dense && story ? 22 : story ? 26 : 20) * fs, weight: .heavy))
                             .lineLimit(1).minimumScaleFactor(0.7)
                         HStack(spacing: 6) {
                             Capsule().fill(acc.opacity(0.35)).frame(width: 34 * fs, height: 2)
@@ -376,13 +380,13 @@ struct CalendarCardGraphic: View {
                         if options.hijri {
                             box(icon: "moon.stars", title: L("التاريخ الهجري")) {
                                 value(info.hijri)
-                                if story { weekdayPill }
+                                if story && !dense { weekdayPill }
                             }
                         }
                         if options.gregorian {
                             box(icon: "calendar", title: L("التاريخ الميلادي")) {
                                 value(info.gregorian)
-                                if story { weekdayPill }
+                                if story && !dense { weekdayPill }
                             }
                         }
                     }
@@ -403,13 +407,19 @@ struct CalendarCardGraphic: View {
                         }
                         if options.season {
                             box(icon: "leaf", title: L("الموسم الحالي")) {
-                                value(info.seasonLine)
-                                sub(seasonDates)
-                                ProgressView(value: Double(info.himyarite.seasonElapsed),
-                                             total: Double(max(1, info.himyarite.seasonElapsed + info.himyarite.seasonRemaining)))
-                                    .tint(acc)
-                                sub(L("مضى من الفصل") + ": " + L("{0} يوم", info.himyarite.seasonElapsed.ar)
+                                // b84: name, dates, bar and counts each on its own
+                                // line with clear spacing — never overlapped/clipped.
+                                Text(verbatim: info.seasonLine)
+                                    .font(.system(size: (story ? 15.5 : 13.5) * fs, weight: .heavy))
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                Text(verbatim: seasonDates)
+                                    .font(.system(size: 10.5 * fs, weight: .semibold)).opacity(0.88)
+                                    .lineLimit(1).minimumScaleFactor(0.65)
+                                seasonBar.padding(.vertical, 2.5 * fs)
+                                Text(verbatim: L("مضى من الفصل") + ": " + L("{0} يوم", info.himyarite.seasonElapsed.ar)
                                     + " · " + L("باقي للفصل التالي") + ": " + L("{0} يوم", info.himyarite.seasonRemaining.ar))
+                                    .font(.system(size: 10 * fs, weight: .semibold)).opacity(0.88)
+                                    .lineLimit(1).minimumScaleFactor(0.55)
                             }
                         }
                     }
@@ -418,7 +428,7 @@ struct CalendarCardGraphic: View {
                 if options.hadith, let h = info.hadith {
                     box(icon: "book.closed", title: !story && info.hadith?.source != nil ? L("حديث اليوم") + " · " + L("المصدر") + ": " + (info.hadith?.source ?? "") : L("حديث اليوم")) {
                         Text(verbatim: (h.prefix.map { $0 + " " } ?? "") + h.text)
-                            .font(.custom("Amiri-Regular", size: (story ? 17 : 14.5) * fs)).lineSpacing(5)
+                            .font(.custom("Amiri-Regular", size: (dense ? 15 : story ? 17 : 14.5) * fs)).lineSpacing(5)
                             .multilineTextAlignment(.center)
                             .lineLimit(extra == nil ? (story ? 5 : 3) : (story ? 4 : 2))
                             .minimumScaleFactor(0.75)
@@ -436,7 +446,7 @@ struct CalendarCardGraphic: View {
                     HStack(alignment: .top, spacing: 9) {
                         if options.moon {
                             box(icon: "moon", title: L("طور القمر")) {
-                                MoonPhotoView(moon: info.moon, size: (story ? 42 : 30) * fs)
+                                MoonPhotoView(moon: info.moon, size: (dense ? 30 : story ? 42 : 30) * fs)
                                 value(info.moon.name)
                                 sub(L("الإضاءة {0}٪", info.moon.percent.ar))
                             }
@@ -453,7 +463,7 @@ struct CalendarCardGraphic: View {
                 if let e = extra {
                     box(icon: "sparkles", title: nil) {
                         Text(verbatim: e.text)
-                            .font(.custom("Amiri-Regular", size: (story ? 17 : 14.5) * fs)).lineSpacing(5)
+                            .font(.custom("Amiri-Regular", size: (dense ? 15 : story ? 17 : 14.5) * fs)).lineSpacing(5)
                             .multilineTextAlignment(.center).lineLimit(story ? 4 : 2)
                             .minimumScaleFactor(0.75)
                             .environment(\.layoutDirection, .rightToLeft)
@@ -468,7 +478,7 @@ struct CalendarCardGraphic: View {
                 if options.telegram {
                     // Verified in code: NoAccounts51.telegram = https://t.me/tafaulapp
                     Group {
-                        if !story && rowCount >= 5 {
+                        if rowCount >= 5 {
                             Text(verbatim: L("لتحميل تطبيق تفاؤل عبر Telegram") + " · t.me/tafaulapp")
                                 .font(.system(size: 11.5 * fs, weight: .bold))
                                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -492,13 +502,27 @@ struct CalendarCardGraphic: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, story ? 24 : 12)
-            .padding(.bottom, story ? 20 : 12)
+            .padding(.top, dense ? 14 : story ? 24 : 12)
+            .padding(.bottom, dense ? 12 : story ? 20 : 12)
             .frame(width: sz.width, height: sz.height)
             .foregroundStyle(fg)
         }
         .frame(width: sz.width, height: sz.height)
         .clipped()
+    }
+
+    /// Fixed-height progress bar (ProgressView compressed/overlapped in the dense card).
+    private var seasonBar: some View {
+        let total = max(1, info.himyarite.seasonElapsed + info.himyarite.seasonRemaining)
+        let frac = min(1, max(0, Double(info.himyarite.seasonElapsed) / Double(total)))
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(light ? 0.35 : 0.22))
+                Capsule().fill(acc).frame(width: max(6 * fs, geo.size.width * frac))
+            }
+        }
+        .frame(height: 6 * fs)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private var seasonDates: String {
@@ -534,7 +558,7 @@ struct CalendarCardGraphic: View {
     }
 
     private func box<C: View>(icon: String, title: String?, @ViewBuilder content: () -> C) -> some View {
-        VStack(spacing: 5 * fs) {
+        VStack(spacing: (dense ? 4 : 5) * fs) {
             HStack(spacing: 7 * fs) {
                 Image(systemName: icon).font(.system(size: (story ? 13 : 11) * fs, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: (story ? 27 : 22) * fs, height: (story ? 27 : 22) * fs)
@@ -548,7 +572,7 @@ struct CalendarCardGraphic: View {
             content()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 10).padding(.vertical, story ? 9 * fs : 6 * fs)
+        .padding(.horizontal, 10).padding(.vertical, (dense ? 6 : story ? 9 : 6) * fs)
         .background(LinearGradient(colors: [boxFill, boxFill.opacity(0.55)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
                     in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -590,6 +614,10 @@ struct CalendarShareSheet: View {
     @AppStorage("calcard.theme") private var savedTheme = ""
     @AppStorage("calcard.scene") private var savedScene = ""
     @AppStorage("calcard.extra") private var savedExtra = "none"
+    // b84 (Marco): his own chosen ayah + reciter for the calendar card, saved.
+    @AppStorage("calcard.ayah") private var savedAyah = -1
+    @AppStorage("calcard.reciter") private var savedReciter = ""
+    @StateObject private var showAyahPicker = VBox<Bool>(false)
 
     private var options: CalendarCardOptions {
         CalendarCardOptions(hijri: showHijri, gregorian: showGregorian, yemeni: showYemeni,
@@ -605,16 +633,26 @@ struct CalendarShareSheet: View {
         [aspect.v.rawValue, theme.v.rawValue, sceneID.v, extraKind.v.rawValue,
          String(extraIdx.v), String(showHijri), String(showGregorian), String(showYemeni),
          String(showSeason), String(showHadith), String(showMoon), String(showRemaining),
-         String(showTelegram), String(fontScale)].joined(separator: "|")
+         String(showTelegram), String(fontScale), String(savedAyah), savedReciter].joined(separator: "|")
     }
     private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
     private var poster: UIImage? { scene.flatMap { vm.poster($0) } }
 
+    /// Marco's chosen ayah (saved), else his last-read ayah.
+    private var chosenAyah: Int {
+        savedAyah >= 0 && savedAyah < MushafMeta.total ? savedAyah : (MushafMarks.shared.last ?? 0)
+    }
+    /// Marco's chosen reciter for this card (saved; app reciters only, no Mossad),
+    /// else the story studio's reciter.
+    private var chosenReciterID: String {
+        Recite.allReciters.contains { $0.id == savedReciter } ? savedReciter
+            : Recite.reciter(for: vm.reciterID).id
+    }
     private var extra: CalendarExtra? {
         switch extraKind.v {
         case .none: return nil
         case .ayah:
-            let g = min(max((MushafMarks.shared.last ?? 0) + extraIdx.v, 0), MushafMeta.total - 1)
+            let g = chosenAyah
             let p = StoryCardPayload.fromAyah(g)
             let (s, a) = MushafData.shared.locate(g)
             let tr = QuranMeaning.file?.langs[Lang.current.rawValue]?.ayat["\(s):\(a)"]?.t
@@ -731,7 +769,7 @@ struct CalendarShareSheet: View {
                                 }
                                 .buttonStyle(.plain)
                             }
-                            if extraKind.v != .none {
+                            if extraKind.v != .none && extraKind.v != .ayah {
                                 Button { extraIdx.v += 1; saved.v = false } label: {
                                     Label(L("تغيير النص"), systemImage: "arrow.triangle.2.circlepath")
                                         .font(.system(size: 12.5, weight: .semibold))
@@ -743,7 +781,43 @@ struct CalendarShareSheet: View {
                         .padding(.horizontal, 2)
                     }
                     if extraKind.v == .ayah {
-                        Text(verbatim: L("في الفيديو تُتلى الآية بصوت القارئ المختار في الستوري القرآني."))
+                        // b84 (Marco): pick the ayah himself (search surah / number / text)
+                        // and the reciter himself; both saved, recitation in the video.
+                        Button { showAyahPicker.v = true } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "magnifyingglass")
+                                Text(verbatim: L("الآية المختارة") + ": " + Mushaf.place(chosenAyah))
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Spacer()
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold))
+                            }
+                            .foregroundStyle(themeStore.palette.accent(dark: scheme == .dark))
+                            .padding(.horizontal, 12).padding(.vertical, 10)
+                            .background(themeStore.palette.accent(dark: scheme == .dark).opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        Menu {
+                            ForEach(Recite.allReciters) { r in
+                                Button { savedReciter = r.id; saved.v = false } label: {
+                                    if r.id == chosenReciterID { Label(r.nameAr, systemImage: "checkmark") }
+                                    else { Text(verbatim: r.nameAr) }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "mic")
+                                Text(verbatim: L("القارئ المختار") + ": " + Recite.reciter(for: chosenReciterID).nameAr)
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Spacer()
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold))
+                            }
+                            .foregroundStyle(themeStore.palette.accent(dark: scheme == .dark))
+                            .padding(.horizontal, 12).padding(.vertical, 10)
+                            .background(themeStore.palette.accent(dark: scheme == .dark).opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        Text(verbatim: L("في الفيديو تُتلى الآية بصوت القارئ المختار."))
                             .font(.caption).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -819,6 +893,9 @@ struct CalendarShareSheet: View {
             sceneID.v = savedScene
             extraKind.v = CalendarExtraKind(rawValue: savedExtra) ?? .none
         }
+        .sheet(isPresented: Binding(get: { showAyahPicker.v }, set: { showAyahPicker.v = $0 })) {
+            CalendarAyahPicker(current: chosenAyah) { g in savedAyah = g; saved.v = false }
+        }
         .sheet(item: $shareItem.v) { item in ShareHubSheet(items: item.items) }
         .sheet(item: $previewFile.v) { f in
             StoryVideoPlayerSheet(url: f.url,
@@ -849,11 +926,11 @@ struct CalendarShareSheet: View {
             await MainActor.run { note.v = L("الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها.") }
             return
         }
-        // Ayah extra: recitation by the story studio's chosen reciter (one ayah file).
+        // Ayah extra: recitation by Marco's chosen reciter for this card (one ayah file).
         var recURL: URL? = nil
         if let e = extra, let g = e.ayah {
             let (s, a) = MushafData.shared.locate(g)
-            recURL = await StoryAyahAudio.ensure(s, a, rid: vm.reciterID)
+            recURL = await StoryAyahAudio.ensure(s, a, rid: chosenReciterID)
             if recURL == nil {
                 await MainActor.run { note.v = L("تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.") }
                 return
@@ -883,5 +960,130 @@ struct CalendarShareSheet: View {
         } catch {
             await MainActor.run { note.v = L("تعذّر إنشاء الفيديو. حاول مرة أخرى.") }
         }
+    }
+}
+
+/// b84 (Marco): choose the calendar card's ayah himself — search by surah name,
+/// ayah number (e.g. «البقرة 255» or «2:255») or ayah text; browse surahs when empty.
+/// Lazy rows only; search runs off the main thread like the Mushaf search.
+struct CalendarAyahPicker: View {
+    let current: Int
+    let onPick: (Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var themeStore = ThemeStore.shared
+    @StateObject private var query = VBox<String>("")
+    @StateObject private var results = VBox<[Int]>([])
+    @StateObject private var searching = VBox<Bool>(false)
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if query.v.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Section {
+                        ayahRow(current)
+                    } header: { Text(verbatim: L("الآية المختارة")) }
+                    Section {
+                        ForEach(Array(MushafMeta.surahs.enumerated()), id: \.offset) { idx, s in
+                            Button { query.v = s.name } label: {
+                                HStack {
+                                    Text(verbatim: "\(idx + 1)").font(.caption.weight(.bold))
+                                        .foregroundStyle(.secondary).frame(width: 34)
+                                    Text(verbatim: L("سورة {0}", Mushaf.surahName(idx + 1)))
+                                        .foregroundStyle(Color.primary)
+                                    Spacer()
+                                    Text(verbatim: L("آياتها {0}", s.ayas.ar))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } header: { Text(verbatim: L("ابحث بالسورة أو رقم الآية أو نصها")) }
+                } else if searching.v && results.v.isEmpty {
+                    HStack { Spacer(); ProgressView(); Spacer() }
+                } else if results.v.isEmpty {
+                    Text(verbatim: L("لا توجد نتائج")).foregroundStyle(.secondary)
+                } else {
+                    ForEach(results.v.prefix(200), id: \.self) { g in ayahRow(g) }
+                }
+            }
+            .listStyle(.plain)
+            .searchable(text: Binding(get: { query.v }, set: { query.v = $0 }),
+                        prompt: Text(L("ابحث بالسورة أو رقم الآية أو نصها")))
+            .task(id: query.v) {
+                let q = query.v
+                guard !q.trimmingCharacters(in: .whitespaces).isEmpty else { results.v = []; return }
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                if Task.isCancelled { return }
+                searching.v = true
+                let r = await Task.detached(priority: .userInitiated) { Self.search(q) }.value
+                if !Task.isCancelled { results.v = r; searching.v = false }
+            }
+            .navigationTitle(L("اختر آية"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("إغلاق")) { dismiss() } } }
+        }
+        .environment(\.layoutDirection, Lang.direction)
+        .onAppear { Task.detached(priority: .userInitiated) { MushafData.shared.load() } }
+    }
+
+    private func ayahRow(_ g: Int) -> some View {
+        Button { onPick(g); dismiss() } label: {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(verbatim: Mushaf.place(g)).font(.caption.weight(.bold))
+                        .foregroundStyle(themeStore.palette.accent(dark: false))
+                    if g == current { Image(systemName: "checkmark").font(.caption.weight(.bold)) }
+                }
+                if g < MushafData.shared.ayat.count {
+                    Text(verbatim: MushafData.shared.ayat[g])
+                        .font(.custom("Amiri-Regular", size: 16)).lineLimit(2)
+                        .foregroundStyle(Color.primary)
+                        .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+            .padding(.vertical, 3)
+        }
+    }
+
+    /// Surah-name, «surah ayah» / «2:255», ayah-number and full-text matches.
+    static func search(_ q: String) -> [Int] {
+        MushafData.shared.load()
+        let digits: [Character: Character] = ["٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"]
+        let ascii = String(q.map { digits[$0] ?? $0 })
+        let numbers = ascii.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        let letters = ascii.filter { !$0.isNumber && $0 != ":" }
+            .trimmingCharacters(in: .whitespaces)
+        let nq = MushafSearch.norm(letters)
+        var surahHits: [Int] = []
+        if nq.count >= 2 {
+            for (i, s) in MushafMeta.surahs.enumerated() {
+                let name = MushafSearch.norm(s.name)
+                if name.contains(nq) || s.tname.lowercased().contains(letters.lowercased()) {
+                    surahHits.append(i + 1)
+                }
+            }
+        }
+        var out: [Int] = []
+        func add(_ g: Int) { if g >= 0, g < MushafMeta.total, !out.contains(g) { out.append(g) } }
+        if numbers.count >= 2, (1...114).contains(numbers[0]),
+           numbers[1] >= 1, numbers[1] <= MushafMeta.surahs[numbers[0] - 1].ayas {
+            add(MushafData.shared.global(numbers[0], numbers[1]))
+        }
+        if numbers.count == 1, let s = surahHits.first,
+           numbers[0] >= 1, numbers[0] <= MushafMeta.surahs[s - 1].ayas {
+            add(MushafData.shared.global(s, numbers[0]))
+        }
+        if numbers.count == 1, surahHits.isEmpty, numbers[0] >= 1 {
+            for (i, s) in MushafMeta.surahs.enumerated() where s.ayas >= numbers[0] {
+                add(MushafData.shared.global(i + 1, numbers[0]))
+                if out.count >= 40 { break }
+            }
+        }
+        for s in surahHits.prefix(2) {
+            for g in MushafData.shared.surahRange(s) { add(g) }
+        }
+        if letters.count >= 2 {
+            for g in MushafSearch.search(letters).prefix(80) { add(g) }
+        }
+        return out
     }
 }
