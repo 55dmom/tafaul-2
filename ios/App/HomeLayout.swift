@@ -124,6 +124,7 @@ final class HomeLayout: ObservableObject {
     @Published var grouped: Bool { didSet { d.set(grouped, forKey: "home.grouped") } }              // b74 categories on Home
     @Published var catOrder: [String] { didSet { d.set(catOrder, forKey: "home.catOrder") } }
     @Published var hiddenCats: Set<String> { didSet { d.set(Array(hiddenCats), forKey: "home.hiddenCats") } }
+    @Published var showSearch: Bool { didSet { d.set(showSearch, forKey: "home.showSearch") } }   // b84 home search bar
 
     init() {
         order = (d.array(forKey: "home.order") as? [String]) ?? []
@@ -134,6 +135,7 @@ final class HomeLayout: ObservableObject {
         grouped = d.object(forKey: "home.grouped") as? Bool ?? true
         catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
         hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
+        showSearch = d.object(forKey: "home.showSearch") as? Bool ?? true
     }
 
     /// v3.8: after a settings restore from the account.
@@ -146,6 +148,7 @@ final class HomeLayout: ObservableObject {
         grouped = d.object(forKey: "home.grouped") as? Bool ?? true
         catOrder = (d.array(forKey: "home.catOrder") as? [String]) ?? []
         hiddenCats = Set((d.array(forKey: "home.hiddenCats") as? [String]) ?? [])
+        showSearch = d.object(forKey: "home.showSearch") as? Bool ?? true
     }
 
     /// Every tile available in this build + downloaded content, in default order (flags can switch built-ins off).
@@ -257,7 +260,7 @@ final class HomeLayout: ObservableObject {
 
     func reset() {
         order = []; hidden = []; hiddenCards = []; topCard = nil
-        grouped = true; catOrder = []; hiddenCats = []
+        grouped = true; catOrder = []; hiddenCats = []; showSearch = true
     }
 }
 
@@ -285,6 +288,7 @@ struct HomeCustomizeView: View {
             } header: { Text(L("البطاقات")) }
 
             Section {
+                Toggle(L("شريط بحث الأزرار"), isOn: Binding(get: { layout.showSearch }, set: { layout.showSearch = $0 }))
                 Toggle(L("عرض كل الأزرار بدون تصنيفات"), isOn: Binding(get: { !layout.grouped }, set: { layout.grouped = !$0 }))
             } footer: { Text(L("المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها.")) }
 

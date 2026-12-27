@@ -3423,5 +3423,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Ayetekê hilbijêre</string>
 	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
 	<string>Di vîdyoyê de ayet bi dengê xwendevanê hilbijartî tê xwendin.</string>
+	<key>ابحث عن زر…</key>
+	<string>Li bişkokekê bigere…</string>
+	<key>شريط بحث الأزرار</key>
+	<string>Bara lêgerîna bişkokan</string>
+	<key>مسح</key>
+	<string>Paqij bike</string>
 </dict>
 </plist>

@@ -3423,5 +3423,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>Choose a Verse</string>
 	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
 	<string>In the video the verse is recited by the chosen reciter.</string>
+	<key>ابحث عن زر…</key>
+	<string>Search for a button…</string>
+	<key>شريط بحث الأزرار</key>
+	<string>Button search bar</string>
+	<key>مسح</key>
+	<string>Clear</string>
 </dict>
 </plist>

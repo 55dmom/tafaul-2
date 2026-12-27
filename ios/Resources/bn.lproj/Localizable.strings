@@ -3183,5 +3183,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>আয়াত বেছে নিন</string>
 	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
 	<string>ভিডিওতে নির্বাচিত ক্বারীর কণ্ঠে আয়াতটি তিলাওয়াত করা হবে।</string>
+	<key>ابحث عن زر…</key>
+	<string>বাটন খুঁজুন…</string>
+	<key>شريط بحث الأزرار</key>
+	<string>বাটন সার্চ বার</string>
+	<key>مسح</key>
+	<string>মুছুন</string>
 </dict>
 </plist>

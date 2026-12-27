@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,6 +107,7 @@ object HomeLayout {
     )
     val categorized: Set<String> get() = (pinned + categories.flatMap { it.tiles }).toSet()
     var grouped: Boolean get() = Prefs.bool("home.grouped", true); set(v) = Prefs.setBool("home.grouped", v)
+    var showSearch: Boolean get() = Prefs.bool("home.showSearch", true); set(v) = Prefs.setBool("home.showSearch", v)   // b84
     var catOrder: List<String> get() = Prefs.strList("home.catOrder"); set(v) = Prefs.setStrList("home.catOrder", v)
     var hiddenCats: Set<String> get() = Prefs.strList("home.hiddenCats").toSet(); set(v) = Prefs.setStrList("home.hiddenCats", v.toList())
     fun orderedCategories(): List<HomeCategory> {
@@ -184,7 +188,7 @@ object HomeLayout {
         topCard?.let { t -> if (l.remove(t)) l.add(0, t) }
         return l
     }
-    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard"); remove("home.grouped"); remove("home.catOrder"); remove("home.hiddenCats") }) }
+    fun reset() { Prefs.batch({ remove("home.order"); remove("home.hidden"); remove("home.hiddenCards"); remove("home.topCard"); remove("home.grouped"); remove("home.catOrder"); remove("home.hiddenCats"); remove("home.showSearch") }) }
 
     fun open(id: String) {
         when (id) {
@@ -420,6 +424,91 @@ fun verseFull() = Sheets.show {
 
 @Composable
 internal fun FeatureGrid() {
+    Prefs.watch()
+    var searchQ by remember { mutableStateOf("") }   // b84 (Marco): home search
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (HomeLayout.showSearch) HomeSearchBar(searchQ) { searchQ = it }
+        if (searchQ.isNotBlank()) {
+            HomeSearchSuggestions(searchQ, onDone = { searchQ = "" })
+        } else {
+            FeatureGridBody()
+        }
+    }
+}
+
+@Composable
+private fun HomeSearchBar(q: String, onQ: (String) -> Unit) {
+    val t = tt()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(q, onQ, Modifier.weight(1f), singleLine = true,
+            placeholder = { Txt(L("ابحث عن زر…"), size = 14.sp) },
+            leadingIcon = { PIcon("magnifying-glass", t.fg.copy(alpha = 0.55f), 18.dp) },
+            trailingIcon = if (q.isNotEmpty()) {
+                { Box(Modifier.clickable { onQ("") }.padding(6.dp)) { PIcon("x-circle", t.fg.copy(alpha = 0.45f), 18.dp) } }
+            } else null,
+            shape = RoundedCornerShape(16.dp))
+        if (q.isNotEmpty()) TextButton(onClick = { onQ("") }) { Txt(L("إلغاء"), size = 14.sp, weight = FontWeight.Bold) }
+    }
+}
+
+private val homeSearchKeywords = mapOf(
+    "tasbeeh" to "مسبحة استغفار تسبيح ذكر", "mushaf" to "قرآن مصحف سورة آية",
+    "story" to "ستوري بطاقة آية صورة فيديو", "prayer" to "صلاة مواقيت أذان",
+    "calendar" to "تقويم هجري ميلادي يمني تاريخ", "qibla" to "قبلة اتجاه كعبة",
+    "asma" to "أسماء الله الحسنى", "adhkar" to "أذكار صباح مساء نوم",
+    "duas" to "دعاء أدعية", "hifz" to "حفظ تحفيظ", "khatma" to "ختمة قرآن",
+    "wird" to "ورد قراءة", "settings" to "إعدادات ثيم لغة", "notes" to "ملاحظات",
+    "habits" to "عادات", "quit" to "إقلاع ترك", "favorites" to "مفضلة",
+    "poems" to "شعر أبيات", "kids" to "أطفال", "fasting" to "صيام صوم",
+    "occasions" to "مناسبات رمضان عيد", "gratitude" to "نعم شكر امتنان",
+    "widget_design" to "ويدجت أداة", "contact" to "تيليجرام قناة تواصل")
+
+/** b84: suggestions from the first letter over every tile + category (hidden too);
+ *  tap opens the tile directly. Tolerant of hamzas/diacritics. */
+@Composable
+private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
+    val packs = HomeLayout.packTiles().associateBy { it.id }
+    val nq = MushafSearch.norm(q.trim()).lowercase()
+    if (nq.isEmpty()) return
+    val cats = HomeLayout.orderedCategories().filter {
+        MushafSearch.norm(L(it.titleKey)).lowercase().contains(nq) }
+    val tiles = HomeLayout.ordered().withIndex().mapNotNull { (idx, id) ->
+        val title = HomeLayout.builtin(id)?.let { if (id == "contact") NavCfg.contactTitle() else L(it.titleKey) }
+            ?: packs[id]?.title ?: id
+        val cat = HomeLayout.categories.firstOrNull { id in it.tiles }?.let { L(it.titleKey) } ?: ""
+        val hay = MushafSearch.norm(title).lowercase() + " " + MushafSearch.norm(cat).lowercase() +
+            " " + MushafSearch.norm(homeSearchKeywords[id] ?: "") + " " + id
+        if (!hay.contains(nq)) null
+        else Triple(when {
+            MushafSearch.norm(title).lowercase().startsWith(nq) -> 0
+            MushafSearch.norm(title).lowercase().contains(nq) -> 1
+            else -> 2
+        }, idx, id)
+    }.sortedWith(compareBy({ it.first }, { it.second })).take(8).map { it.third }
+    if (tiles.isEmpty() && cats.isEmpty()) {
+        Txt(L("لا توجد نتائج"), Modifier.fillMaxWidth().padding(vertical = 14.dp),
+            size = 14.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (c in cats) CategoryHeader(c, false) {
+            HomeLayout.grouped = true; Prefs.setStr("cat.open", c.id); onDone()
+        }
+        for (id in tiles) {
+            val b = HomeLayout.builtin(id); val pk = packs[id]
+            when {
+                b != null -> HomeTile(id, if (id == "contact") NavCfg.contactTitle() else L(b.titleKey),
+                    b.icon, b.color, tileSubtitle(id), Modifier.fillMaxWidth()) { onDone(); HomeLayout.open(id) }
+                pk != null -> HomeTile(id, pk.title, pk.icon, pk.color, pk.subtitle,
+                    Modifier.fillMaxWidth()) { onDone(); pk.onClick() }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun FeatureGridBody() {
     val packs = HomeLayout.packTiles().associateBy { it.id }
     @Composable
     fun tileCell(id: String, modifier: Modifier) {

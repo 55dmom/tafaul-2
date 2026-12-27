@@ -355,8 +355,122 @@ struct FeatureGrid: View {
     @ObservedObject private var newB = NewBadges.shared              // v5.2 b53: «جديد» pills
 
     @AppStorage("cat.open") private var openCatId = "quran"   // b77: accordion, last open category
+    @StateObject private var searchQ = Box("")                  // b84: home search (Marco)
 
     var body: some View {
+        VStack(spacing: 10) {
+            if layout.showSearch { searchBar }
+            if !searchQ.v.trimmingCharacters(in: .whitespaces).isEmpty {
+                searchSuggestions
+            } else {
+                gridBody
+            }
+        }
+    }
+
+    /// b84 (Marco): instant search over every tile + category (hidden ones too),
+    /// suggestions from the first letter, tap opens the tile directly.
+    private var searchBar: some View {
+        let fg = Palette.fg(dark: scheme == .dark)
+        return HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).opacity(0.55)
+            TextField(L("ابحث عن زر…"), text: Binding(get: { searchQ.v }, set: { searchQ.v = $0 }))
+                .font(.system(size: 15, weight: .semibold))
+                .autocorrectionDisabled()
+            if !searchQ.v.isEmpty {
+                Button { searchQ.v = "" } label: {
+                    Image(systemName: "xmark.circle.fill").font(.system(size: 16)).opacity(0.45)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L("مسح"))
+                Button { searchQ.v = "" } label: {
+                    Text(verbatim: L("إلغاء")).font(.system(size: 14, weight: .bold))
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .foregroundStyle(fg)
+        .padding(.horizontal, 14).frame(height: 50)
+        .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white.opacity(0.94),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.14 : 0.08), lineWidth: 1))
+    }
+
+    private static let searchKeywords: [String: String] = [
+        "tasbeeh": "مسبحة استغفار تسبيح ذكر", "mushaf": "قرآن مصحف سورة آية",
+        "story": "ستوري بطاقة آية صورة فيديو", "prayer": "صلاة مواقيت أذان",
+        "calendar": "تقويم هجري ميلادي يمني تاريخ", "qibla": "قبلة اتجاه كعبة",
+        "asma": "أسماء الله الحسنى", "adhkar": "أذكار صباح مساء نوم",
+        "duas": "دعاء أدعية", "hifz": "حفظ تحفيظ", "khatma": "ختمة قرآن",
+        "wird": "ورد قراءة", "settings": "إعدادات ثيم لغة", "notes": "ملاحظات",
+        "habits": "عادات", "quit": "إقلاع ترك", "favorites": "مفضلة",
+        "poems": "شعر أبيات", "kids": "أطفال", "fasting": "صيام صوم",
+        "occasions": "مناسبات رمضان عيد", "gratitude": "نعم شكر امتنان",
+        "widget_design": "ويدجت أداة", "contact": "تيليجرام قناة تواصل",
+    ]
+
+    private func normSearch(_ t: String) -> String {
+        MushafSearch.norm(t).lowercased()
+    }
+
+    private var searchTileResults: [String] {
+        let q = normSearch(searchQ.v.trimmingCharacters(in: .whitespaces))
+        guard !q.isEmpty else { return [] }
+        let scored: [(Int, Int, String)] = layout.ordered(remote).enumerated().compactMap { idx, id in
+            let title = BuiltinTile.get(id)?.title()
+                ?? remote.ui.tiles.first(where: { "s:" + $0.id == id })?.title.text ?? id
+            let cat = HomeCategory.all.first { $0.tiles.contains(id) }?.title ?? ""
+            let hay = normSearch(title) + " " + normSearch(cat) + " "
+                + normSearch(Self.searchKeywords[id] ?? "") + " " + id
+            guard hay.contains(q) else { return nil }
+            let score = normSearch(title).hasPrefix(q) ? 0 : normSearch(title).contains(q) ? 1 : 2
+            return (score, idx, id)
+        }
+        return scored.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.prefix(8).map(\.2)
+    }
+
+    private var searchCatResults: [HomeCategory] {
+        let q = normSearch(searchQ.v.trimmingCharacters(in: .whitespaces))
+        guard !q.isEmpty else { return [] }
+        return layout.orderedCategories().filter { normSearch($0.title).contains(q) }
+    }
+
+    @ViewBuilder private var searchSuggestions: some View {
+        let tiles = searchTileResults
+        let cats = searchCatResults
+        if tiles.isEmpty && cats.isEmpty {
+            Text(verbatim: L("لا توجد نتائج")).font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 14)
+        } else {
+            VStack(spacing: 8) {
+                ForEach(cats) { c in
+                    Button {
+                        layout.grouped = true
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { openCatId = c.id }
+                        searchQ.v = ""
+                    } label: {
+                        HStack(spacing: 10) {
+                            SafeSymbol56(name: c.icon, size: 17).frame(width: 34, height: 34)
+                                .tileStyle56(c.color, radius: 10)
+                            Text(verbatim: c.title).font(.system(size: 15, weight: .bold)).lineLimit(1)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).opacity(0.45)
+                        }
+                        .foregroundStyle(Palette.fg(dark: scheme == .dark))
+                        .padding(.horizontal, 14).frame(height: 56)
+                        .glassCapsule(interactive: true)
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+                ForEach(tiles, id: \.self) { id in
+                    tileView(id, plain: true, wrap: { action in searchQ.v = ""; action() })
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var gridBody: some View {
         let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         if layout.grouped {
             // b77 accordion (Marco): pinned tiles, then each category a full-width strip;

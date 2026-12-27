@@ -3423,5 +3423,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>ئایەت هەڵبژێرە</string>
 	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
 	<string>لە ڤیدیۆکەدا ئایەتەکە بە دەنگی قورئانخوێنی هەڵبژێردراو دەخوێنرێتەوە.</string>
+	<key>ابحث عن زر…</key>
+	<string>بەدوای دوگمەیەک بگەڕێ…</string>
+	<key>شريط بحث الأزرار</key>
+	<string>شریتی گەڕانی دوگمەکان</string>
+	<key>مسح</key>
+	<string>پاککردنەوە</string>
 </dict>
 </plist>

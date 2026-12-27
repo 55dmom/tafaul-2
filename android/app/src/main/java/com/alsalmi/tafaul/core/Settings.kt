@@ -351,6 +351,8 @@ fun HomeCustomizeScreen() {
         }
         SectionTitle(L("التصنيفات"))
         SettingsCard {
+            ToggleRow(L("شريط بحث الأزرار"), HomeLayout.showSearch, { HomeLayout.showSearch = it }, icon = "magnifying-glass", iconColor = "teal")
+            Hr()
             ToggleRow(L("عرض كل الأزرار بدون تصنيفات"), !HomeLayout.grouped, { HomeLayout.grouped = !it }, icon = "squares-four", iconColor = "teal")
         }
         Footnote(L("المصحف وبطاقة ستوري بارزان دائماً، وبقية الأزرار داخل تصنيفاتها."))

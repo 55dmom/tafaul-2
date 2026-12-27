@@ -3183,5 +3183,11 @@ Android: https://t.me/tafaulapp/24</string>
 	<string>آیت منتخب کریں</string>
 	<key>في الفيديو تُتلى الآية بصوت القارئ المختار.</key>
 	<string>ویڈیو میں آیت منتخب قاری کی آواز میں پڑھی جائے گی۔</string>
+	<key>ابحث عن زر…</key>
+	<string>بٹن تلاش کریں…</string>
+	<key>شريط بحث الأزرار</key>
+	<string>بٹن تلاش بار</string>
+	<key>مسح</key>
+	<string>صاف کریں</string>
 </dict>
 </plist>
