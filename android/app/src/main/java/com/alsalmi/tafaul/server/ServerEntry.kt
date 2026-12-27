@@ -143,7 +143,11 @@ object Remote {
             Backend.main {
                 fetchSettled = true
                 if (cfg != null) {
+                    val oldFlags = config.value.flags
                     config.value = cfg; removeUnpublished(cfg); rebuildUI()
+                    // b89: dashboard Ramadan/suhur switches apply as soon as a fresh config lands
+                    if (oldFlags["suhur_enabled"] != cfg.flags["suhur_enabled"]) runCatching { Ramadan87.scheduleSuhur() }
+                    if (oldFlags["ramadan_mode_enabled"] != cfg.flags["ramadan_mode_enabled"]) runCatching { Ramadan87.check() }
                     if (IqamaOffsets.save(cfg.iqama)) runCatching { WGlance.refreshNow(App.ctx) }     // v4.5: iqama minutes → card + widgets
                 }
                 evaluate()

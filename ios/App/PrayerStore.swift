@@ -448,7 +448,7 @@ enum Notifications {
     static var anyOn: Bool {
         let r = Reminders.shared
         return AdhanSettings.on || PrayerStore.shared.checkReminders || r.morningOn || r.eveningOn || r.nightOn || r.fridayOn
-            || (HomeLayout.shared.suhurOn && Hijri.isRamadan(Date()))
+            || (HomeLayout.shared.suhurOn && Remote.shared.flag("suhur_enabled") && Hijri.isRamadan(Date()))   // b89: dashboard can stop suhur for everyone
             || PrayerStore.shared.fastReminders || HabitStore.shared.remindOn
             || (KhatmaStore.shared.remindOn && KhatmaStore.shared.active) || GratitudeStore.shared.remindOn || DailyGoalsStore.shared.remindOn
     }
@@ -674,7 +674,7 @@ enum Notifications {
 
         // b87 (Marco): suhur has its own time before Fajr — Ramadan days only, never outside Ramadan
         // (preview does not schedule a real notification). Next 14 Ramadan days, counted in the budget.
-        if HomeLayout.shared.suhurOn {
+        if HomeLayout.shared.suhurOn && Remote.shared.flag("suhur_enabled") {   // b89
             var n = 0
             for day in 0..<32 where n < 14 {
                 guard let date = cal.date(byAdding: .day, value: day, to: today),

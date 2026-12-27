@@ -243,8 +243,13 @@ final class HomeLayout: ObservableObject {
         categoryTiles(c, r).filter { SafeMode.active || !hidden.contains($0) }
     }
     func visibleCategories(_ r: Remote) -> [HomeCategory] {
-        orderedCategories().filter { (SafeMode.active || !hiddenCats.contains($0.id)) && !visibleCategoryTiles($0, r).isEmpty }
+        orderedCategories().filter { r.flag("show_cat_" + $0.id) && (SafeMode.active || !hiddenCats.contains($0.id)) && !visibleCategoryTiles($0, r).isEmpty }
     }
+    // b89: dashboard switches for Home additions (no flag row = shown, so nothing breaks pre-publish)
+    func searchOn(_ r: Remote) -> Bool { showSearch && r.flag("show_search") }
+    func recentOn(_ r: Remote) -> Bool { showRecent && r.flag("show_recent") }
+    func favoritesSectionOn(_ r: Remote) -> Bool { r.flag("show_favorites_section") }
+    func categoryOn(_ c: HomeCategory, _ r: Remote) -> Bool { r.flag("show_cat_" + c.id) }
     func pinnedTiles(_ r: Remote) -> [String] {
         // User order (customization) controls pinned order; hidden tiles stay hidden.
         visibleTiles(r).filter { HomeCategory.pinned.contains($0) }
@@ -346,20 +351,22 @@ final class HomeLayout: ObservableObject {
     }
     var isRamadanNow: Bool { Hijri.isRamadan(Date()) }
     var ramadanEffective: Bool { ramadanPreview || (ramadanAuto && isRamadanNow) }
+    /// b89: the dashboard can stop Ramadan mode (and its card) for everyone.
+    func ramadanEffective(_ r: Remote) -> Bool { r.flag("ramadan_mode_enabled") && ramadanEffective }
     var ramadanDay: Int { Hijri.calendar().component(.day, from: Date()) }
 
     /// Applies/restores the Ramadan layout. Safe to call on every Home/panel appearance:
     /// it only writes when the effective state actually changed since last time.
     func ramadanCheck(_ r: Remote) {
         let applied = d.bool(forKey: "ramadan.applied")
-        if ramadanEffective && !applied {
+        if ramadanEffective(r) && !applied {
             let snap: [String: Any] = ["order": order, "hidden": Array(hidden), "hiddenCats": Array(hiddenCats),
                                        "catOrder": catOrder, "grouped": grouped, "showSearch": showSearch]
             d.set(snap, forKey: "ramadan.savedLayout")
             d.set(true, forKey: "ramadan.applied")
             presetRamadan(r)
             Notifications.reschedule()
-        } else if !ramadanEffective && applied {
+        } else if !ramadanEffective(r) && applied {
             if let snap = d.dictionary(forKey: "ramadan.savedLayout") {
                 order = snap["order"] as? [String] ?? []
                 hidden = Set(snap["hidden"] as? [String] ?? [])

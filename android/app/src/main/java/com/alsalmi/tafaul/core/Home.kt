@@ -146,7 +146,12 @@ object HomeLayout {
     }
     fun categoryTiles(c: HomeCategory): List<String> = ordered().filter { it in c.tiles }
     fun visibleCategoryTiles(c: HomeCategory): List<String> = categoryTiles(c).filter { it !in hidden }
-    fun visibleCategories(): List<HomeCategory> = orderedCategories().filter { it.id !in hiddenCats && visibleCategoryTiles(it).isNotEmpty() }
+    fun visibleCategories(): List<HomeCategory> = orderedCategories().filter { categoryOn(it) && it.id !in hiddenCats && visibleCategoryTiles(it).isNotEmpty() }
+    // b89: dashboard switches for Home additions (no flag row = shown, so nothing breaks pre-publish)
+    fun searchOn(): Boolean = showSearch && Remote.flag("show_search")
+    fun recentOn(): Boolean = showRecent && Remote.flag("show_recent")
+    fun favoritesSectionOn(): Boolean = Remote.flag("show_favorites_section")
+    fun categoryOn(c: HomeCategory): Boolean = Remote.flag("show_cat_" + c.id)
     fun pinnedTiles(): List<String> = visibleTiles().filter { it in pinned }   // user order controls pinned order
     fun uncategorizedTiles(): List<String> = visibleTiles().filter { it !in categorized }
     fun moveCategory(id: String, delta: Int) {
@@ -252,7 +257,7 @@ object Ramadan87 {
     var suhurSound: String get() = Prefs.str("suhur.sound") ?: "default"; set(v) { Prefs.setStr("suhur.sound", v); scheduleSuhur() }
     fun isRamadan(now: Long = System.currentTimeMillis()) = PrayerApi.hijri(now).second == 9
     fun ramadanDay(now: Long = System.currentTimeMillis()) = PrayerApi.hijri(now).third
-    val effective: Boolean get() = preview || (auto && isRamadan())
+    val effective: Boolean get() = Remote.flag("ramadan_mode_enabled") && (preview || (auto && isRamadan()))   // b89: dashboard can stop Ramadan mode for everyone
 
     /** Applies/restores the Ramadan layout; only writes when the effective state changed. */
     fun check() {
@@ -287,7 +292,7 @@ object Ramadan87 {
     fun scheduleSuhur() {
         runCatching {
             Reminders.cancelPrefix("suhur.")
-            if (!suhurOn) return
+            if (!suhurOn || !Remote.flag("suhur_enabled")) return   // b89: dashboard can stop suhur for everyone
             val now = System.currentTimeMillis()
             var n = 0
             for (day in 0..32) {
@@ -569,7 +574,7 @@ internal fun FeatureGrid() {
         if (Ramadan87.effective) RamadanCard()
         // b88 (Marco): tapping search opens its own page (sheet), bar at the top,
         // cancel in the corner, swipe down to close back to Home.
-        if (HomeLayout.showSearch) HomeSearchBar { Sheets.show { HomeSearchPage() } }
+        if (HomeLayout.searchOn()) HomeSearchBar { Sheets.show { HomeSearchPage() } }
         FeatureGridBody()
     }
 }
@@ -639,7 +644,7 @@ private fun HomeSearchSuggestions(q: String, onDone: () -> Unit) {
     val nq = MushafSearch.norm(q.trim()).lowercase()
     if (nq.isEmpty()) return
     val cats = HomeLayout.orderedCategories().filter {
-        MushafSearch.norm(L(it.titleKey)).lowercase().contains(nq) }
+        HomeLayout.categoryOn(it) && MushafSearch.norm(L(it.titleKey)).lowercase().contains(nq) }
     val tiles = HomeLayout.ordered().withIndex().mapNotNull { (idx, id) ->
         val title = HomeLayout.builtin(id)?.let { if (id == "contact") NavCfg.contactTitle() else L(it.titleKey) }
             ?: packs[id]?.title ?: id
@@ -791,7 +796,7 @@ private fun RamadanButton(title: String, icon: String, modifier: Modifier, onCli
 /** b86: favorites (star) pinned on top, then last opened — same tiles, same destinations. */
 @Composable
 private fun TopSections(visible: List<String>, tileCell: @Composable (String) -> Unit) {
-    val fav = HomeLayout.favTiles.distinct().filter { it in visible }   // b88: never twice
+    val fav = if (HomeLayout.favoritesSectionOn()) HomeLayout.favTiles.distinct().filter { it in visible } else emptyList()   // b88: never twice · b89: dashboard can hide the section
     if (fav.isNotEmpty()) {
         HomeSectionLabel(L("المفضلة"), "star")
         for (row in fav.chunked(2)) {
@@ -801,7 +806,7 @@ private fun TopSections(visible: List<String>, tileCell: @Composable (String) ->
             }
         }
     }
-    if (HomeLayout.showRecent) {
+    if (HomeLayout.recentOn()) {
         val recent = HomeLayout.recentTiles.distinct().filter { it in visible && it !in fav }.take(4)
         if (recent.isNotEmpty()) {
             HomeSectionLabel(L("آخر أزرار فُتحت"), "clock-counter-clockwise")
@@ -845,12 +850,12 @@ internal fun FeatureGridBody() {
         // b85: one snapshot per recompose (no repeated ordered()/JSON walks per category),
         // so a panel change reflects on Home immediately.
         val visibleAll = HomeLayout.visibleTiles()
-        val topIds = HomeLayout.favTiles.toSet() + if (HomeLayout.showRecent)
+        val topIds = (if (HomeLayout.favoritesSectionOn()) HomeLayout.favTiles.toSet() else emptySet()) + if (HomeLayout.recentOn())
             HomeLayout.recentTiles.distinct().filter { it in visibleAll && it !in HomeLayout.favTiles }.take(4) else emptyList()
         val visible = visibleAll.filter { it !in topIds }   // b88: favorites/recent on top only, never twice
         val hiddenCats = HomeLayout.hiddenCats
         val cats = HomeLayout.orderedCategories().mapNotNull { c ->
-            if (c.id in hiddenCats) null
+            if (!HomeLayout.categoryOn(c) || c.id in hiddenCats) null
             else visible.filter { it in c.tiles }.takeIf { it.isNotEmpty() }?.let { c to it }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -888,7 +893,7 @@ internal fun FeatureGridBody() {
         val visibleAll = HomeLayout.visibleTiles()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             TopSections(visibleAll) { id -> tileCell(id, Modifier.weight(1f)) }
-            val topIds = HomeLayout.favTiles.toSet() + if (HomeLayout.showRecent)
+            val topIds = (if (HomeLayout.favoritesSectionOn()) HomeLayout.favTiles.toSet() else emptySet()) + if (HomeLayout.recentOn())
                 HomeLayout.recentTiles.distinct().filter { it in visibleAll && it !in HomeLayout.favTiles }.take(4) else emptyList()
             for (row in visibleAll.filter { it !in topIds }.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -362,8 +362,8 @@ struct FeatureGrid: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if layout.ramadanEffective { ramadanCard }
-            if layout.showSearch { searchBar }
+            if layout.ramadanEffective(remote) { ramadanCard }
+            if layout.searchOn(remote) { searchBar }
             gridBody
         }
         .sheet(isPresented: $showSearchPage.v) { searchPage }
@@ -594,7 +594,7 @@ struct FeatureGrid: View {
     private var searchCatResults: [HomeCategory] {
         let q = normSearch(searchQ.v.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else { return [] }
-        return layout.orderedCategories().filter { normSearch($0.title).contains(q) }
+        return layout.orderedCategories().filter { layout.categoryOn($0, remote) && normSearch($0.title).contains(q) }
     }
 
     @ViewBuilder private var searchSuggestions: some View {
@@ -661,14 +661,14 @@ struct FeatureGrid: View {
 
     /// b86: favorites (star) pinned on top, then last opened — same tiles, same destinations.
     @ViewBuilder private func topSections(_ visible: [String], _ cols: [GridItem]) -> some View {
-        let fav = Array(NSOrderedSet(array: layout.favTiles.filter { visible.contains($0) })) as! [String]   // b88: never twice
+        let fav = layout.favoritesSectionOn(remote) ? Array(NSOrderedSet(array: layout.favTiles.filter { visible.contains($0) })) as! [String] : []   // b88: never twice · b89: dashboard can hide the section
         if !fav.isEmpty {
             sectionLabel(L("المفضلة"), "star.fill", .yellow)
             LazyVGrid(columns: cols, spacing: 10) {
                 ForEach(fav, id: \.self) { id in tileView(id).contextMenu { tileMenu(id) } }
             }
         }
-        if layout.showRecent {
+        if layout.recentOn(remote) {
             let recent = Array((Array(NSOrderedSet(array: layout.recentTiles)) as! [String]).filter { visible.contains($0) && !fav.contains($0) }.prefix(4))
             if !recent.isEmpty {
                 sectionLabel(L("آخر أزرار فُتحت"), "clock.arrow.circlepath", .gray)
@@ -696,11 +696,11 @@ struct FeatureGrid: View {
             // b85: one snapshot of the visible tiles per render (no repeated ordered() walks),
             // so a panel change reflects on Home in the same frame.
             let visibleAll = layout.visibleTiles(remote)
-            let topIds = Set(layout.favTiles).union(layout.showRecent ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
+            let topIds = (layout.favoritesSectionOn(remote) ? Set(layout.favTiles) : []).union(layout.recentOn(remote) ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
             let visible = visibleAll.filter { !topIds.contains($0) }   // b88: favorites/recent on top only, never twice (المصحف)
             let pinned = visible.filter { HomeCategory.pinned.contains($0) }
             let cats: [(HomeCategory, [String])] = layout.orderedCategories().compactMap { c in
-                guard SafeMode.active || !layout.hiddenCats.contains(c.id) else { return nil }
+                guard layout.categoryOn(c, remote), SafeMode.active || !layout.hiddenCats.contains(c.id) else { return nil }
                 let tiles = visible.filter { c.tiles.contains($0) }
                 return tiles.isEmpty ? nil : (c, tiles)
             }
@@ -742,7 +742,7 @@ struct FeatureGrid: View {
             .animation(.spring(response: 0.45, dampingFraction: 0.82), value: openCatId)
         } else {
             let visibleAll = layout.visibleTiles(remote)
-            let topIds = Set(layout.favTiles).union(layout.showRecent ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
+            let topIds = (layout.favoritesSectionOn(remote) ? Set(layout.favTiles) : []).union(layout.recentOn(remote) ? Array(layout.recentTiles.filter { visibleAll.contains($0) && !layout.favTiles.contains($0) }.prefix(4)) : [])
             let rest = visibleAll.filter { !topIds.contains($0) }   // b88: no duplicate under favorites/recent
             VStack(spacing: 10) {
                 topSections(visibleAll, cols)

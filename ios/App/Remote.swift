@@ -289,6 +289,9 @@ final class Remote: ObservableObject {
     @Published private(set) var config = RemoteConfig() {
         didSet {   // v4.5: the dashboard's iqama minutes → shared with the widget
             if IqamaOffsets.save(config.iqama) { WidgetReload.all() }
+            // b89: dashboard Ramadan/suhur switches apply as soon as a fresh config lands
+            if oldValue.flags["suhur_enabled"] != config.flags["suhur_enabled"] { Notifications.reschedule() }
+            if oldValue.flags["ramadan_mode_enabled"] != config.flags["ramadan_mode_enabled"] { HomeLayout.shared.ramadanCheck(self) }
         }
     }
     /// The home banner for this session (an info/update message), nil when closed.

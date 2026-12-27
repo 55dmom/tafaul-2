@@ -130,21 +130,34 @@ const CATALOG = {
   tiles: [
     ["contact","تواصل معنا","bubble.left.and.bubble.right.fill","💬","green"],
     ["report","التقرير الشهري","chart.bar.fill","📊","teal"],["prayer","مواقيت الصلاة","clock.fill","🕌","indigo"],["adhkar","الأذكار","book.closed.fill","📘","green"],
-    ["mushaf","المصحف","book.fill","📖","mushaf"],["khatma","ختمتي","book.circle.fill","📗","khatma"],["countries","الدول (نسبة المستخدمين)","globe.europe.africa.fill","🌍","blue"],["tasbeeh","المسبحة والاستغفار","circle.hexagongrid.fill","📿","orange"],
+    ["mushaf","المصحف","book.fill","📖","mushaf"],["story","بطاقة ستوري","sparkles","✨","purple"],["khatma","ختمتي","book.circle.fill","📗","khatma"],["countries","الدول (نسبة المستخدمين)","globe.europe.africa.fill","🌍","blue"],["tasbeeh","المسبحة والاستغفار","circle.hexagongrid.fill","📿","orange"],["zad","زاد اليوم","sun.horizon.fill","🌅","orange"],["asma","أسماء الله الحسنى","circle.dotted","۞","red"],["wird","الورد اليومي","text.book.closed.fill","📗","green"],["hifz","وضع الحفظ","brain","🧠","teal"],["kids","وضع الأطفال","balloon.fill","🎈","pink"],["dal","الدال على الخير","link.circle.fill","🔗","blue"],
     ["qibla","القبلة","location.north.line.fill","🧭","brown"],["quit","الإقلاع","leaf.fill","🍃","mint"],["duas","دعائي","hands.and.sparkles.fill","🤲","cyan"],
-    ["habits","عاداتي","checklist","✅","pink"],["daily_goals","هدف اليوم","target","🎯","green"],["gratitude","نِعم اليوم","sparkles","✨","orange"],
+    ["habits","عاداتي","checklist","✅","pink"],["daily_goals","هدف اليوم","target","🎯","green"],["gratitude","نِعم اليوم","sparkles","✨","orange"],["calendar","التقويم","calendar","🗓️","teal"],
     ["occasions","المناسبات","calendar.badge.clock","🗓️","orange"],["challenge","تحدي الأسبوع","flag.checkered","🏁","red"],
     ["fasting","الصيام التطوعي","calendar","📅","purple"],["progress","تقدّمي","gauge.with.dots.needle.67percent","📈","blue"],["poems","أبيات الشعر","text.quote","📜","yellow"],
     ["favorites","المفضلة","star.fill","⭐","yellow"],["widget_design","تصميم الويدجت","square.on.square.squareshape.controlhandles","🧩","purple"],
     ["settings","الإعدادات","gearshape.fill","⚙️","gray"],["notes","ملاحظاتي","note.text","📝","orange"]
-  ].map(([id,name,icon,emoji,color]) => ({ key:"show_"+id, id, name, icon, emoji, color, default: id!=="notes" && id!=="countries",
-       min_app: id==="contact" ? "4.8" : id==="notes" ? "3.9" : id==="countries" ? "4.5" : (["khatma","daily_goals","gratitude"].includes(id) ? "4.1" : "3.7") })),
+  ].map(([id,name,icon,emoji,color]) => ({ key: id==="contact" ? "show_contact_tg" : "show_"+id, id, name, icon, emoji, color, default: id!=="notes" && id!=="countries",
+       min_app: id==="contact" ? "4.8" : id==="notes" ? "3.9" : id==="countries" ? "4.5" : (["story","calendar"].includes(id) ? "5.3" : ["zad","asma","wird","hifz","kids","dal"].includes(id) ? "5.1" : ["khatma","daily_goals","gratitude"].includes(id) ? "4.1" : "3.7") })),
   cards: [
-    ["suggest","شريط الاقتراح"],["prayer_card","بطاقة الصلاة القادمة"],["verse_card","بطاقة العبارة"],["chips","أزرار التصنيفات"],["counter_card","عدّاد المستخدمين (الشارة فوق العنوان)"]
-  ].map(([id,name]) => ({ key:"show_"+id, id, name, default:true, min_app:"3.7" })).concat([
+    ["suggest","شريط الاقتراح"],["prayer_card","بطاقة الصلاة القادمة"],["friday_card","بطاقة يوم الجمعة"],["wird_card","بطاقة الورد اليومي (أندرويد)"],["verse_card","بطاقة العبارة"],["chips","أزرار التصنيفات"],["counter_card","عدّاد المستخدمين (الشارة فوق العنوان)"]
+  ].map(([id,name]) => ({ key:"show_"+id, id, name, default:true, min_app: id==="friday_card"||id==="wird_card" ? "5.1" : "3.7" })).concat([
     { key:"show_moon", id:"moon", name:"حالة القمر (صورة القمر أعلى الرئيسية)", default:true, min_app:"3.10" },
     { key:"glass_default", id:"glass", name:"الزجاج الشفاف (افتراضي)", default:false, min_app:"3.10" },
     { key:"app_icon_follows_theme", id:"app_icon", name:"أيقونة التطبيق تتبع الثيم", default:true, min_app:"3.10" }]),
+  // b89: the six Home categories — show_cat_<id>=false hides the whole category for everyone (no row = shown)
+  categories: [
+    ["quran","القرآن والتلاوة"],["prayer_time","الصلاة والوقت"],["adhkar_dua","الأذكار والدعاء"],
+    ["habits_progress","عاداتي وتقدّمي"],["content","محتوى وفائدة"],["more","الإعدادات والمزيد"]
+  ].map(([id,name]) => ({ key:"show_cat_"+id, id, name, default:true, min_app:"5.3" })),
+  // b89: Home additions + Ramadan switches (no row = shown/on)
+  extras: [
+    { key:"show_search", id:"search", name:"شريط بحث الرئيسية", default:true, min_app:"5.3" },
+    { key:"show_recent", id:"recent", name:"قسم آخر أزرار فُتحت", default:true, min_app:"5.3" },
+    { key:"show_favorites_section", id:"favorites_section", name:"قسم المفضلة أعلى الرئيسية", default:true, min_app:"5.3" },
+    { key:"ramadan_mode_enabled", id:"ramadan_mode", name:"وضع رمضان", default:true, min_app:"5.3" },
+    { key:"suhur_enabled", id:"suhur", name:"تنبيه السحور", default:true, min_app:"5.3" },
+  ],
   themes: [
     {id:"ramadan", name:"رمضان", palette:"midnight", accent:"gold"},
     {id:"eid-fitr", name:"عيد الفطر", palette:"emerald", accent:"gold"},
@@ -191,7 +204,7 @@ function cleanThemes(t){
 const HOME_TILE_IDS = CATALOG.tiles.map(t => t.id);   // the app's default order
 // panel PWA (Nov 3): 5.0/5.1 built-in tiles the 5.1 apps place by home_order (both apps filter the list to tiles they have). Kept only when the
 // saved order names them — never auto-appended — so a saved order from before stays byte-identical in /v1/config; 4.8 clients ignore them.
-const HOME_EXTRA51 = ["zad","asma","wird","hifz","kids","dal"];
+const HOME_EXTRA51 = [];   // b89: every built-in tile (incl. story/calendar/zad/asma/wird/hifz/kids/dal) is in CATALOG.tiles now, so home_order covers all 31
 function normHomeOrder(list){
   // known ids only (unknown ignored, duplicates dropped); every known id missing from the list is appended in default order
   const out = [];

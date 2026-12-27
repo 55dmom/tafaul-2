@@ -38,12 +38,12 @@ async function setFlag(k,on,desc){await call("/flags",{key:k,enabled:!!on,descri
 
 /* ---------------- tiles / features (5.1 apps: Android vc65+ / iOS b52) ---------------- */
 // [id, name, icon, colour, flagKey, default]  — order = the app's own Home list
-const TILES=[["contact","تواصل معنا (تيليجرام)","tg","blue","show_contact_tg",true],["report","التقرير الشهري","chart","teal"],["prayer","مواقيت الصلاة","clock","indigo"],["adhkar","الأذكار","book","green"],["mushaf","المصحف","book","mint"],["khatma","ختمتي","bookmark","teal"],["countries","الدول","globe","blue",null,false],["tasbeeh","المسبحة والاستغفار","beads","orange"],["zad","زاد اليوم","sun","orange"],["asma","أسماء الله الحسنى","dial","red"],["wird","الورد اليومي","bookmark","green"],["hifz","وضع الحفظ","head","teal"],["kids","وضع الأطفال","balloon","pink"],["dal","الدال على الخير","share","blue"],["qibla","القبلة","compass","brown"],["quit","الإقلاع","leaf","mint"],["duas","دعائي","heart","cyan"],["habits","عاداتي","list","pink"],["daily_goals","هدف اليوم","target","green"],["gratitude","نِعم اليوم","gift","orange"],["occasions","المناسبات","cal","orange"],["challenge","تحدي الأسبوع","flag","red"],["fasting","الصيام التطوعي","cal","purple"],["progress","تقدّمي","gauge","blue"],["poems","أبيات الشعر","quote","yellow"],["favorites","المفضلة","bookmark","yellow"],["widget_design","تصميم الويدجت","widget","purple"],["settings","الإعدادات","gear","gray"],["notes","ملاحظاتي","note","orange",null,false]]
+const TILES=[["contact","تواصل معنا (تيليجرام)","tg","blue","show_contact_tg",true],["report","التقرير الشهري","chart","teal"],["prayer","مواقيت الصلاة","clock","indigo"],["adhkar","الأذكار","book","green"],["mushaf","المصحف","book","mint"],["story","بطاقة ستوري","sun","purple"],["khatma","ختمتي","bookmark","teal"],["countries","الدول","globe","blue",null,false],["tasbeeh","المسبحة والاستغفار","beads","orange"],["zad","زاد اليوم","sun","orange"],["asma","أسماء الله الحسنى","dial","red"],["wird","الورد اليومي","bookmark","green"],["hifz","وضع الحفظ","head","teal"],["kids","وضع الأطفال","balloon","pink"],["dal","الدال على الخير","share","blue"],["qibla","القبلة","compass","brown"],["quit","الإقلاع","leaf","mint"],["duas","دعائي","heart","cyan"],["habits","عاداتي","list","pink"],["daily_goals","هدف اليوم","target","green"],["gratitude","نِعم اليوم","gift","orange"],["calendar","التقويم","cal","teal"],["occasions","المناسبات","cal","orange"],["challenge","تحدي الأسبوع","flag","red"],["fasting","الصيام التطوعي","cal","purple"],["progress","تقدّمي","gauge","blue"],["poems","أبيات الشعر","quote","yellow"],["favorites","المفضلة","bookmark","yellow"],["widget_design","تصميم الويدجت","widget","purple"],["settings","الإعدادات","gear","gray"],["notes","ملاحظاتي","note","orange",null,false]]
   .map(([id,name,icon,col,key,def])=>({id,name,icon,col,key:key||"show_"+id,def:def!==false}));
 const NEW51=["contact","zad","asma","wird","hifz","kids","dal","quit"];
 const TILE={};TILES.forEach(t=>TILE[t.id]=t);
 // every Home tile of the 5.1 apps, in the apps' own default order (iOS HomeLayout.swift BuiltinTile.all = Android core/Home.kt builtins)
-const APP_HOME=["contact","report","prayer","adhkar","mushaf","khatma","countries","tasbeeh","zad","asma","wird","hifz","kids","dal","qibla","quit","duas","habits","daily_goals","gratitude","occasions","challenge","fasting","progress","poems","favorites","widget_design","settings","notes"];
+const APP_HOME=["contact","report","prayer","adhkar","mushaf","story","khatma","countries","tasbeeh","zad","asma","wird","hifz","kids","dal","qibla","quit","duas","habits","daily_goals","gratitude","calendar","occasions","challenge","fasting","progress","poems","favorites","widget_design","settings","notes"];
 function hoMerge(mine,base){const out=mine.slice();base.forEach((id,i)=>{if(out.includes(id))return;let at=-1;for(let j=i-1;j>=0&&at<0;j--)at=out.indexOf(base[j]);if(at>=0)out.splice(at+1,0,id);else out.push(id);});return out;}
 const FEATURES=[
   ["recite_enabled","تلاوة القارئ (العفاسي)","headph","green","صوت القارئ داخل المصحف"],
@@ -63,11 +63,22 @@ const FEATURES=[
 ].map(([key,name,icon,col,hint])=>({key,name,icon,col,hint,def:true}));
 const CARDS=[["suggest","شريط الاقتراح","bulb"],["prayer_card","بطاقة الصلاة القادمة","clock"],["friday_card","بطاقة يوم الجمعة","mosque"],["wird_card","بطاقة الورد اليومي (أندرويد)","bookmark"],["verse_card","بطاقة العبارة","quote"],["chips","أزرار التصنيفات","grid"],["counter_card","شارة عدد المستخدمين","users"],["moon","حالة القمر أعلى الرئيسية","moon"]]
   .map(([id,name,icon])=>({key:"show_"+id,name,icon,def:true}));
+// b89: the six Home categories (show_cat_<id> hides the whole category for everyone; no row = shown)
+const CATS=[["quran","القرآن والتلاوة","book","green"],["prayer_time","الصلاة والوقت","clock","indigo"],["adhkar_dua","الأذكار والدعاء","heart","green"],["habits_progress","عاداتي وتقدّمي","target","orange"],["content","محتوى وفائدة","bulb","teal"],["more","الإعدادات والمزيد","gear","gray"]]
+  .map(([id,name,icon,col])=>({id,key:"show_cat_"+id,name,icon,col,def:true,hint:"إخفاؤه يخفي التصنيف كاملاً عن كل المستخدمين"}));
+// b89: Home additions (no row = shown/on, so nothing breaks before the server is republished)
+const EXTRAS=[
+  {key:"show_search",name:"شريط بحث الرئيسية",icon:"eye",col:"teal",def:true,hint:"شريط «ابحث عن زر…» أعلى الرئيسية"},
+  {key:"show_recent",name:"قسم آخر أزرار فُتحت",icon:"clock",col:"gray",def:true,hint:"آخر الأزرار التي فتحها المستخدم أعلى الرئيسية"},
+  {key:"show_favorites_section",name:"قسم المفضلة أعلى الرئيسية",icon:"bookmark",col:"yellow",def:true,hint:"الأزرار المثبتة بنجمة (زر «المفضلة» نفسه له مفتاحه فوق)"},
+  {key:"ramadan_mode_enabled",name:"وضع رمضان",icon:"moon",col:"purple",def:true,hint:"إطفاؤه يوقف وضع رمضان وبطاقته عند الكل"},
+  {key:"suhur_enabled",name:"تنبيه السحور",icon:"bell",col:"orange",def:true,hint:"إطفاؤه يوقف تنبيه السحور عند الكل"},
+];
 const LOOK=[{key:"glass_default",name:"الزجاج الشفاف (افتراضي)",icon:"layers",def:false},{key:"app_icon_follows_theme",name:"أيقونة التطبيق تتبع الثيم",icon:"palette",def:true},{key:"ramadan_theme",name:"ثيم رمضان (المفتاح القديم)",icon:"moon",def:false}];
 const LINKS=[{p:"telegram_channel_",name:"تيليجرام",icon:"tg",col:"blue",url:h=>"https://t.me/"+h,ph:"tafaulapp"},{p:"instagram_",name:"إنستقرام",icon:"ig",col:"pink",url:h=>"https://www.instagram.com/"+h.replace(/_dot_/g,".")+"/",ph:"tafaulapp"},{p:"youtube_",name:"يوتيوب",icon:"yt",col:"red",url:h=>"https://www.youtube.com/@"+h.replace(/_dot_/g,"."),ph:"tafaulapp"}];
 // flags that belonged to features removed in 5.1 — never shown
 const DEAD=new Set(["stories_enabled"]);
-const KNOWN=()=>new Set([...TILES.map(t=>t.key),...FEATURES.map(f=>f.key),...CARDS.map(c=>c.key),...LOOK.map(l=>l.key),"show_contact"]);
+const KNOWN=()=>new Set([...TILES.map(t=>t.key),...CATS.map(c=>c.key),...EXTRAS.map(c=>c.key),...FEATURES.map(f=>f.key),...CARDS.map(c=>c.key),...LOOK.map(l=>l.key),"show_contact"]);
 
 function swRow(o,cur,extra){return `<div class="row"><span class="ic c-${o.col||"blue"}">${ic(o.icon||"grid")}</span><div class="tx"><b>${esc(o.name)}</b>${o.hint||extra?`<small>${esc(o.hint||"")}${extra||""}</small>`:""}</div><input type="checkbox" class="sw" data-flag="${esc(o.key)}" data-name="${esc(o.name)}" ${cur?"checked":""}></div>`;}
 
@@ -169,7 +180,12 @@ let HO=null,HOdirty=false,TABS=null,TABSdirty=false,NT=null;
 function box(id,icon,col,title,sub,body,open){return `<details class="box" id="${id}"${open?" open":""}><summary><span class="ic c-${col}">${ic(icon)}</span><span class="tx">${title}<small>${sub}</small></span><span class="chev">${ic("chev","s")}</span></summary><div class="bd">${body}</div></details>`;}
 function renderApp(){const keep=new Set($$("#s-app details.box[open]").map(d=>d.id));const first=!$("#s-app").innerHTML;
   const tilesOn=TILES.filter(t=>fl(t.key,t.def)).length;
-  const tiles=`<div class="list">${TILES.map(t=>swRow({...t,col:t.col},fl(t.key,t.def),NEW51.includes(t.id)?`<span class="pill blue" style="margin-top:3px">جديد في 5.1</span>`:"")).join("")}</div>`;
+  const catsOn=CATS.filter(c=>fl(c.key,c.def)).length;
+  const extrasOn=EXTRAS.filter(c=>fl(c.key,c.def)).length;
+  const bulk=`<div class="acts" style="margin:0 0 10px"><button class="btn p" data-bulk="1">إظهار الكل</button><button class="btn" data-bulk="0">إخفاء الكل</button></div><p class="muted small" style="margin:0 0 10px">«الكل» = أزرار الرئيسية والتصنيفات الستة والإضافات تحت، عند كل المستخدمين. إظهار الكل يشمل «الدول» و«ملاحظاتي».</p>`;
+  const tiles=bulk+`<div class="list">${TILES.map(t=>swRow({...t,col:t.col},fl(t.key,t.def),NEW51.includes(t.id)?`<span class="pill blue" style="margin-top:3px">جديد في 5.1</span>`:"")).join("")}</div>`;
+  const cats=`<div class="list">${CATS.map(c=>swRow(c,fl(c.key,c.def))).join("")}</div>`;
+  const extras=`<div class="list">${EXTRAS.map(c=>swRow(c,fl(c.key,c.def))).join("")}</div>`;
   const feats=`<div class="list">${FEATURES.map(f=>swRow(f,fl(f.key,f.def))).join("")}</div>`;
   const cards=`<div class="list">${CARDS.map(c=>swRow({...c,col:"blue"},fl(c.key,c.def))).join("")}${LOOK.map(c=>swRow({...c,col:"purple"},fl(c.key,c.def))).join("")}</div>`;
   // home order: the server orders the tiles it knows (catalog); the 5.1-only tiles keep their place in the app
@@ -222,7 +238,9 @@ function renderApp(){const keep=new Set($$("#s-app details.box[open]").map(d=>d.
    <h3 style="margin-top:18px">المحتوى المنشور</h3><div class="list">${(S.packs||[]).map(p=>`<div class="row"><span class="ic c-${p.published?"green":"gray"}">${ic("layers","s")}</span><div class="tx"><b>${esc((p.titles||{}).ar||p.id)}</b><small>${esc(p.id)} · نسخة ${N(p.version)} · ${p.published?"منشور":"موقوف"}</small></div>
      <button class="mini" data-pa="${p.published?"unpublish":"publish"}" data-id="${esc(p.id)}">${ic(p.published?"pause":"play","s")}</button><button class="mini" data-pa="delete" data-id="${esc(p.id)}" style="color:var(--bad)">${ic("trash","s")}</button></div>`).join("")||`<p class="empty" style="padding:10px">ما فيه محتوى منشور</p>`}</div>`;
   let h=`<div class="note ok" style="margin-bottom:14px">${ic("check")} <div>كل تغيير هنا يوصل للتطبيقات خلال دقيقة تقريباً، بدون تحديث.</div></div>`;
-  h+=box("bx-tiles","grid","blue","أزرار الرئيسية",`${N(tilesOn)} من ${N(TILES.length)} ظاهر`,tiles,first);
+  h+=box("bx-tiles","grid","blue","أزرار الرئيسية",`${N(tilesOn)} من ${N(TILES.length)} ظاهر · ${N(TILES.length-tilesOn)} مخفي`,tiles,first);
+  h+=box("bx-cats","list","teal","تصنيفات الرئيسية",`${N(catsOn)} من ${N(CATS.length)} ظاهر · ${N(CATS.length-catsOn)} مخفي`,cats);
+  h+=box("bx-extras","layers","orange","إضافات الرئيسية ورمضان",`${N(extrasOn)} من ${N(EXTRAS.length)} ظاهر · ${N(EXTRAS.length-extrasOn)} مخفي`,extras);
   h+=box("bx-feat","layers","green","ميزات التطبيق","التلاوة، الحفظ، الأطفال، الورد، زاد اليوم…",feats);
   h+=box("bx-cards","card","purple","البطاقات والشكل","بطاقات الرئيسية والزجاج والأيقونة",cards);
   h+=box("bx-order","list","orange","ترتيب الرئيسية",S.home_order?"ترتيب مخصص":"الترتيب الافتراضي",order);
@@ -267,7 +285,7 @@ $$(".tabbar button").forEach(b=>b.onclick=()=>go(b.dataset.s));
 
 document.addEventListener("change",async e=>{const t=e.target;
   if(t.matches("input.sw[data-flag]")){const on=t.checked;t.disabled=true;try{await setFlag(t.dataset.flag,on,t.dataset.name);toast(`«${t.dataset.name}» ${on?"ظاهر":"مخفي"}`);}catch(err){t.checked=!on;}t.disabled=false;
-    if($("#s-app").contains(t)){const d=t.closest("details.box");if(d&&d.id==="bx-tiles"){d.querySelector("summary small").textContent=`${N(TILES.filter(x=>fl(x.key,x.def)).length)} من ${N(TILES.length)} ظاهر`;}}return;}
+    if($("#s-app").contains(t))renderApp();return;}
   if(t.id==="swCounter"){const v=t.checked;try{await call("/counter",{show_counter:v});S.show_counter=v;toast(v?"العداد ظاهر للمستخدمين":"العداد مخفي");renderMore();}catch(err){t.checked=!v;}return;}
   if(t.id==="swAct"){const v=t.checked;try{await call("/activity/visibility",{show:v});if(A)A.show_activity=v;toast(v?"النشاط ظاهر للمستخدمين":"النشاط مخفي");}catch(err){t.checked=!v;}return;}
 });
@@ -282,6 +300,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button,[da
     try{await call(`/messages/${id}/${a}`,{});toast(a==="delete"?"انحذفت":a==="activate"?"اشتغلت ✅":"توقفت");await load();}catch(err){}return;}
   if(b.id==="vClear"){if(!confirm("إلغاء إشعار التحديث عند الكل؟"))return;try{await call("/version",{clear:true});toast("انلغى الإشعار");await load();}catch(err){}return;}
   if(b.id==="logout"){try{await call("/logout",{});}catch(err){}showLogin();return;}
+  if(b.dataset.bulk!=null){const on=b.dataset.bulk==="1";const all=[...TILES,...CATS,...EXTRAS];
+    if(!confirm(on?"إظهار كل أزرار الرئيسية والتصنيفات والإضافات عند كل المستخدمين؟ (يشمل «الدول» و«ملاحظاتي»)":"إخفاء كل أزرار الرئيسية والتصنيفات والإضافات عن كل المستخدمين؟"))return;
+    b.disabled=true;try{for(const o of all){if(fl(o.key,o.def)!==on)await setFlag(o.key,on,o.name);}toast(on?"الكل ظاهر ✅":"الكل مخفي");await load();}catch(err){toast("ما اكتمل، جرّب مرة ثانية");renderApp();}return;}
   if(b.id==="hoSave"){try{await call("/home_order",{order:HO});HOdirty=false;toast("انحفظ الترتيب ✅");await load();}catch(err){}return;}
   if(b.id==="hoReset"){if(!confirm("ترجع الرئيسية للترتيب الافتراضي؟"))return;try{await call("/home_order",{reset:true});HOdirty=false;HO=null;toast("رجع الترتيب الافتراضي");await load();}catch(err){}return;}
   if(b.dataset.tu){const i=+b.dataset.tu;[TABS[i-1],TABS[i]]=[TABS[i],TABS[i-1]];TABSdirty=true;renderApp();return;}
