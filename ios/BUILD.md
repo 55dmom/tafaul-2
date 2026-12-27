@@ -540,3 +540,5 @@ See build.sh. Package: Payload/Tafaul.app + PlugIns/TafaulWidget.appex, zipped a
 - `ios/recite/` (794 offline AAC ayahs of Alafasy, converted from the Android Opus files; declared as a folder resource so `Bundle.url(subdirectory: "recite")` works).
 - `Resources/asma_names.json`, `Resources/hadith_daily.json` (same files as Android's `assets/asma/names.json`, `assets/hadith/daily.json`).
 - `App/Adhan63.swift`: six free-licence adhan recordings, voice/Fajr-voice/per-prayer settings (Prayer settings → «الأذان»); notification sound = first 29 s (iOS 30 s limit), full recording in-app.
+
+- b88 rerun: iOS queue retry (no app change).
