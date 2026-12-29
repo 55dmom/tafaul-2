@@ -33,7 +33,7 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 104
+        versionCode = 105
         versionName = "5.4.0"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }

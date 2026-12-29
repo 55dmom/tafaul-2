@@ -30,7 +30,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل"
-        CFBundleShortVersionString: "5.3.0"
+        CFBundleShortVersionString: "5.4.0"
         CFBundleVersion: "65"
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: "لحساب مواقيت الصلاة واتجاه القبلة لمدينتك بدقة."
@@ -177,8 +177,8 @@ targets:
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
-        MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "94"
+        MARKETING_VERSION: "5.4.0"
+        CURRENT_PROJECT_VERSION: "95"
     postBuildScripts:
       - name: Alternate app icons
         script: |
@@ -221,7 +221,7 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: "تفاؤل"
-        CFBundleShortVersionString: "5.3.0"
+        CFBundleShortVersionString: "5.4.0"
         CFBundleVersion: "65"
         NSWidgetWantsLocation: true
         UIAppFonts:
@@ -239,5 +239,5 @@ targets:
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
-        MARKETING_VERSION: "5.3.0"
-        CURRENT_PROJECT_VERSION: "94"
+        MARKETING_VERSION: "5.4.0"
+        CURRENT_PROJECT_VERSION: "95"

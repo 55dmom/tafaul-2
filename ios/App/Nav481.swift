@@ -174,6 +174,7 @@ struct RouteDest481: View {
         case .quit: QuitListView()
         case .qibla: QiblaView()
         case .adhkar: AdhkarView()          // only pushed when أذكاري is not in the bar
+        case .hisn: HisnMuslimView()        // v5.4 «حصن المسلم» كاملاً
         case .wird: WirdView()                  // v5.0 b49
         case .zad: ZadView()
         case .kids: KidsView()

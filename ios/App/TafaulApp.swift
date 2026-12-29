@@ -544,6 +544,7 @@ enum Route: Hashable {
     case asma                                   // v4.9.7 b46 «أسماء الله الحسنى»
     case wird, kids, kidsAdhkar, reciteDownloads, zad  // v5.0 b49
     case kidsLesson(Int), hifz(Int), dal(String?)  // v5.0 b49: hifz 0 pick · >0 surah · <0 page
+    case hisn                                   // v5.4 «حصن المسلم» كاملاً
 }
 
 /// Opening screen (1–2 s): the icon, the name, and the developer's line (his request, Oct 22).

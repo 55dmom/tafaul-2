@@ -46,7 +46,7 @@ object NewBadges {
      *  عبدالرحمن مسعد in the reciter list. Every older badge is cancelled here in the app,
      *  whatever the dashboard still lists. */
     val currentUpdate: List<NewTile> = listOf(
-        NewTile("story", "5.3.0-2026-12-21", null),
+        NewTile("hisn", "5.4.0-2026-12-29", null),
     )
     private const val KEY = "nb.seen"
     private val sp by lazy { App.ctx.getSharedPreferences("nb", android.content.Context.MODE_PRIVATE) }

@@ -14,6 +14,7 @@ struct BuiltinTile {
         BuiltinTile(id: "report", title: { L("التقرير الشهري") }, icon: "chart.bar.fill", color: .teal),
         BuiltinTile(id: "prayer", title: { L("مواقيت الصلاة") }, icon: "clock.fill", color: .indigo),
         BuiltinTile(id: "adhkar", title: { L("الأذكار") }, icon: "book.closed.fill", color: .green),
+        BuiltinTile(id: "hisn", title: { L("حصن المسلم") }, icon: "book.closed.fill", color: .green),   // v5.4: كل أبواب حصن المسلم بمصادرها
         BuiltinTile(id: "mushaf", title: { L("المصحف") }, icon: "book.fill", color: Color(red: 0.13, green: 0.45, blue: 0.33)),
         BuiltinTile(id: "story", title: { L("بطاقة ستوري") }, icon: "sparkles", color: .purple),   // «الستوري القرآني» from the Mushaf options, also on Home
         BuiltinTile(id: "khatma", title: { L("ختمتي") }, icon: "book.circle.fill", color: Color(red: 0.10, green: 0.55, blue: 0.45)),   // v4.1, flag show_khatma
@@ -69,7 +70,7 @@ struct HomeCategory: Identifiable {
         HomeCategory(id: "prayer_time", titleKey: "الصلاة والوقت", icon: "clock.fill", color: .indigo,
                      tiles: ["prayer", "qibla", "calendar", "occasions", "fasting", "countries"]),
         HomeCategory(id: "adhkar_dua", titleKey: "الأذكار والدعاء", icon: "hands.and.sparkles.fill", color: .green,
-                     tiles: ["adhkar", "duas", "zad"]),   // b81: tasbeeh/asma moved out to the pinned tiles
+                     tiles: ["adhkar", "hisn", "duas", "zad"]),   // b81: tasbeeh/asma moved out to the pinned tiles
         HomeCategory(id: "habits_progress", titleKey: "عاداتي وتقدّمي", icon: "target", color: .orange,
                      tiles: ["daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes"]),
         HomeCategory(id: "content", titleKey: "محتوى وفائدة", icon: "lightbulb.fill", color: .teal,

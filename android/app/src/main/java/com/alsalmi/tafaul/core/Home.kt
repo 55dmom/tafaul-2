@@ -56,6 +56,7 @@ object HomeLayout {
         BuiltinTile("report", "التقرير الشهري", "chart-bar", "teal"),
         BuiltinTile("prayer", "مواقيت الصلاة", "clock", "indigo"),
         BuiltinTile("adhkar", "الأذكار", "book.closed.fill", "green"),                    // iOS book.closed.fill
+        BuiltinTile("hisn", "حصن المسلم", "book.closed.fill", "green"),                   // v5.4: كل أبواب حصن المسلم بمصادرها
         BuiltinTile("mushaf", "المصحف", "book-open", "mushaf"),              // iOS book.fill
         BuiltinTile("story", "بطاقة ستوري", "sparkle", "purple"),             // «الستوري القرآني» from the Mushaf options, also on Home
         BuiltinTile("khatma", "ختمتي", "book-open-text", "khatma"),
@@ -104,7 +105,7 @@ object HomeLayout {
     val categories = listOf(
         HomeCategory("quran", "القرآن والتلاوة", "book-open", "mushaf", listOf("khatma", "wird", "hifz", "favorites")),
         HomeCategory("prayer_time", "الصلاة والوقت", "clock", "indigo", listOf("prayer", "qibla", "calendar", "occasions", "fasting", "countries")),
-        HomeCategory("adhkar_dua", "الأذكار والدعاء", "hands-praying", "green", listOf("adhkar", "duas", "zad")),
+        HomeCategory("adhkar_dua", "الأذكار والدعاء", "hands-praying", "green", listOf("adhkar", "hisn", "duas", "zad")),
         HomeCategory("habits_progress", "عاداتي وتقدّمي", "target", "orange", listOf("daily_goals", "habits", "challenge", "progress", "report", "gratitude", "quit", "notes")),
         HomeCategory("content", "محتوى وفائدة", "lightbulb", "teal", listOf("kids", "poems", "dal")),
         HomeCategory("more", "الإعدادات والمزيد", "gear-six", "gray", listOf("settings", "widget_design", "contact")),
@@ -628,7 +629,7 @@ private val homeSearchKeywords = mapOf(
     "tasbeeh" to "مسبحة استغفار تسبيح ذكر", "mushaf" to "قرآن مصحف سورة آية",
     "story" to "ستوري بطاقة آية صورة فيديو", "prayer" to "صلاة مواقيت أذان",
     "calendar" to "تقويم هجري ميلادي يمني تاريخ", "qibla" to "قبلة اتجاه كعبة",
-    "asma" to "أسماء الله الحسنى", "adhkar" to "أذكار صباح مساء نوم",
+    "asma" to "أسماء الله الحسنى", "adhkar" to "أذكار صباح مساء نوم", "hisn" to "حصن المسلم أذكار أدعية أبواب",
     "duas" to "دعاء أدعية", "hifz" to "حفظ تحفيظ", "khatma" to "ختمة قرآن",
     "wird" to "ورد قراءة", "settings" to "إعدادات ثيم لغة", "notes" to "ملاحظات",
     "habits" to "عادات", "quit" to "إقلاع ترك", "favorites" to "مفضلة",

@@ -562,7 +562,7 @@ struct FeatureGrid: View {
         "tasbeeh": "مسبحة استغفار تسبيح ذكر", "mushaf": "قرآن مصحف سورة آية",
         "story": "ستوري بطاقة آية صورة فيديو", "prayer": "صلاة مواقيت أذان",
         "calendar": "تقويم هجري ميلادي يمني تاريخ", "qibla": "قبلة اتجاه كعبة",
-        "asma": "أسماء الله الحسنى", "adhkar": "أذكار صباح مساء نوم",
+        "asma": "أسماء الله الحسنى", "adhkar": "أذكار صباح مساء نوم", "hisn": "حصن المسلم أذكار أدعية أبواب",
         "duas": "دعاء أدعية", "hifz": "حفظ تحفيظ", "khatma": "ختمة قرآن",
         "wird": "ورد قراءة", "settings": "إعدادات ثيم لغة", "notes": "ملاحظات",
         "habits": "عادات", "quit": "إقلاع ترك", "favorites": "مفضلة",
@@ -811,6 +811,7 @@ struct FeatureGrid: View {
         case "prayer":
             tile(id, plain, wrap, L("مواقيت الصلاة"), "clock.fill", .indigo, L("{0}/٥ اليوم", ps.prayedCount(on: Date()).ar)) { store.go(.prayer) }
         case "adhkar": tile(id, plain, wrap, L("الأذكار"), "book.closed.fill", .green, nil) { store.go(.adhkar) }
+        case "hisn": tile(id, plain, wrap, L("حصن المسلم"), "book.closed.fill", .green, nil) { store.go(.hisn) }   // v5.4
         case "mushaf":
             tile(id, plain, wrap, L("المصحف"), "book.fill", Color(red: 0.13, green: 0.45, blue: 0.33), MushafMarks.shared.last.map { Mushaf.place($0) }) { store.go(.mushaf) }
         case "story":    // same «بطاقة ستوري» studio as in the Mushaf ayah options, for the last-read ayah

@@ -38,6 +38,7 @@ fun RouteScreen(r: Route) = when (r.name) {
     "adhan" -> AdhanScreen()                    // v4.9.6-adhan
     // W3 Content
     "adhkar_session" -> AdhkarSessionScreen(r)
+    "hisn" -> HisnMuslimScreen(r)              // v5.4 «حصن المسلم» كاملاً
     "tasbeeh" -> TasbeehScreen(r)
     "asma" -> AsmaScreen(r)                    // v4.9.7 «أسماء الله الحسنى»
     // v5.0

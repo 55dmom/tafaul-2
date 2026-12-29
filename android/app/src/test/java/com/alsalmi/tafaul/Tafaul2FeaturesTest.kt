@@ -247,4 +247,16 @@ class Tafaul2FeaturesTest {
             }
         }
     }
+
+    @Test
+    fun hisnMuslimIsCompleteWithSources() {
+        init()
+        // v5.4 «حصن المسلم» كاملاً: 133 باباً (الصباح والمساء منفصلان) و302 ذكراً، كلها بمصدر وعدد.
+        assertEquals(133, HisnMuslim.chapters.size)
+        assertEquals(302, HisnMuslim.totalItems)
+        assertTrue(HisnMuslim.chapters.all { it.title.isNotBlank() && it.items.isNotEmpty() })
+        assertTrue(HisnMuslim.chapters.flatMap { it.items }.all { it.text.isNotBlank() && it.reference.isNotBlank() && it.count >= 1 })
+        assertTrue(HomeLayout.builtin("hisn") != null)
+        assertTrue(HomeLayout.categories.first { it.id == "adhkar_dua" }.tiles.contains("hisn"))
+    }
 }

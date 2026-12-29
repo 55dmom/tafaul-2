@@ -34,7 +34,7 @@ final class NewBadges: ObservableObject {
     /// عبدالرحمن مسعد in the reciter list. Every older badge (المسبحة، وضع الحفظ، زاد اليوم،
     /// الورد اليومي، هدف اليوم…) is cancelled here in the app, whatever the dashboard still lists.
     static let currentUpdate: [NewTileInfo] = [
-        NewTileInfo(id: "story", since: "5.3.0-2026-12-21", until: nil),
+        NewTileInfo(id: "hisn", since: "5.4.0-2026-12-29", until: nil),
     ]
     private let d = UserDefaults.standard
     /// tile id → the `since` stamp it was opened under
