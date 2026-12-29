@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v5.4: cloud backup + device-to-device transfer (API 31+). Same scope as backup_rules.xml
+     and the in-app backup (Backup54.kt): settings/records in, downloaded audio/cache out. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="." />
+        <include domain="database" path="." />
+        <exclude domain="file" path="recite/" />
+        <exclude domain="file" path="tasbih/" />
+        <exclude domain="file" path="packs/" />
+        <exclude domain="file" path="fonts/" />
+        <exclude domain="file" path="decor/" />
+        <exclude domain="file" path="asma/" />
+        <exclude domain="file" path="hadith/" />
+        <exclude domain="file" path="remote/" />
+        <exclude domain="file" path="quran/quranenc/" />
+        <exclude domain="file" path=".backup-rollback/" />
+        <exclude domain="file" path="prayer_cities.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="." />
+        <include domain="database" path="." />
+        <exclude domain="file" path="recite/" />
+        <exclude domain="file" path="tasbih/" />
+        <exclude domain="file" path="packs/" />
+        <exclude domain="file" path="fonts/" />
+        <exclude domain="file" path="decor/" />
+        <exclude domain="file" path="asma/" />
+        <exclude domain="file" path="hadith/" />
+        <exclude domain="file" path="remote/" />
+        <exclude domain="file" path="quran/quranenc/" />
+        <exclude domain="file" path=".backup-rollback/" />
+        <exclude domain="file" path="prayer_cities.json" />
+    </device-transfer>
+</data-extraction-rules>

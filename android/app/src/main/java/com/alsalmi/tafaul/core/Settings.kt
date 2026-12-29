@@ -82,6 +82,12 @@ fun SettingsScreen() {
             Hr()
             ListRow(L("إعدادات الصلاة"), "mosque", "indigo", onClick = { Nav.push("prayer_settings") })
         }
+        SectionTitle(L("النسخ الاحتياطي والنقل"))   // v5.4
+        SettingsCard {
+            ListRow(L("نسخة احتياطية كاملة"), "floppy-disk", "teal",
+                subtitle = L("تصدير بياناتك لملف واستعادتها منه"),
+                onClick = { Nav.push("backup") })
+        }
         SectionTitle(L("عن التطبيق"))
         SettingsCard {
             ListRow(L("حول التطبيق"), "info", "indigo", onClick = { Nav.push("about") })

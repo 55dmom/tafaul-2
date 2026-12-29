@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v5.4: Android Auto Backup (API < 31) — user data in, downloaded audio/cache out.
+     Mirrors the in-app backup scope (Backup54.kt). Note: these rules only apply to
+     backups made by a version that contains them; they cannot retroactively export
+     data from an older installed build. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="." />
+    <include domain="database" path="." />
+    <exclude domain="file" path="recite/" />
+    <exclude domain="file" path="tasbih/" />
+    <exclude domain="file" path="packs/" />
+    <exclude domain="file" path="fonts/" />
+    <exclude domain="file" path="decor/" />
+    <exclude domain="file" path="asma/" />
+    <exclude domain="file" path="hadith/" />
+    <exclude domain="file" path="remote/" />
+    <exclude domain="file" path="quran/quranenc/" />
+    <exclude domain="file" path=".backup-rollback/" />
+    <exclude domain="file" path="prayer_cities.json" />
+</full-backup-content>
