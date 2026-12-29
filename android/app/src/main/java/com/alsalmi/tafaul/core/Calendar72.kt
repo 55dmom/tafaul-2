@@ -8,7 +8,10 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.Build
+import android.widget.VideoView
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -323,10 +327,26 @@ private fun CalendarShareContent(info: CalendarInfo) {
     var reciterId by remember { mutableStateOf(Prefs.str("calcard.reciter") ?: "") }
     var showAyahPicker by remember { mutableStateOf(false) }
     var reciterMenu by remember { mutableStateOf(false) }
+    // b92 (Marco): calendar studio like iPhone — several ayat, echo, animated
+    // backgrounds, image save + final video preview/share/save.
+    var toAyah by remember { mutableIntStateOf(Prefs.int("calcard.toayah", -1)) }
+    var toMenu by remember { mutableStateOf(false) }
+    var echo by remember { mutableStateOf(Prefs.bool("calcard.echo")) }
+    var sceneId by remember { mutableStateOf(Prefs.str("calcard.scene") ?: "") }
+    var scenes by remember { mutableStateOf(TsbMedia.list()) }
+    var videoBusy by remember { mutableStateOf(false) }
+    var videoProgress by remember { mutableFloatStateOf(0f) }
+    var videoNote by remember { mutableStateOf<String?>(null) }
+    var videoFile by remember { mutableStateOf<File?>(null) }
+    LaunchedEffect(Unit) { TsbMedia.refresh { if (it.isNotEmpty()) scenes = it } }
     LaunchedEffect(Unit) { MushafData.loadAsync(); MushafMarks.ensure() }
     val ayahG = if (chosenAyah in 0 until MushafMeta.total) chosenAyah else (MushafMarks.last.value ?: 0)
     val reciter = Recite.allReciters.firstOrNull { it.id == reciterId }
         ?: Recite.reciterById(Prefs.str("story.reciter"))
+    val (ayahSurah, ayahNum) = MushafData.locate(ayahG)
+    val surahEndG = MushafData.global(ayahSurah, MushafMeta.surahs[ayahSurah - 1].ayas)
+    val toG = if (toAyah in ayahG..surahEndG) toAyah else ayahG
+    val ayahRange = (ayahG..minOf(toG, ayahG + StoryVideoPrefs.MAX_ITEMS - 1)).toList()
     var extraIdx by remember { mutableIntStateOf(0) }
     var presetIdx by remember { mutableIntStateOf(Prefs.int("calcard.preset", -1)) }   // -1 = app theme colours
     val t = tt()
@@ -386,6 +406,20 @@ private fun CalendarShareContent(info: CalendarInfo) {
                     )
                 }
             }
+            if (scenes.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                scenes.forEach { b ->
+                    FilterChip(sceneId == b.id, {
+                        sceneId = if (sceneId == b.id) "" else b.id
+                        Prefs.setStr("calcard.scene", sceneId)
+                        if (sceneId.isNotEmpty() && !TsbMedia.ready(b)) {
+                            videoNote = L("جارٍ تحميل الخلفية المتحركة…")
+                            TsbMedia.fetch(b.lite ?: b.video) { f ->
+                                Backend.main { videoNote = if (f == null) L("تعذّر تحميل الخلفية. تحقق من الاتصال.") else null }
+                            }
+                        }
+                    }, { Txt(b.title, size = 12.sp) })
+                }
+            }
             Txt(L("نص إضافي واحد (اختياري)"), size = 14.sp, weight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 kinds.forEachIndexed { i, k ->
@@ -409,6 +443,29 @@ private fun CalendarShareContent(info: CalendarInfo) {
                         }
                     }
                 }
+            }
+            if (extraKind == 4) {
+                // «عدة آيات»: إلى آية من الآية التالية حتى نهاية السورة؛ في الفيديو
+                // تختفي الآية وتبدأ الثانية مع صوت القارئ دون تقطّع أبداً.
+                Box {
+                    OutlinedButton(onClick = { toMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                        Txt(L("عدة آيات في ستوري واحد") + " · " + L("إلى آية {0}", Lang.num(MushafData.locate(toG).second)) +
+                            if (ayahRange.size > 1) " (" + Lang.num(ayahRange.size) + ")" else "", size = 13.sp, weight = FontWeight.SemiBold)
+                    }
+                    DropdownMenu(expanded = toMenu, onDismissRequest = { toMenu = false }) {
+                        (ayahNum..MushafMeta.surahs[ayahSurah - 1].ayas).forEach { n ->
+                            val g = MushafData.global(ayahSurah, n)
+                            DropdownMenuItem(
+                                text = { Txt((if (g == toG) "✓ " else "") + L("إلى آية {0}", Lang.num(n)), size = 14.sp) },
+                                onClick = { toAyah = g; Prefs.setInt("calcard.toayah", g); toMenu = false })
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(L("صدى صوت القارئ"), Modifier.weight(1f), size = 13.sp, weight = FontWeight.SemiBold)
+                    Switch(echo, { echo = it; Prefs.setBool("calcard.echo", it) })
+                }
+                Txt(L("في الفيديو تُتلى الآية بصوت القارئ المختار."), size = 12.sp, color = t.fg.copy(alpha = 0.7f))
             }
             if (showAyahPicker) CalendarAyahPickerDialog(ayahG, onDismiss = { showAyahPicker = false }) { g ->
                 chosenAyah = g; Prefs.setInt("calcard.ayah", g); showAyahPicker = false
@@ -438,11 +495,124 @@ private fun CalendarShareContent(info: CalendarInfo) {
                     Modifier.weight(1f), valueRange = 85f..120f, steps = 6)
                 Txt(Lang.num(Prefs.int("calcard.font", 100)) + "٪", size = 12.sp, weight = FontWeight.Bold)
             }
-            Button(onClick = { preview?.let { ShareHub.image(it) } }, modifier = Modifier.fillMaxWidth(),
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = {
+                    preview?.let { if (StoryCardRenderer.saveToGallery(it)) videoNote = L("تم الحفظ") }
+                }, modifier = Modifier.weight(1f)) { Txt(L("حفظ الصورة"), size = 14.sp, weight = FontWeight.SemiBold) }
+                Button(onClick = { preview?.let { ShareHub.image(it) } }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
+                    Txt(L("مشاركة الصورة"), size = 14.sp, weight = FontWeight.Bold, color = Color.White)
+                }
+            }
+            Button(onClick = {
+                if (!videoBusy) {
+                    videoBusy = true; videoProgress = 0f; videoNote = null; videoFile = null
+                    makeCalendarVideo(info, square, colors, t.accent, if (extraKind == 4) null else extra, opt,
+                        if (extraKind == 4) ayahRange else emptyList(), reciter.id, echo, sceneId,
+                        onProgress = { videoProgress = it },
+                        onDone = { f, err -> videoBusy = false; videoFile = f; videoNote = err })
+                }
+            }, modifier = Modifier.fillMaxWidth(), enabled = !videoBusy,
                 colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
-                Txt(L("مشاركة الصورة"), size = 15.sp, weight = FontWeight.Bold, color = Color.White)
+                Txt(if (videoBusy) L("جارٍ تجهيز الفيديو…") else L("معاينة الفيديو النهائي"),
+                    size = 15.sp, weight = FontWeight.Bold, color = Color.White)
+            }
+            if (videoBusy) LinearProgressIndicator(progress = { videoProgress }, modifier = Modifier.fillMaxWidth(), color = t.accent)
+            videoNote?.let { Txt(it, size = 12.5.sp, color = Color(0xFFE67E22)) }
+            videoFile?.let { f ->
+                AndroidView({ c -> VideoView(c).apply {
+                    setVideoURI(Uri.fromFile(f)); setOnPreparedListener { it.isLooping = true; start() }
+                } }, Modifier.fillMaxWidth(if (square) 0.82f else 0.62f)
+                    .aspectRatio(if (square) 1f else 9f / 16f).align(Alignment.CenterHorizontally)
+                    .clip(RoundedCornerShape(18.dp)))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = {
+                        if (StoryVideoSession().saveToGallery(f)) videoNote = L("تم حفظ الفيديو في ألبوم الصور")
+                    }, modifier = Modifier.weight(1f)) { Txt(L("حفظ الفيديو"), size = 14.sp, weight = FontWeight.SemiBold) }
+                    Button(onClick = { StoryVideoSession().share(App.ctx, f) }, modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = t.accent)) {
+                        Txt(L("مشاركة الفيديو"), size = 14.sp, weight = FontWeight.Bold, color = Color.White)
+                    }
+                }
             }
         }
+}
+
+/**
+ * b92 (Marco): calendar video like iPhone. Ayat are laid back-to-back in ONE
+ * continuous recitation mix (StoryMixer trims silence, next ayah starts the
+ * instant the previous ends — the reciter never cuts), and each ayah card
+ * crossfades centred on that exact audio boundary (StoryVideoExporter).
+ */
+private fun makeCalendarVideo(info: CalendarInfo, square: Boolean, colors: List<Color>, accent: Color,
+                              extra: Phrase?, opt: CalendarCardBitmap.Options, ayahRange: List<Int>,
+                              reciterId: String, echo: Boolean, sceneId: String,
+                              onProgress: (Float) -> Unit, onDone: (File?, String?) -> Unit) {
+    Backend.io {
+        fun fail(m: String) { Backend.main { onDone(null, m) } }
+        try {
+            MushafData.load()
+            val parts = ArrayList<StoryMixer.Part>()
+            if (ayahRange.isEmpty()) {
+                parts.add(StoryMixer.Part(null, 8.0, null))
+            } else for (g in ayahRange) {
+                val (s, a) = MushafData.locate(g)
+                val f = StoryAyahAudio.ensure(s, a, reciterId)
+                    ?: return@io fail(L("تعذّر تحميل تلاوة الآية {0}. تحقق من الاتصال وأعد المحاولة.", Mushaf.ar(a)))
+                parts.add(StoryMixer.Part(f, 8.0, null))
+                Backend.main { onProgress(0.05f * parts.size / ayahRange.size) }
+            }
+            val wav = File(App.ctx.cacheDir, "calcard_mix.wav")
+            val mixed = StoryMixer.build(parts, null, 0f, 1f, wav, echo = echo) { idx ->
+                val g = ayahRange.getOrNull(idx) ?: return@build null
+                val (s, a) = MushafData.locate(g)
+                runCatching { Recite.file(s, a, reciterId).delete() }
+                StoryAyahAudio.ensure(s, a, reciterId, preferDownload = true)
+            } ?: return@io fail(L("تعذّر قراءة التلاوة على هذا الجهاز."))
+            val scene = TsbMedia.list().firstOrNull { it.id == sceneId }?.takeIf { TsbMedia.ready(it) }
+            val shown = scene?.let { TsbMedia.shown(it) } ?: TsbMedia.fallback
+            val sceneFile: File = shown.video ?: File(App.ctx.cacheDir, "calcard_scene_${shown.id}.mp4").also { f ->
+                if (!(f.exists() && f.length() > 0))
+                    App.ctx.resources.openRawResource(shown.rawVideo.takeIf { it != 0 } ?: R.raw.tsb_fallback)
+                        .use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+            }
+            val sceneMs = runCatching {
+                val r = MediaMetadataRetriever()
+                try { r.setDataSource(sceneFile.path); r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() }
+                finally { r.release() }
+            }.getOrNull() ?: 0L
+            if (sceneMs < 500) return@io fail(L("الخلفية غير صالحة. اختر خلفية أخرى."))
+            val transparent = scene != null
+            val cards = ArrayList<StoryVideoExporter.Card>()
+            if (ayahRange.isEmpty()) {
+                cards.add(StoryVideoExporter.Card(
+                    CalendarCardBitmap.render(info, square, colors, accent, extra, opt, transparentBg = transparent),
+                    mixed.slots[0].startSec, mixed.slots[0].durSec))
+            } else for ((i, g) in ayahRange.withIndex()) {
+                cards.add(StoryVideoExporter.Card(
+                    CalendarCardBitmap.render(info, square, colors, accent, null, opt,
+                        MushafData.split(g).second to Mushaf.place(g), transparentBg = transparent),
+                    mixed.slots[i].startSec, mixed.slots[i].durSec))
+            }
+            val dir = File(App.ctx.cacheDir, "share").apply { mkdirs() }
+            dir.listFiles()?.filter { it.name.startsWith("tafaul-calcard-") }?.forEach { it.delete() }
+            val out = File(dir, "tafaul-calcard-${System.currentTimeMillis() % 100000}.mp4")
+            Backend.main {
+                onProgress(0.1f)
+                runCatching {
+                    StoryVideoExporter.export(App.ctx, sceneFile, sceneMs, wav, mixed.totalSec,
+                        1080, if (square) 1080 else 1920, cards, out,
+                        onProgress = { p -> onProgress(0.1f + p * 0.9f) },
+                        done = { ok, msg ->
+                            if (ok && out.exists() && out.length() > 1000) onDone(out, null)
+                            else onDone(null, L("تعذّر إنشاء الفيديو. حاول مرة أخرى.") + (msg?.let { " ($it)" } ?: ""))
+                        })
+                }.onFailure { onDone(null, L("تعذّر إنشاء الفيديو. حاول مرة أخرى.") + " (${it.message})") }
+            }
+        } catch (e: Throwable) {
+            fail(L("تعذّر إنشاء الفيديو. حاول مرة أخرى.") + " (${e.message})")
+        }
+    }
 }
 
 object CalendarCardBitmap {
@@ -457,16 +627,18 @@ object CalendarCardBitmap {
 
     fun render(info: CalendarInfo, square: Boolean, colors: List<Color>, accent: Color,
                extra: Phrase?, opt: Options = Options(),
-               extraOverride: Pair<String, String>? = null): Bitmap {
+               extraOverride: Pair<String, String>? = null, transparentBg: Boolean = false): Bitmap {
         val w = 1080; val h = if (square) 1080 else 1920
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         fun argb(col: Color, a: Int = 255) = android.graphics.Color.argb(a,
             (col.red * 255).toInt(), (col.green * 255).toInt(), (col.blue * 255).toInt())
-        val cols = colors.map { argb(it) }.toIntArray()
-        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(),
-            Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) })
-        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
+        if (!transparentBg) {
+            val cols = colors.map { argb(it) }.toIntArray()
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(),
+                Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), cols, null, Shader.TileMode.CLAMP) })
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { color = android.graphics.Color.argb(56, 0, 0, 0) })
+        }
 
         var fs = opt.fontScale * (if (square) 0.62f else 0.84f) * (if (extra == null && extraOverride == null) 1f else 0.90f)
         val margin = 54f; val gap = 24f; val colW = (w - margin * 2 - gap) / 2
