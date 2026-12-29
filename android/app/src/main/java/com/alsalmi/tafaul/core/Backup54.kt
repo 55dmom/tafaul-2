@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream
  *                     excluded:[{path,reason}], counts:{...}}
  *   manifest.sha256  hex SHA-256 of the exact bytes of manifest.json (+ "\n")
  *   prefs/<name>.json  one per SharedPreferences file (always at least "tafaul" and "nb", plus any
- *                     other shared_prefs/*.xml found): {"name":..., "entries":{key:{"t":type,"v":value}}}
+ *                     other shared_prefs XML files found): {"name":..., "entries":{key:{"t":type,"v":value}}}
  *                     type tags: s=String, i=Int, l=Long (value as decimal string, no precision loss),
  *                     f=Float (value = raw IEEE bits as Int), b=Boolean, ss=Set<String> (sorted array)
  *   files/<relative path>      user-data files copied from filesDir (records, reports, notes,
