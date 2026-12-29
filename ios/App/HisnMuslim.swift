@@ -248,3 +248,5 @@ private struct HisnChapterView: View {
         .frame(width: 58, height: 58)
     }
 }
+
+// rerun iOS build after macOS runner queue (no app change)
