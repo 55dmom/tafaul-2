@@ -711,6 +711,7 @@ struct CalendarShareSheet: View {
     @AppStorage("calcard.extra") private var savedExtra = "none"
     // b84 (Marco): his own chosen ayah + reciter for the calendar card, saved.
     @AppStorage("calcard.ayah") private var savedAyah = -1
+    @AppStorage("calcard.ayahTo") private var savedAyahTo = -1
     @AppStorage("calcard.reciter") private var savedReciter = ""
     @StateObject private var showAyahPicker = VBox<Bool>(false)
 
@@ -730,7 +731,7 @@ struct CalendarShareSheet: View {
          String(extraIdx.v), String(showHijri), String(showGregorian), String(showYemeni),
          String(showSeason), String(showHadith), String(showMoon), String(showRemSpring),
          String(showRemSummer), String(showRemAutumn), String(showRemWinter),
-         String(showTelegram), String(fontScale), String(savedAyah), savedReciter].joined(separator: "|")
+         String(showTelegram), String(fontScale), String(savedAyah), String(savedAyahTo), savedReciter].joined(separator: "|")
     }
     private var scene: TsbMedia.Bg? { vm.list.first { $0.id == sceneID.v } }
     private var poster: UIImage? { scene.flatMap { vm.poster($0) } }
@@ -745,16 +746,34 @@ struct CalendarShareSheet: View {
         Recite.allReciters.contains { $0.id == savedReciter } ? savedReciter
             : Recite.reciter(for: vm.reciterID).id
     }
+    /// b94 (Marco): several ayat in the calendar video too, like the story studio
+    /// and Android — from the chosen ayah to «إلى آية» in the same surah (max 10),
+    /// each ayah fading out as the next begins, recitation one continuous piece.
+    private var ayahRange: [Int] {
+        let g = chosenAyah
+        let (surah, _) = MushafData.shared.locate(g)
+        let surahEnd = MushafData.shared.surahRange(surah).last ?? g
+        let to = savedAyahTo >= g && savedAyahTo <= surahEnd ? savedAyahTo : g
+        return Array(g...min(to, g + 9))
+    }
+    private var ayahRangeOptions: [Int] {
+        let g = chosenAyah
+        let (surah, _) = MushafData.shared.locate(g)
+        let surahEnd = MushafData.shared.surahRange(surah).last ?? g
+        return Array(g...min(surahEnd, g + 9))
+    }
+    private func extraAyah(_ g: Int) -> CalendarExtra {
+        let p = StoryCardPayload.fromAyah(g)
+        let (s, a) = MushafData.shared.locate(g)
+        let tr = QuranMeaning.file?.langs[Lang.current.rawValue]?.ayat["\(s):\(a)"]?.t
+        return CalendarExtra(text: p.text, source: p.reference,
+                             translation: Tr.enabled ? tr : nil, ayah: g)
+    }
     private var extra: CalendarExtra? {
         switch extraKind.v {
         case .none: return nil
         case .ayah:
-            let g = chosenAyah
-            let p = StoryCardPayload.fromAyah(g)
-            let (s, a) = MushafData.shared.locate(g)
-            let tr = QuranMeaning.file?.langs[Lang.current.rawValue]?.ayat["\(s):\(a)"]?.t
-            return CalendarExtra(text: p.text, source: p.reference,
-                                 translation: Tr.enabled ? tr : nil, ayah: g)
+            return extraAyah(chosenAyah)
         case .dhikr, .hikma, .poetry:
             let pool: [Phrase]
             switch extraKind.v {
@@ -914,6 +933,28 @@ struct CalendarShareSheet: View {
                             .background(themeStore.palette.accent(dark: scheme == .dark).opacity(0.12),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
+                        Menu {
+                            ForEach(ayahRangeOptions, id: \.self) { g in
+                                Button { savedAyahTo = g; saved.v = false } label: {
+                                    if g == ayahRange.last { Label(Mushaf.place(g), systemImage: "checkmark") }
+                                    else { Text(verbatim: Mushaf.place(g)) }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "list.number")
+                                Text(verbatim: L("عدة آيات في ستوري واحد") + ": " + Mushaf.place(ayahRange.last ?? chosenAyah))
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Spacer()
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold))
+                            }
+                            .foregroundStyle(themeStore.palette.accent(dark: scheme == .dark))
+                            .padding(.horizontal, 12).padding(.vertical, 10)
+                            .background(themeStore.palette.accent(dark: scheme == .dark).opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        Toggle(L("صدى صوت القارئ"), isOn: $vm.echo)
+                            .font(.subheadline.weight(.semibold))
                         Text(verbatim: L("في الفيديو تُتلى الآية بصوت القارئ المختار."))
                             .font(.caption).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1026,32 +1067,49 @@ struct CalendarShareSheet: View {
             await MainActor.run { note.v = L("الخلفية غير محمّلة بعد. اختر خلفية وانتظر اكتمال تحميلها.") }
             return
         }
-        // Ayah extra: recitation by Marco's chosen reciter for this card (one ayah file).
-        var recURL: URL? = nil
-        if let e = extra, let g = e.ayah {
-            let (s, a) = MushafData.shared.locate(g)
-            recURL = await StoryAyahAudio.ensure(s, a, rid: chosenReciterID)
-            if recURL == nil {
-                await MainActor.run { note.v = L("تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.") }
-                return
-            }
-        }
+        // Ayah extra (b94): several ayat, one segment each. The exporter joins the
+        // silence-trimmed recitations back to back with no gap, so the reciter is
+        // never cut, and fades each card out/in centred on the audio boundary.
         let renderW: CGFloat = 1080
-        let frame: UIImage? = await MainActor.run {
-            let r = ImageRenderer(content: CalendarCardGraphic(
-                info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options,
-                transparent: !sceneID.v.isEmpty))
-            r.scale = renderW / 360
-            return r.uiImage
+        var segments: [StoryVideoExporter.Segment] = []
+        var frameOverlay: UIImage? = nil
+        if extraKind.v == .ayah {
+            for g in ayahRange {
+                let (s, a) = MushafData.shared.locate(g)
+                guard let recURL = await StoryAyahAudio.ensure(s, a, rid: chosenReciterID) else {
+                    await MainActor.run { note.v = L("تعذّر تحميل تلاوة الآية. تحقق من الاتصال وأعد المحاولة.") }
+                    return
+                }
+                let card: UIImage? = await MainActor.run {
+                    let r = ImageRenderer(content: CalendarCardGraphic(
+                        info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extraAyah(g), options: options,
+                        transparent: !sceneID.v.isEmpty))
+                    r.scale = renderW / 360
+                    return r.uiImage
+                }
+                guard let card else { return }
+                segments.append(.init(overlay: card, tafsirOverlay: nil, recitation: recURL,
+                                      autoSeconds: 8, manualSeconds: nil))
+            }
+        } else {
+            let frame: UIImage? = await MainActor.run {
+                let r = ImageRenderer(content: CalendarCardGraphic(
+                    info: info, aspect: aspect.v, scenePoster: nil, theme: theme.v, appColors: themePicked.v ? nil : themeStore.palette.colors(dark: true), accent: cardAccent, extra: extra, options: options,
+                    transparent: !sceneID.v.isEmpty))
+                r.scale = renderW / 360
+                return r.uiImage
+            }
+            guard let frame else { return }
+            frameOverlay = frame
+            let clear = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }
+            segments = [.init(overlay: clear, tafsirOverlay: nil, recitation: nil,
+                              autoSeconds: 8, manualSeconds: nil)]
         }
-        guard let frame else { return }
-        let clear = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }
         let input = StoryVideoExporter.Input(
             sceneVideo: sh.video, ambient: nil, ambientVol: 0,
             recitationVol: Float(vm.recVol), echo: vm.echo,
-            segments: [.init(overlay: clear, tafsirOverlay: nil, recitation: recURL,
-                             autoSeconds: 8, manualSeconds: nil)],
-            frameOverlay: frame,
+            segments: segments,
+            frameOverlay: frameOverlay,
             size: CGSize(width: renderW, height: aspect.v == .story ? renderW * 16 / 9 : renderW),
             preset: AVAssetExportPresetHighestQuality)
         do {
