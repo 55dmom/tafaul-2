@@ -150,8 +150,8 @@ private fun HisnChapterScreen(c: HisnChapter, onBack: () -> Unit) {
                         androidx.compose.material3.Text(
                             x.text, Modifier.fillMaxWidth(), color = t.fg, textAlign = TextAlign.Start,
                             fontFamily = AppFont.current.family,
-                            fontSize = AppFont.current.size(21 * CtTextScale.value),
-                            lineHeight = (21 * CtTextScale.value * 1.75f).sp,
+                            fontSize = AppFont.current.size(21f * CtTextScale.value.toFloat()),
+                            lineHeight = (21f * CtTextScale.value.toFloat() * 1.75f).sp,
                         )
                     }
                     Spacer(Modifier.height(12.dp))
