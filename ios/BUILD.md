@@ -542,3 +542,5 @@ See build.sh. Package: Payload/Tafaul.app + PlugIns/TafaulWidget.appex, zipped a
 - `App/Adhan63.swift`: six free-licence adhan recordings, voice/Fajr-voice/per-prayer settings (Prayer settings → «الأذان»); notification sound = first 29 s (iOS 30 s limit), full recording in-app.
 
 - b88 rerun: iOS queue retry (no app change).
+
+<!-- b94 rerun after macOS runner queue -->
