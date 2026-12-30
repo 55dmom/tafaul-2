@@ -83,23 +83,18 @@ jobs:
           git add . && git commit -q -m "v5.4 screenshots from CI run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-shots-v54
 
-      - name: Generate Tafaul 2 Release Keystore
+      - name: Prepare Release Keystore
         run: |
           mkdir -p /tmp/ks
-          keytool -genkeypair -v \
-            -keystore /tmp/ks/tafaul2-release.keystore \
-            -storetype PKCS12 \
-            -alias tafaul \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "Tafaul2Release#2026" \
-            -keypass "Tafaul2Release#2026" \
-            -dname "CN=Tafaul 2, OU=AlSalmi, O=Tafaul, L=Riyadh, C=SA"
+          if [ -n "${{ secrets.TAFAUL_KS_B64 }}" ]; then
+            echo "${{ secrets.TAFAUL_KS_B64 }}" | base64 -d > /tmp/ks/release.keystore
+            echo "TAFAUL_KS_FILE=/tmp/ks/release.keystore" >> "$GITHUB_ENV"
+          fi
 
       - name: Build Signed Release APK
         working-directory: android
         env:
-          TAFAUL_KS_FILE: /tmp/ks/tafaul2-release.keystore
-          TAFAUL_KS_PASS: "Tafaul2Release#2026"
+          TAFAUL_KS_PASS: ${{ secrets.TAFAUL_KS_PASS }}
         run: |
           ./gradlew assembleRelease
 
@@ -109,13 +104,12 @@ jobs:
           APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           echo "Found APK: $APK"
           cp "$APK" out_apk/Tafaul2-Android.apk
-          cp /tmp/ks/tafaul2-release.keystore out_apk/tafaul2-release.keystore
           BT=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -n 1)
           "$BT/apksigner" verify --verbose --print-certs out_apk/Tafaul2-Android.apk
           "$BT/aapt2" dump badging out_apk/Tafaul2-Android.apk | head -n 10
           ls -lh out_apk/Tafaul2-Android.apk
 
-      - name: Upload Android APK & Keystore
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Tafaul2-Android-APK

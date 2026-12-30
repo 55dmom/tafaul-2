@@ -197,21 +197,31 @@ struct GlassCardMod: ViewModifier {
         } else {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
-                content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint),
+                content.glassEffect(interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint),
                                     in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             } else {
-                content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
-                    .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+                fallbackGlassCard(content: content, dark: scheme == .dark)
             }
             #else
-            content.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .background((tint ?? .clear).opacity(0.05), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.8))
-                .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+            fallbackGlassCard(content: content, dark: scheme == .dark)
             #endif
         }
+    }
+
+    @ViewBuilder
+    private func fallbackGlassCard(content: Content, dark: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background(.ultraThinMaterial, in: shape)
+            .background((tint ?? .clear).opacity(dark ? 0.12 : 0.08), in: shape)
+            .overlay(
+                shape.strokeBorder(LinearGradient(
+                    colors: [Color.white.opacity(dark ? 0.30 : 0.72), Color.white.opacity(0.06)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ), lineWidth: 0.85)
+                .allowsHitTesting(false)
+            )
+            .shadow(color: .black.opacity(dark ? 0.24 : 0.10), radius: 12, y: 6)
     }
 }
 
@@ -221,24 +231,45 @@ struct GlassCapsuleMod: ViewModifier {
     @AppStorage("glass.default") private var def = false
     @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
+        let dark = scheme == .dark
         if !GlassPref.on(mode: mode, def: def) {
-            content.background(SolidBack(shape: Capsule(), tint: tint, dark: scheme == .dark))
-                .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
+            content.background(SolidBack(shape: Capsule(), tint: tint, dark: dark))
+                .shadow(color: .black.opacity(dark ? 0.25 : 0.10), radius: 8, y: 3)
         } else {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
-                content.glassEffect(interactive ? Glass.clear.tint(tint).interactive() : Glass.clear.tint(tint), in: Capsule())
+                content.glassEffect(interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint), in: Capsule())
             } else {
-                content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())   // clearer glass (السالمي 2026-12-21)
-                    .background((tint ?? .clear).opacity(0.03), in: Capsule())
-                    .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
+                fallbackCapsule(content: content, dark: dark)
             }
             #else
-            content.background(.ultraThinMaterial.opacity(0.38), in: Capsule())
-                .background((tint ?? .clear).opacity(0.03), in: Capsule())
-                .overlay(Capsule().stroke(.white.opacity(0.35), lineWidth: 0.8))
+            fallbackCapsule(content: content, dark: dark)
             #endif
         }
+    }
+
+    @ViewBuilder
+    private func fallbackCapsule(content: Content, dark: Bool) -> some View {
+        content
+            .background(.ultraThinMaterial, in: Capsule())
+            .background((tint ?? (dark ? Color(red: 0.08, green: 0.11, blue: 0.16) : Color.white)).opacity(dark ? 0.28 : 0.36), in: Capsule())
+            .overlay(
+                Capsule()
+                    .fill(LinearGradient(
+                        colors: [Color.white.opacity(dark ? 0.14 : 0.45), Color.clear, Color.white.opacity(dark ? 0.04 : 0.12)],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    .allowsHitTesting(false)
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(LinearGradient(
+                        colors: [Color.white.opacity(dark ? 0.42 : 0.92), Color.white.opacity(dark ? 0.08 : 0.22), Color.white.opacity(dark ? 0.20 : 0.48)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ), lineWidth: 0.9)
+                    .allowsHitTesting(false)
+            )
+            .shadow(color: .black.opacity(dark ? 0.32 : 0.12), radius: 14, y: 6)
     }
 }
 
@@ -254,7 +285,7 @@ struct GlassCircleMod: ViewModifier {
         } else {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
-                content.glassEffect(Glass.clear.tint(tint).interactive(), in: Circle())
+                content.glassEffect(Glass.regular.tint(tint).interactive(), in: Circle())
             } else {
                 content.background(.ultraThinMaterial, in: Circle())
                     .background((tint ?? .clear).opacity(0.06), in: Circle())

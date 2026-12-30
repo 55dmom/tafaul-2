@@ -33,16 +33,26 @@ android {
         applicationId = "com.alsalmi.tafaul"
         minSdk = 26
         targetSdk = 35
-        versionCode = 105
-        versionName = "5.4.0"
+        versionCode = 106
+        versionName = "5.4.1"
         resourceConfigurations += listOf("ar", "en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "in", "ur", "b+ckb", "b+kmr")
     }
     signingConfigs {
         create("release") {
-            storeFile = stableKeystore
-            storePassword = "Tafaul2Release#2026"
-            keyAlias = "tafaul"
-            keyPassword = "Tafaul2Release#2026"
+            val envFile = System.getenv("TAFAUL_KS_FILE")?.takeIf { it.isNotBlank() }?.let(::File)
+            val envPass = System.getenv("TAFAUL_KS_PASS")?.takeIf { it.isNotBlank() }
+            val envAlias = System.getenv("TAFAUL_KS_ALIAS")?.takeIf { it.isNotBlank() } ?: "tafaul"
+            if (envFile != null && envFile.exists() && envPass != null) {
+                storeFile = envFile
+                storePassword = envPass
+                keyAlias = envAlias
+                keyPassword = envPass
+            } else {
+                storeFile = stableKeystore
+                storePassword = "Tafaul2Release#2026"
+                keyAlias = "tafaul"
+                keyPassword = "Tafaul2Release#2026"
+            }
         }
     }
     buildTypes {

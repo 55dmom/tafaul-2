@@ -458,8 +458,7 @@ struct RootView: View {
                 // 4.8.1 b38: the order / set of tabs can come from the dashboard (nav.tabs, 1–6); none → the five below, unchanged.
                 ForEach(barTabs, id: \.self) { id in tabView(id) }
             }
-            .scrollBottomMargin16(66)   // last rows clear the floating glass capsule bar (lower still: 64 - 8 + air)
-            .animation(.easeInOut(duration: 0.18), value: store.tab)   // light tab cross-fade
+            .scrollBottomMargin16(78)   // last rows clear the floating glass capsule bar cleanly
             .id(lang)          // v3.5: a language change rebuilds every screen with the new strings and direction
             // v3.7: «تحديث متوفر» / alert message / «محتوى جديد متوفر» — one at a time, never over onboarding
             .sheet(item: $remote.sheet) { s in
@@ -584,7 +583,7 @@ struct SplashView: View {
 }
 
 
-// MARK: - v5.3.0 Floating Glass Capsule Bottom Bar (restores exact v1 Liquid Glass pill look on all iOS 16–26)
+// MARK: - v5.4.1 Liquid Glass Floating Capsule Bottom Bar (native iOS 26 GlassEffectContainer + crisp frosted iOS 16–25)
 
 struct FloatingGlassTabBar: View {
     let tabs: [String]
@@ -592,72 +591,140 @@ struct FloatingGlassTabBar: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var theme: ThemeStore
     @Environment(\.colorScheme) private var scheme
+    @AppStorage("glass.mode") private var glassMode = ""
+    @AppStorage("glass.default") private var glassDef = false
 
     var body: some View {
         let dark = scheme == .dark
         let accent = theme.palette.accent(dark: dark)
-        let inactiveColor: Color = dark ? .white : Color(white: 0.14)
+        let inactiveColor: Color = dark ? .white.opacity(0.86) : Color(white: 0.14)
+        let glassOn = GlassPref.on(mode: glassMode, def: glassDef)
 
-        // Original liquid glass: a floating transparent capsule (content behind shows blurred),
-        // a glass selection lens that slides and stretches elastically between tabs, thin bright rim.
-        // «تأثير الزجاج الشفاف» is respected via glassCapsule(): off = solid theme-coloured capsule.
         GeometryReader { geo in
-            HStack(spacing: 2) {
-                ForEach(tabs, id: \.self) { id in
-                    let tag = Nav481.tag(id)
-                    let sel = store.tab == tag
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.spring(response: 0.38, dampingFraction: 0.80)) {
-                            if store.tab == tag { store.paths[tag] = [] } else { store.tab = tag }
-                        }
-                    } label: {
-                        tabCell(id: id, sel: sel, accent: accent, inactive: inactiveColor)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background {
-                                if sel {
-                                    Capsule()
-                                        .fill(.ultraThinMaterial.opacity(0.55))
-                                        .overlay(Capsule().fill(Color.white.opacity(dark ? 0.02 : 0.04)))   // clearer lens (السالمي 2026-12-21: more transparent, like the video)
-                                        .overlay(Capsule().strokeBorder(
-                                            LinearGradient(colors: [Color.white.opacity(0.75), Color.white.opacity(0.12), Color.white.opacity(0.35)],
-                                                           startPoint: .top, endPoint: .bottom),
-                                            lineWidth: 0.7))
-                                        .matchedGeometryEffect(id: "tabLens", in: pillNS)
-                                }
+            barContainer(dark: dark, accent: accent, inactive: inactiveColor, glassOn: glassOn)
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 14)
+                        .onChanged { v in
+                            guard !tabs.isEmpty, geo.size.width > 12 else { return }
+                            let pad: CGFloat = 6
+                            let usable = max(geo.size.width - pad * 2, 1)
+                            let cell = usable / CGFloat(tabs.count)
+                            var idx = Int((v.location.x - pad) / cell)
+                            if Lang.direction == .rightToLeft { idx = tabs.count - 1 - idx }
+                            idx = min(max(idx, 0), tabs.count - 1)
+                            let tag = Nav481.tag(tabs[idx])
+                            if store.tab != tag {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                withAnimation(.interactiveSpring(response: 0.32, dampingFraction: 0.80)) { store.tab = tag }
                             }
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(verbatim: Nav481.label(id)))
-                    .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
-                }
+                        }
+                )
+        }
+        .frame(height: 64)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 2)
+        .environment(\.layoutDirection, Lang.direction)
+    }
+
+    @ViewBuilder
+    private func barContainer(dark: Bool, accent: Color, inactive: Color, glassOn: Bool) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), glassOn {
+            GlassEffectContainer(spacing: 4) {
+                tabButtons(dark: dark, accent: accent, inactive: inactive, native26: true, glassOn: true)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 5)
+                    .frame(height: 64)
+                    .glassEffect(Glass.regular.interactive(), in: Capsule())
             }
-            .animation(.spring(response: 0.38, dampingFraction: 0.80), value: store.tab)
+        } else {
+            fallbackBar(dark: dark, accent: accent, inactive: inactive, glassOn: glassOn)
+        }
+        #else
+        fallbackBar(dark: dark, accent: accent, inactive: inactive, glassOn: glassOn)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackBar(dark: Bool, accent: Color, inactive: Color, glassOn: Bool) -> some View {
+        tabButtons(dark: dark, accent: accent, inactive: inactive, native26: false, glassOn: glassOn)
             .padding(.horizontal, 6)
             .padding(.vertical, 5)
             .frame(height: 64)
             .glassCapsule()
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 14)
-                    .onChanged { v in
-                        guard !tabs.isEmpty, geo.size.width > 0 else { return }
-                        let cell = geo.size.width / CGFloat(tabs.count)
-                        var idx = Int(v.location.x / cell)
-                        if Lang.direction == .rightToLeft { idx = tabs.count - 1 - idx }
-                        idx = min(max(idx, 0), tabs.count - 1)
-                        let tag = Nav481.tag(tabs[idx])
-                        if store.tab != tag {
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.38, dampingFraction: 0.80)) { store.tab = tag }
-                        }
+    }
+
+    @ViewBuilder
+    private func tabButtons(dark: Bool, accent: Color, inactive: Color, native26: Bool, glassOn: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(tabs, id: \.self) { id in
+                let tag = Nav481.tag(id)
+                let sel = store.tab == tag
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.interactiveSpring(response: 0.34, dampingFraction: 0.78)) {
+                        if store.tab == tag { store.paths[tag] = [] } else { store.tab = tag }
                     }
-            )
+                } label: {
+                    tabCell(id: id, sel: sel, accent: accent, inactive: inactive)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background {
+                            if sel {
+                                selectionLens(dark: dark, accent: accent, native26: native26, glassOn: glassOn)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: Nav481.label(id)))
+                .accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
+            }
         }
-        .frame(height: 64)
-        .padding(.horizontal, 16)
-        .padding(.bottom, -8)   // sits a little lower still, into the safe-area margin (labels stay complete, above the home indicator)
-        .environment(\.layoutDirection, Lang.direction)
+        .animation(.interactiveSpring(response: 0.34, dampingFraction: 0.78), value: store.tab)
+    }
+
+    @ViewBuilder
+    private func selectionLens(dark: Bool, accent: Color, native26: Bool, glassOn: Bool) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), native26, glassOn {
+            Capsule()
+                .fill(Color.clear)
+                .glassEffect(Glass.regular.tint(accent.opacity(0.18)).interactive(), in: Capsule())
+                .glassEffectID("tabLens", in: pillNS)
+        } else {
+            fallbackLens(dark: dark, accent: accent, glassOn: glassOn)
+        }
+        #else
+        fallbackLens(dark: dark, accent: accent, glassOn: glassOn)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackLens(dark: Bool, accent: Color, glassOn: Bool) -> some View {
+        Capsule()
+            .fill(glassOn ? AnyShapeStyle(.thinMaterial) : AnyShapeStyle(accent.opacity(dark ? 0.16 : 0.10)))
+            .overlay(
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: glassOn
+                                ? [Color.white.opacity(dark ? 0.14 : 0.52), accent.opacity(dark ? 0.18 : 0.11)]
+                                : [accent.opacity(dark ? 0.12 : 0.08), accent.opacity(dark ? 0.05 : 0.03)],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                    )
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(dark ? 0.45 : 0.92), Color.white.opacity(dark ? 0.08 : 0.22)],
+                        startPoint: .top, endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
+            )
+            .shadow(color: .black.opacity(dark ? 0.18 : 0.06), radius: 5, y: 2)
+            .matchedGeometryEffect(id: "tabLens", in: pillNS)
     }
 
     @ViewBuilder

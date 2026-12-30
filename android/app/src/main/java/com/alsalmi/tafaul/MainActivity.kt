@@ -113,8 +113,8 @@ fun MainTabs() {
     Box(Modifier.fillMaxSize()) {
         val top = stack.lastOrNull()
         AnimatedContent(targetState = tab to top, transitionSpec = {
-            (fadeIn(androidx.compose.animation.core.tween(160)) + slideInHorizontally(androidx.compose.animation.core.tween(140)) { it / 24 }) togetherWith
-            (fadeOut(androidx.compose.animation.core.tween(110)) + slideOutHorizontally(androidx.compose.animation.core.tween(140)) { -it / 32 })
+            fadeIn(androidx.compose.animation.core.tween(140)) togetherWith
+            fadeOut(androidx.compose.animation.core.tween(90))
         }, label = "nav") { (t, r) ->
             if (r == null) TabRoot(t) else RouteScreen(r)
         }
@@ -130,39 +130,54 @@ fun TabBar(modifier: Modifier = Modifier) {
     val t = tt()
     val items = NavCfg.tabs.map { Triple(it, NavCfg.label(it), NavCfg.icon(it)) }
     val shape = RoundedCornerShape(34.dp)
-    val inactiveColor = if (t.dark) Color.White else Color(0xFF1A1D22)
+    val inactiveColor = if (t.dark) Color.White.copy(alpha = 0.88f) else Color(0xFF1A1D22)
     val selIdx = items.indexOfFirst { it.first == Nav.tab.value }.coerceAtLeast(0)
     val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     // lens position in visual cells from the left (RTL: first tab sits at the right)
     val targetCell = if (rtl) (items.size - 1 - selIdx).toFloat() else selIdx.toFloat()
-    val lensCell by animateFloatAsState(targetCell, spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMedium), label = "lens")
-    val stretch = 1f + minOf(kotlin.math.abs(targetCell - lensCell), 1f) * 0.16f
+    val lensCell by animateFloatAsState(targetCell, spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow), label = "lens")
+    val stretch = 1f + minOf(kotlin.math.abs(targetCell - lensCell), 1f) * 0.18f
 
     BoxWithConstraints(
         modifier
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 0.dp)
-            .offset(y = 6.dp)   // sits a little lower still (labels stay complete, above the gesture bar)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
             .fillMaxWidth()
             .height(66.dp)
-            .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.20f), spotColor = Color.Black.copy(alpha = 0.20f))
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = if (t.dark) 0.38f else 0.16f), spotColor = Color.Black.copy(alpha = if (t.dark) 0.38f else 0.16f))
             .clip(shape)
             .background(
                 if (t.glass) Brush.verticalGradient(
-                    if (t.dark) listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.015f))
-                    else listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f)),   // clearer glass (السالمي 2026-12-21)
+                    if (t.dark) listOf(Color(0xD019202B), Color(0xBA0F141C))
+                    else listOf(Color(0xE2FFFFFF), Color(0xC6EFF4FA)),
                 ) else Brush.verticalGradient(
                     listOf(if (t.dark) Color(0xFF1B1E24) else Color.White, if (t.dark) Color(0xFF14161A) else Color(0xFFF4F4F6)),
                 )
             )
-            .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.28f else 0.70f), Color.White.copy(alpha = 0.08f))), shape)
+            .then(
+                if (t.glass) Modifier.background(
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.11f else 0.35f), Color.Transparent))
+                ) else Modifier
+            )
+            .border(
+                0.9.dp,
+                Brush.verticalGradient(
+                    if (t.glass) listOf(Color.White.copy(alpha = if (t.dark) 0.40f else 0.94f), Color.White.copy(alpha = if (t.dark) 0.08f else 0.24f))
+                    else listOf(Color.White.copy(alpha = if (t.dark) 0.14f else 0.80f), Color.Black.copy(alpha = 0.06f))
+                ),
+                shape,
+            )
             .pointerInput(items.size, rtl) {
                 detectHorizontalDragGestures { change, _ ->
-                    val cellW = size.width / items.size
+                    val cellW = (size.width.toFloat() / items.size).coerceAtLeast(1f)
                     var idx = (change.position.x / cellW).toInt()
                     if (rtl) idx = items.size - 1 - idx
                     idx = idx.coerceIn(0, items.size - 1)
-                    if (Nav.tab.value != items[idx].first) Nav.selectTab(items[idx].first)
+                    if (Nav.tab.value != items[idx].first) {
+                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                        Nav.selectTab(items[idx].first)
+                    }
                 }
             }
             .padding(horizontal = 6.dp, vertical = 5.dp),
@@ -177,12 +192,18 @@ fun TabBar(modifier: Modifier = Modifier) {
                 .scale(scaleX = stretch, scaleY = 1f)
                 .clip(RoundedCornerShape(28.dp))
                 .background(
-                    Brush.verticalGradient(
-                        if (t.dark) listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.025f))
-                        else listOf(Color.White.copy(alpha = 0.17f), Color.White.copy(alpha = 0.08f)),
+                    if (t.glass) Brush.verticalGradient(
+                        if (t.dark) listOf(t.accent.copy(alpha = 0.22f), Color.White.copy(alpha = 0.07f))
+                        else listOf(Color.White.copy(alpha = 0.78f), t.accent.copy(alpha = 0.14f)),
+                    ) else Brush.verticalGradient(
+                        listOf(t.accent.copy(alpha = if (t.dark) 0.18f else 0.11f), t.accent.copy(alpha = if (t.dark) 0.08f else 0.05f)),
                     )
                 )
-                .border(0.7.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(28.dp)),
+                .border(
+                    0.8.dp,
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = if (t.dark) 0.45f else 0.95f), Color.White.copy(alpha = 0.10f))),
+                    RoundedCornerShape(28.dp),
+                ),
         )
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             for ((id, label, icon) in items) {
