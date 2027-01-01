@@ -1,0 +1,1 @@
+b96 rerun: iOS build 52771581997 was not acquired by a macOS runner; rerun to produce Tafaul 5.4.1 unsigned IPA.
